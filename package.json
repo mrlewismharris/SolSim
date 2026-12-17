@@ -1,0 +1,31 @@
+{
+  "name": "iss-simulation",
+  "version": "1.0.0",
+  "description": "Three.js ISS simulator with a Go orbital data service",
+  "scripts": {
+    "test": "node test.mjs",
+    "build": "vite build",
+    "start": "go run .",
+    "test:tiles": "node test-tiles.mjs",
+    "test:panels": "node test-panels.mjs",
+    "test:relay": "node test-relay.mjs",
+    "test:size": "node test-size.mjs",
+    "test:zoom": "node test-zoom.mjs",
+    "test:sky": "node test-sky.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "astronomy-engine": "^2.1.19",
+    "lucide": "^1.94.0",
+    "satellite.js": "^6.0.2",
+    "three": "^0.187.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0",
+    "pngjs": "^7.0.0",
+    "vite": "^6.4.6"
+  }
+}

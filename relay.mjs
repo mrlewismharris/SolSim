@@ -1,0 +1,76 @@
+const rad = Math.PI / 180;
+const earth = 6378,
+  geosynchronous = 42164; // radii in km
+const sands = { name: "White Sands", lat: 32.35, lon: -106.61 };
+const guam = { name: "Guam", lat: 13.61, lon: 144.86 };
+// Nominal regions, not individual spacecraft or scheduled contacts.
+// https://nssdc.gsfc.nasa.gov/multi/tdrs.html
+const relays = [
+  { name: "East", lon: -41, lat: 0, terminal: sands },
+  { name: "West", lon: -174, lat: 0, terminal: sands },
+  { name: "Z", lon: 85, lat: 0, terminal: guam },
+];
+
+export function estimateRelay({ latitude, longitude, height }) {
+  // Spherical horizon angles add for two elevated endpoints. The highest
+  // visible equatorial relay also has the shortest slant range.
+  const horizon = Math.acos(earth / geosynchronous);
+  let best = Math.cos(horizon + Math.acos(earth / (earth + height)));
+  let route = null;
+  for (const relay of relays) {
+    const station = relay.terminal;
+    const ground =
+      Math.cos(station.lat * rad) * Math.cos((station.lon - relay.lon) * rad);
+    const alignment =
+      Math.cos(latitude) * Math.cos(longitude - relay.lon * rad);
+    if (ground > earth / geosynchronous && alignment > best) {
+      best = alignment;
+      route = relay;
+    }
+  }
+  return route;
+}
+
+export function drawRelay(ctx, center, geo, caption) {
+  const relay = estimateRelay(geo);
+  const label = relay
+    ? "Est. TDRS " + relay.name + " → " + relay.terminal.name
+    : "Est. link unavailable";
+  if (caption.textContent !== label) caption.textContent = label;
+  if (!relay) return;
+
+  const width = ctx.canvas.width;
+  // Unwrap each hop relative to its start, then clip copies at the date line.
+  function project(point, start) {
+    const x = ((point.lon + 180) * width) / 360;
+    return [
+      x + width * Math.round((start[0] - x) / width),
+      ((90 - point.lat) * width) / 360,
+    ];
+  }
+  const satellite = project(relay, center);
+  const [x, y] = project(relay.terminal, satellite);
+  for (const shift of [-width, 0, width]) {
+    ctx.save();
+    ctx.translate(shift, 0);
+    ctx.beginPath();
+    ctx.moveTo(...center);
+    ctx.lineTo(...satellite);
+    ctx.lineTo(x, y);
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#101a29";
+    ctx.lineWidth = 10;
+    ctx.stroke();
+    ctx.strokeStyle = "#ffca70";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.fillStyle = "#101a29";
+    ctx.fillRect(x - 9, y - 9, 18, 18);
+    ctx.strokeRect(x - 9, y - 9, 18, 18);
+    ctx.translate(...satellite);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = "#ffca70";
+    ctx.fillRect(-10, -10, 20, 20);
+    ctx.restore();
+  }
+}

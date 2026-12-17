@@ -1,0 +1,437 @@
+import { drawRelay } from "./relay.mjs";
+import {
+  createIcons,
+  Activity,
+  CalendarDays,
+  ChevronDown,
+  Info,
+  Maximize,
+  Plus,
+  Minus,
+  RotateCcw,
+  Globe2,
+  Mouse,
+  Scan,
+  Sunset,
+  Move3d,
+  Satellite,
+  MapPin,
+  Pause,
+  Play,
+  SlidersHorizontal,
+  Radio,
+  Telescope,
+  Crosshair,
+  Navigation,
+} from "lucide";
+import "./panels";
+import {
+  setupTargets,
+  isTracking,
+  stopTracking,
+  cancelFlight,
+} from "./targets";
+import { twoline2satrec, propagate, eciToGeodetic, gstime } from "satellite.js";
+import land from "world-atlas/land-110m.json";
+import { feature } from "topojson-client";
+import { view, reset, render } from "./scene";
+import fallback from "./fallback.txt?raw";
+
+const $ = (id) => document.getElementById(id);
+const icons = {
+  Activity,
+  CalendarDays,
+  ChevronDown,
+  Info,
+  Maximize,
+  Plus,
+  Minus,
+  RotateCcw,
+  Globe2,
+  Mouse,
+  Scan,
+  Sunset,
+  Move3d,
+  Satellite,
+  MapPin,
+  Pause,
+  Play,
+  SlidersHorizontal,
+  Radio,
+  Telescope,
+  Crosshair,
+  Navigation,
+};
+const deg = 180 / Math.PI;
+let sat,
+  ballistic,
+  epoch,
+  geo,
+  lastUpdate = -Infinity;
+function load(data) {
+  const [, a, b] = data.trim().split(/\r?\n/);
+  const next = twoline2satrec(a, b);
+  if (!Number.isFinite(next.jdsatepoch)) return;
+  sat = next;
+  ballistic = twoline2satrec(a.slice(0, 53) + " 00000-0" + a.slice(61), b);
+  epoch = (sat.jdsatepoch - 2440587.5) * 86400000;
+  $("source").textContent = $("epoch").textContent =
+    "Orbit epoch " +
+    new Date(epoch).toISOString().slice(0, 16).replace("T", " ") +
+    " UTC.";
+}
+load(fallback);
+async function refresh() {
+  try {
+    const r = await fetch("/api/tle");
+    if (r.ok) load(await r.text());
+  } catch {
+    /* keep last valid elements */
+  }
+}
+refresh();
+setInterval(refresh, 900000);
+
+const modes = document.querySelectorAll("nav button");
+let targetZoom = 1,
+  anchorX = 0,
+  anchorY = 0,
+  lastFrame = 0;
+const minZoom = 0.38;
+const maxZoom = () => (["ground", "free"].includes(view.mode) ? 100000 : 48);
+function change(mode) {
+  stopTracking();
+  view.mode = mode;
+  document.body.classList.toggle("ground", mode === "ground");
+  $("observer").hidden = mode !== "ground";
+  $("hint").textContent = {
+    third: "Drag to orbit · Middle drag to turn",
+    bird: "Shift + drag to pan · Middle drag to rotate",
+    horizon: "Drag to turn",
+    free: "Drag to look around",
+    ground: view.lock ? "Tracking ISS" : "Drag to look around",
+  }[mode];
+  for (const el of modes) {
+    el.classList.toggle("active", el.dataset.mode === mode);
+    el.setAttribute("aria-pressed", el.dataset.mode === mode);
+  }
+  reset();
+  targetZoom = 1;
+  showZoom();
+}
+for (const el of modes) el.onclick = () => change(el.dataset.mode);
+function showZoom() {
+  const p =
+    (100 * Math.log(view.zoom / minZoom)) / Math.log(maxZoom() / minZoom);
+  $("fov").value = p;
+  $("fov").style.setProperty("--fill", p + "%");
+  $("factor").value = view.zoom.toFixed(view.zoom < 10 ? 1 : 0) + "×";
+}
+function requestZoom(value, x = 0, y = 0) {
+  targetZoom = Math.max(minZoom, Math.min(maxZoom(), value));
+  cancelFlight();
+  const tracking = isTracking() || (view.mode === "ground" && view.lock);
+  anchorX = tracking ? 0 : x;
+  anchorY = tracking ? 0 : y;
+}
+function applyZoom(next) {
+  // Scale the projected image about the anchor, not about the optical axis.
+  const ratio = next / view.zoom;
+  function scaled(offset, anchor, extent) {
+    const value = anchor + (offset - anchor) * ratio;
+    if (ratio >= 1) return value;
+    // A manual pan can extend past the usual zoom bounds. Ease it back
+    // towards the widest framing without snapping on the next wheel tick.
+    const limit =
+      (next - minZoom) *
+      Math.max(extent / minZoom, Math.abs(offset) / (view.zoom - minZoom));
+    return Math.max(-limit, Math.min(limit, value));
+  }
+  view.offset.x = scaled(view.offset.x, anchorX, innerWidth / innerHeight);
+  view.offset.y = scaled(view.offset.y, anchorY, 1);
+  view.zoom = next;
+  showZoom();
+}
+function animateZoom(now) {
+  const dt = Math.min(40, now - lastFrame);
+  lastFrame = now;
+  if (targetZoom === view.zoom) return;
+  const remaining = Math.log(targetZoom / view.zoom);
+  const step = remaining * (1 - Math.exp(-dt / 72));
+  applyZoom(
+    Math.abs(remaining) < 0.0005 ? targetZoom : view.zoom * Math.exp(step),
+  );
+}
+$("fov").oninput = (e) => {
+  requestZoom(minZoom * (maxZoom() / minZoom) ** (e.target.value / 100));
+  applyZoom(targetZoom);
+};
+$("plus").onclick = () => requestZoom(targetZoom * 1.25);
+$("minus").onclick = () => requestZoom(targetZoom / 1.25);
+$("reset").onclick = () => change(view.mode);
+change("third");
+setupTargets(view, change, (zoom) => {
+  targetZoom = view.zoom = Math.min(maxZoom(), Math.max(minZoom, zoom));
+  showZoom();
+});
+const canvas = $("space");
+canvas.onwheel = (e) => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect();
+  const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? rect.height : 1;
+  requestZoom(
+    targetZoom * Math.exp(-e.deltaY * unit * 0.0015),
+    (2 * (e.clientX - rect.left) - rect.width) / rect.height,
+    1 - (2 * (e.clientY - rect.top)) / rect.height,
+  );
+};
+let drag;
+canvas.onauxclick = (e) => {
+  if (e.button === 1) e.preventDefault();
+};
+canvas.onpointerdown = (e) => {
+  if (!e.isPrimary || (e.button !== 0 && e.button !== 1)) return;
+  if (e.button === 1) e.preventDefault(); // Suppress browser autoscroll.
+  if (view.mode === "ground" && view.lock) return;
+  canvas.setPointerCapture(e.pointerId);
+  drag = {
+    id: e.pointerId,
+    middle: e.button === 1,
+    x: e.clientX,
+    y: e.clientY,
+  };
+};
+canvas.onlostpointercapture = (e) => {
+  if (drag?.id === e.pointerId) drag = null;
+};
+canvas.onpointermove = (e) => {
+  if (drag?.id !== e.pointerId || (view.mode === "ground" && view.lock)) return;
+  const dx = e.clientX - drag.x,
+    dy = e.clientY - drag.y;
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  if (drag.middle && !dx) return;
+  if (isTracking()) stopTracking();
+  const scale = 65 / innerHeight / view.zoom;
+  if (drag.middle) {
+    // Positive local Y turns left. Locked views use their permitted axis.
+    if (view.mode === "bird") view.yaw -= (dx * 180) / innerHeight;
+    else if (view.mode === "horizon") view.yaw += dx * scale;
+    else view.turn -= dx * scale;
+    return;
+  }
+  if (e.shiftKey) {
+    // The projection offset is in half-viewport heights, regardless of FOV.
+    view.offset.x += (2 * dx) / innerHeight;
+    view.offset.y -= (2 * dy) / innerHeight;
+    return;
+  }
+  if (view.mode === "bird") return;
+  // Orbit moves the camera around the subject. Other views turn in place.
+  view.yaw += (view.mode === "third" ? 1 : -1) * dx * scale;
+  if (view.mode !== "horizon")
+    view.pitch = Math.max(-89.9, Math.min(89.9, view.pitch + dy * scale));
+};
+$("info").onclick = () => $("about").showModal();
+$("full").onclick = () =>
+  document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen();
+document
+  .querySelectorAll(".close")
+  .forEach((el) => (el.onclick = () => el.parentElement.close()));
+$("lock").onchange = (e) => {
+  stopTracking();
+  view.lock = e.target.checked;
+  if (view.lock) {
+    view.turn = 0;
+    view.offset.set(0, 0);
+    requestZoom(view.zoom);
+  }
+  $("hint").textContent = view.lock ? "Tracking ISS" : "Drag to look around";
+};
+function site(lat, lon) {
+  view.lat = lat;
+  view.lon = lon;
+  $("lat").value = lat;
+  $("lon").value = lon;
+  $("location").querySelector("span").textContent =
+    lat.toFixed(3) + "°, " + lon.toFixed(3) + "°";
+  $("place").close();
+}
+site(view.lat, view.lon);
+$("location").onclick = () => $("place").showModal();
+$("coords").onsubmit = (e) => {
+  e.preventDefault();
+  site(+$("lat").value, +$("lon").value);
+};
+$("under").onclick = () => {
+  if (!view.lock) $("lock").click();
+  site(geo.latitude * deg, geo.longitude * deg);
+};
+
+let live = true,
+  base,
+  anchor,
+  rate = 1;
+const current = () =>
+  live ? Date.now() : base + (performance.now() - anchor) * rate;
+function playback() {
+  $("pause").innerHTML = rate
+    ? '<i data-lucide="pause"></i>'
+    : '<i data-lucide="play"></i>';
+  createIcons({ icons });
+}
+function setTime(t, speed, isLive = false) {
+  base = t;
+  anchor = performance.now();
+  rate = speed;
+  live = isLive;
+  if (speed) $("rate").value = speed;
+  $("live").classList.toggle("shift", !live);
+  $("live").textContent = live ? "LIVE" : rate ? rate + "×" : "PAUSED";
+  $("when").value = new Date(t).toISOString().slice(0, 19);
+  playback();
+}
+for (const speed of [-600, -60, -10, -1, 1, 10, 60, 600])
+  $("rate").add(new Option(speed + "×", speed));
+$("rate").value = 1;
+playback();
+$("dateBtn").onclick = () => {
+  $("when").value = new Date(current()).toISOString().slice(0, 19);
+  $("timePanel").hidden = !$("timePanel").hidden;
+};
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest("#timePanel,.time")) $("timePanel").hidden = true;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") $("timePanel").hidden = true;
+});
+$("timeForm").onsubmit = (e) => {
+  e.preventDefault();
+  setTime(Date.parse($("when").value + "Z"), 0);
+  $("timePanel").hidden = true;
+};
+$("live").onclick = $("now").onclick = () => {
+  setTime(Date.now(), 1, true);
+  $("timePanel").hidden = true;
+};
+$("back").onclick = () => setTime(current() - 600000, rate);
+$("ahead").onclick = () => setTime(current() + 600000, rate);
+$("pause").onclick = () => setTime(current(), rate ? 0 : +$("rate").value);
+$("rate").onchange = (e) => setTime(current(), +e.target.value);
+
+const ctx = document.querySelector("#map canvas").getContext("2d");
+const coast = new Path2D();
+for (const polygon of feature(land, land.objects.land).features[0].geometry
+  .coordinates) {
+  for (const ring of polygon) {
+    ring.forEach(([lon, lat], i) =>
+      coast[i ? "lineTo" : "moveTo"](
+        330 + (lon * 660) / 360,
+        165 - (lat * 660) / 360,
+      ),
+    );
+    coast.closePath();
+  }
+}
+function orbit(date) {
+  let pos = propagate(
+    Math.abs(+date - epoch) > 30 * 86400000 ? ballistic : sat,
+    date,
+  );
+  if (!pos) {
+    // Bound the drag term outside SGP4's useful window.
+    pos = propagate(
+      sat,
+      new Date(epoch + ((+date - epoch) % (((2 * Math.PI) / sat.no) * 60000))),
+    );
+  }
+  return { pos, geo: eciToGeodetic(pos.position, gstime(date)) };
+}
+function map(date, currentGeo) {
+  ctx.clearRect(0, 0, 660, 330);
+  ctx.fillStyle = "#43576b";
+  ctx.fill(coast, "evenodd");
+  ctx.strokeStyle = "#55e0ff";
+  ctx.lineWidth = 4;
+  let prev, center;
+  ctx.beginPath();
+  for (let i = -92; i <= 92; i++) {
+    const g = i === 0 ? currentGeo : orbit(new Date(+date + i * 30000)).geo;
+    const x = 330 + (g.longitude * 330) / Math.PI,
+      y = 165 - (g.latitude * 330) / Math.PI;
+    if (i === 0) {
+      center = [x, y];
+      if (Math.abs(x - prev) < 330) ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.setLineDash([9, 7]);
+    }
+    ctx[Math.abs(x - prev) < 330 ? "lineTo" : "moveTo"](x, y);
+    prev = x;
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+  if ($("relay").offsetWidth) drawRelay(ctx, center, currentGeo, $("relay"));
+  for (const [radius, color] of [
+    [24, "#52dbff55"],
+    [14, "#46deff"],
+    [8, "white"],
+  ]) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(...center, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+const stats = ["Altitude", "Velocity", "Latitude", "Longitude"].map((label) => {
+  const el = document.createElement("div");
+  el.className = "stat";
+  el.innerHTML = "<label>" + label + "</label><div></div>";
+  $("stats").append(el);
+  return el.lastChild;
+});
+const formatDate = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC",
+  month: "short",
+  day: "2-digit",
+  year: "numeric",
+});
+function frame(now) {
+  animateZoom(now);
+  const date = new Date(current());
+  const state = orbit(date);
+  geo = state.geo;
+  const el = render(date, state.pos, geo, rate);
+  if (now - lastUpdate > 150) {
+    lastUpdate = now;
+    $("clock").textContent = date.toISOString().slice(11, 19);
+    $("date").textContent = formatDate.format(date);
+    $("warning").hidden = Math.abs(+date - epoch) < 3 * 86400000;
+    const v = state.pos.velocity;
+    const values = [
+      geo.height.toFixed(1),
+      Math.hypot(v.x, v.y, v.z).toFixed(2),
+      Math.abs(geo.latitude * deg).toFixed(2) + "°",
+      Math.abs(geo.longitude * deg).toFixed(2) + "°",
+    ];
+    const units = [
+      "km",
+      "km/s",
+      geo.latitude >= 0 ? "N" : "S",
+      geo.longitude >= 0 ? "E" : "W",
+    ];
+    stats.forEach(
+      (s, i) => (s.innerHTML = values[i] + " <span>" + units[i] + "</span>"),
+    );
+    if (el != null)
+      $("elevation").textContent =
+        (el < 0 ? "Below horizon" : "Elevation") + " · " + el.toFixed(2) + "°";
+    if ($("map").offsetWidth) map(date, geo);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+import "./inspect";

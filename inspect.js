@@ -1,0 +1,379 @@
+import { Raycaster, Vector3, Sphere } from "three";
+import { pickFrame, view } from "./scene";
+import { pickStar } from "./stars";
+import { stars } from "./sky-data.json";
+import { planets } from "./planets";
+import { lockPick, stopTracking } from "./targets";
+
+const $ = (id) => document.getElementById(id);
+const card = $("inspect"),
+  lock = $("pickLock");
+const names = new Map(Object.entries(stars).map(([name, i]) => [i, name]));
+const degrees = 180 / Math.PI;
+function place(point, name) {
+  const lat = Math.asin(point.y) * degrees,
+    lon = Math.atan2(-point.z, point.x) * degrees;
+  const facts = lat.toFixed(3) + "°, " + lon.toFixed(3) + "°";
+  return {
+    point,
+    name: name || facts,
+    facts: name ? facts : "Earth surface",
+    lat,
+    lon,
+    article: name,
+  };
+}
+function pick(x, y) {
+  const { camera, group, sky } = pickFrame();
+  const caster = new Raycaster();
+  caster.setFromCamera(
+    { x: (x * 2) / innerWidth - 1, y: 1 - (y * 2) / innerHeight },
+    camera,
+  );
+  const ray = caster.ray,
+    eye = sky.eye.value;
+  const pixel = 2 / (innerHeight * camera.projectionMatrix.elements[5]);
+  if (!sky.clearSky.value) {
+    for (const el of document.querySelectorAll("#labels span:not([hidden])")) {
+      const r = el.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)
+        return place(el.place.vector, el.place.name);
+    }
+    if (group.visible && caster.intersectObject(group, true).length)
+      return {
+        name: "ISS",
+        article: "International Space Station",
+        facts: "Earth orbit",
+      };
+    const hit = ray.clone();
+    hit.origin.copy(eye);
+    const point = hit.intersectSphere(
+      new Sphere(new Vector3(), 6371),
+      new Vector3(),
+    );
+    if (point && view.mode !== "ground") return place(point.normalize());
+    if (point) return;
+  }
+  const bodies = [
+    [
+      "Moon",
+      sky.moon.value,
+      sky.moonRadius.value,
+      1737.4 / sky.moonRadius.value,
+    ],
+    ["Sun", sky.sun.value, 0.00465, sky.Sun.value.length()],
+    ...Object.values(planets).map((p) => [p.name, p.dir, p.radius, p.distance]),
+  ];
+  let best = Infinity,
+    body;
+  for (const [name, dir, radius, distance] of bodies) {
+    const d = dir.distanceTo(ray.direction);
+    if (
+      d < best &&
+      d < Math.max(10 * pixel, radius * (name === "Saturn" ? 2.3 : 1))
+    ) {
+      best = d;
+      body = solarItem(name, distance);
+    }
+  }
+  if (body) return body;
+  const star = pickStar(ray.direction, 9 * pixel);
+  if (star) {
+    const name = names.get(star.index);
+    return {
+      name: name || "Catalogue star #" + (star.index + 1),
+      article: name || "Star",
+      index: name ? undefined : star.index,
+      facts: "Apparent magnitude " + star.magnitude.toFixed(2),
+    };
+  }
+}
+let request;
+async function describe(item) {
+  request?.abort();
+  request = new AbortController();
+  const signal = request.signal,
+    link = $("wiki"),
+    text = $("pickText");
+  text.textContent = "Loading Wikipedia…";
+  link.hidden = true;
+  try {
+    let title = item.article;
+    if (!title) {
+      const params = new URLSearchParams({
+        action: "query",
+        list: "geosearch",
+        gscoord: item.lat.toFixed(5) + "|" + item.lon.toFixed(5),
+        gsradius: 10000,
+        gslimit: 1,
+        format: "json",
+        origin: "*",
+      });
+      const data = await (
+        await fetch("https://en.wikipedia.org/w/api.php?" + params, { signal })
+      ).json();
+      title = data.query.geosearch[0]?.title || "Earth";
+    }
+    const base = "https://en.wikipedia.org/api/rest_v1/page/summary/";
+    async function summary(name) {
+      return (
+        await fetch(base + encodeURIComponent(name.replaceAll(" ", "_")), {
+          signal,
+        })
+      ).json();
+    }
+    let data = await summary(title);
+    if (
+      item.city &&
+      (data.type === "disambiguation" ||
+        !data.coordinates ||
+        Math.hypot(
+          data.coordinates.lat - item.lat,
+          data.coordinates.lon - item.lon,
+        ) > 0.75)
+    ) {
+      const params = new URLSearchParams({
+        action: "query",
+        list: "geosearch",
+        gscoord: item.lat.toFixed(5) + "|" + item.lon.toFixed(5),
+        gsradius: 10000,
+        gslimit: 50,
+        origin: "*",
+        format: "json",
+      });
+      const nearby = await (
+        await fetch("https://en.wikipedia.org/w/api.php?" + params, { signal })
+      ).json();
+      const match = nearby.query.geosearch.find(
+        (p) => normalize(p.title.split(",")[0]) === normalize(title),
+      );
+      if (!match) throw Error();
+      data = await summary(match.title);
+    }
+    if (data.type === "disambiguation" && !item.point)
+      data = await summary(title + " (star)");
+    if (!data.extract || data.type === "disambiguation") throw Error();
+    text.textContent =
+      (item.point && !item.article && title !== "Earth" ? "Nearby · " : "") +
+      data.title +
+      " — " +
+      data.extract;
+    link.href = data.content_urls.desktop.page;
+    link.hidden = false;
+  } catch {
+    if (signal.aborted) return;
+    text.textContent = "Wikipedia summary unavailable.";
+    link.href =
+      "https://en.wikipedia.org/wiki/Special:Search?search=" +
+      encodeURIComponent(item.article || item.name);
+    link.hidden = false;
+  }
+}
+let click;
+function position() {
+  if (card.hidden) return;
+  const scale = $("ui").getBoundingClientRect().width / $("ui").clientWidth;
+  const { width: w, height: h } = card.getBoundingClientRect();
+  const obstacles = [
+    ...document.querySelectorAll(
+      "header,footer,#skyPanel,#map,#traffic,#zoom,#observer,#telemetry,#viewMenu",
+    ),
+  ].map((e) => e.getBoundingClientRect());
+  let best = Infinity;
+  for (const x of [innerWidth - w - 12, 12, (innerWidth - w) / 2])
+    for (const y of [(innerHeight - h) / 2, innerHeight - h - 12, 12, 90]) {
+      if (y + h > innerHeight) continue;
+      const overlap = (r) =>
+        Math.max(0, Math.min(x + w, r.right) - Math.max(x, r.left)) *
+        Math.max(0, Math.min(y + h, r.bottom) - Math.max(y, r.top));
+      const score =
+        obstacles.reduce((s, r) => s + overlap(r), 0) +
+        [click, [innerWidth / 2, innerHeight / 2]].filter(
+          ([a, b]) =>
+            a > x - 15 && a < x + w + 15 && b > y - 15 && b < y + h + 15,
+        ).length *
+          w *
+          h;
+      if (score < best) {
+        best = score;
+        card.style.left = x / scale + "px";
+        card.style.top = y / scale + "px";
+      }
+    }
+}
+new ResizeObserver(position).observe(card);
+window.addEventListener("resize", position);
+function close() {
+  card.hidden = true;
+  request?.abort();
+}
+$("dismissPick").onclick = close;
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") close();
+});
+let down;
+$("space").addEventListener("pointerdown", (e) => {
+  down = e.button === 0 && !e.shiftKey ? [e.clientX, e.clientY] : null;
+});
+$("space").addEventListener("click", (e) => {
+  const { clientX: x, clientY: y } = e;
+  if (!down || Math.hypot(x - down[0], y - down[1]) > 4) return;
+  const item = pick(x, y);
+  if (!item) return close();
+  showItem(item, x, y);
+});
+function showItem(item, x = innerWidth / 2, y = innerHeight / 2) {
+  click = [x, y];
+  card.hidden = false;
+  $("pickName").textContent = item.name;
+  $("pickFacts").textContent = item.facts;
+  $("pickStatus").textContent = "";
+  lock.textContent = "Lock on";
+  $("pickGoto").onclick = () => {
+    lockPick(item, true);
+    lock.textContent = "Unlock";
+  };
+  lock.onclick = () => {
+    if (lock.textContent === "Unlock") {
+      stopTracking();
+      $("pickStatus").textContent = "";
+      return;
+    }
+    lockPick(item);
+    lock.textContent = "Unlock";
+  };
+  describe(item);
+  position();
+}
+function solarItem(name, distance) {
+  return {
+    name,
+    article: planets[name] ? name + " (planet)" : name,
+    facts: "≈ " + Math.round(distance).toLocaleString() + " km away",
+  };
+}
+const search = $("findTarget"),
+  results = $("matches");
+const normalize = (s) =>
+  s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const catalog = [];
+function add(name, type, get) {
+  catalog.push({ name, type, key: normalize(name), get });
+}
+for (const name of ["Moon", "Sun", ...Object.keys(planets)]) {
+  add(
+    name,
+    planets[name] ? "Planet" : name === "Moon" ? "Satellite" : "Star",
+    () => {
+      const { sky } = pickFrame();
+      return solarItem(
+        name,
+        planets[name]?.distance ??
+          (name === "Sun"
+            ? sky.Sun.value.length()
+            : 1737.4 / sky.moonRadius.value),
+      );
+    },
+  );
+}
+add("ISS", "International Space Station", () => ({
+  name: "ISS",
+  article: "International Space Station",
+  facts: "Earth orbit",
+}));
+for (const name of Object.keys(stars))
+  add(name, "Star", () => ({ name, article: name, facts: "Named star" }));
+let state = "idle";
+async function loadPlaces() {
+  if (state === "loading" || state === "ready") return;
+  state = "loading";
+  try {
+    const places = await (await fetch("/places.json")).json();
+    for (const [name, lon, lat, country] of places) {
+      const coord = lat.toFixed(1) + "°, " + lon.toFixed(1) + "°";
+      add(name, country ? "Country" : coord, () => {
+        const item = place(
+          new Vector3().setFromSphericalCoords(
+            1,
+            (90 - lat) / degrees,
+            (90 + lon) / degrees,
+          ),
+          name,
+        );
+        item.city = !country;
+        return item;
+      });
+    }
+    state = "ready";
+  } catch {
+    state = "error";
+  }
+  suggest();
+}
+function suggest() {
+  const q = normalize(search.value.trim());
+  results.replaceChildren();
+  results.hidden = !q;
+  if (!q) return;
+  const rank = (k) => (k === q ? 0 : k.startsWith(q) ? 1 : 2);
+  const hits = catalog
+    .filter(
+      (r) =>
+        r.key.includes(q) ||
+        (r.name === "ISS" && normalize(r.type).includes(q)),
+    )
+    .sort((a, b) => rank(a.key) - rank(b.key))
+    .slice(0, 12);
+  for (const hit of hits) {
+    const btn = document.createElement("button"),
+      detail = document.createElement("small");
+    btn.textContent = hit.name;
+    detail.textContent = hit.type;
+    btn.append(detail);
+    btn.onclick = () => {
+      $("closeSky").click();
+      search.value = "";
+      suggest();
+      showItem(hit.get());
+    };
+    results.append(btn);
+  }
+  if (!hits.length)
+    results.textContent =
+      state === "loading"
+        ? "Loading places…"
+        : state === "error"
+          ? "Place catalogue unavailable"
+          : "No matches";
+}
+search.onfocus = loadPlaces;
+search.oninput = suggest;
+search.onkeydown = (e) => {
+  if (e.key === "Enter") results.firstElementChild?.click();
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    results.firstElementChild?.focus();
+  }
+};
+results.onkeydown = (e) => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    (e.key === "ArrowDown"
+      ? e.target.nextElementSibling
+      : e.target.previousElementSibling || search
+    )?.focus();
+  }
+};
+document.addEventListener("keydown", (e) => {
+  if (
+    e.key !== "/" ||
+    e.target.closest("input,select,textarea,dialog") ||
+    e.ctrlKey ||
+    e.metaKey
+  )
+    return;
+  e.preventDefault();
+  if ($("skyPanel").hidden) $("skyBtn").click();
+  search.focus();
+  search.select();
+});

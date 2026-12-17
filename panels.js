@@ -1,0 +1,199 @@
+const $ = (id) => document.getElementById(id);
+const menu = $("viewMenu");
+const ui = $("ui");
+const options = [
+  ["Sky controls", "#skyBtn", true],
+  ["Place labels", "#labels", false],
+  ["Network activity", "#traffic", false],
+  ["Telemetry", "#telemetry", true],
+  ["Ground track", "#map", true],
+  ["Estimated TDRS link", "#relay", true],
+  ["Zoom", "#zoom", true],
+  ["Camera views", "nav", true],
+  ["Camera hint", ".hint", true],
+  ["Clock & time controls", ".time", true],
+  ["Ground controls", "#observer", true],
+  ["ISS marker", "#target", true],
+  ["Title", ".brand,.sub", true],
+  ["Info & fullscreen", "#info,#full", true],
+];
+let saved = {};
+try {
+  saved = JSON.parse(localStorage.getItem("orbit-panels") || "{}") || {};
+} catch {}
+function persist() {
+  try {
+    localStorage.setItem("orbit-panels", JSON.stringify(saved));
+  } catch {}
+}
+const slider = $("uiScale");
+function previewSize() {
+  document.documentElement.style.setProperty(
+    "--scale",
+    slider.valueAsNumber / 100,
+  );
+  $("scaleValue").value = slider.value + "%";
+  slider.setAttribute("aria-valuetext", slider.value + "%");
+}
+// Keep the slider stationary under the pointer until the drag ends.
+function commitSize() {
+  menu.style.setProperty("--menu-scale", slider.valueAsNumber / 100);
+}
+function loadSize() {
+  slider.value = Number.isFinite(saved.scale) ? saved.scale : 100;
+  previewSize();
+  commitSize();
+}
+loadSize();
+slider.oninput = previewSize;
+slider.onchange = () => {
+  commitSize();
+  saved.scale = slider.valueAsNumber;
+  persist();
+};
+const resets = [loadSize];
+for (const [name, selector, initial] of options) {
+  const label = document.createElement("label");
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  label.append(name, input);
+  $("viewOptions").append(label);
+  const elements = document.querySelectorAll(selector);
+  function apply(value) {
+    input.checked =
+      selector === "#map" && !(selector in saved)
+        ? ui.clientWidth > 980 && ui.clientHeight > 680
+        : value;
+    for (const el of elements) {
+      if (selector === "#labels" || selector === "#traffic") el.hidden = !value;
+      else el.classList.toggle("suppressed", !value);
+    }
+    if (selector === ".time" && !value) $("timePanel").hidden = true;
+    if (selector === "#skyBtn" && !value && !$("skyPanel").hidden)
+      $("closeSky").click();
+    if (selector === "#map") {
+      $("map").classList.toggle("explicit", value && selector in saved);
+      if (!(selector in saved)) $("map").classList.remove("suppressed");
+    }
+  }
+  if (selector === "#map")
+    new ResizeObserver(() => apply(saved[selector] ?? initial)).observe(ui);
+  input.onchange = () => {
+    saved[selector] = input.checked;
+    apply(input.checked);
+    persist();
+  };
+  apply(saved[selector] ?? initial);
+  resets.push(() => apply(initial));
+}
+$("restore").onclick = () => {
+  saved = {};
+  persist();
+  resets.forEach((reset) => reset());
+};
+function openMenu(open) {
+  menu.hidden = !open;
+  $("viewBtn").setAttribute("aria-expanded", String(open));
+  if (open) $("timePanel").hidden = true;
+}
+$("viewBtn").onclick = () => openMenu(menu.hidden);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") openMenu(false);
+  if (
+    e.key.toLowerCase() !== "v" ||
+    e.repeat ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.target.closest(
+      "input:not([type=checkbox]):not([type=range]),select,textarea,[contenteditable],dialog",
+    )
+  )
+    return;
+  openMenu(menu.hidden);
+});
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest("#viewBtn,#viewMenu")) openMenu(false);
+});
+
+// Record completed browser resource loads, including startup entries. The
+// simulation clock can run backwards, so traces use performance time.
+const lanes = [
+  ["ISS data", "#5de6ff"],
+  ["Imagery", "#53e9ae"],
+  ["Other", "#cea5ff"],
+].map(([name, color]) => {
+  const row = document.createElement("div");
+  row.className = "trace";
+  row.style.setProperty("--trace", color);
+  row.innerHTML =
+    '<div><b></b><output>0</output><small>Waiting</small></div><canvas width="440" height="60"></canvas>';
+  row.querySelector("b").textContent = name;
+  $("traces").append(row);
+  return {
+    row,
+    color,
+    events: [],
+    ctx: row.querySelector("canvas").getContext("2d"),
+  };
+});
+const sources = [
+  ["BlueMarble", "Blue Marble"],
+  ["VIIRS", "Night lights"],
+  ["Landsat", "Landsat"],
+  ["MODIS", "Water mask"],
+];
+function record(entry) {
+  const url = new URL(entry.name);
+  if (!/^https?:$/.test(url.protocol)) return;
+  const path = url.pathname;
+  const nasa = url.hostname === "gibs.earthdata.nasa.gov";
+  const iss = path === "/api/tle";
+  const image = nasa || /\.(avif|jpg|jpeg|png|webp)$/i.test(path);
+  const lane = lanes[iss ? 0 : image ? 1 : 2];
+  let source = path.split("/").pop() || "Orbit";
+  if (iss) source = "CelesTrak via Go";
+  else if (nasa)
+    source =
+      "NASA · " +
+      (sources.find(([match]) => path.includes(match))?.[1] || "GIBS");
+  else if (url.origin === location.origin)
+    source = "Local · " + source.replace("8k_earth_", "");
+  if (entry.responseStatus >= 400) source += " (" + entry.responseStatus + ")";
+  lane.events.push(entry.responseEnd);
+  lane.row.querySelector("small").textContent = source;
+  lane.row.title = "Latest request · " + url.host + path;
+}
+const observer = new PerformanceObserver((list) =>
+  list.getEntries().forEach(record),
+);
+observer.observe({ type: "resource", buffered: true });
+const pulse = [0, 0, 1, 3, 0, -4, 19, -11, 3, 0, 1, 5, 2, 0];
+setInterval(() => {
+  const now = performance.now();
+  for (const lane of lanes) {
+    lane.events = lane.events.filter((t) => t > now - 30000);
+    if ($("traffic").hidden) continue;
+    const { ctx, color, events } = lane;
+    lane.row.querySelector("output").textContent = events.length;
+    ctx.clearRect(0, 0, 440, 60);
+    const heights = new Float32Array(440);
+    for (const t of events) {
+      const start = Math.floor(439 - ((now - t) * 439) / 30000);
+      for (let j = 0; j < pulse.length; j++) {
+        const x = start - pulse.length + j;
+        if (x >= 0 && Math.abs(pulse[j]) > Math.abs(heights[x]))
+          heights[x] = pulse[j];
+      }
+    }
+    ctx.beginPath();
+    for (let x = 0; x < 440; x++) ctx.lineTo(x, 33 - heights[x] * 1.45);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(435, 33, 4, 0, 2 * Math.PI);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+}, 66);

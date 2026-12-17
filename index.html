@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Orbit · ISS Simulator</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <canvas id="space" aria-label="3D orbital simulation"></canvas>
+    <div id="target" hidden></div>
+    <div id="aimPoint" hidden></div>
+    <div class="shade"></div>
+    <div id="labels" hidden></div>
+    <section id="viewMenu" class="glass" hidden aria-label="View options">
+      <h2>View <kbd>V</kbd></h2>
+      <div class="sizeControl">
+        <label for="uiScale"
+          >UI size <output id="scaleValue" for="uiScale">100%</output></label
+        >
+        <input
+          type="range"
+          id="uiScale"
+          min="75"
+          max="150"
+          step="5"
+          value="100"
+        />
+      </div>
+      <div id="viewOptions"></div>
+      <button id="restore">Restore defaults</button>
+    </section>
+    <div id="ui">
+      <section
+        id="inspect"
+        class="glass"
+        hidden
+        aria-label="Object information"
+      >
+        <button id="dismissPick" aria-label="Close information">×</button>
+        <h2 id="pickName"></h2>
+        <div id="pickFacts"></div>
+        <div id="pickStatus"></div>
+        <p id="pickText"></p>
+        <a id="wiki" target="_blank" rel="noopener">Wikipedia ↗</a> ·
+        <a
+          href="https://creativecommons.org/licenses/by-sa/4.0/"
+          target="_blank"
+          rel="noopener"
+          >CC BY-SA</a
+        >
+        <div class="aim">
+          <button id="pickLock">Lock on</button>
+          <button id="pickGoto"><i data-lucide="navigation"></i>Go to</button>
+        </div>
+      </section>
+      <header>
+        <div class="brand">
+          <svg
+            viewBox="0 0 48 48"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+          >
+            <circle cx="24" cy="24" r="15" />
+            <ellipse
+              cx="24"
+              cy="24"
+              rx="25"
+              ry="7"
+              transform="rotate(-38 24 24)"
+            />
+            <circle
+              cx="39"
+              cy="8"
+              r="4"
+              fill="currentColor"
+              stroke="#050b13"
+            /></svg
+          >ORBIT
+        </div>
+        <span class="sub">ISS Simulator</span>
+        <button
+          id="skyBtn"
+          class="glass"
+          aria-label="Sky"
+          aria-expanded="false"
+          aria-controls="skyPanel"
+          title="Sky targets and constellations"
+        >
+          <i data-lucide="telescope"></i><span>Sky</span>
+        </button>
+        <div class="time glass">
+          <button id="live" title="Return to real time">LIVE</button
+          ><button id="dateBtn" title="Time controls">
+            <i data-lucide="calendar-days"></i><span id="date"></span
+            ><strong id="clock"></strong> UTC<i data-lucide="chevron-down"></i>
+          </button>
+        </div>
+        <button class="glass square" id="info" title="About Orbit">
+          <i data-lucide="info"></i>
+        </button>
+        <button
+          class="glass square"
+          id="viewBtn"
+          title="View (V)"
+          aria-label="View"
+          aria-controls="viewMenu"
+          aria-expanded="false"
+          aria-keyshortcuts="V"
+        >
+          <i data-lucide="sliders-horizontal"></i>
+        </button>
+        <button class="glass square" id="full" title="Toggle fullscreen">
+          <i data-lucide="maximize"></i>
+        </button>
+      </header>
+      <section class="glass" id="skyPanel" hidden aria-label="Sky controls">
+        <h1><i data-lucide="telescope"></i>Sky targets</h1>
+        <button id="closeSky" aria-label="Close sky controls">×</button>
+        <input
+          id="findTarget"
+          type="search"
+          placeholder="Search places, stars, planets…"
+          aria-label="Search places and sky"
+          aria-keyshortcuts="/"
+          autocomplete="off"
+        />
+        <div id="matches" hidden></div>
+        <select id="object" aria-label="Sky object"></select>
+        <div class="aim">
+          <button id="track" aria-pressed="false">
+            <i data-lucide="crosshair"></i><span>Lock on</span>
+          </button>
+          <button id="goto"><i data-lucide="navigation"></i>Go to</button>
+        </div>
+        <div id="visibility"></div>
+        <label id="clearLabel" hidden
+          >See through Earth<input type="checkbox" id="clearEarth"
+        /></label>
+        <label>Constellations<input type="checkbox" id="patterns" /></label>
+        <details id="cultures">
+          <summary>Sky cultures <span id="selectedCultures"></span></summary>
+          <div id="cultureList"></div>
+        </details>
+      </section>
+      <section id="traffic" class="glass" hidden>
+        <h1><i data-lucide="radio"></i>Network activity <span>30 s</span></h1>
+        <div id="traces"></div>
+      </section>
+      <section id="telemetry">
+        <h1><i data-lucide="activity"></i> Telemetry</h1>
+        <div id="stats"></div>
+        <span id="warning" hidden>Extrapolated orbit</span>
+      </section>
+      <div id="loading">Loading station…</div>
+      <section class="glass" id="zoom">
+        <button id="plus" title="Zoom in"><i data-lucide="plus"></i></button>
+        <input
+          id="fov"
+          type="range"
+          aria-label="Zoom"
+          min="0"
+          max="100"
+          step=".1"
+        />
+        <button id="minus" title="Zoom out"><i data-lucide="minus"></i></button>
+        <output id="factor"></output>
+        <button id="reset" title="Reset camera">
+          <i data-lucide="rotate-ccw"></i>
+        </button>
+      </section>
+      <div id="map" class="glass">
+        <h1><i data-lucide="globe-2"></i>Ground track</h1>
+        <canvas width="660" height="330"></canvas>
+        <div
+          id="relay"
+          title="Estimated ISS link via the nearest visible TDRS region (diamond) to a ground terminal (square). Z covers the Indian Ocean. Actual NASA assignments may differ."
+        ></div>
+      </div>
+      <footer>
+        <div class="hint">
+          <i data-lucide="mouse"></i><span id="hint"></span>
+        </div>
+        <nav class="glass">
+          <button data-mode="bird"><i data-lucide="scan"></i>Bird’s eye</button>
+          <button data-mode="horizon">
+            <i data-lucide="sunset"></i>Horizon
+          </button>
+          <button data-mode="free">
+            <i data-lucide="move-3d"></i>Free look
+          </button>
+          <button data-mode="third">
+            <i data-lucide="satellite"></i>3rd person
+          </button>
+          <button data-mode="ground">
+            <i data-lucide="map-pin"></i>Ground
+          </button>
+        </nav>
+      </footer>
+      <section id="observer" class="glass panel" hidden>
+        <button id="location">
+          <i data-lucide="map-pin"></i><span></span>
+        </button>
+        <label>ISS lock <input id="lock" type="checkbox" /></label>
+        <div id="elevation"></div>
+      </section>
+      <section id="timePanel" class="glass panel" hidden>
+        <h2>Simulation time <small>UTC</small></h2>
+        <form id="timeForm">
+          <input
+            aria-label="UTC date and time"
+            id="when"
+            type="datetime-local"
+            required
+            step="1"
+            min="1998-11-20T00:00"
+            max="2100-12-31T23:59:59"
+          /><button class="primary">Go</button>
+        </form>
+        <div class="row">
+          <button id="back">−10 min</button
+          ><button id="pause" title="Play or pause"></button
+          ><button id="ahead">+10 min</button>
+          <select id="rate" aria-label="Playback speed"></select>
+        </div>
+        <button class="primary" id="now">Return to live</button>
+        <small
+          >Positions far from the orbit epoch are approximate.
+          <span id="epoch"></span
+        ></small>
+      </section>
+      <dialog id="place" class="glass panel">
+        <h2>Ground location</h2>
+        <form id="coords">
+          <label
+            >Latitude °<input
+              id="lat"
+              type="number"
+              step="any"
+              required
+              min="-90"
+              max="90"
+          /></label>
+          <label
+            >Longitude °<input
+              id="lon"
+              type="number"
+              step="any"
+              required
+              min="-180"
+              max="180"
+          /></label>
+          <button class="primary">Set location</button>
+        </form>
+        <button id="under">Use position beneath ISS</button>
+        <button class="close" aria-label="Close">×</button>
+      </dialog>
+      <dialog id="about" class="glass panel">
+        <h2>Orbit · ISS Simulator</h2>
+        <button class="close" aria-label="Close">×</button>
+        <p>
+          Live mode estimates the station’s current position using SGP4 and the
+          latest available
+          <a href="https://celestrak.org/" target="_blank">CelesTrak</a>
+          elements. The map traces 46 minutes each side of the selected time.
+        </p>
+        <p id="source"></p>
+        <p>
+          Use the clock to travel through time. Predictions drift over days and
+          omit manoeuvres. Historical views use the same orbital elements.
+          Clouds, station orientation and ground scenery are illustrative.
+        </p>
+        <p>
+          Station model adapted from
+          <a
+            href="https://science.nasa.gov/3d-resources/international-space-station-iss-d-igoal/"
+            target="_blank"
+            >NASA/JSC/Integrated Graphics, Operations, and Analysis
+            Laboratory</a
+          >. Earth, Sun, Moon and planet textures by
+          <a href="https://www.solarsystemscope.com/textures/" target="_blank"
+            >Solar System Scope</a
+          >
+          under
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank"
+            >CC BY 4.0</a
+          >. Earth detail via NASA GIBS Blue Marble, Landsat WELD VIIRS Night
+          Lights and the MODIS Water Mask. Map and place labels via Natural
+          Earth. Sun, Moon and planet positions via Astronomy Engine. Sky
+          patterns adapted from
+          <a
+            href="https://github.com/Stellarium/stellarium/tree/master/skycultures"
+            target="_blank"
+            >Stellarium sky cultures</a
+          >
+          under CC BY-SA 4.0. Star positions, colours and magnitudes adapted
+          from
+          <a
+            href="https://github.com/astronexus/HYG-Database/tree/main/hyg"
+            target="_blank"
+            >David Nash’s HYG 4.1</a
+          >. The converted star catalogue is licensed under
+          <a
+            href="https://creativecommons.org/licenses/by-sa/4.0/"
+            target="_blank"
+            >CC BY-SA 4.0</a
+          >.
+        </p>
+      </dialog>
+    </div>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

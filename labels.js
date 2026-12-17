@@ -1,0 +1,145 @@
+import { Vector3, Matrix3, Matrix4, Box3 } from "three";
+
+const root = document.getElementById("labels");
+const rad = Math.PI / 180;
+const rotation = new Matrix3();
+const point = new Vector3(),
+  up = new Vector3();
+let places,
+  loading = false;
+async function load() {
+  loading = true;
+  try {
+    const res = await fetch("/places.json");
+    if (!res.ok) throw new Error();
+    places = (await res.json()).map(([name, lon, lat, country]) => ({
+      name,
+      country,
+      vector: new Vector3().setFromSphericalCoords(
+        1,
+        (90 - lat) * rad,
+        (90 + lon) * rad,
+      ),
+    }));
+  } catch {
+    root.textContent = "Place labels unavailable";
+    setTimeout(() => {
+      loading = false;
+      root.textContent = "";
+    }, 15000);
+  }
+}
+const nodes = [];
+const measure = document.createElement("canvas").getContext("2d");
+
+const obstacles = document.querySelectorAll(
+  "header,footer,#traffic,#observer,#map,#telemetry,#zoom,#viewMenu,#timePanel,#skyPanel",
+);
+const modelProjection = new Matrix4();
+const box = new Box3();
+// Split the truss into sections so the exclusion zone follows the silhouette
+// when the station is viewed obliquely.
+function stationBounds(camera, station, width, height, rects) {
+  station.updateMatrix();
+  modelProjection
+    .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+    .multiply(station.matrix);
+  for (let z = -54; z < 54; z += 9) {
+    const outer = Math.abs(z + 4.5) > 26;
+    box.min.set(-37, outer ? -4 : -22, z);
+    box.max.set(outer ? 37 : 17, 10, z + 9);
+    box.applyMatrix4(modelProjection);
+    rects.push({
+      left: ((1 + box.min.x) * width) / 2,
+      right: ((1 + box.max.x) * width) / 2,
+      top: ((1 - box.max.y) * height) / 2,
+      bottom: ((1 - box.min.y) * height) / 2,
+    });
+  }
+}
+export function drawLabels(camera, eye, view, station) {
+  if (root.hidden) return;
+  if (!places) {
+    if (!loading) load();
+    return;
+  }
+  const ground = view.mode === "ground";
+  const width = innerWidth,
+    height = innerHeight;
+  const occupied = [];
+  const rects = Array.from(obstacles, (el) =>
+    el.getBoundingClientRect(),
+  ).filter((r) => r.width && r.height);
+  if (view.mode === "third")
+    stationBounds(camera, station, width, height, rects);
+  const limit = width < 700 ? 7 : 17;
+  up.copy(eye).normalize();
+  rotation.setFromMatrix4(camera.matrixWorldInverse);
+  const limb = 6371 / eye.length();
+  const px = (height * camera.projectionMatrix.elements[5]) / 2;
+  let used = 0;
+  for (const place of places) {
+    const { vector, country, name } = place;
+    const cosine = vector.dot(up);
+    if (cosine < (ground ? 0.99925 : limb)) continue;
+    point.copy(vector);
+    let text = name;
+    if (ground) {
+      // A bearing along the local horizon, not a claim of line of sight.
+      if (country || cosine > 0.99999998) continue;
+      const km = Math.round(6371 * Math.acos(cosine));
+      point.addScaledVector(up, -cosine).normalize().addScaledVector(up, 0.065);
+      text = name + " · " + km + " km";
+    } else {
+      point.multiplyScalar(6371).sub(eye);
+    }
+    // Only the rotation is needed. The Earth shader uses the station as
+    // the eye even while the third-person camera orbits its model.
+    point.applyMatrix3(rotation);
+    if (point.z >= 0) continue;
+    const x =
+        width / 2 + (view.offset.x * height) / 2 - (px * point.x) / point.z,
+      y = height / 2 - (view.offset.y * height) / 2 + (px * point.y) / point.z;
+    if (x < 8 || x > width - 8 || y < 12 || y > height - 14) continue;
+    measure.font = country
+      ? "600 13px Inter Variable"
+      : "500 12px Inter Variable";
+    const half = measure.measureText(text).width / 2 + 12;
+    if (x - half < 0 || x + half > width) continue;
+    if (
+      rects.some(
+        (r) =>
+          x + half > r.left - 4 &&
+          x - half < r.right + 4 &&
+          y + 15 > r.top &&
+          y - 15 < r.bottom,
+      )
+    )
+      continue;
+    if (
+      occupied.some(
+        (r) => Math.abs(r.x - x) < half + r.half + 12 && Math.abs(r.y - y) < 35,
+      )
+    )
+      continue;
+    occupied.push({ x, y, half });
+    let el = nodes[used];
+    if (!el) {
+      el = document.createElement("span");
+      nodes.push(el);
+      root.append(el);
+    }
+    el.hidden = false;
+    el.place = place;
+    if (el.textContent !== text) el.textContent = text;
+    el.classList.toggle("country", Boolean(country));
+    el.style.transform =
+      "translate(" +
+      x.toFixed(1) +
+      "px," +
+      y.toFixed(1) +
+      "px) translate(-50%,-100%)";
+    if (++used === limit) break;
+  }
+  for (let j = used; j < nodes.length; j++) nodes[j].hidden = true;
+}
