@@ -31,8 +31,8 @@ Explore Earth from orbit, track the ISS in real time, travel forwards and backwa
 Clone the repository:
 
 ```bash
-git clone https://github.com/mrlewismharris/iss-simulation.git
-cd iss-simulation
+git clone https://github.com/mrlewismharris/iss-realtime-simulation.git
+cd iss-realtime-simulation
 ```
 
 Install the dependencies:
@@ -81,6 +81,28 @@ Alternatively, Windows users can build and launch the simulator using PowerShell
 | V | Open the View menu |
 | / | Search for objects and places |
 | Esc | Close open panels |
+
+## Night lighting
+
+NASA VIIRS night lights and the bundled night map guide the density of simulated neighbourhoods, roads and lamps. Individual roads and lamps are illustrative. Each cloud layer picks up a diffuse glow from the area below it. Thin clouds let more light through. Run `npm run test:lights` for orbital and close-up captures.
+
+## Ground track
+
+The cyan ring marks the geographic horizon from the current ISS altitude. The green wedge shows camera bearing, using screen up when looking straight down. Ground view places the wedge at the observer. Select **Centre ISS** to scroll the regional map with the station. The checkbox setting is saved locally.
+
+## Clouds
+
+Under **View (V)**, drag each layer’s opacity slider from 0% to 100%. Shadows fade with their layer. Switching a layer off preserves its opacity for next time. **Restore defaults** returns all three to 100%.
+
+**View → Wind drift** moves clouds and shadows with the simulation clock. In Ground view, unlock the ISS, look up and select 60× or 600× to see the motion. Pause freezes drift and negative speeds reverse it.
+
+Wind comes from the latest available [NOAA GFS analysis](https://registry.opendata.aws/noaa-gfs-bdp-pds/) at 850, 600 and 300 hPa. The browser checks for each six-hour cycle and downloads the east and north wind components and low, middle and high cloud fractions on a 1° grid. View lets you isolate the layers, centred at approximately 1.5, 4.2 and 9.2 km. Pressure surfaces vary in height, so these are representative altitudes. The View menu shows the model time in UTC. The offline reference is the 18 December 2026 06 UTC analysis. Each level stores signed 16-bit east and north wind in cm/s and cover in tenths of a percent. Time travel uses the loaded analysis rather than a historical weather archive or forecast. Cloud detail blends between successive hourly patterns to limit stretching and keep coverage near the satellite map. Run `npm run test:wind` to verify motion, pause and rewind.
+
+**View → Cloud shadows** is on by default. It projects all three cloud layers onto land and water along the Sun’s direction. Ground view approximates distances to the hills and water. Run `npm run test:shadows` to compare daylight and night captures on port 8081.
+
+The three translucent 2D cloud layers use [Matt Eason’s Live Cloud Maps](https://github.com/matteason/live-cloud-maps) for broad coverage within three hours of the present. The browser checks every three hours and shows the fetch time in UTC. Satellite observations can be older. The bundled map supplies reference coverage outside that window and when recent data is unavailable. Fine detail, heights and shadows are simulated. This is not a forecast or historical weather archive.
+
+Run "npm run test:clouds" with the server on port 8081 or set ORBIT_URL to its address.
 
 ## Accuracy
 

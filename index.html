@@ -28,7 +28,60 @@
           value="100"
         />
       </div>
-      <div id="viewOptions"></div>
+      <div id="viewOptions">
+        <label
+          >Cloud shadows<input type="checkbox" id="cloudShadows" checked
+        /></label>
+        <div id="cloudSource">Reference map · local</div>
+        <label
+          >Wind drift<input type="checkbox" id="windDrift" checked
+        /></label>
+        <div id="windStatus"></div>
+        <div id="cloudLevels">
+          <label
+            >Low · 1.5 km<input type="checkbox" id="lowCloud" checked
+          /></label>
+          <div class="cloudOpacity">
+            <input
+              type="range"
+              id="lowOpacity"
+              min="0"
+              max="100"
+              value="100"
+              aria-label="Low cloud opacity"
+            />
+            <output for="lowOpacity">100%</output>
+          </div>
+          <label
+            >Middle · 4.2 km<input type="checkbox" id="midCloud" checked
+          /></label>
+          <div class="cloudOpacity">
+            <input
+              type="range"
+              id="midOpacity"
+              min="0"
+              max="100"
+              value="100"
+              aria-label="Middle cloud opacity"
+            />
+            <output for="midOpacity">100%</output>
+          </div>
+          <label
+            >High · 9.2 km<input type="checkbox" id="highCloud" checked
+          /></label>
+          <div class="cloudOpacity">
+            <input
+              type="range"
+              id="highOpacity"
+              min="0"
+              max="100"
+              value="100"
+              aria-label="High cloud opacity"
+            />
+            <output for="highOpacity">100%</output>
+          </div>
+        </div>
+      </div>
       <button id="restore">Restore defaults</button>
     </section>
     <div id="ui">
@@ -173,11 +226,12 @@
       </section>
       <div id="map" class="glass">
         <h1><i data-lucide="globe-2"></i>Ground track</h1>
-        <canvas width="660" height="330"></canvas>
+        <canvas width="660" height="330" aria-label="Ground track with ISS horizon and camera bearing"></canvas>
         <div
           id="relay"
           title="Estimated ISS link via the nearest visible TDRS region (diamond) to a ground terminal (square). Z covers the Indian Ocean. Actual NASA assignments may differ."
         ></div>
+        <label id="followLabel"><input type="checkbox" id="followISS" />Centre ISS</label>
       </div>
       <footer>
         <div class="hint">

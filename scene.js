@@ -1,3 +1,4 @@
+import { streetTexture } from "./city-lights";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -17,6 +18,7 @@ import { detail, updateTiles } from "./tiles";
 import { renderFlare } from "./flare";
 import { solarClearance, visibleSun } from "./sunlight";
 import frag from "./earth.glsl?raw";
+import { cloudUniforms, updateClouds } from "./clouds";
 
 const V = T.Vector3,
   rad = Math.PI / 180;
@@ -44,11 +46,14 @@ function texture(name, extension) {
   return { value: tex };
 }
 const uniforms = {
+  ...cloudUniforms,
+  viewportHeight: { value: 1 },
   ...detail,
   Sun: { value: new V() },
   Moon: { value: new V() },
   waterMap: texture("water", ".webp"),
   dayMap: texture("8k_earth_daymap"),
+  streets: {value:streetTexture()},
   nightMap: texture("8k_earth_nightmap"),
   clouds: texture("8k_earth_clouds"),
   moonMap: texture("2k_moon"),
@@ -169,6 +174,7 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
 function resize() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(innerWidth, innerHeight, false);
+  uniforms.viewportHeight.value = renderer.domElement.height;
   camera.aspect = innerWidth / innerHeight;
 }
 resize();
@@ -209,6 +215,7 @@ export function reset() {
 }
 const Y = new V(0, 1, 0);
 export function render(date, pos, geo, rate) {
+  updateClouds(date);
   const { mode, yaw, pitch, lat, lon, lock } = view;
   const theta = gstime(date);
   sky(date);

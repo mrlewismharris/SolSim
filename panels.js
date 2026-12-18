@@ -51,7 +51,52 @@ slider.onchange = () => {
   saved.scale = slider.valueAsNumber;
   persist();
 };
-const resets = [loadSize];
+const levels = [
+  ...document.querySelectorAll('#cloudLevels input[type="checkbox"]'),
+].map((toggle) => {
+  const row = toggle.closest("label").nextElementSibling;
+  const slider = row.querySelector("input");
+  const output = row.querySelector("output");
+  function preview() {
+    slider.disabled = !toggle.checked;
+    output.value = slider.value + "%";
+    slider.setAttribute("aria-valuetext", output.value);
+  }
+  slider.oninput = preview;
+  toggle.onchange = slider.onchange = () => {
+    preview();
+    saved[toggle.id] = toggle.checked;
+    saved[slider.id] = slider.valueAsNumber;
+    persist();
+  };
+  return () => {
+    toggle.checked = saved[toggle.id] !== false;
+    slider.value = saved[slider.id] ?? 100;
+    preview();
+  };
+});
+const drift = $("windDrift");
+const shadows = $("cloudShadows");
+function loadCloudSettings() {
+  for (const reset of levels) reset();
+  drift.checked = saved.windDrift !== false;
+  shadows.checked = saved.cloudShadows !== false;
+}
+loadCloudSettings();
+drift.onchange = shadows.onchange = () => {
+  saved.windDrift = drift.checked;
+  saved.cloudShadows = shadows.checked;
+  persist();
+};
+function loadFollow() {
+  $("followISS").checked = saved.followISS === true;
+}
+loadFollow();
+$("followISS").onchange = () => {
+  saved.followISS = $("followISS").checked;
+  persist();
+};
+const resets = [loadSize, loadCloudSettings, loadFollow];
 for (const [name, selector, initial] of options) {
   const label = document.createElement("label");
   const input = document.createElement("input");
@@ -153,6 +198,10 @@ function record(entry) {
   const lane = lanes[iss ? 0 : image ? 1 : 2];
   let source = path.split("/").pop() || "Orbit";
   if (iss) source = "CelesTrak via Go";
+  else if (url.hostname === "noaa-gfs-bdp-pds.s3.amazonaws.com")
+    source = "NOAA · Wind";
+  else if (url.hostname === "clouds.matteason.co.uk")
+    source = "Matt Eason · Clouds";
   else if (nasa)
     source =
       "NASA · " +

@@ -180,7 +180,12 @@ function position() {
     ),
   ].map((e) => e.getBoundingClientRect());
   let best = Infinity;
-  for (const x of [innerWidth - w - 12, 12, (innerWidth - w) / 2])
+  const right = innerWidth - w - 12;
+  const zoom = $("zoom").getBoundingClientRect();
+  const dock = zoom.width && zoom.left > w + 24 ? zoom.left - w - 12 : right;
+  const positions =
+    card.dataset.place === "true" ? [dock] : [right, 12, (innerWidth - w) / 2];
+  for (const x of positions)
     for (const y of [(innerHeight - h) / 2, innerHeight - h - 12, 12, 90]) {
       if (y + h > innerHeight) continue;
       const overlap = (r) =>
@@ -223,6 +228,7 @@ $("space").addEventListener("click", (e) => {
   showItem(item, x, y);
 });
 function showItem(item, x = innerWidth / 2, y = innerHeight / 2) {
+  card.dataset.place = String(!!item.point);
   click = [x, y];
   card.hidden = false;
   $("pickName").textContent = item.name;

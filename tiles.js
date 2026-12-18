@@ -117,7 +117,7 @@ function footprint(camera, eye, sun) {
   }
   // MODIS stops at level 8. One parent tile can cover multiple Landsat tiles.
   const masks = new Map();
-  if (glint) {
+  if (glint || night) {
     const scale = 2 ** Math.max(0, level - 8);
     for (const [i, j] of tiles.values()) {
       const col = Math.floor((x + i / 512) / scale),
@@ -235,7 +235,14 @@ function draw(ctx, tiles) {
   ctx.clearRect(0, 0, 2048, 2048);
   for (const [key, rect] of tiles) {
     const image = cache.get(key);
-    if (image) ctx.drawImage(image, ...rect);
+    if (!image) continue;
+    // VIIRS alpha measures brightness. Reserve atlas transparency for
+    // missing tiles so dim streets never reveal the coarse fallback.
+    if (key.startsWith("VIIRS_")) {
+      ctx.fillStyle = "black";
+      ctx.fillRect(...rect, 512, 512);
+    }
+    ctx.drawImage(image, ...rect);
   }
 }
 

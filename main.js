@@ -34,7 +34,8 @@ import {
 import { twoline2satrec, propagate, eciToGeodetic, gstime } from "satellite.js";
 import land from "world-atlas/land-110m.json";
 import { feature } from "topojson-client";
-import { view, reset, render } from "./scene";
+import { groundCoverage } from "./tracker";
+import { view, reset, render, pickFrame } from "./scene";
 import fallback from "./fallback.txt?raw";
 
 const $ = (id) => document.getElementById(id);
@@ -351,38 +352,62 @@ function orbit(date) {
 }
 function map(date, currentGeo) {
   ctx.clearRect(0, 0, 660, 330);
-  ctx.fillStyle = "#43576b";
-  ctx.fill(coast, "evenodd");
-  ctx.strokeStyle = "#55e0ff";
-  ctx.lineWidth = 4;
-  let prev, center;
-  ctx.beginPath();
+  const center = [
+    330 + (currentGeo.longitude * 330) / Math.PI,
+    165 - (currentGeo.latitude * 330) / Math.PI,
+  ];
+  const zoom = $("followISS").checked ? 2.5 : 1;
+  ctx.save();
+  if (zoom > 1) {
+    ctx.translate(330, 165);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-center[0], -center[1]);
+  }
+  const paths = [new Path2D(), new Path2D()];
+  let last;
   for (let i = -92; i <= 92; i++) {
     const g = i === 0 ? currentGeo : orbit(new Date(+date + i * 30000)).geo;
     const x = 330 + (g.longitude * 330) / Math.PI,
       y = 165 - (g.latitude * 330) / Math.PI;
-    if (i === 0) {
-      center = [x, y];
-      if (Math.abs(x - prev) < 330) ctx.lineTo(x, y);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.setLineDash([9, 7]);
-    }
-    ctx[Math.abs(x - prev) < 330 ? "lineTo" : "moveTo"](x, y);
-    prev = x;
+    const path = paths[i > 0 ? 1 : 0];
+    if (Math.abs(last - x) > 330) {
+      const wrap = last > x ? 660 : -660;
+      path.lineTo(x + wrap, y);
+      path.moveTo(x, y);
+    } else path.lineTo(x, y);
+    if (i === 0) paths[1].moveTo(x, y);
+    last = x;
   }
-  ctx.stroke();
-  ctx.setLineDash([]);
-  if ($("relay").offsetWidth) drawRelay(ctx, center, currentGeo, $("relay"));
+  for (const shift of zoom > 1 ? [-660, 0, 660] : [0]) {
+    ctx.save();
+    ctx.translate(shift, 0);
+    ctx.fillStyle = "#43576b";
+    ctx.fill(coast, "evenodd");
+    ctx.strokeStyle = "#55e0ff";
+    ctx.lineWidth = 3 / zoom;
+    ctx.stroke(paths[0]);
+    ctx.setLineDash([9 / zoom, 7 / zoom]);
+    ctx.stroke(paths[1]);
+    ctx.restore();
+  }
+  if ($("relay").offsetWidth)
+    drawRelay(ctx, center, currentGeo, $("relay"), zoom);
+  const { camera, sky } = pickFrame();
+  const site =
+    view.mode === "ground"
+      ? { latitude: view.lat / deg, longitude: view.lon / deg }
+      : null;
+  groundCoverage(ctx, currentGeo, center, zoom, camera, sky.eye.value, site);
+  ctx.restore();
+  const marker = zoom > 1 ? [330, 165] : center;
   for (const [radius, color] of [
-    [24, "#52dbff55"],
-    [14, "#46deff"],
-    [8, "white"],
+    [16, "#52dbff55"],
+    [10, "#46deff"],
+    [6, "white"],
   ]) {
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(...center, radius, 0, Math.PI * 2);
+    ctx.arc(...marker, radius, 0, Math.PI * 2);
     ctx.fill();
   }
 }

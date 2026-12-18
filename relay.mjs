@@ -31,7 +31,7 @@ export function estimateRelay({ latitude, longitude, height }) {
   return route;
 }
 
-export function drawRelay(ctx, center, geo, caption) {
+export function drawRelay(ctx, center, geo, caption, zoom = 1) {
   const relay = estimateRelay(geo);
   const label = relay
     ? "Est. TDRS " + relay.name + " → " + relay.terminal.name
@@ -59,15 +59,17 @@ export function drawRelay(ctx, center, geo, caption) {
     ctx.lineTo(x, y);
     ctx.lineJoin = "round";
     ctx.strokeStyle = "#101a29";
-    ctx.lineWidth = 10;
+    ctx.lineWidth = 10 / zoom;
     ctx.stroke();
     ctx.strokeStyle = "#ffca70";
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 5 / zoom;
     ctx.stroke();
     ctx.fillStyle = "#101a29";
-    ctx.fillRect(x - 9, y - 9, 18, 18);
-    ctx.strokeRect(x - 9, y - 9, 18, 18);
+    const r = 9 / zoom;
+    ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    ctx.strokeRect(x - r, y - r, 2 * r, 2 * r);
     ctx.translate(...satellite);
+    ctx.scale(1 / zoom, 1 / zoom);
     ctx.rotate(Math.PI / 4);
     ctx.fillStyle = "#ffca70";
     ctx.fillRect(-10, -10, 20, 20);

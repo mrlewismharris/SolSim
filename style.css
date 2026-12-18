@@ -264,6 +264,18 @@ h1 {
   padding: 3px 0 5px;
   cursor: help;
 }
+#followLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 0 3px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+  pointer-events: auto;
+  font-size: 11px;
+}
+#followLabel input { margin: 0; }
 #map canvas {
   width: 100%;
   margin-top: 6px;
@@ -665,12 +677,40 @@ kbd {
 #viewMenu label:hover {
   color: var(--cyan);
 }
-#viewOptions label:nth-child(2) {
+#windStatus, #cloudSource {
+  color: var(--cyan);
+  font-size: 11px;
+  padding: 0 3px 8px;
+}
+#cloudLevels {
+  padding: 2px 0 8px;
+  border-block: 1px solid var(--line);
+}
+.cloudOpacity {
+  display: flex;
+  align-items: center;
+  padding: 0 3px;
+  gap: 9px;
+  color: var(--cyan);
+  font: 11px var(--mono);
+}
+.cloudOpacity input {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+}
+.cloudOpacity output {
+  min-width: 4ch;
+  text-align: right;
+}
+.cloudOpacity:has(:disabled) {opacity: .45;}
+#viewOptions > label:nth-of-type(4) {
   padding-bottom: 13px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 6px;
 }
-#viewOptions input {
+#viewOptions input[type="checkbox"] {
   appearance: none;
   width: 29px;
   height: 16px;
@@ -678,7 +718,7 @@ kbd {
   border-radius: 12px;
   margin: 0;
 }
-#viewOptions input:before {
+#viewOptions input[type="checkbox"]:before {
   display: block;
   content: "";
   margin: 2px;
@@ -688,10 +728,10 @@ kbd {
   background: #fff;
   transition: transform 0.15s;
 }
-#viewOptions input:checked {
+#viewOptions input[type="checkbox"]:checked {
   background: var(--cyan);
 }
-#viewOptions input:checked:before {
+#viewOptions input[type="checkbox"]:checked:before {
   background: #092135;
   transform: translateX(13px);
 }
@@ -801,7 +841,7 @@ kbd {
 body.ground:has(#traffic:not([hidden])) #observer {
   right: auto;
   left: var(--pad);
-  bottom: calc(var(--pad) + clamp(97.5px, 8.5cqw, 142.5px) + 88px);
+  bottom: calc(var(--pad) + clamp(97.5px, 8.5cqw, 142.5px) + 112px);
 }
 @container (max-width: 1040px), (max-height: 690px) {
   #traffic {

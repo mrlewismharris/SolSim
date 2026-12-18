@@ -1,0 +1,6 @@
+.tools/
+node_modules/
+dist/
+screenshots/
+orbit.exe
+*.log
