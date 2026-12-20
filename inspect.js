@@ -271,7 +271,6 @@ $("space").addEventListener("pointerdown", (e) => {
   down = e.button === 0 && !e.shiftKey ? [e.clientX, e.clientY] : null;
 });
 $("space").addEventListener("click", (e) => {
-  if (document.body.classList.contains("replay")) return;
   const { clientX: x, clientY: y } = e;
   if (!down || Math.hypot(x - down[0], y - down[1]) > 4) return;
   const item = pick(x, y);
@@ -453,7 +452,6 @@ results.onkeydown = (e) => {
 };
 document.addEventListener("keydown", (e) => {
   if (
-    document.body.classList.contains("replay") ||
     e.key !== "/" ||
     e.target.closest("input,select,textarea,dialog") ||
     e.ctrlKey ||

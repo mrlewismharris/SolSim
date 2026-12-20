@@ -70,6 +70,7 @@ const uniforms = {
   sun: { value: new V() },
   moon: { value: new V() },
   ground: { value: false },
+  launchSky: { value: 0 },
 };
 bg.add(
   new T.Mesh(
@@ -203,13 +204,6 @@ function sky(date) {
   }
 }
 let launchDraw, launchMission;
-export function renderLaunch(mission, state, controls) {
-  if (launchMission !== mission) {
-    launchDraw = createFalcon(mission, uniforms);
-    launchMission = mission;
-  }
-  launchDraw(renderer, state, controls);
-}
 export function pickFrame() {
   return { camera, group, sky: uniforms };
 }
@@ -265,6 +259,9 @@ export function render(date, pos, geo, rate, remote) {
     north = forward,
     side = right;
   const ground = mode === "ground";
+  uniforms.launchSky.value = pos.flight
+    ? 1 - T.MathUtils.smoothstep(geo.height, 0.35, 5)
+    : 0;
   if (ground) {
     vertical = new V().setFromSphericalCoords(
       1,
@@ -293,6 +290,9 @@ export function render(date, pos, geo, rate, remote) {
   group.quaternion.setFromRotationMatrix(
     new T.Matrix4().makeBasis(forward, up, right),
   );
+  const vehicle = trackingRemote ? remote.pos : pos;
+  const flight = vehicle.flight;
+  const launch = flight && !vehicle.absent;
   // Use the station's solar direction before ground mode changes the
   // observer for the sky and lens flare.
   if (group.visible && !trackingRemote) lightStation(up, sun, geo.height);
@@ -313,9 +313,31 @@ export function render(date, pos, geo, rate, remote) {
     side = frame.side;
     group.position.copy(point).sub(uniforms.eye.value).multiplyScalar(1000);
   } else if (mode === "third") {
+    let range = 156;
+    if (launch) {
+      const { t, e, booster } = flight;
+      range = booster
+        ? 95
+        : 156 -
+          95 * T.MathUtils.smoothstep(t, e.split + 2, e.split + 19) -
+          21 * T.MathUtils.smoothstep(t, e.deploy + 12, e.deploy + 60);
+      look
+        .addScaledVector(
+          up,
+          Math.max(
+            0,
+            (-0.26 - look.dot(up)) *
+              (1 - T.MathUtils.smoothstep(flight.altitude, 0, 0.4)),
+          ),
+        )
+        .normalize();
+    }
     camera.position
       .copy(look)
-      .multiplyScalar(156 * Math.max(1, 1.48 / camera.aspect));
+      .multiplyScalar(
+        range * Math.max(1, (launch ? 1.15 : 1.48) / camera.aspect),
+      );
+    if (launch) uniforms.eye.value.addScaledVector(camera.position, 0.001);
     camera.lookAt(0, 0, 0);
     camera.rotateZ(0.095);
   } else if (ground) {
@@ -418,6 +440,7 @@ export function render(date, pos, geo, rate, remote) {
     remote,
   );
   if (trackingRemote) group.visible = !remote.hidden || uniforms.clearSky.value;
+  if (vehicle.absent) group.visible = false;
   const zoom = view.zoom;
   camera.fov = (2 * Math.atan(Math.tan(23 * rad) / zoom)) / rad;
   // The station is the only depth-tested object. Keep the depth range tight
@@ -425,13 +448,22 @@ export function render(date, pos, geo, rate, remote) {
   const distance = camera.position.distanceTo(group.position);
   camera.near = view.body ? 1 : Math.max(0.1, distance - 80);
   camera.far = view.body ? 2000000 : distance + 80;
+  if (launch && group.visible) {
+    camera.near = Math.max(0.18, distance - 16000);
+    camera.far = distance + 16000;
+  }
   // Shift the frustum, keeping the station, sky and Earth on the same
   // projection without rotating the camera out of its selected mode.
   camera.setViewOffset(
     camera.aspect,
     1,
     -view.offset.x / 2,
-    view.offset.y / 2,
+    view.offset.y / 2 +
+      (launch &&
+      document.body.classList.contains("mission-open") &&
+      mode === "third"
+        ? 0.1
+        : 0),
     camera.aspect,
     1,
   );
@@ -446,7 +478,10 @@ export function render(date, pos, geo, rate, remote) {
     camera,
     point,
     sun,
-    !view.body && !ground && !uniforms.clearSky.value && Math.abs(rate) <= 10,
+    // Use the continuous globe texture while following the fast-changing
+    // launch footprint. Stream local imagery when the observer zooms in.
+    (!pos.flight || zoom > 2) &&
+      !view.body && !ground && !uniforms.clearSky.value && Math.abs(rate) <= 10,
   );
   const marker = document.getElementById("target");
   marker.hidden = true;
@@ -493,7 +528,13 @@ export function render(date, pos, geo, rate, remote) {
     group.position.set(0, 0, 0);
     camera.updateMatrixWorld();
   }
-  if (group.visible) renderer.render(scene, camera);
+  if (group.visible && launch) {
+    if (launchMission !== vehicle.mission) {
+      launchMission = vehicle.mission;
+      launchDraw = createFalcon(launchMission);
+    }
+    launchDraw(renderer, camera, flight, group.quaternion, sun);
+  } else if (group.visible) renderer.render(scene, camera);
   renderFlare(renderer, camera, scene, group, uniforms);
   return elevation;
 }

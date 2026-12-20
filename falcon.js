@@ -1,13 +1,19 @@
+import { recoveryOcean, moveDeck } from "./ocean";
 import * as T from "three";
 import { constellation } from "./spacecraft";
 import terrainShader from "./launch-terrain.glsl?raw";
-import skyShader from "./launch-sky.glsl?raw";
 
 const white = 0xe9ecea,
   black = 0x1a2029,
   steel = 0x637181,
   orange = 0xf1ae46;
 const rad = Math.PI / 180;
+const deployedAngle = 2.03;
+// Lowest corner of the 40 cm foot pad measured from the stage joint.
+const deckHeight =
+  40.7 -
+  9.2 * Math.cos(deployedAngle) +
+  0.2 * (Math.sin(deployedAngle) - Math.cos(deployedAngle));
 const smooth = T.MathUtils.smoothstep;
 const v = (...a) => new T.Vector3(...a);
 function group(parent, x = 0, y = 0, z = 0) {
@@ -73,23 +79,28 @@ function tower(g, x, z, h, w) {
 }
 function platform(landing) {
   const g = new T.Group();
-  const terrain = new T.Mesh(
-    new T.PlaneGeometry(15000, 15000).rotateX(-Math.PI / 2),
-    new T.ShaderMaterial({
-      transparent: true,
-      uniforms: { ocean: { value: landing } },
-      fragmentShader: terrainShader,
-      vertexShader:
-        "varying vec3 local; void main(){local=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    }),
-  );
+  const terrain = landing
+    ? recoveryOcean()
+    : new T.Mesh(
+        new T.PlaneGeometry(15000, 15000).rotateX(-Math.PI / 2),
+        new T.ShaderMaterial({
+          transparent: true,
+
+          fragmentShader: terrainShader,
+          vertexShader:
+            "varying vec3 local; void main(){local=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+        }),
+      );
   terrain.position.y = landing ? -4.1 : -0.05;
   g.add(terrain);
+  if (landing) g.userData.ocean = terrain.material.uniforms;
   if (landing) {
-    box(g, 0, -2, 0, 52, 4, 89, black);
+    const deck = group(g);
+    g.userData.deck = deck;
+    box(deck, 0, -2, 0, 52, 4, 89, black);
     for (const r of [5, 16, 20]) {
       const ring = mesh(
-        g,
+        deck,
         new T.RingGeometry(r - 0.45, r, 96),
         r === 16 ? orange : white,
         0,
@@ -100,8 +111,8 @@ function platform(landing) {
     }
     for (const s of [-1, 1])
       for (const j of [-1, 1]) {
-        box(g, s * 21, 1, j * 40, 6, 2, 6, steel);
-        box(g, s * 24, 2, j * 39, 0.2, 6, 0.2, orange);
+        box(deck, s * 21, 1, j * 40, 6, 2, 6, steel);
+        box(deck, s * 24, 2, j * 39, 0.2, 6, 0.2, orange);
       }
   } else {
     box(g, 0, 0.01, 0, 180, 0.2, 160, 0x929590);
@@ -280,7 +291,8 @@ function rocket(m) {
   box(upper, -1.82, 7, 0, 0.14, 13, 0.16, steel);
   for (const s of [-1, 1]) {
     const half = group(upper, 0, 14, 0);
-    shells.push(half);
+    // The lathe starts at +Z and sweeps through +X for the positive half.
+    shells.push({ half, side: s });
     const profile = [
       [1.84, 0],
       [2.6, 1.7],
@@ -319,9 +331,9 @@ function metalColor(i) {
   return i % 2 ? 0x948466 : 0xc2b89d;
 }
 
-export function createFalcon(m, maps) {
+export function createFalcon(m) {
   const scene = new T.Scene(),
-    camera = new T.PerspectiveCamera(46, 1, 0.18, 18000);
+    local = group(scene);
   const craft = rocket(m),
     pad = platform(false),
     ship = platform(true),
@@ -329,12 +341,25 @@ export function createFalcon(m, maps) {
   const strongback = tower(pad, -4, 0, 58, 2.6);
   for (let i = 0; i < 5; i++)
     box(strongback, 1.6, 16 + i * 10, 0, 2.8, 0.43, 2, 0x434a50);
+  // Separate the pad materials from the rocket so only the site fades.
+  const siteMaterials = new Map();
+  pad.traverse((part) => {
+    if (!part.isMesh || part.material.isShaderMaterial) return;
+    const source = part.material;
+    if (!siteMaterials.has(source)) {
+      const material = source.clone();
+      material.transparent = true;
+      siteMaterials.set(source, material);
+    }
+    part.material = siteMaterials.get(source);
+  });
   const sun = new T.DirectionalLight(0xfff3df, 3.1);
   const fill = new T.HemisphereLight(0xd5e6ff, 0xd5b99d, 1.35);
   const engineGlow = new T.PointLight(0xff7722, 0, 55);
   craft.booster.add(engineGlow);
   engineGlow.position.y = -45;
-  scene.add(craft.root, pad, ship, vapor, sun, fill);
+  local.add(craft.root, pad, ship, vapor);
+  scene.add(sun, fill);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, {
     left: -77,
@@ -354,59 +379,21 @@ export function createFalcon(m, maps) {
       o.receiveShadow = true;
     }
   });
-  const uniforms = {
-    earth: maps.dayMap,
-    clouds: maps.clouds,
-    basis: { value: new T.Matrix3() },
-    height: { value: 0 },
-    light: { value: v() },
-  };
-  const sky = new T.Mesh(
-    new T.PlaneGeometry(2, 2),
-    new T.ShaderMaterial({
-      uniforms,
-      depthTest: false,
-      depthWrite: false,
-      fragmentShader: skyShader,
-      vertexShader:
-        "varying vec3 ray;void main(){gl_Position=vec4(position.xy,0.,1.);ray=transpose(mat3(viewMatrix))*(inverse(projectionMatrix)*vec4(position.xy,0.,1.)).xyz;}",
-    }),
-  );
-  sky.frustumCulled = false;
-  const origin = v().setFromSphericalCoords(
-    1,
-    (90 - m.lat) * rad,
-    (90 + m.lon) * rad,
-  );
-  const east = v(-Math.sin(m.lon * rad), 0, -Math.cos(m.lon * rad));
-  const course = origin
-    .clone()
-    .cross(east)
-    .multiplyScalar(Math.cos(m.heading * rad))
-    .addScaledVector(east, Math.sin(m.heading * rad));
-  const normal = course.clone().cross(origin);
   const selected = craft.stack.at(-1);
   const wings = selected.children[0].children.filter((o) => o.isGroup);
-  return function draw(renderer, state, view) {
+  return function draw(renderer, camera, state, orientation, light) {
     const { t, e, altitude, km, pitch, booster } = state;
     const phase = t - e.split,
       release = Math.max(t - e.deploy, 0);
     const landing = booster && t >= e.entryEnd;
-    const up = origin.clone().applyAxisAngle(normal, -km / 6550);
-    const along = up.clone().cross(normal);
-    uniforms.basis.value.setFromMatrix4(
-      new T.Matrix4().makeBasis(along, up, normal),
-    );
-    sun.position
-      .set(0.45, 0.82, 0.36)
-      .normalize()
-      .applyAxisAngle(v(0, 0, 1), km / 6550);
+    scene.quaternion.copy(orientation);
+    sun.position.copy(light).applyQuaternion(orientation.clone().invert());
     const day = smooth(sun.position.y, -0.4, 0.25);
-    uniforms.light.value.copy(sun.position);
     sun.position.multiplyScalar(180);
     fill.intensity = 1.25 + 0.25 * day;
     sun.intensity = day * 3.5;
-    craft.root.rotation.z = -pitch * rad;
+    craft.root.position.set(0, 0, 0);
+    craft.root.rotation.set(0, 0, -pitch * rad);
     craft.booster.visible = phase < 13 || booster;
     craft.upper.visible = !booster;
     craft.booster.position.y = booster
@@ -439,14 +426,13 @@ export function createFalcon(m, maps) {
           smooth(t, e.restart, e.restart + 0.25) *
             (1 - smooth(t, e.cutoff - 0.25, e.cutoff))),
     );
-    const legAngle = 2.03 * smooth(t, e.touch - 9, e.touch - 1);
+    const legAngle = deployedAngle * smooth(t, e.touch - 9, e.touch - 1);
     craft.legs.forEach((g) => (g.rotation.z = -legAngle));
     craft.fins.forEach(
       (g) => (g.rotation.z = -1.56 * smooth(t, e.split + 6, e.split + 13)),
     );
-    craft.shells.forEach((g, i) => {
-      const age = Math.max(0, t - e.fairing),
-        sign = i === 0 ? 1 : -1;
+    craft.shells.forEach(({ half: g, side: sign }) => {
+      const age = Math.max(0, t - e.fairing);
       g.visible = age < 11;
       g.rotation.z = -sign * age * 0.39;
       g.position.set(sign * age * 2.4, 14 - age * age * 0.45, 0);
@@ -463,11 +449,36 @@ export function createFalcon(m, maps) {
     for (const wing of wings)
       wing.scale.x = 0.001 + 0.999 * smooth(t, e.arrays, e.end - 4);
     pad.visible = !booster && altitude < 4;
+    if (pad.visible) {
+      const opacity = 1 - smooth(altitude, 1.5, 4);
+      for (const mat of siteMaterials.values()) mat.opacity = opacity;
+    }
     ship.visible = booster && altitude < 6;
+    if (ship.visible) {
+      const ocean = ship.userData.ocean;
+      ocean.seconds.value = t - e.touch;
+      ocean.sunDir.value.copy(sun.position).normalize();
+      const deck = ship.userData.deck;
+      moveDeck(deck, ocean.seconds.value);
+      // Match the landing plane over the final metres, pivoting about
+      // the feet. At contact the entire vehicle is rigid with the deck.
+      const contact = smooth(t, e.touch - 1.5, e.touch);
+      if (contact > 0) {
+        craft.root.quaternion.slerp(deck.quaternion, contact);
+        craft.root.position
+          .set(0, deckHeight, 0)
+          .applyQuaternion(craft.root.quaternion);
+        craft.root.position.y += deck.position.y * contact - deckHeight;
+      }
+    }
     const base = altitude * 1000;
     pad.position.set(-km * 1000, -50 - base, 0);
     strongback.rotation.z = 0.035 + 0.15 * smooth(t, -3, 6);
-    ship.position.set(Math.max(0, e.touch - t) ** 2 * 0.36, -44.98 - base, 0);
+    ship.position.set(
+      Math.max(0, e.touch - t) ** 2 * 0.36,
+      -deckHeight - base,
+      0,
+    );
     vapor.visible = (t >= -3 && t < 22) || (landing && t > e.touch - 5);
     if (vapor.visible) {
       const age = landing ? t - e.touch + 5 : t + 3;
@@ -490,49 +501,10 @@ export function createFalcon(m, maps) {
     const focus = v(0, -7 + 16 * smooth(t, e.split, e.split + 12), 0);
     if (booster) focus.y = -22;
     else focus.lerp(selected.position, smooth(release, 0, 25));
-    focus.applyQuaternion(craft.root.quaternion);
-    const range = booster
-      ? 88
-      : 145 -
-        89 * smooth(t, e.split + 2, e.split + 19) -
-        17 * smooth(release, 12, 60);
-    const yaw = (view.yaw - 10) * rad,
-      angle = Math.max(
-        -0.37,
-        Math.min(1.45, (view.pitch - 21) * rad + 0.26 * smooth(t, 10, 120)),
-      );
-    camera.aspect = innerWidth / innerHeight;
-    const distance =
-      (range * Math.max(1, 0.92 / camera.aspect)) /
-      Math.min(4, Math.max(0.5, view.zoom));
-    camera.position
-      .set(
-        Math.sin(yaw) * Math.cos(angle),
-        Math.sin(angle),
-        Math.cos(yaw) * Math.cos(angle),
-      )
-      .multiplyScalar(distance)
-      .add(focus);
-    camera.position.y = Math.max(
-      camera.position.y,
-      (booster ? -44 : -49) - base,
-    );
-    camera.lookAt(focus);
-    camera.setViewOffset(
-      innerWidth,
-      innerHeight,
-      0,
-      innerHeight * 0.108,
-      innerWidth,
-      innerHeight,
-    );
-    camera.updateMatrixWorld();
-    uniforms.height.value = Math.max(
-      0.002,
-      altitude + 0.001 * (camera.position.y + 45),
-    );
-    renderer.clear();
-    renderer.render(sky, camera);
+    // Keep the horizon stable so the ship's movement is visible.
+    if (!booster || t < e.touch - 1.5)
+      focus.applyQuaternion(craft.root.quaternion);
+    local.position.copy(focus).negate();
     renderer.render(scene, camera);
   };
 }

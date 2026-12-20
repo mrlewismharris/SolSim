@@ -121,7 +121,7 @@
         >
           <i data-lucide="telescope"></i><span>Sky</span>
         </button>
-        <button id="launchSelected" hidden>Go to launch</button>
+        <button id="launchSelected" hidden aria-controls="mission">Mission control</button>
         <div class="time glass">
           <button id="live" title="Return to real time">LIVE</button
           ><button id="dateBtn" title="Time controls">
@@ -156,7 +156,7 @@
           placeholder="Find a place, satellite or body…" autocomplete="off" />
         <div id="subjectMatches" hidden></div>
         <small id="subjectNote" role="status"></small>
-        <button id="launchButton">Go to launch <small>STARLINK-30107</small></button>
+        <button id="launchButton" disabled>Go to launch <small>STARLINK-30107</small></button>
         <label for="object">Camera target</label>
         <input
           id="findTarget"
@@ -236,11 +236,11 @@
             </select>
           </div>
           <div id="flightData"><span id="flightStage"></span><span id="flightHeight"></span><span id="flightSpeed"></span></div>
-          <button id="exitReplay">Exit</button>
+          <button id="exitReplay">Hide</button>
         </div>
         <input type="range" id="missionScrub" step="0.1" aria-label="Mission elapsed seconds"/>
         <div id="events"></div>
-        <div class="estimate">Estimated flight path and event times · Select an event to jump</div>
+        <div class="estimate"><label><input type="checkbox" id="followBooster"/> Follow booster recovery</label> · Estimated flight path and event times</div>
       </section>
       <footer>
         <div class="hint">

@@ -224,6 +224,7 @@ export function setupSubjects(choose, updated, targets) {
   let ready = false;
   loadCatalogues().then(() => {
     ready = true;
+    updated(satellites);
     setInterval(
       async () => {
         await refreshSatellites();
@@ -273,4 +274,8 @@ export function setupSubjects(choose, updated, targets) {
       (e.target.previousElementSibling || search).focus();
   };
   document.addEventListener("teleport", (e) => choose(e.detail, true));
+}
+
+export function satelliteById(id) {
+  return satellites.get(id);
 }

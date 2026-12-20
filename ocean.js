@@ -1,0 +1,157 @@
+import * as T from "three";
+
+// Shared metre-scale deep-water dispersion. The mesh carries the long
+// swells, while the fragment stage resolves shorter chop down to pixel size.
+// A long incoming swell gives the hull a slow, coherent heave.
+const swell = new T.Vector4(0.044, 0.023, 0.54, 0.698);
+const spectrum = `
+uniform vec4 swell;
+uniform float seconds;
+vec3 waves(vec2 p, float pixel, int count) {
+  float a = dot(p,swell.xy)-seconds*swell.w;
+  vec3 result = swell.z*vec3(sin(a),swell.xy*cos(a));
+  float k = .105;
+  vec2 dir = vec2(.94,.342);
+  for(int i=0; i<count; i++){
+    float strength = (1.-smoothstep(.75,2.8,k*pixel)) * .061 * pow(k,.135);
+    float phase = k*dot(dir,p) - sqrt(9.81*k)*seconds + float(i)*4.13;
+    phase += 1.25*sin(.28*k*dot(vec2(dir.y,-dir.x),p)+float(i)*3.9-.35*sqrt(k)*seconds);
+    float crest = sin(phase);
+    result.x += strength*(crest+.11*crest*crest)/k;
+    result.yz += strength*dir*cos(phase)*(1.+.22*crest);
+    // Cross seas with a prevailing wind, breaking up parallel wave trains.
+    float angle = .98*sin(float(i)*2.39)+.36*cos(float(i)*4.39);
+    dir = vec2(cos(angle),sin(angle));
+    k *= 1.37;
+  }
+  return result;
+}
+`;
+
+export function recoveryOcean() {
+  const geometry = new T.PlaneGeometry(2, 2, 240, 240).rotateX(-Math.PI / 2);
+  const positions = geometry.attributes.position;
+  // Concentrate vertices near the deck and extend the perimeter to the horizon.
+  const spread = (x) => x * (112 + 7388 * x ** 6);
+  for (let i = 0; i < positions.count; i++) {
+    positions.setXYZ(
+      i,
+      spread(positions.getX(i)),
+      0,
+      spread(positions.getZ(i)),
+    );
+  }
+  const material = new T.ShaderMaterial({
+    transparent: true,
+    uniforms: {
+      swell: { value: swell },
+      seconds: { value: 0 },
+      sunDir: { value: new T.Vector3() },
+    },
+    vertexShader:
+      spectrum +
+      `
+      varying vec3 local, eye;
+      void main(){
+        local=position;
+        local.y=waves(position.xz,0.,7).x*(1.-smoothstep(140.,550.,length(position.xz)));
+        vec4 world=modelMatrix*vec4(local,1.);
+        eye=transpose(mat3(modelMatrix))*(cameraPosition-world.xyz);
+        gl_Position=projectionMatrix*viewMatrix*world;
+      }
+    `,
+    fragmentShader:
+      spectrum +
+      `
+      varying vec3 local, eye;
+      uniform vec3 sunDir;
+      float hash(vec2 p){
+        vec3 q=fract(p.xyx*.1031);
+        q+=dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z);
+      }
+      float noise(vec2 p){
+        vec2 i=floor(p), f=fract(p);
+        f=f*f*(3.-2.*f);
+        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+      }
+      void main(){
+        vec2 p=local.xz;
+        float pixel=max(length(dFdx(p)),length(dFdy(p)));
+        vec2 drift=vec2(.42,.16)*seconds;
+        vec2 warp=vec2(noise(p*.13-drift*.1),noise(p*.19+drift*.08));
+        vec3 sea=waves(p+warp*1.25,pixel,23);
+        vec3 n=normalize(vec3(-sea.y,1.,-sea.z));
+        vec3 view=normalize(eye), reflected=reflect(-view,n);
+        float fresnel=.025+.975*pow(1.-clamp(dot(n,view),0.,1.),5.);
+        float sun=max(0.,dot(reflected,sunDir));
+        float sky=smoothstep(-.18,.75,reflected.y);
+        vec3 skyColor=mix(vec3(.76,.88,.96),vec3(.19,.49,.79),sky);
+        float ripple=noise((p-drift)*1.9);
+        float diffuse=max(0.,dot(n,sunDir));
+        vec3 water=mix(vec3(.014,.115,.18),vec3(.025,.34,.41),clamp(.38+.22*sea.x+.56*(diffuse-sunDir.y),0.,1.));
+        vec3 color=mix(water,skyColor,sqrt(fresnel));
+        color+=vec3(1.,.95,.83)*(1.6*pow(sun,490.)+.19*pow(sun,36.));
+        // Broken foam around the hull and wind-blown whitecaps.
+        vec2 q=abs(p)-vec2(26.,44.5);
+        float hull=length(max(q,0.))+min(max(q.x,q.y),0.);
+        color*=.6+.4*smoothstep(0.,5.,hull);
+        float wash=1.-smoothstep(0.,.7+3.2*warp.x,hull);
+        float crest=smoothstep(.65,1.25,sea.x+.28*warp.y)*smoothstep(.18,.72,warp.x);
+        crest*=.5+.5*noise(p*.72-drift);
+        float froth=mix(ripple,.5,smoothstep(.2,.8,pixel));
+        float foam=smoothstep(.83,1.28,froth+.52*crest+.83*wash);
+        color=mix(color,vec3(.85,.96,.98),foam);
+        float dist=length(eye);
+        gl_FragColor=vec4(mix(color,vec3(.72,.84,.94),1.-exp(-dist*.00052)),1.-smoothstep(700.,3950.,dist));
+      }
+    `,
+  });
+  return new T.Mesh(geometry, material);
+}
+
+// Match the seven displacement bands used by the vertex shader. Sampling
+// absolute time keeps buoyancy deterministic across seeks and reverse play.
+function surfaceHeight(x, z, t) {
+  let height = swell.z * Math.sin(x * swell.x + z * swell.y - t * swell.w);
+  let k = 0.105,
+    dx = 0.94,
+    dz = 0.342;
+  for (let i = 0; i < 7; i++) {
+    let phase = k * (dx * x + dz * z) - Math.sqrt(9.81 * k) * t + i * 4.13;
+    phase +=
+      1.25 *
+      Math.sin(
+        0.28 * k * (dz * x - dx * z) + i * 3.9 - 0.35 * Math.sqrt(k) * t,
+      );
+    const crest = Math.sin(phase);
+    height += (0.061 * k ** 0.135 * (crest + 0.11 * crest * crest)) / k;
+    const angle = 0.98 * Math.sin(i * 2.39) + 0.36 * Math.cos(i * 4.39);
+    dx = Math.cos(angle);
+    dz = Math.sin(angle);
+    k *= 1.37;
+  }
+  return height;
+}
+
+// Fit a plane across the waterline, averaging out short chop.
+export function moveDeck(deck, seconds) {
+  let h = 0,
+    xh = 0,
+    zh = 0,
+    xx = 0,
+    zz = 0;
+  for (let i = -3; i <= 3; i++)
+    for (let j = -5; j <= 5; j++) {
+      const x = i * 7.5,
+        z = j * 8;
+      const y = surfaceHeight(x, z, seconds);
+      h += y;
+      xh += x * y;
+      zh += z * y;
+      xx += x * x;
+      zz += z * z;
+    }
+  deck.position.y = h / 77;
+  deck.rotation.set(-Math.atan(zh / zz), 0, Math.atan(xh / xx));
+}

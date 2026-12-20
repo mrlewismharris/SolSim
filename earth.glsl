@@ -8,6 +8,7 @@ uniform bool currentHasMask, previousHasMask;
 uniform sampler2D dayMap,nightMap,clouds,moonMap,waterMap;
 uniform vec3 eye,sun,moon;
 uniform bool ground,clearSky;
+uniform float launchSky;
 uniform float moonRadius;
 uniform sampler2D sunMap;
 const float pi=3.14159265;
@@ -256,19 +257,20 @@ vec3 cityGlow(vec3 normal,float altitude){
  return vec3(1.,.56,.25)*max(0.,glow-.025)*(1.08/(1.+altitude*.22));
 }
 
-vec4 cloudLayer(vec3 ray,float b,float h){
+vec4 cloudLayer(vec3 ray,float b,float h,bool fromBelow){
  float trans=1.;
  vec3 scattering=vec3(0.);
  for(int j=0;j<3;j++){
-  int layer=ground?j:2-j;
+  int layer=fromBelow?j:2-j;
   if(layerOpacity[layer]<=0. || trans<.012)continue;
   vec3 deck=decks[layer];
   float outer=shellRoot(h,deck.x+.5*deck.y);
   float inner=shellRoot(h,deck.x-.5*deck.y);
-  float start=ground?-b+inner:-b-outer;
+  float start=fromBelow?-b+inner:-b-outer;
   float span=outer-inner;
   float pixel=max(.001,start*2.*inv[1][1]/viewportHeight);
-  float center=-b+(ground?1.:-1.)*shellRoot(h,deck.x);
+  float center=-b+(fromBelow?1.:-1.)*shellRoot(h,deck.x);
+  if(center<0.)continue;
   vec3 normal=normalize(eye+ray*center);
   float light=dot(normal,sun);
   float daylight=smoothstep(-.10,.16,light);
@@ -279,9 +281,9 @@ vec4 cloudLayer(vec3 ray,float b,float h){
   vec2 field=movingField(p,pixel,layer);
   float depth=opticalDepth(field,layer)*min(2.,span/deck.y);
   if(depth<.0001)continue;
-  float absorb=layerOpacity[layer]*(1.-exp(-depth));
+  float absorb=layerOpacity[layer]*(1.-exp(-depth))*smoothstep(0.,deck.y,center);
   float slope=field.y-movingField(p+sun*3.,pixel,layer).y;
-  float bright=clamp(.58+.32*field.y+1.05*slope+.055*float(layer)-(ground?.29:0.),.08,1.);
+  float bright=clamp(.58+.32*field.y+1.05*slope+.055*float(layer)-(fromBelow?.29:0.),.08,1.);
   vec3 dark=vec3(.016,.025,.046)*(.75+.38*field.y);
   if(daylight<1.)dark+=cityGlow(normal,deck.x)*(.7+.3*field.y);
   scattering+=trans*absorb*mix(dark,mix(shade,lit,bright),daylight);
@@ -308,7 +310,7 @@ vec3 planet(vec3 ray, float h, float b){
  }
  vec3 tex=surface.land, lights=surface.lights;
  float water=surface.water;
- vec4 deck=cloudLayer(ray,b,h);
+ vec4 deck=cloudLayer(ray,b,h,false);
  float pixel=(-b-sqrt(h))*2.*inv[1][1]/viewportHeight;
  float shadow=deck.a>.999?0.:cloudShadow(n,pixel);
  // Keep diffuse skylight in shadow, with a slightly cooler tint.
@@ -337,7 +339,10 @@ void main(){
  float opacity=length(ray-moon)<moonRadius || length(ray-sun)<.0049 ? 1. : 0.;
  if(clearSky){gl_FragColor=vec4(color,opacity);return;}
  vec3 up=normalize(eye);
- if(ground){
+ vec4 background=vec4(color,opacity);
+ float panorama=ground?1.:launchSky;
+ vec4 localSky=vec4(0.);
+ if(panorama>0.){
   float a=dot(ray,up);
   float day=smoothstep(-.2,.1,dot(sun,up));
   vec3 blue=mix(vec3(.69,.84,.96),vec3(.07,.36,.75),sqrt(max(0.,a)));
@@ -349,7 +354,7 @@ void main(){
   opacity=max(opacity,max(day,1.-smoothstep(max(ridge,hills+.009),.12,a)));
   if(a>=ridge){
    float b=dot(eye,ray);
-   vec4 deck=cloudLayer(ray,b,6371.*6371.-dot(eye,eye)+b*b);
+   vec4 deck=cloudLayer(ray,b,6371.*6371.-dot(eye,eye)+b*b,true);
    float alpha=deck.a*smoothstep(.01,.15,a);
    color=mix(color,deck.rgb,alpha);
    opacity+=alpha*(1.-opacity);
@@ -370,7 +375,12 @@ void main(){
    color+=reflection(ray,up,.16,clamp(.45+water*38.,.04,1.))*(1.-shadow);
   }
   color*=1.-vec3(.49,.44,.36)*shadow;
- }else{
+  localSky=vec4(color,opacity);
+  if(panorama>=1.){gl_FragColor=localSky;return;}
+  color=background.rgb;
+  opacity=background.a;
+ }
+ {
   float b=dot(eye,ray);
   float h=6371.*6371.-dot(eye,eye)+b*b;
   if(b<0.&&h>=0.){
@@ -384,6 +394,6 @@ void main(){
    color+=mix(.045,1.,lit)*(vec3(.05,.32,.94)*exp(-alt/52.)+vec3(.38,.65,.8)*exp(-alt/13.)+vec3(.024,.085,.23)*exp(-alt/160.));
   }
  }
- gl_FragColor=vec4(color,opacity);
+ gl_FragColor=mix(vec4(color,opacity),localSky,panorama);
 }
 

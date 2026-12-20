@@ -1,7 +1,7 @@
-import { starlink62, missions, times } from "./missions";
+import { starlink62, missionOrbit, times, handoff } from "./missions";
 import { replayControls } from "./replay";
 import { sites, defaultSite } from "./surface";
-import { setupSubjects, showSubject } from "./subjects";
+import { setupSubjects, showSubject, satelliteById } from "./subjects";
 import { drawRelay } from "./relay.mjs";
 import {
   createIcons,
@@ -42,7 +42,7 @@ import { twoline2satrec, propagate, eciToGeodetic, gstime } from "satellite.js";
 import land from "world-atlas/land-110m.json";
 import { feature } from "topojson-client";
 import { groundCoverage } from "./tracker";
-import { view, reset, render, renderLaunch, pickFrame } from "./scene";
+import { view, reset, render, pickFrame } from "./scene";
 import fallback from "./fallback.txt?raw";
 
 const $ = (id) => document.getElementById(id);
@@ -226,46 +226,26 @@ setupTargets(view, change, (zoom) => {
   targetZoom = view.zoom = Math.min(maxZoom(), Math.max(minZoom, zoom));
   showZoom();
 });
-let replay;
-function exitReplay() {
-  replay = null;
-  document.body.classList.remove("replay");
-  $("mission").hidden = true;
-  $("timePanel").hidden = true;
-  $("closeSky").click();
+function toggleMission(show) {
+  $("mission").hidden = !show;
+  $("launchSelected").setAttribute("aria-expanded", String(show));
+  document.body.classList.toggle("mission-open", show);
 }
-function startReplay(mission, at = times(mission).countdown) {
-  $("closeSky").click();
-  $("timePanel").hidden = true;
-  $("dismissPick").click();
-  document.body.classList.add("replay");
-  replay = {
-    mission,
-    controls: { yaw: 32, pitch: 26, zoom: 1 },
-    frame: replayControls(mission, exitReplay, at),
-  };
-}
-$("launchButton").onclick = () => startReplay(starlink62);
-$("launchSelected").onclick = () =>
-  startReplay(missions.find((m) => m.id === view.subject?.id) ?? starlink62);
+$("launchButton").onclick = () => {
+  const m = starlink62;
+  const item = satelliteById(m.id);
+  if (!item) return;
+  chooseSubject(item);
+  setTime(m.start + times(m).countdown * 1000, 1);
+  toggleMission(true);
+};
+$("launchSelected").onclick = () => toggleMission($("mission").hidden);
 document.addEventListener("keydown", (e) => {
-  if (!replay) return;
-  if (e.key === "Escape") exitReplay();
-  if (e.code === "Space" && !e.target.closest("button,input,select")) {
-    e.preventDefault();
-    $("playReplay").click();
-  }
+  if (e.key === "Escape" && !$("mission").hidden) toggleMission(false);
 });
 const canvas = $("space");
 canvas.onwheel = (e) => {
   e.preventDefault();
-  if (replay) {
-    replay.controls.zoom = Math.min(
-      4,
-      Math.max(0.5, replay.controls.zoom * Math.exp(-e.deltaY * 0.0015)),
-    );
-    return;
-  }
   const rect = canvas.getBoundingClientRect();
   const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? rect.height : 1;
   requestZoom(
@@ -281,7 +261,7 @@ canvas.onauxclick = (e) => {
 canvas.onpointerdown = (e) => {
   if (!e.isPrimary || (e.button !== 0 && e.button !== 1)) return;
   if (e.button === 1) e.preventDefault(); // Suppress browser autoscroll.
-  if (!replay && view.mode === "ground" && view.lock) return;
+  if (view.mode === "ground" && view.lock) return;
   canvas.setPointerCapture(e.pointerId);
   drag = {
     id: e.pointerId,
@@ -294,23 +274,11 @@ canvas.onlostpointercapture = (e) => {
   if (drag?.id === e.pointerId) drag = null;
 };
 canvas.onpointermove = (e) => {
-  if (
-    drag?.id !== e.pointerId ||
-    (!replay && view.mode === "ground" && view.lock)
-  )
-    return;
+  if (drag?.id !== e.pointerId || (view.mode === "ground" && view.lock)) return;
   const dx = e.clientX - drag.x,
     dy = e.clientY - drag.y;
   drag.x = e.clientX;
   drag.y = e.clientY;
-  if (replay) {
-    replay.controls.yaw += dx * 0.35;
-    replay.controls.pitch = Math.min(
-      100,
-      Math.max(0, replay.controls.pitch + dy * 0.35),
-    );
-    return;
-  }
   if (drag.middle && !dx) return;
   if (isTracking()) stopTracking();
   const scale = 65 / innerHeight / view.zoom;
@@ -420,7 +388,8 @@ function site(lat, lon, name) {
 }
 function selectOrbit(item) {
   view.returnEarth = false;
-  $("launchSelected").hidden = !missions.some((m) => m.id === item.id);
+  $("launchSelected").hidden = item.id !== starlink62.id;
+  if ($("launchSelected").hidden) toggleMission(false);
   view.body = item.body;
   view.satellite = item.tle ? item.name : null;
   view.subject = item.body || item.tle ? item : null;
@@ -446,6 +415,7 @@ function chooseSubject(item, teleport) {
 setupSubjects(
   chooseSubject,
   (updates) => {
+    $("launchButton").disabled = !updates.has(starlink62.id);
     const selected = view.subject;
     if (!selected?.tle) return;
     const next = updates.get(selected.id);
@@ -514,6 +484,7 @@ function playback() {
   createIcons({ icons });
 }
 function setTime(t, speed, isLive = false) {
+  lastUpdate = -Infinity;
   base = t;
   anchor = performance.now();
   rate = speed;
@@ -524,7 +495,7 @@ function setTime(t, speed, isLive = false) {
   $("when").value = new Date(t).toISOString().slice(0, 19);
   playback();
 }
-for (const speed of [-600, -60, -10, -1, 1, 10, 60, 600])
+for (const speed of [-600, -60, -10, -1, 0.25, 1, 5, 10, 20, 60, 100, 600])
   $("rate").add(new Option(speed + "×", speed));
 $("rate").value = 1;
 playback();
@@ -541,15 +512,7 @@ document.addEventListener("keydown", (e) => {
 $("timeForm").onsubmit = (e) => {
   e.preventDefault();
   const time = Date.parse($("when").value + "Z");
-  const mission = missions.find((m) => m.id === view.subject?.id);
-  const elapsed = (time - mission?.start) / 1000;
-  if (
-    mission &&
-    elapsed >= times(mission).countdown &&
-    elapsed <= times(mission).end
-  )
-    startReplay(mission, elapsed);
-  else setTime(time, 0);
+  setTime(time, 0);
   $("timePanel").hidden = true;
 };
 $("live").onclick = $("now").onclick = () => {
@@ -561,6 +524,13 @@ $("ahead").onclick = () => setTime(current() + 600000, rate);
 $("pause").onclick = () => setTime(current(), rate ? 0 : +$("rate").value);
 $("rate").onchange = (e) => setTime(current(), +e.target.value);
 
+const updateMission = replayControls(
+  starlink62,
+  () => toggleMission(false),
+  current,
+  setTime,
+  () => rate,
+);
 const ctx = document.querySelector("#map canvas").getContext("2d");
 const coast = new Path2D();
 for (const polygon of feature(land, land.objects.land).features[0].geometry
@@ -581,9 +551,29 @@ function targetOrbit(date) {
   if (!item) return;
   const tle = item.id === "25544" ? issData : item.tle;
   if (targetElements?.tle !== tle) targetElements = elementsFor(tle);
-  return { item, ...orbit(date, targetElements) };
+  return { item, ...orbit(date, targetElements, item) };
 }
-function orbit(date, { sat, ballistic, epoch } = viewerElements) {
+function orbit(date, elements = viewerElements, item = view.subject) {
+  if (item?.id === starlink62.id) {
+    const launch = missionOrbit(
+      starlink62,
+      date,
+      gstime(date),
+      item === view.subject && $("followBooster").checked,
+    );
+    if (launch) return launch;
+    return handoff(
+      starlink62,
+      date,
+      elements,
+      propagatedOrbit(date, elements),
+      gstime(date),
+      propagatedOrbit,
+    );
+  }
+  return propagatedOrbit(date, elements);
+}
+function propagatedOrbit(date, { sat, ballistic, epoch }) {
   let pos = propagate(
     Math.abs(+date - epoch) > 30 * 86400000 ? ballistic : sat,
     date,
@@ -673,29 +663,22 @@ const formatDate = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
 });
 function frame(now) {
-  if (replay) {
-    const state = replay.frame();
-    const date = new Date(replay.mission.start + state.t * 1000);
-    $("clock").textContent = date.toISOString().slice(11, 19);
-    $("date").textContent = formatDate.format(date);
-    renderLaunch(replay.mission, state, replay.controls);
-    requestAnimationFrame(frame);
-    return;
-  }
   animateZoom(now);
   const date = new Date(current());
   const state = orbit(date);
+  if (!$("mission").hidden) updateMission(date, state.pos.flight);
   geo = state.geo;
   const el = render(date, state.pos, geo, rate, targetOrbit(date));
   if (now - lastUpdate > 150) {
     lastUpdate = now;
     $("clock").textContent = date.toISOString().slice(11, 19);
     $("date").textContent = formatDate.format(date);
-    $("warning").hidden = Math.abs(+date - epoch) < 3 * 86400000;
+    $("warning").hidden =
+      !!state.pos.flight || Math.abs(+date - epoch) < 3 * 86400000;
     const v = state.pos.velocity;
     const values = [
-      geo.height.toFixed(1),
-      Math.hypot(v.x, v.y, v.z).toFixed(2),
+      (state.pos.flight?.altitude ?? geo.height).toFixed(1),
+      (state.pos.flight?.speed ?? Math.hypot(v.x, v.y, v.z)).toFixed(2),
       Math.abs(geo.latitude * deg).toFixed(2) + "°",
       Math.abs(geo.longitude * deg).toFixed(2) + "°",
     ];

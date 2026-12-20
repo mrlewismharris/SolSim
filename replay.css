@@ -17,40 +17,20 @@
   color: #c3dfed;
   font: 10px var(--mono);
 }
-body.replay
-  :is(
-    #map,
-    #telemetry,
-    #labels,
-    #target,
-    #zoom,
-    #observer,
-    #traffic,
-    #viewMenu,
-    #skyPanel,
-    #timePanel,
-    #loading,
-    #launchSelected,
-    footer,
-    #skyBtn,
-    #viewBtn,
-    #info,
-    #live,
-    #inspect
-  ) {
-  display: none !important;
+body.mission-open footer {
+  bottom: calc(var(--pad) + 168px);
 }
-body.replay #dateBtn {
-  pointer-events: none;
-}
-body.replay #dateBtn svg {
+body.mission-open footer .hint {
   display: none;
 }
-body.replay header {
-  pointer-events: none !important;
+body.mission-open :is(#map, #traffic) {
+  visibility: hidden;
 }
-body.replay #full {
-  pointer-events: auto;
+#mission {
+  z-index: 2;
+}
+#mission .estimate input {
+  vertical-align: middle;
 }
 #mission {
   position: absolute;
@@ -189,6 +169,19 @@ body.replay #full {
     font-size: 14px;
   }
   #launchSelected {
-    display: none;
+    position: fixed;
+    top: 58px;
+    left: 8px;
+  }
+  body.mission-open footer {
+    bottom: 200px;
+  }
+}
+@container (min-width: 736px) {
+  body.mission-open nav button {
+    height: 38px;
+    flex-direction: row;
+    width: auto;
+    padding: 0 10px;
   }
 }

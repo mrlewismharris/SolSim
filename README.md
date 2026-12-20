@@ -1,3 +1,5 @@
+> **This application was written entirely by AI.**
+
 # Real-time Solar System Simulator
 
 Explore the solar system in your browser with Three.js and Go.
@@ -9,7 +11,7 @@ Orbit the planets and their moons, follow satellites around Earth, or watch the 
 ## Features
 
 - **ISS and satellite tracking** with a cached orbital catalogue and refresh diagnostics.
-- **Launch replay** for STARLINK-30107 with an animated Falcon 9, booster recovery and a scrollable mission timeline.
+- **Launch mission** for STARLINK-30107 with an animated Falcon 9, booster recovery and a scrollable mission timeline.
 - **Time travel** with configurable dates, times and playback speeds.
 - **Five camera modes** including Bird's Eye, Horizon, Free Look, Third Person and Ground View.
 - **Realistic Earth rendering** with high-resolution satellite imagery, clouds, city lights, ocean reflections and atmospheric effects.
@@ -78,11 +80,13 @@ Type under **Viewing** to search the bundled place catalogue, selected space cen
 
 The same satellite groups appear in **Camera target**. Choose **Lock on** to track a spacecraft at your current zoom, or **Go to** to zoom in. Your ground site or viewing satellite stays in place. A satellite cannot target itself. The status shows range and visibility. Use **See through Earth** to reveal an obstructed spacecraft.
 
-### Launch replay
+### Launch mission
 
-Open **Sky → Go to launch** to follow **STARLINK-30107** from five seconds before liftoff. You can also select the satellite in **Viewing** and enter a UTC time during the mission. Drag to orbit, use the wheel to zoom, and select any event on the scrolling timeline to jump to it. The camera cuts to booster recovery and returns to the upper stage. **Exit** or **Esc** restores your previous view and simulation clock.
+Open **Sky → Go to launch** to select **STARLINK-30107** in third person and set the simulator clock to five seconds before liftoff. You can also select the satellite in **Viewing** and use the normal time controls. Rewind through deployment and ascent to return to the pad. The rocket appears at 13:31 UTC, one hour before launch.
 
-This replay covers [Starlink 6-2 on 19 April 2023](https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/). It uses 14:31 UTC for liftoff and the [published mission schedule](https://spacex.com.pl/files/2023-04/starlink-group-6-2-press-kit.pdf#page=2) for key events. The models, trajectory, speed, altitude, separation motion and solar array deployment are illustrative estimates. The replay runs independently of current orbital elements.
+**Mission control** toggles the timeline. Hiding it leaves the camera, time and playback speed unchanged. Select an event or drag the slider to change simulation time. The camera stays with the payload unless you enable **Follow booster recovery**. Use **Return to live** to resume the current orbit.
+
+This replay covers [Starlink 6-2 on 19 April 2023](https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/). It uses 14:31 UTC for liftoff and the [published mission schedule](https://spacex.com.pl/files/2023-04/starlink-group-6-2-press-kit.pdf#page=2) for key events. The models, trajectory, speed, altitude, separation motion and solar array deployment are illustrative estimates. After deployment, the simulator gradually aligns the estimated flight path with the catalogue orbit over 24 hours. Historical positions are approximate.
 
 ### Ground on other worlds
 

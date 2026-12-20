@@ -1,3 +1,5 @@
+import { Vector3, Matrix4, Quaternion, MathUtils } from "three";
+import { gstime } from "satellite.js";
 // Seconds from liftoff. The launch clock is published to the minute.
 // https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/
 // https://spacex.com.pl/files/2023-04/starlink-group-6-2-press-kit.pdf
@@ -13,6 +15,7 @@ export const starlink62 = {
   heading: 124,
   count: 21,
   events: [
+    ["pad", -3600, "On launch pad"],
     ["countdown", -5, "Countdown"],
     ["ignite", -3, "Ignition"],
     ["lift", 0, "Liftoff"],
@@ -112,9 +115,9 @@ function distance(keys, t) {
   }
   return km;
 }
-export function flight(m, t) {
+export function flight(m, t, followBooster = false) {
   const e = times(m),
-    booster = t >= e.entry - 5 && t < e.touch + 5;
+    booster = followBooster && t >= e.entry - 5 && t < e.touch + 5;
   const keys = booster ? m.recovery : m.ascent;
   const altitude = sample(keys, t, 1),
     pitch = sample(keys, t, 3);
@@ -124,4 +127,98 @@ export function flight(m, t) {
     ? distance(m.ascent, e.split) + distance(keys, t)
     : distance(keys, t);
   return { e, t, booster, altitude, pitch, speed, km };
+}
+
+// Follow the estimated ground track on a sphere. Supply a nonzero tangent
+// even on the pad so the native orbit camera has a stable forward axis.
+export function missionOrbit(m, date, theta, followBooster = false) {
+  const t = (+date - m.start) / 1000;
+  if (t > times(m).end) return;
+  const state = flight(m, t, followBooster);
+  const rad = Math.PI / 180,
+    lat = m.lat * rad,
+    lon = m.lon * rad,
+    heading = m.heading * rad;
+  const arc = state.km / 6550;
+  const latitude = Math.asin(
+    Math.sin(lat) * Math.cos(arc) +
+      Math.cos(lat) * Math.sin(arc) * Math.cos(heading),
+  );
+  const longitude =
+    Math.atan2(
+      Math.sin(heading) * Math.sin(arc) * Math.cos(lat),
+      Math.cos(arc) - Math.sin(lat) * Math.sin(latitude),
+    ) + lon;
+  const a = lon + theta;
+  function tangent(l, h) {
+    return {
+      x: Math.cos(l) * Math.cos(a) * Math.cos(h) - Math.sin(a) * Math.sin(h),
+      y: Math.cos(l) * Math.sin(a) * Math.cos(h) + Math.cos(a) * Math.sin(h),
+      z: Math.sin(l) * Math.cos(h),
+    };
+  }
+  const origin = tangent(lat, 0),
+    course = tangent(lat + Math.PI / 2, heading);
+  const velocity = {};
+  for (const k of ["x", "y", "z"])
+    velocity[k] = course[k] * Math.cos(arc) - origin[k] * Math.sin(arc);
+  return {
+    geo: {
+      latitude,
+      longitude: Math.atan2(Math.sin(longitude), Math.cos(longitude)),
+      height: state.altitude + 0.05,
+    },
+    pos: { velocity, mission: m, flight: state, absent: t < state.e.pad },
+  };
+}
+
+// Align the propagated orbital frame with deployment, then ease out the
+// correction over a day. Today's elements cannot reconstruct launch-day phase.
+export function handoff(m, date, elementSet, propagated, theta, atDate) {
+  const end = m.start + times(m).end * 1000;
+  const weight = 1 - MathUtils.smoothstep(+date - end, 0, 86400000);
+  if (!weight) return propagated;
+  function frame({ geo, pos }, angle) {
+    const lon = geo.longitude + angle,
+      lat = geo.latitude;
+    const up = new Vector3(
+      Math.cos(lat) * Math.cos(lon),
+      Math.cos(lat) * Math.sin(lon),
+      Math.sin(lat),
+    );
+    const along = new Vector3()
+      .copy(pos.velocity)
+      .projectOnPlane(up)
+      .normalize();
+    return new Quaternion().setFromRotationMatrix(
+      new Matrix4().makeBasis(up, along, up.clone().cross(along)),
+    );
+  }
+  if (!elementSet.alignment) {
+    const d = new Date(end),
+      a = gstime(d);
+    const finish = missionOrbit(m, d, a);
+    const projected = atDate(d, elementSet);
+    elementSet.alignment = {
+      rotation: frame(finish, a).multiply(frame(projected, a).invert()),
+      height: finish.geo.height - projected.geo.height,
+    };
+  }
+  const { rotation, height } = elementSet.alignment;
+  const q = new Quaternion()
+    .slerp(rotation, weight)
+    .multiply(frame(propagated, theta));
+  const up = new Vector3(1, 0, 0).applyQuaternion(q);
+  const lon = Math.atan2(up.y, up.x) - theta;
+  const velocity = new Vector3()
+    .copy(propagated.pos.velocity)
+    .applyQuaternion(new Quaternion().slerp(rotation, weight));
+  return {
+    geo: {
+      latitude: Math.asin(up.z),
+      longitude: Math.atan2(Math.sin(lon), Math.cos(lon)),
+      height: propagated.geo.height + weight * height,
+    },
+    pos: { velocity },
+  };
 }

@@ -6,7 +6,7 @@ const b = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
 try {
   const p = await b.newPage({
     viewport: { width: 1280, height: 840 },
-    deviceScaleFactor: 0.6,
+    deviceScaleFactor: 0.35,
   });
   p.setDefaultTimeout(90000);
   const errors = [];
@@ -24,7 +24,8 @@ try {
   await p.click("#skyBtn");
   await p.click("#launchButton");
   await p.click("#playReplay");
-  for (const t of [-5, 4, 72, 151, 189, 380, 505, 516, 3920, 3983]) {
+  await p.check("#followBooster");
+  for (const t of [-3600, -5, 4, 72, 151, 189, 380, 505, 516, 3920, 3983]) {
     await p.locator("#missionScrub").fill(String(t));
     await p.waitForFunction(
       (t) =>
@@ -57,17 +58,23 @@ try {
   );
   await p.click("#exitReplay");
   assert.ok(await p.isVisible("#skyBtn"));
-  assert.equal(await p.inputValue("#subject"), "ISS");
-  await p.click("#skyBtn");
-  await p.selectOption("#subject", "56287");
+  assert.equal(await p.inputValue("#subject"), "56287");
+  assert.equal(await p.innerText("#clock"), "14:33:28");
   await p.waitForSelector("#launchSelected");
   await p.click("#dateBtn");
   await p.fill("#when", "2023-04-19T14:37:20");
   await p.click("#timeForm button");
+  await p.click("#launchSelected");
   await p.waitForFunction(
     () =>
       document.querySelector("#flightStage").textContent === "Booster recovery",
   );
+  await p.selectOption("#missionRate", "-60");
+  await p.waitForFunction(
+    () => document.querySelector("#flightStage").textContent === "Upper stage",
+  );
+  assert.equal(await p.inputValue("#rate"), "-60");
+  await p.click("#playReplay");
   await p.setViewportSize({ width: 390, height: 844 });
   await p.click("#playReplay");
   assert.ok(await p.isVisible("#exitReplay"));
