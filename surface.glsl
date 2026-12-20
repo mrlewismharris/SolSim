@@ -1,4 +1,5 @@
 varying vec3 ray;
+uniform float eyeHeight;
 uniform vec3 up,north,east,sun,zenith,rim,soil,params;
 float hash(vec2 p){
  vec3 a=fract(p.xyx*vec3(.1031,.103,.0973));
@@ -51,8 +52,8 @@ void main(){
    ground*= (.54+.32*face+.14*align)*(h>nearHill?.8:1.);
    ground=mix(ground,sky,air*(h>nearHill?.65:.4));
  }else{
-   // Project onto the tangent plane two metres below the observer.
-   vec2 p=bearing*2./max(-h,.001);
+   // Use the camera height during descent and two metres at rest.
+   vec2 p=bearing*eyeHeight/max(-h,.001);
    float dist=length(p);
    vec2 q=p*.47+seed;
    float height=rough(q);

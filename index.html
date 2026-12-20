@@ -17,7 +17,7 @@
       <h2>View <kbd>V</kbd></h2>
       <div class="sizeControl">
         <label for="uiScale"
-          >UI size <output id="scaleValue" for="uiScale">100%</output></label
+          >UI size <output id="scaleValue" for="uiScale">90%</output></label
         >
         <input
           type="range"
@@ -25,10 +25,13 @@
           min="75"
           max="150"
           step="5"
-          value="100"
+          value="90"
         />
       </div>
       <div id="viewOptions">
+        <label>Animate View flights<input id="animateView" type="checkbox" checked /></label>
+        <label for="viewDuration">Flight duration <output id="durationLabel">2 s</output></label>
+        <input id="viewDuration" type="range" min="50" max="10000" step="50" value="2000" />
         <label
           >Cloud shadows<input type="checkbox" id="cloudShadows" checked
         /></label>
@@ -105,12 +108,18 @@
         >
         <button id="teleport" hidden>Teleport to Location</button>
         <div class="aim">
+          <button id="pickView">View</button>
           <button id="pickLock">Lock on</button>
           <button id="pickGoto"><i data-lucide="navigation"></i>Go to</button>
         </div>
       </section>
       <header>
-        <span class="sub">SolSim</span>
+        <div id="globalBox" role="search">
+          <input id="globalSearch" class="glass" type="search" placeholder="Search" aria-label="Search all objects and programs" aria-keyshortcuts="/" autocomplete="off" aria-controls="globalResults"/>
+          <i data-lucide="search"></i>
+          <kbd>/</kbd>
+          <div id="globalResults" class="glass" hidden></div>
+        </div>
         <button
           id="skyBtn"
           class="glass"
@@ -163,7 +172,6 @@
           type="search"
           placeholder="Search places, stars, planets…"
           aria-label="Search places and sky"
-          aria-keyshortcuts="/"
           autocomplete="off"
         />
         <div id="matches" hidden></div>
@@ -294,6 +302,15 @@
           <span id="epoch"></span
         ></small>
       </section>
+      <dialog class="glass" id="explorer" aria-labelledby="programName">
+        <button class="close" aria-label="Close program explorer">×</button>
+        <button id="programBack" hidden>← Back to program</button>
+        <small>PROGRAM EXPLORER</small>
+        <h2 id="programName"></h2><p id="programInfo"></p>
+        <button id="programGroups" class="moreResults" hidden></button>
+        <input type="search" id="filterProgram" placeholder="Filter items" aria-label="Filter program items"/>
+        <div id="members"></div>
+      </dialog>
       <dialog id="place" class="glass panel">
         <h2>Ground location</h2>
         <select id="landmarks" aria-label="Landing site" hidden></select>

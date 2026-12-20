@@ -6,13 +6,16 @@ const $ = (id) => document.getElementById(id);
 const select = $("subject"),
   search = $("findSubject"),
   results = $("subjectMatches");
-const normalize = (s) =>
+export const normalize = (s) =>
   s
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
     .replaceAll("centre", "center");
 const entries = [];
+export function searchCatalogue() {
+  return [...entries, ...satellites.values()];
+}
 function add(item, alias = "") {
   entries.push({
     ...item,

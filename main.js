@@ -1,3 +1,4 @@
+import { setupGlobalSearch } from "./global-search";
 import { starlink62, missionOrbit, times, handoff } from "./missions";
 import { replayControls } from "./replay";
 import { sites, defaultSite } from "./surface";
@@ -25,6 +26,7 @@ import {
   SlidersHorizontal,
   Radio,
   Telescope,
+  Search,
   Crosshair,
   Navigation,
 } from "lucide";
@@ -67,6 +69,7 @@ const icons = {
   SlidersHorizontal,
   Radio,
   Telescope,
+  Search,
   Crosshair,
   Navigation,
 };
@@ -180,6 +183,7 @@ function showZoom() {
   $("factor").value = view.zoom.toFixed(view.zoom < 10 ? 1 : 0) + "×";
 }
 function requestZoom(value, x = 0, y = 0) {
+  view.departure = null;
   targetZoom = Math.max(minZoom, Math.min(maxZoom(), value));
   cancelFlight();
   const tracking = isTracking() || (view.mode === "ground" && view.lock);
@@ -280,6 +284,7 @@ canvas.onpointermove = (e) => {
   drag.x = e.clientX;
   drag.y = e.clientY;
   if (drag.middle && !dx) return;
+  view.departure = null;
   if (isTracking()) stopTracking();
   const scale = 65 / innerHeight / view.zoom;
   if (drag.middle) {
@@ -412,9 +417,11 @@ function chooseSubject(item, teleport) {
   } else change("third");
   $("closeSky").click();
 }
+const refreshSearch = setupGlobalSearch(view, chooseSubject, change);
 setupSubjects(
   chooseSubject,
   (updates) => {
+    refreshSearch();
     $("launchButton").disabled = !updates.has(starlink62.id);
     const selected = view.subject;
     if (!selected?.tle) return;

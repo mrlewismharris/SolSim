@@ -94,12 +94,6 @@ header {
   right: var(--pad);
   gap: 10px;
 }
-.sub {
-  padding: 3px 0;
-  color: #d2dbea;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-}
 .glass {
   background: #06101dde;
   box-shadow: 0 5px 25px #0002;
@@ -145,7 +139,6 @@ h1 svg,
   width: 44px;
 }
 .time {
-  margin-left: auto;
   padding: 0 6px;
   gap: 4px;
 }
@@ -484,8 +477,7 @@ dialog::backdrop {
   background: #0007;
 }
 @container (max-width: 980px), (max-height: 680px) {
-  #map,
-  .sub {
+  #map {
     display: none;
   }
   #observer {
@@ -640,10 +632,6 @@ header {
   justify-content: flex-end;
   z-index: 4;
 }
-body:has(.time.suppressed) #info:not(.suppressed),
-body:has(.time.suppressed):has(#info.suppressed) #viewBtn {
-  margin-left: auto;
-}
 #viewBtn[aria-expanded="true"] {
   color: var(--cyan);
   border-color: var(--cyan);
@@ -711,7 +699,7 @@ kbd {
   text-align: right;
 }
 .cloudOpacity:has(:disabled) {opacity: .45;}
-#viewOptions > label:nth-of-type(4) {
+#viewOptions > label:nth-of-type(6) {
   padding-bottom: 13px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 6px;
@@ -933,7 +921,6 @@ body.ground:has(#traffic:not([hidden])) #observer {
   gap: 8px;
   border-radius: 12px;
   padding: 0 14px;
-  margin-left: 10px;
   font-size: 13px;
 }
 #skyBtn[aria-expanded="true"],
@@ -1126,12 +1113,12 @@ body.ground:has(#traffic:not([hidden])) #observer {
 }
 
 #inspect {
-  width: min(284px, 90cqw);
+  width: min(360px, 90cqw);
   max-height: 88cqh;
   overflow: auto;
-  padding: 16px;
+  padding: 19px;
   z-index: 6;
-  font-size: 11px;
+  font-size: 12px;
   background: #081422f2;
 }
 #inspect h2 {
@@ -1147,12 +1134,18 @@ body.ground:has(#traffic:not([hidden])) #observer {
   color: var(--cyan);
 }
 #pickText {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
-  height: min(142px, 29cqh);
+  height: min(185px, 33cqh);
   overflow: auto;
   padding-right: 6px;
 }
+#viewDuration {width:100%;margin:4px 0 10px}
+#durationLabel {color:var(--cyan)}
+#inspect .aim {
+  flex-wrap:wrap;
+}
+#inspect .aim button {min-width:72px}
 #inspect .aim {
   margin: 12px 0 0;
 }

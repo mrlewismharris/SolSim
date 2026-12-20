@@ -12,6 +12,7 @@ try {
   const url = process.env.ORBIT_URL || "http://localhost:8080";
   await page.goto(url);
   const slider = page.locator("#uiScale");
+  assert.equal(await slider.inputValue(), "90");
   const rect = (id) => page.locator(id).boundingBox();
   await page.keyboard.press("v");
   const before = await rect("#zoom");
@@ -34,6 +35,7 @@ try {
     for (const value of ["150", "75", "100"]) {
       await slider.fill(value);
       for (const selector of [
+        "#globalSearch",
         "#skyBtn",
         "#viewBtn",
         "#viewMenu",
@@ -53,7 +55,7 @@ try {
   }
   await slider.fill("125");
   await page.click("#restore");
-  assert.equal(await slider.inputValue(), "100");
+  assert.equal(await slider.inputValue(), "90");
 } finally {
   await browser.close();
 }

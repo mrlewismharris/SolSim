@@ -1,0 +1,236 @@
+#globalBox {
+  --compact: 134px;
+  position: relative;
+  flex: 1;
+  pointer-events: none;
+  min-width: 38px;
+  height: 38px;
+  z-index: 1;
+}
+#globalBox svg {
+  position: absolute;
+  left: 11px;
+  top: 10px;
+  width: 17px;
+  height: 17px;
+  pointer-events: none;
+  color: #d5edf9;
+}
+#globalSearch,
+#filterProgram {
+  height: 43px;
+  width: 100%;
+  font-size: 14px;
+  padding: 0 15px;
+  cursor: text;
+  background: #071526ea;
+  color: white;
+  border: 1px solid #abcff04a;
+}
+#globalSearch {
+  position: absolute;
+  pointer-events: auto;
+  left: 0;
+  top: 0;
+  width: min(var(--compact), 100%);
+  height: 100%;
+  border-radius: 999px;
+  padding: 0 10px 0 36px;
+  font-size: 13px;
+  background: #06152388;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 3px 14px #0003;
+  transition:
+    width 0.24s ease,
+    background-color 0.2s ease;
+}
+#globalBox:focus-within #globalSearch {
+  width: min(440px, 100%);
+  background: #061523da;
+}
+@media (prefers-reduced-motion: reduce) {
+  #globalSearch {
+    transition: none;
+  }
+}
+#globalSearch:focus,
+#filterProgram:focus {
+  outline: 1px solid var(--cyan);
+}
+#globalSearch::placeholder,
+#filterProgram::placeholder {
+  color: #aac1d7;
+}
+#globalBox kbd {
+  position: absolute;
+  top: 7px;
+  left: 99px;
+  border: 1px solid #ffffff38;
+  color: #aec6dc;
+  padding: 2px 7px;
+  border-radius: 5px;
+  pointer-events: none;
+}
+#globalBox:focus-within kbd,
+#globalSearch:not(:placeholder-shown) ~ kbd {
+  display: none;
+}
+#globalResults,
+#explorer {
+  background: #06121ffb;
+  box-shadow: 0 16px 64px #0009;
+  color: white;
+  padding: 8px;
+}
+#globalResults {
+  pointer-events:auto;
+  position: absolute;
+  top: 46px;
+  width: min(540px, 100cqw - 2 * var(--pad));
+  max-height: 66cqh;
+  overflow: auto;
+  left: 0;
+}
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 11px 6px;
+  border-bottom: 1px solid #adcfef1f;
+}
+.resultName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.resultName small {
+  width: 100%;
+  color: #98afc7;
+}
+.kind {
+  font-size: 10px;
+  border-radius: 5px;
+  padding: 3px 6px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+}
+.kind.sat {
+  --tone: #75dcff;
+}
+.kind.moon {
+  --tone: #c9b5ff;
+}
+.kind.sun {
+  --tone: #ffce68;
+}
+.kind.planet {
+  --tone: #70edde;
+}
+.kind.place {
+  --tone: #91e695;
+}
+.kind.group {
+  --tone: #ff9cdd;
+}
+.kind.mission {
+  --tone: #ffaf78;
+}
+.searchRow button,
+.moreResults {
+  background: #19314a;
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 8px;
+  color: white;
+}
+.searchRow button:first-of-type {
+  background: #093f54;
+  color: #8befff;
+}
+.searchRow button:hover,
+.moreResults:hover {
+  background: #2b5774;
+}
+.moreResults {
+  width: 100%;
+  margin: 6px 0;
+}
+#explorer {
+  width: min(580px, 94vw);
+  padding: 21px;
+  margin: auto;
+  max-height: 90dvh;
+  overflow: auto;
+}
+#explorer > small {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--cyan);
+}
+#explorer h2 {
+  margin: 10px 0;
+}
+#explorer p,
+#globalResults p {
+  font-size: 13px;
+  color: #b3c8dc;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+#members {
+  max-height: 50dvh;
+  overflow: auto;
+  margin-top: 8px;
+}
+@container (max-width: 900px) {
+  #globalBox:focus-within #globalSearch {
+    width: min(440px, 100cqw - 2 * var(--pad));
+  }
+  header:has(#globalBox:focus-within) > :not(#globalBox) {
+    visibility: hidden;
+  }
+}
+@container (max-width: 735px) {
+  #globalResults {
+    max-height: 64cqh;
+  }
+  .searchRow {
+    flex-wrap: wrap;
+  }
+  .resultName {
+    flex-basis: 100%;
+  }
+}
+#programBack {
+  padding: 6px 0 12px;
+  color: var(--cyan);
+  font-size: 13px;
+}
+
+@container (max-width: 540px), (min-width: 736px) and (max-width: 900px) {
+  #globalBox {
+    --compact: 38px;
+  }
+  #globalBox:not(:focus-within) #globalSearch {
+    padding: 0;
+    color: transparent;
+  }
+  #globalBox:not(:focus-within) #globalSearch::placeholder {
+    color: transparent;
+  }
+  #globalBox:not(:focus-within) #globalSearch::-webkit-search-cancel-button {
+    display: none;
+  }
+  #globalBox kbd {
+    display: none;
+  }
+}
+@container (max-width: 320px) {
+  #live {
+    display: none;
+  }
+}

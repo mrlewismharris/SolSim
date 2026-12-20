@@ -14,7 +14,6 @@ const options = [
   ["Clock & time controls", ".time", true],
   ["Ground controls", "#observer", true],
   ["ISS marker", "#target", true],
-  ["Title", ".sub", true],
   ["Info & fullscreen", "#info,#full", true],
 ];
 let saved = {};
@@ -40,7 +39,9 @@ function commitSize() {
   menu.style.setProperty("--menu-scale", slider.valueAsNumber / 100);
 }
 function loadSize() {
-  slider.value = Number.isFinite(saved.scale) ? saved.scale : 100;
+  slider.value = Number.isFinite(saved.scale)
+    ? saved.scale
+    : slider.defaultValue;
   previewSize();
   commitSize();
 }
@@ -96,7 +97,29 @@ $("followISS").onchange = () => {
   saved.followISS = $("followISS").checked;
   persist();
 };
-const resets = [loadSize, loadCloudSettings, loadFollow];
+const animate = $("animateView"),
+  duration = $("viewDuration");
+function showDuration() {
+  const ms = duration.valueAsNumber;
+  const label = ms < 1000 ? ms + " ms" : ms / 1000 + " s";
+  $("durationLabel").value = label;
+  duration.setAttribute("aria-valuetext", label);
+  duration.disabled = !animate.checked;
+}
+function loadFlights() {
+  animate.checked = saved.animateView !== false;
+  duration.value = saved.viewDuration ?? duration.defaultValue;
+  showDuration();
+}
+loadFlights();
+duration.oninput = showDuration;
+animate.onchange = duration.onchange = () => {
+  saved.animateView = animate.checked;
+  saved.viewDuration = duration.valueAsNumber;
+  showDuration();
+  persist();
+};
+const resets = [loadSize, loadCloudSettings, loadFollow, loadFlights];
 for (const [name, selector, initial] of options) {
   const label = document.createElement("label");
   const input = document.createElement("input");

@@ -1,3 +1,5 @@
+import { updateApproach } from "./view-flight";
+import moons from "./moons.json";
 import { createFalcon } from "./falcon";
 import { renderSurface } from "./surface";
 import { solarFrame, renderSolar } from "./solar";
@@ -220,6 +222,7 @@ export const view = {
   lon: -0.128,
 };
 export function reset() {
+  view.departure = null;
   view.turn = 0;
   view.pitch = { third: 26, free: -20, ground: 9 }[view.mode] || 0;
   view.yaw = view.mode === "third" ? 32 : 0;
@@ -229,7 +232,10 @@ export function reset() {
 const Y = new V(0, 1, 0);
 export function render(date, pos, geo, rate, remote) {
   updateClouds(date);
-  const { mode, yaw, pitch, lat, lon, lock } = view;
+  const approach = updateApproach(view, isTracking());
+  const { mode, yaw, lat, lon, lock } = view;
+  const pitch =
+    view.pitch - (mode === "ground" ? 85 * (approach?.remaining ?? 0) : 0);
   const theta = gstime(date);
   sky(date);
   const sidereal = SiderealTime(date) * 15 * rad;
@@ -337,11 +343,21 @@ export function render(date, pos, geo, rate, remote) {
       .multiplyScalar(
         range * Math.max(1, (launch ? 1.15 : 1.48) / camera.aspect),
       );
-    if (launch) uniforms.eye.value.addScaledVector(camera.position, 0.001);
+    if (approach)
+      camera.position.multiplyScalar(
+        Math.pow(launch ? 3 : 80, approach.remaining),
+      );
+    if (launch || approach)
+      uniforms.eye.value.addScaledVector(camera.position, 0.001);
     camera.lookAt(0, 0, 0);
     camera.rotateZ(0.095);
   } else if (ground) {
-    const site = vertical.clone().multiplyScalar(6371.002);
+    const height = approach?.remaining ?? 0;
+    const site = vertical.clone().multiplyScalar(6371.002 + 450 * height ** 4);
+    if (approach) {
+      uniforms.ground.value = false;
+      uniforms.launchSky.value = 1 - T.MathUtils.smoothstep(height, 0.18, 0.43);
+    }
     uniforms.eye.value.copy(site);
     sun
       .copy(uniforms.Sun.value)
@@ -429,6 +445,18 @@ export function render(date, pos, geo, rate, remote) {
           ) / rad;
     }
   }
+  uniforms.extraBody = null;
+  uniforms.siteTarget = null;
+  const requested = document.getElementById("object").value;
+  if (
+    !view.body &&
+    (Object.hasOwn(moons, requested) ||
+      requested === "Pluto" ||
+      document.getElementById("object").selectedOptions[0]?.surfaceSite)
+  ) {
+    solarFrame(date, equatorialRotation, sidereal, view, camera, uniforms);
+  }
+  if (approach) camera.quaternion.slerp(approach.rotation, approach.turn);
   pointCamera(
     camera,
     view,
@@ -481,7 +509,10 @@ export function render(date, pos, geo, rate, remote) {
     // Use the continuous globe texture while following the fast-changing
     // launch footprint. Stream local imagery when the observer zooms in.
     (!pos.flight || zoom > 2) &&
-      !view.body && !ground && !uniforms.clearSky.value && Math.abs(rate) <= 10,
+      !view.body &&
+      !ground &&
+      !uniforms.clearSky.value &&
+      Math.abs(rate) <= 10,
   );
   const marker = document.getElementById("target");
   marker.hidden = true;
@@ -520,6 +551,8 @@ export function render(date, pos, geo, rate, remote) {
       return;
     }
     renderPlanets(renderer, camera);
+    if (uniforms.extraBody && !uniforms.siteTarget)
+      renderSolar(renderer, camera);
   }
   renderer.render(bg, camera);
   if ((ground || trackingRemote) && group.visible) {

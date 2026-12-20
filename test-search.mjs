@@ -10,7 +10,7 @@ try {
   await p.route("**/api/tle", (r) => r.fulfill({ path: "fallback.txt" }));
   await p.goto(process.env.ORBIT_URL || "http://localhost:8080");
   for (const name of ["London", "Sirius", "Jupiter"]) {
-    await p.keyboard.press("/");
+    await p.click("#skyBtn");
     await p.fill("#findTarget", name);
     await p.waitForSelector("#matches button");
     if (name === "London")

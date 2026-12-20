@@ -82,9 +82,15 @@ Alternatively, Windows users can build and launch the simulator using PowerShell
 
 ## Choosing a viewpoint
 
+Press **/** to focus **Search SolSim**. Search by name or NORAD number. Coloured badges distinguish spacecraft, stars, planets, moons, places, missions and programs. **View** changes your viewpoint, **Lock on** tracks from your current location and **Go to** turns and zooms the camera. Named stars are viewed through the current camera.
+
+Click an object and choose **View** in its information card to make the same trip. Open **View** with **V** to switch off **Animate View flights** or set **Flight duration** from 50 ms to 10 seconds. The default is 2 seconds. Shorter durations make flights faster. These settings are saved in your browser and leave **Go to** unchanged.
+
+Choose **Explore** on a program to filter its entries. Apollo links to the lunar landing sites modelled here. Starlink includes the 6-2 simulation and catalogue satellites grouped by launch designator. Only entries with a simulated flight open a launch timeline.
+
 Open **Sky → Viewing** to switch from the ISS to the Sun, any of the eight planets, Pluto or a moon. Drag to orbit the selected object. Use **Camera target** to point the camera at another object.
 
-Type under **Viewing** to search the bundled place catalogue, selected space centres and ground receivers, or active satellites by name or NORAD number. Selecting a place puts you at ground level. To start tracking the ISS immediately, click a location on Earth or search for it with **/**, then select **Teleport to Location**. The elevation readout tells you when the station is below the horizon.
+Type under **Viewing** to search the bundled place catalogue, selected space centres and ground receivers, or active satellites by name or NORAD number. Selecting a place puts you at ground level. To start tracking the ISS immediately, click a location on Earth or search for it in **Sky → Camera target**, then select **Teleport to Location**. The elevation readout tells you when the station is below the horizon.
 
 The same satellite groups appear in **Camera target**. Choose **Lock on** to track a spacecraft at your current zoom, or **Go to** to zoom in. Your ground site or viewing satellite stays in place. A satellite cannot target itself. The status shows range and visibility. Use **See through Earth** to reveal an obstructed spacecraft.
 
@@ -115,7 +121,7 @@ Use **Camera target → Lock on** or **Go to** to follow objects from that locat
 | Shift + left drag | Pan the camera |
 | Scroll wheel | Zoom towards the cursor |
 | V | Open the View menu |
-| / | Search for objects and places |
+| / | Focus global search |
 | Esc | Close open panels |
 
 While paused, use `,` or `.` to choose the speed for when you resume. Press `,` at 0.25× to switch to reverse at −1×. Press `.` at −1× to switch back.

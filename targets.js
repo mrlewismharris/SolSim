@@ -15,6 +15,9 @@ export function selectedSatellite(view) {
 }
 export function satelliteTargets(groups, updates) {
   const previous = select.value;
+  const extra = $("catalogTarget");
+  if (extra && updates.has(extra.value))
+    extra.satellite = updates.get(extra.value);
   const wasSatellite = !!select.selectedOptions[0]?.satellite;
   select.querySelectorAll("[data-fleet]").forEach((g) => g.remove());
   const anchor = Array.from(select.children).find(
@@ -29,13 +32,43 @@ export function satelliteTargets(groups, updates) {
     }
     select.insertBefore(copy, anchor ?? null);
   }
+  if (
+    extra &&
+    select.querySelector(
+      'optgroup[data-fleet] option[value="' + extra.value + '"]',
+    )
+  )
+    extra.remove();
   select.value = previous;
   if (wasSatellite && !select.value) {
     stopTracking();
     select.value = "Moon";
   }
 }
-export function lockPick(item, animate = false) {
+export function targetResult(item, animate) {
+  stopTracking();
+  if (item.lat != null) {
+    const point = new T.Vector3().setFromSphericalCoords(
+      1,
+      ((90 - item.lat) * Math.PI) / 180,
+      ((90 + item.lon) * Math.PI) / 180,
+    );
+    lockPick({ ...item, point }, animate);
+    return;
+  }
+  $("catalogTarget")?.remove();
+  const value = item.id ?? item.name;
+  if (!Array.from(select.options).some((o) => o.value === value)) {
+    const option = new Option(item.name, value);
+    option.id = "catalogTarget";
+    if (item.tle) option.satellite = item;
+    if (item.site) option.surfaceSite = item;
+    select.append(option);
+  }
+  select.value = value;
+  $(animate ? "goto" : "track").click();
+}
+export function lockPick(item, animate = false, duration = 2000) {
   const clear = $("clearEarth").checked;
   stopTracking();
   if (item.point || item.index != null) {
@@ -47,6 +80,7 @@ export function lockPick(item, animate = false) {
   }
   select.value = item.point || item.index != null ? "picked" : item.name;
   $(animate ? "goto" : "track").click();
+  if (flight) flight.duration = duration;
   $("clearEarth").checked = clear && !item.point && item.name !== "ISS";
 }
 const panel = $("skyPanel");
@@ -146,7 +180,9 @@ export function setupTargets(view, change, sync) {
     $("track").querySelector("span").textContent = "Unlock";
     view.offset.set(0, 0);
     zoomChanged(z);
-    flight = animate ? { start, z, offset, time: performance.now() } : null;
+    flight = animate
+      ? { start, z, offset, time: performance.now(), duration: 2000 }
+      : null;
   }
   $("track").onclick = () => (focused ? stopTracking() : aim(false));
   $("goto").onclick = () => aim(true);
@@ -167,7 +203,9 @@ export function pointCamera(
 ) {
   const picked = select.value === "picked" ? custom : null;
   const name = remote?.item.name ?? picked?.name ?? select.value;
-  const planet = view.body ? sky.bodies[select.value] : planets[select.value];
+  const planet = view.body
+    ? sky.bodies[select.value]
+    : (sky.extraBody ?? planets[select.value]);
   const place = picked?.point;
   const ground = view.mode === "ground";
   const isISS = name === "ISS";
@@ -195,6 +233,9 @@ export function pointCamera(
       .addScaledVector(vertical, 0.065)
       .normalize();
     zoom = 2;
+  } else if (sky.siteTarget) {
+    target.copy(sky.siteTarget.dir);
+    zoom = 0.244 / sky.siteTarget.radius;
   } else if (place) {
     target.copy(place).multiplyScalar(6371).sub(eye);
     if (view.body) zoom = 0.244 / sky.bodies.Earth.radius;
@@ -204,6 +245,9 @@ export function pointCamera(
         .normalize()
         .addScaledVector(vertical, 0.065);
     target.normalize();
+  } else if (name === "Earth" && !view.body) {
+    target.copy(eye).negate().normalize();
+    zoom = 1;
   } else if (planet) {
     target.copy(planet.dir);
     zoom = (name === "Saturn" ? 0.109 : 0.244) / planet.radius;
@@ -218,13 +262,16 @@ export function pointCamera(
     return;
   }
   const pitch = Math.asin(T.MathUtils.clamp(vertical.dot(target), -1, 1));
-  const hidden = remote
-    ? remote.hidden
-    : view.body
-      ? ground && pitch < 0
-      : place
-        ? !ground && place.dot(eye) < 6371
-        : pitch + margin < 0;
+  const hidden =
+    name === "Earth" && !view.body
+      ? false
+      : remote
+        ? remote.hidden
+        : view.body
+          ? ground && pitch < 0
+          : place
+            ? !ground && place.dot(eye) < 6371
+            : pitch + margin < 0;
   const canClear = remote
     ? true
     : view.body
@@ -285,7 +332,8 @@ export function pointCamera(
   if (focused) {
     const size = remote
       ? 0.05 / remote.delta.length()
-      : (planet?.radius ??
+      : (sky.siteTarget?.radius ??
+        planet?.radius ??
         (name === "Moon"
           ? sky.moonRadius.value
           : name === "Sun"
@@ -300,7 +348,9 @@ export function pointCamera(
     if (Math.abs(vertical.dot(target)) > 0.99999999) camera.up.copy(north);
     camera.lookAt(target);
     if (flight) {
-      const t = Math.min(1, (performance.now() - flight.time) / 2000);
+      const t = flight.duration
+        ? Math.min(1, (performance.now() - flight.time) / flight.duration)
+        : 1;
       // Pull back from a telescope view before turning, then resolve the target.
       const wide = Math.min(flight.z, 1);
       camera.quaternion.slerp(flight.start, 1 - smooth(t, 0, 0.59));

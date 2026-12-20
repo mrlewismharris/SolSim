@@ -61,6 +61,7 @@ const uniforms = Object.fromEntries(
     { value: new T.Vector3() },
   ]),
 );
+uniforms.eyeHeight = { value: 2 };
 const overlay = new T.Mesh(
   new T.PlaneGeometry(2, 2),
   new T.ShaderMaterial({
@@ -79,6 +80,7 @@ const overlay = new T.Mesh(
 overlay.frustumCulled = false;
 export function surfaceFrame(view, orientation, radius) {
   const [, lat, lon] = view.surfaceSite;
+  uniforms.eyeHeight.value = 2 + 250 * (view.departure?.remaining ?? 0) ** 3;
   const up = new T.Vector3()
     .setFromSphericalCoords(
       1,
@@ -116,7 +118,7 @@ export function surfaceFrame(view, orientation, radius) {
     up,
     north,
     side: east,
-    offset: up.clone().multiplyScalar(radius + 0.002),
+    offset: up.clone().multiplyScalar(radius + uniforms.eyeHeight.value / 1000),
   };
 }
 export function renderSurface(renderer, camera, sun) {

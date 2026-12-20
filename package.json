@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Three.js solar system simulator with a Go orbital data service",
   "scripts": {
+    "test:global-search": "node test-global-search.mjs",
     "test:launch": "node test-launch.mjs",
     "test:wind": "node test-wind.mjs",
     "test:lights": "node test-lights.mjs",

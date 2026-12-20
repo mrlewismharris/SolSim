@@ -52,7 +52,7 @@ function pick(x, y) {
           name: observed.name,
           article: observed.name,
           facts: "Earth orbit",
-          spacecraft: true,
+          spacecraft: observed,
         };
       return {
         name: "ISS",
@@ -125,6 +125,11 @@ function pick(x, y) {
       best = d;
       body = solarItem(name, distance);
     }
+  }
+  if (sky.extraBody && !sky.siteTarget) {
+    const { dir, radius, distance } = sky.extraBody;
+    if (dir.distanceTo(ray.direction) < Math.max(10 * pixel, radius))
+      return solarItem($("object").value, distance);
   }
   if (body) return body;
   const star = pickStar(ray.direction, 9 * pixel);
@@ -277,8 +282,12 @@ $("space").addEventListener("click", (e) => {
   if (!item) return close();
   showItem(item, x, y);
 });
-function showItem(item, x = innerWidth / 2, y = innerHeight / 2) {
-  lock.parentElement.hidden = !!item.spacecraft || !!item.viewOnly;
+export function showItem(item, x = innerWidth / 2, y = innerHeight / 2) {
+  lock.hidden = $("pickGoto").hidden = !!item.spacecraft || !!item.viewOnly;
+  $("pickView").onclick = () =>
+    document.dispatchEvent(
+      new CustomEvent("view-object", { detail: item.spacecraft || item }),
+    );
   $("teleport").hidden = !item.point;
   $("teleport").onclick = () => {
     document.dispatchEvent(new CustomEvent("teleport", { detail: item }));
@@ -310,6 +319,7 @@ function showItem(item, x = innerWidth / 2, y = innerHeight / 2) {
 function solarItem(name, distance) {
   return {
     name,
+    body: name,
     viewOnly:
       (view.mode === "ground" && name === view.body) ||
       !Array.from($("object").options).some((option) => option.value === name),
@@ -450,16 +460,3 @@ results.onkeydown = (e) => {
     )?.focus();
   }
 };
-document.addEventListener("keydown", (e) => {
-  if (
-    e.key !== "/" ||
-    e.target.closest("input,select,textarea,dialog") ||
-    e.ctrlKey ||
-    e.metaKey
-  )
-    return;
-  e.preventDefault();
-  if ($("skyPanel").hidden) $("skyBtn").click();
-  search.focus();
-  search.select();
-});

@@ -1,3 +1,4 @@
+import { approachBody } from "./view-flight";
 import * as T from "three";
 import { GeoVector, RotateVector, RotationAxis } from "astronomy-engine";
 import { ImprovedNoise } from "three/addons/math/ImprovedNoise.js";
@@ -171,10 +172,10 @@ const positions = {},
   spin = {};
 let last = -Infinity,
   family;
-function update(date, parent) {
-  if (parent === family && Math.abs(+date - last) < 250) return;
+function update(date, parent, extra) {
+  if (parent + "|" + extra === family && Math.abs(+date - last) < 250) return;
   last = +date;
-  family = parent;
+  family = parent + "|" + extra;
   const days = +date / 86400000 - 10957.5;
   for (const name of Object.keys(sizes)) {
     const p = name === "Earth" ? new V() : GeoVector(name, date, true);
@@ -184,7 +185,7 @@ function update(date, parent) {
     spin[name] = angle * rad;
   }
   for (const [name, row] of Object.entries(moons)) {
-    if (row[0] !== parent) continue;
+    if (row[0] !== parent && name !== extra) continue;
     const offset = moonOffset(row, days, axes[parent]);
     positions[name] = offset.clone().add(positions[parent]);
     axes[name] = axes[parent];
@@ -197,9 +198,12 @@ function radius(name) {
 
 // Keep the observer and targeting vectors in the same Earth-fixed frame as stars.
 export function solarFrame(date, rotation, sidereal, view, camera, sky) {
-  const name = view.body,
+  const selection = document.getElementById("object").selectedOptions[0];
+  const landmark = selection?.surfaceSite;
+  const extra = landmark?.world ?? selection?.value;
+  const name = view.body ?? "Earth",
     parent = moons[name]?.[0] ?? name;
-  update(date, parent);
+  update(date, parent, extra);
   function fixed(v) {
     const p = RotateVector(rotation, { x: v.x, y: -v.z, z: v.y });
     return new V(p.x, p.z, -p.y).applyAxisAngle(Y, -sidereal);
@@ -215,7 +219,7 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
     );
   }
   const site =
-    view.mode === "ground"
+    view.body && view.mode === "ground"
       ? surfaceFrame(view, orientation(name), radius(name))
       : null;
   const up = site?.up ?? fixed(axes[name]);
@@ -228,12 +232,13 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
       .projectOnPlane(up)
       .normalize();
   const side = site?.side ?? north.clone().cross(up);
+  const pitch = view.pitch - (site ? 85 * (view.departure?.remaining ?? 0) : 0);
   const look = north
     .clone()
     .multiplyScalar(Math.cos(view.yaw * rad))
     .addScaledVector(side, Math.sin(view.yaw * rad))
-    .multiplyScalar(Math.cos(view.pitch * rad))
-    .addScaledVector(up, Math.sin(view.pitch * rad));
+    .multiplyScalar(Math.cos(pitch * rad))
+    .addScaledVector(up, Math.sin(pitch * rad));
   const range =
     radius(name) *
     (name === "Saturn" ? 7.6 : 3.55) *
@@ -243,18 +248,36 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
     (view.mode === "third" ? look.clone() : north.clone()).multiplyScalar(
       range,
     );
-  sky.eye.value.copy(fixed(positions[name])).add(offset);
-  camera.up.copy(up);
-  camera.lookAt(view.mode === "third" ? look.negate() : look);
+  if (view.body) {
+    const center = fixed(positions[name]);
+    if (view.departure && !site) approachBody(offset, center, view.departure);
+    sky.eye.value.copy(center).add(offset);
+    camera.up.copy(up);
+    camera.lookAt(
+      view.mode === "third" ? offset.clone().normalize().negate() : look,
+    );
+  } else offset.copy(sky.eye.value);
   for (const mesh of models.values()) mesh.visible = false;
   const bodies = {};
   for (const key of Object.keys(positions)) {
-    if (moons[key] && moons[key][0] !== parent) continue;
+    if (!view.body && key !== extra) continue;
+    if (moons[key] && moons[key][0] !== parent && key !== extra) continue;
     const dir = fixed(positions[key].clone().sub(positions[name])).sub(offset);
     const distance = dir.length(),
       size = radius(key) / distance;
     dir.normalize();
     bodies[key] = { dir, radius: size, distance };
+    if (landmark && key === extra) {
+      const [, lat, lon] = landmark.site;
+      const point = new V()
+        .setFromSphericalCoords(radius(key), (90 - lat) * rad, (90 + lon) * rad)
+        .applyQuaternion(orientation(key));
+      sky.siteTarget = {
+        dir: point.addScaledVector(dir, distance).normalize(),
+        radius: size,
+      };
+      if (!view.body) continue;
+    }
     if (site && key === name) continue;
     if (size * innerHeight * view.zoom < 0.25 && moons[key]) continue;
     const mesh = model(key, sky);
@@ -274,7 +297,7 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
         .normalize();
     }
     // Compress large distances for depth precision while preserving angular size.
-    const depth = 100 * Math.min(1e4, distance / range);
+    const depth = view.body ? 100 * Math.min(1e4, distance / range) : 40;
     mesh.position.copy(dir).multiplyScalar(depth);
     mesh.scale.setScalar(depth * size);
     if (radius(key) < 150) mesh.scale.multiply(new V(1.16, 0.86, 1));
@@ -283,6 +306,10 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
       1;
     if (key === "Earth") mesh.quaternion.identity();
     else mesh.quaternion.copy(orientation(key));
+  }
+  if (!view.body) {
+    sky.extraBody = bodies[extra];
+    return;
   }
   sky.surfaceUp = site?.up;
   sky.bodies = bodies;
