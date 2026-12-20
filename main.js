@@ -495,8 +495,8 @@ function setTime(t, speed, isLive = false) {
   $("when").value = new Date(t).toISOString().slice(0, 19);
   playback();
 }
-for (const speed of [-600, -60, -10, -1, 0.25, 1, 5, 10, 20, 60, 100, 600])
-  $("rate").add(new Option(speed + "×", speed));
+const speeds = [-600, -60, -10, -1, 0.25, 1, 5, 10, 20, 60, 100, 600];
+for (const speed of speeds) $("rate").add(new Option(speed + "×", speed));
 $("rate").value = 1;
 playback();
 $("dateBtn").onclick = () => {
@@ -508,6 +508,29 @@ document.addEventListener("pointerdown", (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") $("timePanel").hidden = true;
+  if (
+    e.defaultPrevented ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.isComposing ||
+    e.target.closest(
+      "input:not([type=range]),textarea,[contenteditable],dialog",
+    ) ||
+    (e.target.closest("select") && !e.target.matches("#rate,#missionRate"))
+  )
+    return;
+  if (e.key === " ") {
+    e.preventDefault();
+    if (!e.repeat) $("pause").click();
+    return;
+  }
+  if (e.key !== "." && e.key !== ",") return;
+  e.preventDefault();
+  const next = speeds[$("rate").selectedIndex + (e.key === "." ? 1 : -1)];
+  if (next === undefined) return;
+  $("rate").value = next;
+  if (rate) setTime(current(), next);
 });
 $("timeForm").onsubmit = (e) => {
   e.preventDefault();

@@ -20,6 +20,21 @@ try {
     await p.waitForTimeout(450);
     await p.screenshot({ path: "screenshots/" + name + ".jpg", quality: 91 });
   }
+  // Stepping while paused selects the speed used when playback resumes.
+  for (const [key, label] of [
+    ["Space", "PAUSED"],
+    [".", "PAUSED"],
+    ["Space", "5×"],
+    [",", "1×"],
+    [",", "0.25×"],
+    [",", "-1×"],
+    [",", "-10×"],
+    [".", "-1×"],
+    [".", "0.25×"],
+  ]) {
+    await p.keyboard.press(key);
+    assert.equal(await p.innerText("#live"), label);
+  }
   await p.click("#dateBtn");
   await p.fill("#when", "2026-12-17T13:10:00");
   await p.click("#timeForm button");

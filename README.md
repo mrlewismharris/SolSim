@@ -6,7 +6,13 @@ Explore the solar system in your browser with Three.js and Go.
 
 Orbit the planets and their moons, follow satellites around Earth, or watch the sky from a location on the ground. Start at the ISS in real time or use the clock to travel forwards and backwards.
 
-![Earth and solar flare from orbit](1.jpg)
+![Sunlit ISS modules and solar arrays above a layer of clouds](docs/media/iss-clouds.jpg)
+
+| Solar flare over Earth's horizon | Himalayan terrain from orbit |
+|---|---|
+| ![Sunlight flares beside the silhouetted ISS above Earth's blue limb](docs/media/solar-flare.jpg) | ![Snow-covered Himalayan peaks between the dry plateau and green foothills](docs/media/himalayas.jpg) |
+
+[Watch the Falcon 9 booster land on the moving drone ship](docs/media/drone-ship-landing.mp4) · 8 seconds · MP4
 
 ## Features
 
@@ -98,6 +104,9 @@ Use **Camera target → Lock on** or **Go to** to follow objects from that locat
 
 | Control | Action |
 |---|---|
+| Space | Pause or resume at the selected speed |
+| `.` | Step toward faster forward playback or slower reverse playback |
+| `,` | Step toward slower forward playback or faster reverse playback |
 | Left click | Inspect an object |
 | Left drag | Orbit or look around |
 | Middle mouse drag | Rotate the camera |
@@ -106,6 +115,8 @@ Use **Camera target → Lock on** or **Go to** to follow objects from that locat
 | V | Open the View menu |
 | / | Search for objects and places |
 | Esc | Close open panels |
+
+While paused, use `,` or `.` to choose the speed for when you resume. Press `,` at 0.25× to switch to reverse at −1×. Press `.` at −1× to switch back.
 
 ## Night lighting
 
