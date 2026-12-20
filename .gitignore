@@ -3,4 +3,6 @@ node_modules/
 dist/
 screenshots/
 orbit.exe
+/SolSim.exe
+/SolSim
 *.log

@@ -1,5 +1,5 @@
 {
-  "name": "solar-system-simulation",
+  "name": "solsim",
   "version": "1.0.0",
   "description": "Three.js solar system simulator with a Go orbital data service",
   "scripts": {

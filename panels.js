@@ -196,7 +196,7 @@ function record(entry) {
   const orbital = path === "/api/tle" || path === "/api/satellites";
   const image = nasa || /\.(avif|jpg|jpeg|png|webp)$/i.test(path);
   const lane = lanes[orbital ? 0 : image ? 1 : 2];
-  let source = path.split("/").pop() || "Orbit";
+  let source = path.split("/").pop() || "SolSim";
   if (orbital) source = "Orbital data via Go";
   else if (url.hostname === "noaa-gfs-bdp-pds.s3.amazonaws.com")
     source = "NOAA · Wind";

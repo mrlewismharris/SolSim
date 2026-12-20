@@ -25,6 +25,6 @@ func main() {
 	http.HandleFunc("/api/tle", cache.serve)
 	http.HandleFunc("/api/orbit-info", cache.info)
 	http.Handle("/", http.FileServer(http.Dir("dist")))
-	log.Println("Orbit running at http://" + *addr)
+	log.Println("SolSim running at http://" + *addr)
 	log.Fatal(http.ListenAndServe(*addr, nil))
 }

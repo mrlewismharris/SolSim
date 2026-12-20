@@ -1,6 +1,6 @@
 > **This application was written entirely by AI.**
 
-# Real-time Solar System Simulator
+# SolSim · Real-time Solar System Simulator
 
 Explore the solar system in your browser with Three.js and Go.
 
@@ -34,8 +34,8 @@ Orbit the planets and their moons, follow satellites around Earth, or watch the 
 Clone the repository:
 
 ```bash
-git clone https://github.com/mrlewismharris/iss-realtime-simulation.git
-cd iss-realtime-simulation
+git clone https://github.com/mrlewismharris/SolSim.git
+cd SolSim
 ```
 
 Install the dependencies:
