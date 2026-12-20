@@ -12,7 +12,9 @@ Orbit the planets and their moons, follow satellites around Earth, or watch the 
 |---|---|
 | ![Sunlight flares beside the silhouetted ISS above Earth's blue limb](docs/media/solar-flare.jpg) | ![Snow-covered Himalayan peaks between the dry plateau and green foothills](docs/media/himalayas.jpg) |
 
-[Watch the Falcon 9 booster land on the moving drone ship](docs/media/drone-ship-landing.mp4) · 8 seconds · MP4
+**Falcon 9 drone ship landing** · 8 seconds · [Download MP4](docs/media/drone-ship-landing.mp4)
+
+https://github.com/user-attachments/assets/9ac0d1b9-8b0f-4ab5-ab30-205564c23182
 
 ## Features
 
