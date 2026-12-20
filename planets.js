@@ -9,7 +9,7 @@ import fragmentShader from "./planet.glsl?raw";
 
 const AU = 149597871;
 const Y = new T.Vector3(0, 1, 0);
-const radii = {
+export const radii = {
   Mercury: 2439.7,
   Venus: 6051.8,
   Mars: 3389.5,

@@ -1,0 +1,194 @@
+#launchButton,
+#launchSelected {
+  border: 1px solid #58ddff63;
+  border-radius: 9px;
+  background: #09324a;
+  color: #92efff;
+  padding: 9px 12px;
+  font-size: 12px;
+  gap: 8px;
+}
+#launchButton {
+  margin: 10px 0;
+  width: 100%;
+  justify-content: space-between;
+}
+#launchButton small {
+  color: #c3dfed;
+  font: 10px var(--mono);
+}
+body.replay
+  :is(
+    #map,
+    #telemetry,
+    #labels,
+    #target,
+    #zoom,
+    #observer,
+    #traffic,
+    #viewMenu,
+    #skyPanel,
+    #timePanel,
+    #loading,
+    #launchSelected,
+    footer,
+    #skyBtn,
+    #viewBtn,
+    #info,
+    #live,
+    #inspect
+  ) {
+  display: none !important;
+}
+body.replay #dateBtn {
+  pointer-events: none;
+}
+body.replay #dateBtn svg {
+  display: none;
+}
+body.replay header {
+  pointer-events: none !important;
+}
+body.replay #full {
+  pointer-events: auto;
+}
+#mission {
+  position: absolute;
+  bottom: var(--pad);
+  left: var(--pad);
+  right: var(--pad);
+  padding: 13px 16px;
+  background: #06111ef2;
+  border: 1px solid #a9d6ff40;
+  box-shadow: 0 6px 40px #0005;
+}
+#missionTop,
+#missionTools,
+#flightData {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#missionTop {
+  justify-content: space-between;
+}
+#missionTitle {
+  font-size: 15px;
+}
+#missionSite {
+  display: block;
+  font-size: 11px;
+}
+#missionTime {
+  font: 600 19px var(--mono);
+  color: var(--cyan);
+}
+#missionTools button,
+#missionRate,
+#exitReplay {
+  height: 31px;
+  min-width: 31px;
+  padding: 0 8px;
+  justify-content: center;
+  border-radius: 7px;
+  background: #19334b;
+  color: white;
+  font-size: 13px;
+}
+#mission button:hover {
+  background: #265274;
+}
+#mission button:disabled {
+  opacity: 0.35;
+}
+#flightData {
+  font: 12px var(--mono);
+  color: #c3dae9;
+}
+#flightStage {
+  color: white;
+}
+#missionScrub {
+  display: block;
+  margin: 9px 0;
+  width: 100%;
+  height: 5px;
+  accent-color: var(--cyan);
+}
+#events {
+  display: flex;
+  position: relative;
+  overflow-x: auto;
+  gap: 6px;
+  padding: 4px 0;
+  scrollbar-width: thin;
+  scrollbar-color: #31526c transparent;
+}
+#events button {
+  display: block;
+  text-align: left;
+  flex: none;
+  min-width: 138px;
+  border-top: 2px solid #425b72;
+  padding: 6px 11px;
+  background: #132237;
+  border-radius: 4px 4px 8px 8px;
+  color: #e5f1fc;
+  font-size: 12px;
+}
+#events time {
+  display: block;
+  color: #9bb4c8;
+  font: 11px var(--mono);
+  margin-bottom: 4px;
+}
+#events .past {
+  opacity: 0.65;
+}
+#events [aria-current="step"] {
+  background: #11445b;
+  border-color: var(--cyan);
+}
+#events [aria-current="step"] time {
+  color: var(--cyan);
+}
+#mission .estimate {
+  font-size: 10px;
+  color: #9db4c9;
+  margin-top: 3px;
+}
+@container (max-width: 1080px) {
+  #flightData {
+    display: none;
+  }
+}
+@container (max-width: 735px) {
+  #mission {
+    padding: 9px;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+  }
+  #missionTop {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #missionSite {
+    display: none;
+  }
+  #missionTools {
+    order: 4;
+    width: 100%;
+    justify-content: center;
+    gap: 6px;
+  }
+  #missionTitle {
+    font-size: 12px;
+  }
+  #missionTime {
+    font-size: 14px;
+  }
+  #launchSelected {
+    display: none;
+  }
+}

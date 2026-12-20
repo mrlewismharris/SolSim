@@ -14,7 +14,7 @@ const options = [
   ["Clock & time controls", ".time", true],
   ["Ground controls", "#observer", true],
   ["ISS marker", "#target", true],
-  ["Title", ".brand,.sub", true],
+  ["Title", ".sub", true],
   ["Info & fullscreen", "#info,#full", true],
 ];
 let saved = {};
@@ -164,7 +164,7 @@ document.addEventListener("pointerdown", (e) => {
 // Record completed browser resource loads, including startup entries. The
 // simulation clock can run backwards, so traces use performance time.
 const lanes = [
-  ["ISS data", "#5de6ff"],
+  ["Orbit data", "#5de6ff"],
   ["Imagery", "#53e9ae"],
   ["Other", "#cea5ff"],
 ].map(([name, color]) => {
@@ -193,11 +193,11 @@ function record(entry) {
   if (!/^https?:$/.test(url.protocol)) return;
   const path = url.pathname;
   const nasa = url.hostname === "gibs.earthdata.nasa.gov";
-  const iss = path === "/api/tle";
+  const orbital = path === "/api/tle" || path === "/api/satellites";
   const image = nasa || /\.(avif|jpg|jpeg|png|webp)$/i.test(path);
-  const lane = lanes[iss ? 0 : image ? 1 : 2];
+  const lane = lanes[orbital ? 0 : image ? 1 : 2];
   let source = path.split("/").pop() || "Orbit";
-  if (iss) source = "CelesTrak via Go";
+  if (orbital) source = "Orbital data via Go";
   else if (url.hostname === "noaa-gfs-bdp-pds.s3.amazonaws.com")
     source = "NOAA · Wind";
   else if (url.hostname === "clouds.matteason.co.uk")

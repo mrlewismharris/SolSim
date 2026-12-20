@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="data:," />
-    <title>Orbit · ISS Simulator</title>
+    <title>Orbit · Solar System Simulator</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
@@ -103,37 +103,14 @@
           rel="noopener"
           >CC BY-SA</a
         >
+        <button id="teleport" hidden>Teleport to Location</button>
         <div class="aim">
           <button id="pickLock">Lock on</button>
           <button id="pickGoto"><i data-lucide="navigation"></i>Go to</button>
         </div>
       </section>
       <header>
-        <div class="brand">
-          <svg
-            viewBox="0 0 48 48"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.6"
-          >
-            <circle cx="24" cy="24" r="15" />
-            <ellipse
-              cx="24"
-              cy="24"
-              rx="25"
-              ry="7"
-              transform="rotate(-38 24 24)"
-            />
-            <circle
-              cx="39"
-              cy="8"
-              r="4"
-              fill="currentColor"
-              stroke="#050b13"
-            /></svg
-          >ORBIT
-        </div>
-        <span class="sub">ISS Simulator</span>
+        <span class="sub">Solar System Simulator</span>
         <button
           id="skyBtn"
           class="glass"
@@ -144,6 +121,7 @@
         >
           <i data-lucide="telescope"></i><span>Sky</span>
         </button>
+        <button id="launchSelected" hidden>Go to launch</button>
         <div class="time glass">
           <button id="live" title="Return to real time">LIVE</button
           ><button id="dateBtn" title="Time controls">
@@ -170,8 +148,16 @@
         </button>
       </header>
       <section class="glass" id="skyPanel" hidden aria-label="Sky controls">
-        <h1><i data-lucide="telescope"></i>Sky targets</h1>
+        <h1><i data-lucide="telescope"></i>Viewing and targets</h1>
         <button id="closeSky" aria-label="Close sky controls">×</button>
+        <label for="subject">Viewing</label>
+        <select id="subject"><option value="ISS">ISS</option></select>
+        <input id="findSubject" type="search" aria-label="Find viewing object"
+          placeholder="Find a place, satellite or body…" autocomplete="off" />
+        <div id="subjectMatches" hidden></div>
+        <small id="subjectNote" role="status"></small>
+        <button id="launchButton">Go to launch <small>STARLINK-30107</small></button>
+        <label for="object">Camera target</label>
         <input
           id="findTarget"
           type="search"
@@ -226,13 +212,36 @@
       </section>
       <div id="map" class="glass">
         <h1><i data-lucide="globe-2"></i>Ground track</h1>
-        <canvas width="660" height="330" aria-label="Ground track with ISS horizon and camera bearing"></canvas>
+        <canvas width="660" height="330" aria-label="Ground track and camera bearing"></canvas>
         <div
           id="relay"
           title="Estimated ISS link via the nearest visible TDRS region (diamond) to a ground terminal (square). Z covers the Indian Ocean. Actual NASA assignments may differ."
         ></div>
         <label id="followLabel"><input type="checkbox" id="followISS" />Centre ISS</label>
       </div>
+      <section id="mission" class="glass" hidden aria-label="Mission timeline">
+        <div id="missionTop">
+          <div><strong id="missionTitle"></strong><small id="missionSite"></small></div>
+          <output id="missionTime"></output>
+          <div id="missionTools">
+            <button id="restartReplay" title="Restart at T−5">↺</button>
+            <button id="previousEvent" title="Previous event">|◀</button>
+            <button id="playReplay" title="Pause">Ⅱ</button>
+            <button id="nextEvent" title="Next event">▶|</button>
+            <select id="missionRate" aria-label="Replay speed">
+              <option value="-10">−10×</option><option value="-1">−1×</option>
+              <option value="0.25">¼×</option><option value="1">1×</option>
+              <option value="5">5×</option><option value="20">20×</option>
+              <option value="100">100×</option><option value="600">600×</option>
+            </select>
+          </div>
+          <div id="flightData"><span id="flightStage"></span><span id="flightHeight"></span><span id="flightSpeed"></span></div>
+          <button id="exitReplay">Exit</button>
+        </div>
+        <input type="range" id="missionScrub" step="0.1" aria-label="Mission elapsed seconds"/>
+        <div id="events"></div>
+        <div class="estimate">Estimated flight path and event times · Select an event to jump</div>
+      </section>
       <footer>
         <div class="hint">
           <i data-lucide="mouse"></i><span id="hint"></span>
@@ -287,6 +296,7 @@
       </section>
       <dialog id="place" class="glass panel">
         <h2>Ground location</h2>
+        <select id="landmarks" aria-label="Landing site" hidden></select>
         <form id="coords">
           <label
             >Latitude °<input
@@ -312,15 +322,27 @@
         <button class="close" aria-label="Close">×</button>
       </dialog>
       <dialog id="about" class="glass panel">
-        <h2>Orbit · ISS Simulator</h2>
+        <h2>Orbit · Solar System Simulator</h2>
         <button class="close" aria-label="Close">×</button>
         <p>
-          Live mode estimates the station’s current position using SGP4 and the
-          latest available
-          <a href="https://celestrak.org/" target="_blank">CelesTrak</a>
-          elements. The map traces 46 minutes each side of the selected time.
+          Explore the Sun, planets and moons from the Viewing menu. Live mode estimates the selected spacecraft’s current position using SGP4 and the
+          latest available elements from
+          <a href="https://celestrak.org/" target="_blank">CelesTrak</a>,
+          its <a href="https://github.com/caelo-works/tle-mirror" target="_blank">mirror</a>
+          or <a href="https://db.satnogs.org/" target="_blank">SatNOGS</a>. The map traces 46 minutes each side of the selected time.
         </p>
-        <p id="source"></p>
+        <section id="orbitInfo" hidden>
+          <strong id="orbitName"></strong>
+          <dl>
+            <dt>Data source</dt><dd id="provider"></dd>
+            <dt>Last updated</dt><dd id="updated"></dd>
+            <dt>Last attempt</dt><dd id="attempt"></dd>
+            <dt>Catalogue refresh</dt><dd id="refreshStatus"></dd>
+            <dt>Next refresh</dt><dd id="nextRefresh"></dd>
+          </dl>
+          <div id="refreshErrors" hidden></div>
+          <small id="source"></small>
+        </section>
         <p>
           Use the clock to travel through time. Predictions drift over days and
           omit manoeuvres. Historical views use the same orbital elements.
@@ -333,7 +355,7 @@
             target="_blank"
             >NASA/JSC/Integrated Graphics, Operations, and Analysis
             Laboratory</a
-          >. Earth, Sun, Moon and planet textures by
+          >. Satellite models adapted from the <a href="https://github.com/nasa/NASA-3D-Resources" target="_blank">NASA 3D Resources collection</a>. Earth, Sun, Moon and planet textures by
           <a href="https://www.solarsystemscope.com/textures/" target="_blank"
             >Solar System Scope</a
           >

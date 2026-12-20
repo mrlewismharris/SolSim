@@ -1,11 +1,40 @@
 import * as T from "three";
 import { stars } from "./sky-data.json";
 import { starDirection } from "./stars";
+import { sites, localTargets } from "./surface";
 import { planets } from "./planets";
 
 const $ = (id) => document.getElementById(id);
 const select = $("object");
 let custom;
+let observerId;
+export function selectedSatellite(view) {
+  if (select.value === "ISS" && (view.satellite || view.body))
+    return { id: "25544", name: "ISS" };
+  return select.selectedOptions[0]?.satellite;
+}
+export function satelliteTargets(groups, updates) {
+  const previous = select.value;
+  const wasSatellite = !!select.selectedOptions[0]?.satellite;
+  select.querySelectorAll("[data-fleet]").forEach((g) => g.remove());
+  const anchor = Array.from(select.children).find(
+    (g) => g.label === "Named stars",
+  );
+  for (const group of groups) {
+    const copy = group.cloneNode(true);
+    copy.dataset.fleet = "";
+    for (const option of copy.children) {
+      option.satellite = updates.get(option.value);
+      option.disabled = option.value === observerId;
+    }
+    select.insertBefore(copy, anchor ?? null);
+  }
+  select.value = previous;
+  if (wasSatellite && !select.value) {
+    stopTracking();
+    select.value = "Moon";
+  }
+}
 export function lockPick(item, animate = false) {
   const clear = $("clearEarth").checked;
   stopTracking();
@@ -37,6 +66,28 @@ function group(label, names) {
   el.label = label;
   for (const name of names) el.append(new Option(name, name));
   select.append(el);
+}
+let landmarks = new Map();
+export function surfaceTargets(body, site, observer) {
+  observerId = observer;
+  $("surfaceOptions")?.remove();
+  landmarks.clear();
+  $("clearLabel").firstChild.textContent = "See through " + (body || "Earth");
+  for (const option of select.options)
+    option.disabled = option.value === body || option.value === observerId;
+  if (select.value === observerId) select.value = "Moon";
+  if (!body) return;
+  const options = document.createElement("optgroup");
+  options.id = "surfaceOptions";
+  options.label = "From " + body;
+  for (const key of localTargets(body)) options.append(new Option(key, key));
+  for (const landmark of sites[body] ?? []) {
+    if (landmark[0] === site[0]) continue;
+    landmarks.set(landmark[0], landmark);
+    options.append(new Option(landmark[0], landmark[0]));
+  }
+  select.prepend(options);
+  if (!select.value || select.value === body) select.value = "Earth";
 }
 function open(value) {
   panel.hidden = !value;
@@ -81,13 +132,13 @@ export function setupTargets(view, change, sync) {
       z = view.zoom,
       offset = view.offset.clone();
     if (view.lock) $("lock").click();
-    if (select.value === "ISS") {
+    if (select.value === "ISS" && !view.body && !view.satellite) {
       if (view.mode !== "ground") change("ground");
     } else if (view.mode !== "ground" && view.mode !== "free") change("free");
     if (!focused) previousHint = $("hint").textContent;
     focused = true;
     view.turn = 0;
-    trackingStation = select.value === "ISS";
+    trackingStation = select.value === "ISS" && !view.body && !view.satellite;
     if (trackingStation) $("lock").checked = true;
     $("hint").textContent =
       "Tracking " + select.selectedOptions[0].text + " · Drag to release";
@@ -104,19 +155,50 @@ const smooth = (t, a, b) => T.MathUtils.smoothstep(t, a, b);
 function logZoom(a, b, t) {
   return a * Math.pow(b / a, t);
 }
-export function pointCamera(camera, view, vertical, north, side, iss, sky) {
+export function pointCamera(
+  camera,
+  view,
+  vertical,
+  north,
+  side,
+  iss,
+  sky,
+  remote,
+) {
   const picked = select.value === "picked" ? custom : null;
-  const name = picked?.name ?? select.value;
-  const planet = planets[select.value];
+  const name = remote?.item.name ?? picked?.name ?? select.value;
+  const planet = view.body ? sky.bodies[select.value] : planets[select.value];
   const place = picked?.point;
   const ground = view.mode === "ground";
   const isISS = name === "ISS";
   const eye = sky.eye.value;
-  const margin = ground ? 0 : Math.acos(6371 / eye.length());
+  const margin = ground || view.body ? 0 : Math.acos(6371 / eye.length());
   let zoom = 8;
-  if (place) {
+  const landmark = landmarks.get(select.value);
+  if (remote) {
+    target.copy(remote.delta).normalize();
+    zoom = Math.max(1, remote.delta.length() * 4.3);
+  } else if (landmark) {
+    const [, a, b] = view.surfaceSite;
+    const [, lat, lon] = landmark;
+    const rad = Math.PI / 180,
+      delta = (lon - b) * rad;
+    const bearing = Math.atan2(
+      Math.sin(delta) * Math.cos(lat * rad),
+      Math.cos(a * rad) * Math.sin(lat * rad) -
+        Math.sin(a * rad) * Math.cos(lat * rad) * Math.cos(delta),
+    );
+    target
+      .copy(north)
+      .multiplyScalar(Math.cos(bearing))
+      .addScaledVector(side, Math.sin(bearing))
+      .addScaledVector(vertical, 0.065)
+      .normalize();
+    zoom = 2;
+  } else if (place) {
     target.copy(place).multiplyScalar(6371).sub(eye);
-    if (ground)
+    if (view.body) zoom = 0.244 / sky.bodies.Earth.radius;
+    if (ground && !view.body)
       target
         .projectOnPlane(vertical)
         .normalize()
@@ -136,30 +218,61 @@ export function pointCamera(camera, view, vertical, north, side, iss, sky) {
     return;
   }
   const pitch = Math.asin(T.MathUtils.clamp(vertical.dot(target), -1, 1));
-  const hidden = place ? !ground && place.dot(eye) < 6371 : pitch + margin < 0;
-  sky.clearSky.value = focused && !place && !isISS && $("clearEarth").checked;
+  const hidden = remote
+    ? remote.hidden
+    : view.body
+      ? ground && pitch < 0
+      : place
+        ? !ground && place.dot(eye) < 6371
+        : pitch + margin < 0;
+  const canClear = remote
+    ? true
+    : view.body
+      ? ground && !landmark
+      : !place && !isISS;
+  sky.clearSky.value = canClear && focused && $("clearEarth").checked;
   $("clearLabel").hidden = !(
+    canClear &&
     focused &&
-    !place &&
-    !isISS &&
     (hidden || ground || sky.clearSky.value)
   );
-  const visibility = place
-    ? ground
+  const visibility = remote
+    ? (hidden
+        ? ground && pitch < 0
+          ? "Below horizon"
+          : "Behind Earth"
+        : "In view") +
+      " · " +
+      Math.round(remote.delta.length()).toLocaleString() +
+      " km" +
+      (ground ? " · " + ((pitch * 180) / Math.PI).toFixed(1) + "°" : "")
+    : landmark
       ? "Local bearing"
-      : hidden
-        ? "Beyond horizon"
-        : "In view"
-    : isISS && !ground
-      ? "From a ground location"
-      : (hidden
-          ? ground
-            ? "Below horizon"
-            : "Behind Earth"
-          : "Above horizon") +
-        " · " +
-        (((pitch + margin) * 180) / Math.PI).toFixed(1) +
-        "°";
+      : view.body && ground
+        ? (hidden ? "Below horizon" : "Above horizon") +
+          " · " +
+          ((pitch * 180) / Math.PI).toFixed(1) +
+          "°"
+        : view.body
+          ? planet
+            ? Math.round(planet.distance).toLocaleString() + " km away"
+            : "From " + view.body
+          : place
+            ? ground
+              ? "Local bearing"
+              : hidden
+                ? "Beyond horizon"
+                : "In view"
+            : isISS && !ground
+              ? "From a ground location"
+              : (hidden
+                  ? ground
+                    ? "Below horizon"
+                    : "Behind Earth"
+                  : "Above horizon") +
+                " · " +
+                (((pitch + margin) * 180) / Math.PI).toFixed(1) +
+                "°";
   const status =
     (flight ? "Flying to " : focused ? "Tracking " : "") +
     name +
@@ -170,12 +283,17 @@ export function pointCamera(camera, view, vertical, north, side, iss, sky) {
   if (focused && $("pickLock").textContent === "Unlock")
     $("pickStatus").textContent = flight ? "Flying to " + name : visibility;
   if (focused) {
-    const size =
-      planet?.radius ??
-      (name === "Moon" ? sky.moonRadius.value : name === "Sun" ? 0.00465 : 0);
+    const size = remote
+      ? 0.05 / remote.delta.length()
+      : (planet?.radius ??
+        (name === "Moon"
+          ? sky.moonRadius.value
+          : name === "Sun"
+            ? 0.00465
+            : 0));
     $("aimPoint").hidden =
       !!flight ||
-      isISS ||
+      (isISS && !remote) ||
       (hidden && !sky.clearSky.value) ||
       size * innerHeight * view.zoom > 9;
     camera.up.copy(vertical);

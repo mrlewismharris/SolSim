@@ -33,18 +33,33 @@ function pick(x, y) {
   const ray = caster.ray,
     eye = sky.eye.value;
   const pixel = 2 / (innerHeight * camera.projectionMatrix.elements[5]);
-  if (!sky.clearSky.value) {
+  if (!sky.clearSky.value && !view.body) {
     for (const el of document.querySelectorAll("#labels span:not([hidden])")) {
       const r = el.getBoundingClientRect();
       if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)
         return place(el.place.vector, el.place.name);
     }
-    if (group.visible && caster.intersectObject(group, true).length)
+    if (
+      group.visible &&
+      caster.intersectObjects(
+        group.children.filter((child) => child.visible),
+        true,
+      ).length
+    ) {
+      const observed = group.userData.satellite;
+      if (observed)
+        return {
+          name: observed.name,
+          article: observed.name,
+          facts: "Earth orbit",
+          spacecraft: true,
+        };
       return {
         name: "ISS",
         article: "International Space Station",
         facts: "Earth orbit",
       };
+    }
     const hit = ray.clone();
     hit.origin.copy(eye);
     const point = hit.intersectSphere(
@@ -54,16 +69,51 @@ function pick(x, y) {
     if (point && view.mode !== "ground") return place(point.normalize());
     if (point) return;
   }
-  const bodies = [
-    [
-      "Moon",
-      sky.moon.value,
-      sky.moonRadius.value,
-      1737.4 / sky.moonRadius.value,
-    ],
-    ["Sun", sky.sun.value, 0.00465, sky.Sun.value.length()],
-    ...Object.values(planets).map((p) => [p.name, p.dir, p.radius, p.distance]),
-  ];
+  if (view.body) {
+    if (
+      !sky.clearSky.value &&
+      view.mode === "ground" &&
+      sky.surfaceUp &&
+      ray.direction.dot(sky.surfaceUp) < 0
+    )
+      return;
+    let nearest = Infinity,
+      item;
+    for (const [name, body] of Object.entries(sky.bodies)) {
+      if (view.mode === "ground" && name === view.body) continue;
+      const center = body.dir.clone().multiplyScalar(body.distance);
+      const hit = ray
+        .clone()
+        .intersectSphere(
+          new Sphere(center, body.radius * body.distance),
+          new Vector3(),
+        );
+      if (!hit || hit.length() >= nearest) continue;
+      nearest = hit.length();
+      item =
+        name === "Earth"
+          ? place(hit.sub(center).normalize())
+          : solarItem(name, body.distance);
+    }
+    if (item) return item;
+  }
+  const bodies = view.body
+    ? []
+    : [
+        [
+          "Moon",
+          sky.moon.value,
+          sky.moonRadius.value,
+          1737.4 / sky.moonRadius.value,
+        ],
+        ["Sun", sky.sun.value, 0.00465, sky.Sun.value.length()],
+        ...Object.values(planets).map((p) => [
+          p.name,
+          p.dir,
+          p.radius,
+          p.distance,
+        ]),
+      ];
   let best = Infinity,
     body;
   for (const [name, dir, radius, distance] of bodies) {
@@ -221,6 +271,7 @@ $("space").addEventListener("pointerdown", (e) => {
   down = e.button === 0 && !e.shiftKey ? [e.clientX, e.clientY] : null;
 });
 $("space").addEventListener("click", (e) => {
+  if (document.body.classList.contains("replay")) return;
   const { clientX: x, clientY: y } = e;
   if (!down || Math.hypot(x - down[0], y - down[1]) > 4) return;
   const item = pick(x, y);
@@ -228,6 +279,12 @@ $("space").addEventListener("click", (e) => {
   showItem(item, x, y);
 });
 function showItem(item, x = innerWidth / 2, y = innerHeight / 2) {
+  lock.parentElement.hidden = !!item.spacecraft || !!item.viewOnly;
+  $("teleport").hidden = !item.point;
+  $("teleport").onclick = () => {
+    document.dispatchEvent(new CustomEvent("teleport", { detail: item }));
+    close();
+  };
   card.dataset.place = String(!!item.point);
   click = [x, y];
   card.hidden = false;
@@ -254,6 +311,9 @@ function showItem(item, x = innerWidth / 2, y = innerHeight / 2) {
 function solarItem(name, distance) {
   return {
     name,
+    viewOnly:
+      (view.mode === "ground" && name === view.body) ||
+      !Array.from($("object").options).some((option) => option.value === name),
     article: planets[name] ? name + " (planet)" : name,
     facts: "≈ " + Math.round(distance).toLocaleString() + " km away",
   };
@@ -274,7 +334,8 @@ for (const name of ["Moon", "Sun", ...Object.keys(planets)]) {
       const { sky } = pickFrame();
       return solarItem(
         name,
-        planets[name]?.distance ??
+        sky.bodies?.[name]?.distance ??
+          planets[name]?.distance ??
           (name === "Sun"
             ? sky.Sun.value.length()
             : 1737.4 / sky.moonRadius.value),
@@ -322,7 +383,27 @@ function suggest() {
   results.hidden = !q;
   if (!q) return;
   const rank = (k) => (k === q ? 0 : k.startsWith(q) ? 1 : 2);
-  const hits = catalog
+  const local = Array.from(
+    document.querySelectorAll("#surfaceOptions option"),
+    (option) => {
+      const name = option.value;
+      const body = pickFrame().sky.bodies?.[name];
+      return {
+        name,
+        key: normalize(name),
+        type: body ? "Solar system" : view.body + " landmark",
+        get: () =>
+          body
+            ? solarItem(name, body.distance)
+            : {
+                name,
+                article: name.split(" · ")[0],
+                facts: view.body + " · Local bearing",
+              },
+      };
+    },
+  );
+  const hits = [...local, ...catalog]
     .filter(
       (r) =>
         r.key.includes(q) ||
@@ -372,6 +453,7 @@ results.onkeydown = (e) => {
 };
 document.addEventListener("keydown", (e) => {
   if (
+    document.body.classList.contains("replay") ||
     e.key !== "/" ||
     e.target.closest("input,select,textarea,dialog") ||
     e.ctrlKey ||

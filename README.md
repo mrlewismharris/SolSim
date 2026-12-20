@@ -1,18 +1,19 @@
-# Realtime ISS Simulator
+# Real-time Solar System Simulator
 
-A real-time, browser-based 3D International Space Station simulator built with Three.js and Go.
+Explore the solar system in your browser with Three.js and Go.
 
-Explore Earth from orbit, track the ISS in real time, travel forwards and backwards through time, and discover celestial objects from the perspective of an astronaut.
+Orbit the planets and their moons, follow satellites around Earth, or watch the sky from a location on the ground. Start at the ISS in real time or use the clock to travel forwards and backwards.
 
 ![Earth and solar flare from orbit](1.jpg)
 
 ## Features
 
-- **Real-time ISS tracking** using orbital data from CelesTrak.
+- **ISS and satellite tracking** with a cached orbital catalogue and refresh diagnostics.
+- **Launch replay** for STARLINK-30107 with an animated Falcon 9, booster recovery and a scrollable mission timeline.
 - **Time travel** with configurable dates, times and playback speeds.
 - **Five camera modes** including Bird's Eye, Horizon, Free Look, Third Person and Ground View.
 - **Realistic Earth rendering** with high-resolution satellite imagery, clouds, city lights, ocean reflections and atmospheric effects.
-- **Dynamic lighting** with solar lens flare, eclipses and realistic station shadows.
+- **Dynamic lighting** with solar lens flare, eclipses and station shadows. Each planet and moon is lit from its own direction to the Sun, so Earth appears fully illuminated when viewed from the Sun.
 - **Interactive astronomy** featuring the Sun, Moon, planets and thousands of accurately positioned stars.
 - **Constellations** from multiple astronomical cultures.
 - **Object search and tracking** with Wikipedia integration, animated fly-to and target locking.
@@ -69,6 +70,26 @@ Alternatively, Windows users can build and launch the simulator using PowerShell
 .\run.ps1
 ```
 
+## Choosing a viewpoint
+
+Open **Sky → Viewing** to switch from the ISS to the Sun, any of the eight planets, Pluto or a moon. Drag to orbit the selected object. Use **Camera target** to point the camera at another object.
+
+Type under **Viewing** to search the bundled place catalogue, selected space centres and ground receivers, or active satellites by name or NORAD number. Selecting a place puts you at ground level. To start tracking the ISS immediately, click a location on Earth or search for it with **/**, then select **Teleport to Location**. The elevation readout tells you when the station is below the horizon.
+
+The same satellite groups appear in **Camera target**. Choose **Lock on** to track a spacecraft at your current zoom, or **Go to** to zoom in. Your ground site or viewing satellite stays in place. A satellite cannot target itself. The status shows range and visibility. Use **See through Earth** to reveal an obstructed spacecraft.
+
+### Launch replay
+
+Open **Sky → Go to launch** to follow **STARLINK-30107** from five seconds before liftoff. You can also select the satellite in **Viewing** and enter a UTC time during the mission. Drag to orbit, use the wheel to zoom, and select any event on the scrolling timeline to jump to it. The camera cuts to booster recovery and returns to the upper stage. **Exit** or **Esc** restores your previous view and simulation clock.
+
+This replay covers [Starlink 6-2 on 19 April 2023](https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/). It uses 14:31 UTC for liftoff and the [published mission schedule](https://spacex.com.pl/files/2023-04/starlink-group-6-2-press-kit.pdf#page=2) for key events. The models, trajectory, speed, altitude, separation motion and solar array deployment are illustrative estimates. The replay runs independently of current orbital elements.
+
+### Ground on other worlds
+
+Choose a body under **Sky → Viewing**, then select **Ground**. Mars starts at [Pathfinder’s landing site](https://mars.nasa.gov/internal_resources/815/#page=3) and the Moon at [Apollo 11’s Tranquility Base](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html). Select the location button to change coordinates or choose another landing site. Each body remembers your location until you reload.
+
+Use **Camera target → Lock on** or **Go to** to follow objects from that location. Local landmarks show the bearing toward the site. Use **See through** to reveal a target below the horizon or behind haze. Landscapes and atmospheric colours are illustrative. The giant planets use cloud-top views and the Sun uses a photosphere view.
+
 ## Controls
 
 | Control | Action |
@@ -88,7 +109,7 @@ NASA VIIRS night lights and the bundled night map guide the density of simulated
 
 ## Ground track
 
-The cyan ring marks the geographic horizon from the current ISS altitude. The green wedge shows camera bearing, using screen up when looking straight down. Ground view places the wedge at the observer. Select **Centre ISS** to scroll the regional map with the station. The checkbox setting is saved locally.
+The cyan ring marks the geographic horizon from the selected spacecraft’s altitude. The green wedge shows camera bearing, using screen up when looking straight down. Ground view places the wedge at the observer. Select **Centre ISS** or **Centre satellite** to scroll the regional map with the spacecraft. The checkbox setting is saved locally.
 
 ## Clouds
 
@@ -106,6 +127,18 @@ Run "npm run test:clouds" with the server on port 8081 or set ORBIT_URL to its a
 
 ## Accuracy
 
-Orbit uses SGP4 orbital propagation to estimate the position of the ISS. Historical and future positions become less accurate as the selected date moves away from the available orbital data.
+Planetary views use Astronomy Engine. The other planets’ moons and Pluto’s moons follow approximate Kepler orbits using [JPL mean elements](https://ssd.jpl.nasa.gov/sats/elem/). These omit perturbations and precession. Where [JPL physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) lack a radius, the model uses a 2 km placeholder. Moon surfaces outside Earth’s system and Pluto’s surface are illustrative.
+
+The Go server serves the active catalogue at `/api/satellites` and extracts the ISS record from the same data for `/api/tle`. It checks [CelesTrak](https://celestrak.org/NORAD/documentation/gp-data-formats.php) every two hours and five minutes. Repeated downloads within the same update window can return HTTP 403. The last attempt and the catalogue persist in the `orbit-solar-system` directory under the operating system’s user cache.
+
+If the primary request fails, the server tries the [Caelo Works CelesTrak mirror](https://github.com/caelo-works/tle-mirror) and checks [SatNOGS DB](https://db.satnogs.org/api/tle/) for newer elements on individual satellites. SatNOGS covers a subset of the catalogue. Updates are compared by orbital epoch, so an older record cannot replace a newer one. If all sources fail, the server retains cached elements or uses the bundled December 2026 snapshot. The browser loads the catalogue on startup and checks the server for catalogue updates hourly.
+
+### Spacecraft models
+
+Open **Sky → Viewing** for alphabetised groups of satellites with dedicated and shared NASA models, above the moon lists. **Representative models** lists one active satellite per simplified design, including each Starlink variant. The simulator matches NORAD IDs to [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) models and loads them locally on demand. See [model credits](public/spacecraft/credits.md). Landsat 9, TDRS, GOES, GRACE-FO and NOAA 20–21 use representative family models. Recognised constellation names select simplified deployed designs, including Starlink, OneWeb and Iridium NEXT. The Viewing panel identifies the model type.
+
+The generic spacecraft remains visible while assets load, if loading fails, or if a satellite has no match. Models are scaled to fit the camera. Attitude, panel angles and dimensions are illustrative.
+
+Orbit uses SGP4 orbital propagation to estimate spacecraft positions. Historical and future positions become less accurate as the selected date moves away from the available orbital data.
 
 Communication links are estimated using satellite visibility and ground station locations. They do not represent confirmed live NASA network assignments.

@@ -1,0 +1,95 @@
+import * as T from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { spacecraft, constellation } from "./spacecraft.js";
+import { satelliteModel } from "./satellite-models.js";
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+
+// Frame every deployed model within the station camera and shadow volume.
+// Keep the source transforms intact, including quantized mesh transforms.
+export function prepare(model) {
+  const bounds = new T.Box3().setFromObject(model, true);
+  const diameter = bounds.getSize(new T.Vector3()).length();
+  if (!Number.isFinite(diameter) || diameter <= 0)
+    throw Error("Empty spacecraft");
+  model.traverse((o) => {
+    if (o.isMesh) o.castShadow = o.receiveShadow = true;
+    if (o.isLight || o.isCamera) o.visible = false;
+  });
+  const frame = new T.Group();
+  frame.add(model);
+  model.position.sub(bounds.getCenter(new T.Vector3()));
+  frame.scale.setScalar(108 / diameter);
+  return frame;
+}
+
+function dispose(model) {
+  const resources = new Set();
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    resources.add(o.geometry);
+    for (const m of [o.material].flat()) {
+      resources.add(m);
+      for (const t of Object.values(m)) if (t?.isTexture) resources.add(t);
+    }
+  });
+  for (const resource of resources) resource.dispose();
+}
+
+export function fleet(group, shadow) {
+  const fallback = spacecraft();
+  group.add(fallback);
+  let active,
+    selected,
+    generation = 0;
+  return function update(item, station, asTarget = false) {
+    if (station) station.visible = !item;
+    fallback.visible = !item ? !station : !active;
+    if (selected === item) return;
+    selected = item;
+    const request = ++generation;
+    if (active) {
+      group.remove(active);
+      dispose(active);
+      active = null;
+    }
+    shadow.needsUpdate = true;
+    fallback.visible = !!item || !station;
+    if (!item) return;
+    const { asset, design, label } = satelliteModel(item);
+    if (!asset && !design) return;
+    function show(model) {
+      if (request !== generation) {
+        dispose(model);
+        return;
+      }
+      active = prepare(model);
+      group.add(active);
+      fallback.visible = false;
+      shadow.needsUpdate = true;
+      item.modelLabel = label;
+      if (!asTarget)
+        document.getElementById("subjectNote").textContent =
+          item.type + " · " + label;
+    }
+    if (design) {
+      show(constellation(design));
+      return;
+    }
+    if (!asTarget)
+      document.getElementById("subjectNote").textContent =
+        item.type + " · Loading model…";
+    loader
+      .loadAsync("/spacecraft/" + asset + ".glb")
+      .then(({ scene }) => show(scene))
+      .catch((error) => {
+        if (request !== generation) return;
+        console.warn("Using generic spacecraft for " + item.name, error);
+        item.modelLabel = "Generic spacecraft · Model unavailable";
+        if (!asTarget)
+          document.getElementById("subjectNote").textContent =
+            item.type + " · " + item.modelLabel;
+      });
+  };
+}

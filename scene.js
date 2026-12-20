@@ -1,3 +1,7 @@
+import { createFalcon } from "./falcon";
+import { renderSurface } from "./surface";
+import { solarFrame, renderSolar } from "./solar";
+import { fleet } from "./fleet";
 import { streetTexture } from "./city-lights";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -10,7 +14,7 @@ import {
 } from "astronomy-engine";
 import { updatePlanets, renderPlanets } from "./planets";
 import { drawPatterns } from "./patterns";
-import { pointCamera } from "./targets";
+import { isTracking, pointCamera } from "./targets";
 import { renderStars, updateStarFrame } from "./stars";
 import { drawLabels } from "./labels";
 import { gstime } from "satellite.js";
@@ -53,7 +57,7 @@ const uniforms = {
   Moon: { value: new V() },
   waterMap: texture("water", ".webp"),
   dayMap: texture("8k_earth_daymap"),
-  streets: {value:streetTexture()},
+  streets: { value: streetTexture() },
   nightMap: texture("8k_earth_nightmap"),
   clouds: texture("8k_earth_clouds"),
   moonMap: texture("2k_moon"),
@@ -137,6 +141,8 @@ function lightStation(up, sun, altitudeKm) {
     lastShadowSun.copy(modelSun);
   }
 }
+const updateFleet = fleet(group, shadow);
+let station;
 const loading = document.querySelector("#loading");
 const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 const multisampled =
@@ -165,11 +171,16 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
         alphaToCoverage: multisampled,
       });
     });
+    shadow.needsUpdate = true;
+    station = model;
     group.add(model);
     loading.remove();
   },
   undefined,
-  () => (loading.textContent = "Station unavailable. Reload to retry."),
+  () => {
+    loading.remove();
+    console.warn("Station unavailable, using generic spacecraft.");
+  },
 );
 function resize() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -190,6 +201,14 @@ function sky(date) {
     const vec = RotateVector(equatorialRotation, GeoVector(body, date, true));
     uniforms[body].value.copy(world(vec).multiplyScalar(149597871));
   }
+}
+let launchDraw, launchMission;
+export function renderLaunch(mission, state, controls) {
+  if (launchMission !== mission) {
+    launchDraw = createFalcon(mission, uniforms);
+    launchMission = mission;
+  }
+  launchDraw(renderer, state, controls);
 }
 export function pickFrame() {
   return { camera, group, sky: uniforms };
@@ -214,7 +233,7 @@ export function reset() {
   view.offset.set(0, 0);
 }
 const Y = new V(0, 1, 0);
-export function render(date, pos, geo, rate) {
+export function render(date, pos, geo, rate, remote) {
   updateClouds(date);
   const { mode, yaw, pitch, lat, lon, lock } = view;
   const theta = gstime(date);
@@ -266,15 +285,34 @@ export function render(date, pos, geo, rate) {
   camera.position.set(0, 0, 0);
   uniforms.eye.value.copy(point);
   group.position.set(0, 0, 0);
+  const trackingRemote = !!remote && isTracking();
+  const spacecraft = trackingRemote ? remote.item : view.subject;
+  group.userData.satellite = spacecraft?.tle ? spacecraft : null;
+  updateFleet(group.userData.satellite, station, trackingRemote);
   group.visible = mode === "third" || ground;
   group.quaternion.setFromRotationMatrix(
     new T.Matrix4().makeBasis(forward, up, right),
   );
   // Use the station's solar direction before ground mode changes the
   // observer for the sky and lens flare.
-  if (group.visible) lightStation(up, sun, geo.height);
+  if (group.visible && !trackingRemote) lightStation(up, sun, geo.height);
   let elevation;
-  if (mode === "third") {
+  uniforms.bodies = null;
+  if (view.body) {
+    group.visible = false;
+    const frame = solarFrame(
+      date,
+      equatorialRotation,
+      sidereal,
+      view,
+      camera,
+      uniforms,
+    );
+    vertical = frame.up;
+    north = frame.north;
+    side = frame.side;
+    group.position.copy(point).sub(uniforms.eye.value).multiplyScalar(1000);
+  } else if (mode === "third") {
     camera.position
       .copy(look)
       .multiplyScalar(156 * Math.max(1, 1.48 / camera.aspect));
@@ -312,28 +350,81 @@ export function render(date, pos, geo, rate) {
   }
   if (!(ground && lock)) camera.rotateY(view.turn * rad);
   updateStarFrame(date, equatorialRotation, sidereal);
-  updatePlanets(
-    date,
-    equatorialRotation,
-    sidereal,
-    uniforms.eye.value,
-    uniforms.Sun.value,
+  if (!view.body)
+    updatePlanets(
+      date,
+      equatorialRotation,
+      sidereal,
+      uniforms.eye.value,
+      uniforms.Sun.value,
+    );
+  if (!view.body)
+    uniforms.moonRadius.value =
+      1737.4 /
+      uniforms.Moon.value
+        .clone()
+        .applyAxisAngle(Y, -sidereal)
+        .sub(uniforms.eye.value)
+        .length();
+  if (remote) {
+    const g = remote.geo;
+    const localUp = new V().setFromSphericalCoords(
+      1,
+      Math.PI / 2 - g.latitude,
+      Math.PI / 2 + g.longitude,
+    );
+    const location = localUp.clone().multiplyScalar(6371 + g.height);
+    const eye = uniforms.eye.value;
+    const delta = (remote.delta = location.clone().sub(eye));
+    // Test the finite observer-to-target segment, not an infinite sky ray.
+    const nearest = T.MathUtils.clamp(-eye.dot(delta) / delta.lengthSq(), 0, 1);
+    remote.hidden =
+      eye.clone().addScaledVector(delta, nearest).length() < 6371 ||
+      (ground && vertical.dot(delta) < 0);
+    if (trackingRemote) {
+      const across = fixed(remote.pos.velocity).cross(localUp).normalize();
+      group.quaternion.setFromRotationMatrix(
+        new T.Matrix4().makeBasis(
+          localUp.clone().cross(across),
+          localUp,
+          across,
+        ),
+      );
+      group.position.copy(delta).multiplyScalar(1000);
+      lightStation(
+        localUp,
+        uniforms.Sun.value
+          .clone()
+          .applyAxisAngle(Y, -sidereal)
+          .sub(location)
+          .normalize(),
+        g.height,
+      );
+      if (ground && !view.body)
+        elevation =
+          Math.asin(
+            T.MathUtils.clamp(vertical.dot(delta) / delta.length(), -1, 1),
+          ) / rad;
+    }
+  }
+  pointCamera(
+    camera,
+    view,
+    vertical,
+    north,
+    side,
+    group.position,
+    uniforms,
+    remote,
   );
-  uniforms.moonRadius.value =
-    1737.4 /
-    uniforms.Moon.value
-      .clone()
-      .applyAxisAngle(Y, -sidereal)
-      .sub(uniforms.eye.value)
-      .length();
-  pointCamera(camera, view, vertical, north, side, group.position, uniforms);
+  if (trackingRemote) group.visible = !remote.hidden || uniforms.clearSky.value;
   const zoom = view.zoom;
   camera.fov = (2 * Math.atan(Math.tan(23 * rad) / zoom)) / rad;
   // The station is the only depth-tested object. Keep the depth range tight
   // around its ~110 m span, even when the observer is hundreds of km away.
   const distance = camera.position.distanceTo(group.position);
-  camera.near = Math.max(0.1, distance - 80);
-  camera.far = distance + 80;
+  camera.near = view.body ? 1 : Math.max(0.1, distance - 80);
+  camera.far = view.body ? 2000000 : distance + 80;
   // Shift the frustum, keeping the station, sky and Earth on the same
   // projection without rotating the camera out of its selected mode.
   camera.setViewOffset(
@@ -345,7 +436,7 @@ export function render(date, pos, geo, rate) {
     1,
   );
   camera.updateMatrixWorld();
-  if (uniforms.clearSky.value)
+  if (view.body || uniforms.clearSky.value)
     document.getElementById("labels").style.visibility = "hidden";
   else {
     document.getElementById("labels").style.visibility = "";
@@ -355,11 +446,11 @@ export function render(date, pos, geo, rate) {
     camera,
     point,
     sun,
-    !ground && !uniforms.clearSky.value && Math.abs(rate) <= 10,
+    !view.body && !ground && !uniforms.clearSky.value && Math.abs(rate) <= 10,
   );
   const marker = document.getElementById("target");
   marker.hidden = true;
-  if (ground) {
+  if (ground && !view.body && !trackingRemote) {
     const screen = group.position.clone().project(camera);
     marker.hidden =
       screen.z > 1 ||
@@ -377,10 +468,26 @@ export function render(date, pos, geo, rate) {
   if (mode !== "bird") {
     drawPatterns(renderer, camera);
     renderStars(renderer, camera, zoom);
+    if (view.body) {
+      renderSolar(renderer, camera);
+      if (ground && !uniforms.clearSky.value)
+        renderSurface(renderer, camera, sun);
+      if (trackingRemote && group.visible) {
+        renderer.clearDepth();
+        camera.near = Math.max(0.1, distance - 80);
+        camera.far = distance + 80;
+        camera.updateProjectionMatrix();
+        camera.position.sub(group.position);
+        group.position.set(0, 0, 0);
+        camera.updateMatrixWorld();
+        renderer.render(scene, camera);
+      }
+      return;
+    }
     renderPlanets(renderer, camera);
   }
   renderer.render(bg, camera);
-  if (ground && group.visible) {
+  if ((ground || trackingRemote) && group.visible) {
     // Keep the shadow projection close to the origin at telescope zoom.
     camera.position.sub(group.position);
     group.position.set(0, 0, 0);
