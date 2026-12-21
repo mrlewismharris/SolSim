@@ -37,6 +37,20 @@ try {
     await p.waitForTimeout(400);
     await p.screenshot({ path: "screenshots/view-" + name + ".jpg" });
     console.log(name, await p.innerText("#hint"));
+    if (name === "Earth") {
+      const slider = p.locator("#fov");
+      await slider.press("End");
+      assert.equal(await p.innerText("#factor"), "2 m");
+      await p.mouse.move(500, 320);
+      await p.mouse.wheel(0, 500);
+      await p.waitForFunction(
+        () => document.querySelector("#factor").value !== "2 m",
+      );
+      await slider.press("Home");
+      assert.match(await p.innerText("#factor"), /^5\d{5} km$/);
+      await p.click("#reset");
+      assert.equal(await p.innerText("#factor"), "10617 km");
+    }
     await p.click("#skyBtn");
   }
   await p.selectOption("#object", "Jupiter");

@@ -1,3 +1,4 @@
+import { record as recordAction } from "./history.js";
 import { setupWindows } from "./windows.js";
 const $ = (id) => document.getElementById(id);
 const menu = $("viewMenu");
@@ -23,7 +24,18 @@ let saved = {};
 try {
   saved = JSON.parse(localStorage.getItem("orbit-panels") || "{}") || {};
 } catch {}
+let previous = { ...saved };
+function panelSnapshot() {
+  const state = previous;
+  return () => {
+    saved = { ...state };
+    persist();
+    resets.forEach((reset) => reset());
+  };
+}
 function persist() {
+  recordAction(panelSnapshot);
+  previous = { ...saved };
   try {
     localStorage.setItem("orbit-panels", JSON.stringify(saved));
   } catch {}
@@ -39,7 +51,7 @@ function previewSize() {
 }
 // Keep the slider stationary under the pointer until the drag ends.
 function commitSize() {
-  menu.style.setProperty("--menu-scale", slider.valueAsNumber / 100);
+  document.documentElement.style.setProperty("--menu-scale", slider.valueAsNumber / 100);
 }
 function loadSize() {
   slider.value = Number.isFinite(saved.scale)
@@ -122,7 +134,8 @@ animate.onchange = duration.onchange = () => {
   showDuration();
   persist();
 };
-const resets = [loadSize, loadCloudSettings, loadFollow, loadFlights, setupWindows()];
+const resetWindows = setupWindows();
+const resets = [loadSize, loadCloudSettings, loadFollow, loadFlights];
 let planetLabels = false;
 export function setPlanetLabels(enabled) {
   planetLabels = enabled;
@@ -171,18 +184,23 @@ for (const [name, selector, initial] of options) {
     persist();
   };
   apply(saved[selector] ?? initial);
-  resets.push(() => apply(initial));
+  resets.push(() => apply(saved[selector] ?? initial));
 }
 $("restore").onclick = () => {
   saved = {};
+  resetWindows();
   persist();
   resets.forEach((reset) => reset());
 };
 function openMenu(open) {
+  if (open === !menu.hidden) return;
+  if (!open && menu.contains(document.activeElement)) $("viewBtn").focus();
+  menu.inert = !open;
   menu.hidden = !open;
   $("viewBtn").setAttribute("aria-expanded", String(open));
   if (open) $("timePanel").hidden = true;
 }
+$("closeView").onclick = () => openMenu(false);
 $("viewBtn").onclick = () => openMenu(menu.hidden);
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") openMenu(false);
@@ -205,7 +223,8 @@ document.addEventListener("keydown", (e) => {
   if (key === "v") openMenu(menu.hidden);
   if (key === "f") $("fpsToggle").click();
 });
-document.addEventListener("pointerdown", (e) => {
+// Let a control receive its click before the layout moves back.
+document.addEventListener("click", (e) => {
   if (!e.target.closest("#viewBtn,#viewMenu")) openMenu(false);
 });
 
@@ -242,10 +261,14 @@ function record(entry) {
   const path = url.pathname;
   const nasa = url.hostname === "gibs.earthdata.nasa.gov";
   const orbital = path === "/api/tle" || path === "/api/satellites";
-  const image = nasa || /\.(avif|jpg|jpeg|png|webp)$/i.test(path);
+  const usgs = url.hostname === "basemap.nationalmap.gov";
+  const image = nasa || usgs || /\.(avif|jpg|jpeg|png|webp)$/i.test(path);
   const lane = lanes[orbital ? 0 : image ? 1 : 2];
   let source = path.split("/").pop() || "SolSim";
-  if (orbital) source = "Orbital data via Go";
+  if (usgs) source = "USGS · Aerial";
+  else if (url.hostname === "cyberjapandata.gsi.go.jp") source = "GSI · Aerial";
+  else if (url.hostname === "api.maptiler.com") source = "MapTiler · Satellite";
+  else if (orbital) source = "Orbital data via Go";
   else if (url.hostname === "noaa-gfs-bdp-pds.s3.amazonaws.com")
     source = "NOAA · Wind";
   else if (url.hostname === "clouds.matteason.co.uk")

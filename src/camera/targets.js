@@ -1,4 +1,5 @@
 import * as T from "three";
+import { record } from "../ui/history.js";
 import { stars } from "../../data/sky-data.json";
 import { starDirection } from "../rendering/stars.js";
 import { sites, localTargets } from "../rendering/surface.js";
@@ -46,7 +47,35 @@ export function satelliteTargets(groups, updates) {
     select.value = "Moon";
   }
 }
+let remember = () => {};
+let selection;
+function selected() {
+  const o = select.selectedOptions[0];
+  return { value: select.value, text: o?.text, satellite: o?.satellite, site: o?.surfaceSite, custom };
+}
+export function targetSnapshot() {
+  const state = selection ?? selected();
+  const tracking = focused, clear = $("clearEarth").checked;
+  return () => {
+    $("pickedOption")?.remove();
+    $("catalogTarget")?.remove();
+    custom = state.custom;
+    select.value = state.value;
+    if (state.value && !select.value) {
+      const option = new Option(state.text, state.value);
+      option.id = state.value === "picked" ? "pickedOption" : "catalogTarget";
+      option.satellite = state.satellite;
+      option.surfaceSite = state.site;
+      select.append(option);
+      select.value = state.value;
+    }
+    selection = selected();
+    if (tracking) $("track").click();
+    $("clearEarth").checked = clear;
+  };
+}
 export function targetResult(item, animate) {
+  remember();
   stopTracking();
   if (item.lat != null) {
     const point = new T.Vector3().setFromSphericalCoords(
@@ -70,6 +99,7 @@ export function targetResult(item, animate) {
   $(animate ? "goto" : "track").click();
 }
 export function lockPick(item, animate = false, duration = 2000) {
+  remember();
   const clear = $("clearEarth").checked;
   stopTracking();
   if (item.point || item.index != null) {
@@ -111,7 +141,7 @@ export function surfaceTargets(body, site, observer) {
   for (const option of select.options)
     option.disabled = option.value === body || option.value === observerId;
   if (select.value === observerId) select.value = "Moon";
-  if (!body) return;
+  if (!body) { selection = selected(); return; }
   const options = document.createElement("optgroup");
   options.id = "surfaceOptions";
   options.label = "From " + body;
@@ -123,6 +153,7 @@ export function surfaceTargets(body, site, observer) {
   }
   select.prepend(options);
   if (!select.value || select.value === body) select.value = "Earth";
+  selection = selected();
 }
 function open(value) {
   panel.hidden = !value;
@@ -149,7 +180,8 @@ export function stopTracking() {
 export function cancelFlight() {
   flight = null;
 }
-export function setupTargets(view, change, sync) {
+export function setupTargets(view, change, sync, saveView) {
+  remember = saveView;
   activeView = view;
   zoomChanged = sync;
   group("Solar system", ["Moon", "Sun", ...Object.keys(planets)]);
@@ -165,11 +197,19 @@ export function setupTargets(view, change, sync) {
   });
   $("viewBtn").addEventListener("click", () => open(false));
   $("dateBtn").addEventListener("click", () => open(false));
-  select.onchange = () => stopTracking();
+  selection = selected();
+  select.onchange = () => {
+    remember();
+    selection = selected();
+    stopTracking();
+  };
   $("clearEarth").onchange = () => {
+    record(() => () => $("clearEarth").click());
     if (view.pair) view.pair.manualVisibility = true;
   };
   function aim(animate) {
+    remember();
+    selection = selected();
     const start = lastOrientation.clone(),
       z = view.zoom,
       offset = view.offset.clone();
@@ -204,7 +244,11 @@ export function setupTargets(view, change, sync) {
         view.pair.nearby = custom.point;
     }
   }
-  $("track").onclick = () => (focused ? stopTracking() : aim(false));
+  $("track").onclick = () => {
+    remember();
+    if (focused) stopTracking();
+    else aim(false);
+  };
   $("goto").onclick = () => aim(true);
 }
 const smooth = (t, a, b) => T.MathUtils.smoothstep(t, a, b);
@@ -260,7 +304,7 @@ export function pointCamera(
 ) {
   const picked = select.value === "picked" ? custom : null;
   const name = remote?.item.name ?? picked?.name ?? select.value;
-  const planet = view.body
+  const planet = sky.bodies
     ? sky.bodies[select.value]
     : (sky.extraBody ?? planets[select.value]);
   const place = picked?.point;
@@ -295,14 +339,14 @@ export function pointCamera(
     zoom = 0.244 / sky.siteTarget.radius;
   } else if (place) {
     target.copy(place).multiplyScalar(6371).sub(eye);
-    if (view.body) zoom = 0.244 / sky.bodies.Earth.radius;
+    if (sky.bodies) zoom = 0.244 / sky.bodies.Earth.radius;
     if (ground && !view.body)
       target
         .projectOnPlane(vertical)
         .normalize()
         .addScaledVector(vertical, 0.065);
     target.normalize();
-  } else if (name === "Earth" && !view.body) {
+  } else if (name === "Earth" && !sky.bodies) {
     target.copy(eye).negate().normalize();
     zoom = 1;
   } else if (planet) {
@@ -320,7 +364,7 @@ export function pointCamera(
   }
   const pitch = Math.asin(T.MathUtils.clamp(vertical.dot(target), -1, 1));
   const hidden =
-    name === "Earth" && !view.body
+    name === "Earth" && !sky.bodies
       ? false
       : remote
         ? remote.hidden

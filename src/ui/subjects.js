@@ -39,6 +39,7 @@ for (const name of [
     body: name,
   });
 }
+select.add(new Option("Apollo 11 · Saturn V", "apollo11"));
 const modelGroups = [
   "Satellites · Dedicated models",
   "Satellites · Shared NASA models",
@@ -195,9 +196,12 @@ export function showSubject(item) {
     option.id = "currentSubject";
     select.prepend(option);
   }
-  select.value = listed.has(item.id)
-    ? item.id
-    : item.body || (item.name === "ISS" ? "ISS" : "current");
+  select.value =
+    item.id === "apollo11"
+      ? item.id
+      : listed.has(item.id)
+        ? item.id
+        : item.body || (item.name === "ISS" ? "ISS" : "current");
   search.value = "";
   results.hidden = true;
   const moon = moons[item.body];
@@ -215,6 +219,7 @@ export function showSubject(item) {
 export function setupSubjects(choose, updated, targets) {
   publishTargets = targets;
   select.onchange = () => {
+    if (select.value === "apollo11") return $("apolloLaunch").click();
     const item =
       satellites.get(select.value) ??
       entries.find(

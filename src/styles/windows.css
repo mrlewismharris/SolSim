@@ -21,10 +21,6 @@
   overflow: auto;
   scrollbar-width: thin;
 }
-#viewMenu.placed {
-  max-width: calc(100vw / var(--menu-scale, 1));
-  max-height: calc(100dvh / var(--menu-scale, 1)) !important;
-}
 .floatingWindow::after {
   content: "";
   position: absolute;

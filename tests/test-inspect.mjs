@@ -46,7 +46,7 @@ try {
       await p.click("#timeForm button");
       await p.waitForTimeout(350);
       await p.mouse.click(640, 400);
-      assert.equal(await p.innerText("#pickName"), "-9.907°, 16.804°");
+      await p.waitForSelector("#pickName:text-is('-9.907°, 16.804°')");
       await p.click("#pickLock");
     }
     await p.click("#pickLock");

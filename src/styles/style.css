@@ -1,6 +1,8 @@
 @import "@fontsource-variable/inter/index.css";
 @import "@fontsource/ibm-plex-mono/latin-500.css";
 :root {
+  --drawer-width: 308px;
+  --drawer-motion: 240ms cubic-bezier(.22, .8, .32, 1);
   --cyan: #55e0ff;
   --line: #bedfff30;
   --pad: clamp(18px, 2.4vw, 44px);
@@ -28,9 +30,14 @@
 #ui > #telemetry {
   pointer-events: none;
 }
-#viewMenu {
-  zoom: var(--menu-scale, 1);
-  width: min(236px, calc(100vw / var(--menu-scale, 1) - 2 * var(--pad)));
+@media (min-width: 680px) {
+  #ui { transition: right var(--drawer-motion); }
+  #viewMenu:not([hidden]) ~ #ui {
+    right: calc(var(--drawer-width) * var(--menu-scale, 1) / var(--scale, 1));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --drawer-motion: 0s; }
 }
 #scaleValue {
   color: var(--cyan);
@@ -676,20 +683,45 @@ header {
   border-color: var(--cyan);
 }
 #viewMenu {
-  top: calc(var(--pad) + 53px);
-  right: var(--pad);
-
-  padding: 15px;
+  position: fixed;
+  inset: 0 0 0 auto;
+  zoom: var(--menu-scale, 1);
+  width: min(var(--drawer-width), calc(100vw / var(--menu-scale, 1)));
+  padding: 0 19px 20px;
   z-index: 8;
-  max-height: calc(100dvh / var(--menu-scale, 1) - var(--pad) - 70px);
   overflow: auto;
-  background: #071321f7;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  background: #071321fa;
+  transition: transform var(--drawer-motion), display var(--drawer-motion) allow-discrete;
+}
+#viewMenu[hidden] {
+  transform: translateX(100%);
+}
+@starting-style {
+  #viewMenu:not([hidden]) { transform: translateX(100%); }
 }
 #viewMenu h2 {
-  margin: 0 2px 10px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  background: #071321;
+}
+#closeView {
+  margin-left: auto;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: #abc2d6;
+  font-size: 23px;
 }
 kbd {
   font: 12px var(--mono);
@@ -903,7 +935,7 @@ kbd {
 #labels span {
   position: absolute;
   left: 0;
-  top: -5px;
+  top: -4.5px;
   white-space: nowrap;
   font-size: 12px;
   font-weight: 550;
@@ -918,7 +950,7 @@ kbd {
   content: "";
   position: absolute;
   top: calc(100% + 2px);
-  left: calc(50% - 3px);
+  left: calc(50% - 2.5px);
   box-shadow: 0 0 0 1px #032a45;
   background: var(--cyan);
   width: 5px;
@@ -1134,6 +1166,7 @@ body.ground:has(#traffic:not([hidden])) #observer {
   margin-top: 6px;
 }
 #factor {
+  text-align: center;
   font-size: 11px;
 }
 @container (max-width: 900px) {

@@ -16,6 +16,17 @@ try {
   await p.click("#timeForm button");
   await p.waitForSelector("#loading", { state: "detached" });
   await p.waitForTimeout(800);
+  const speed = await p.inputValue("#rate");
+  await p.keyboard.press("Shift+Comma");
+  await p.waitForFunction(() => document.querySelector("#factor").value === "0.8×");
+  await p.keyboard.press("Shift+Period");
+  await p.waitForFunction(() => document.querySelector("#factor").value === "1.0×");
+  assert.equal(await p.inputValue("#rate"), speed);
+  await p.keyboard.press(".");
+  assert.notEqual(await p.inputValue("#rate"), speed);
+  await p.keyboard.press(",");
+  assert.equal(await p.inputValue("#rate"), speed);
+  await p.click("#reset");
   const wheel = async (x, y, d) => {
     await p.mouse.move(x, y);
     await p.mouse.wheel(0, d);
@@ -80,33 +91,45 @@ try {
     patchDifference(panned, middle) < patchDifference(before, middle) * 0.6,
   );
   await p.click("[data-mode=bird]");
+  await p.mouse.dblclick(560, 400);
+  await p.waitForTimeout(800);
+  assert.equal(await p.innerText("#factor"), "2.0×");
+  assert.ok(await p.isHidden("#inspect"));
+  await p.click("#reset");
   await p.keyboard.press("v");
   await p.getByLabel("Place labels").check();
   await p.keyboard.press("v");
   const city = p.getByText("Malanje", { exact: true });
   await city.waitFor({ state: "visible" });
+  // The marker starts 2px below the label and has a 5px diameter.
+  const markerOffset = 2 + 5 / 2;
   const box = await city.boundingBox();
   const x = Math.round(box.x + box.width / 2),
-    y = Math.round(box.y + box.height + 5);
+    y = Math.round(box.y + box.height + markerOffset);
   await p.mouse.move(x, y);
-  await p.evaluate(() => {
+  await p.evaluate((markerOffset) => {
     window.samples = [];
+    window.recordZoom = true;
     function sample() {
+      if (!window.recordZoom) return;
       const item = [...document.querySelectorAll("#labels span")].find(
         (el) => el.textContent === "Malanje",
       );
       const r = item.getBoundingClientRect();
       samples.push([
         r.x + r.width / 2,
-        r.y + r.height + 5,
+        r.y + r.height + markerOffset,
         Number(document.querySelector("#fov").value),
       ]);
       if (samples.length < 150) requestAnimationFrame(sample);
     }
     sample();
-  });
+  }, markerOffset);
   await wheel(x, y, -600);
-  const samples = await p.evaluate(() => window.samples);
+  const samples = await p.evaluate(() => {
+    window.recordZoom = false;
+    return window.samples;
+  });
   const drift = Math.max(...samples.map(([a, b]) => Math.hypot(a - x, b - y)));
   const steps = new Set(samples.map((s) => s[2])).size;
   console.log({ x, y, drift, steps });
@@ -122,6 +145,24 @@ try {
   await drag("left", -110, 70, true);
   await wheel(x, y, 600);
   assert.equal(await p.innerText("#factor"), "1.0×");
+  // Arrow controls also work while paused. Track a label to measure motion.
+  const initial = await city.boundingBox();
+  await p.keyboard.down("ArrowRight");
+  await p.waitForTimeout(200);
+  await p.keyboard.up("ArrowRight");
+  const turned = await city.boundingBox();
+  assert.ok(Math.abs(turned.x - initial.x) > 6);
+  await p.keyboard.press("Shift+ArrowUp");
+  await p.waitForTimeout(100);
+  const shifted = await city.boundingBox();
+  assert.ok(shifted.y > turned.y + 8);
+  await p.keyboard.press("/");
+  await p.keyboard.press("ArrowLeft");
+  await p.waitForTimeout(100);
+  const typing = await city.boundingBox();
+  assert.equal(typing.x, shifted.x);
+  await p.keyboard.press("Escape");
+  await p.click("#reset");
   await drag("middle", 200, 0);
   const rotated = await city.boundingBox();
   assert.ok(Math.abs(rotated.x - box.x) > 50);

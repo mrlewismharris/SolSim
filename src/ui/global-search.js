@@ -44,7 +44,7 @@ function catalogue() {
   }
   const apollo = group(
     "Apollo",
-    "NASA’s Apollo program landed astronauts on the Moon. Choose Go to to see a landing site from orbit, then Ground to stand there.",
+    "NASA’s Apollo program landed astronauts on the Moon. Replay Apollo 11 or choose a landing site to view the lunar surface.",
     "NASA moon landings",
   );
   const starlink = group(
@@ -58,10 +58,12 @@ function catalogue() {
       "Mission",
       "mission",
       mission.vehicle + " · " + mission.name,
-      "SpaceX launch " + mission.id,
+      (mission.id === "apollo11"
+        ? "NASA moon landing Apollo XI launch "
+        : "SpaceX launch ") + mission.id,
     );
     rows.push(row);
-    starlink.push(row);
+    (mission.id === "apollo11" ? apollo : starlink).push(row);
   }
   for (const [world, locations] of Object.entries(sites)) {
     for (const site of locations) {
@@ -196,7 +198,8 @@ export function setupGlobalSearch(view, choose) {
   }
   function navigate(item, action) {
     if (item.mission) {
-      if (action === "Go to") return $("launchButton").click();
+      if (action === "Go to")
+        return $(item.mission.id === "apollo11" ? "apolloLaunch" : "launchButton").click();
       item = satelliteById(item.mission.id);
     }
     if (action === "Go to") {
@@ -246,14 +249,18 @@ export function setupGlobalSearch(view, choose) {
       (item.mission && item.mission.id === view.subject?.id);
     const actions = item.members
       ? ["Explore"]
-      : self
+      : self || item.mission?.id === "apollo11"
         ? ["Go to"]
         : ["Go to", "View from current location", "Zoom to"];
     for (const action of actions) {
       const button = node("button", action);
       button.setAttribute("aria-label", action + " " + item.name);
       button.onclick = () => act(item, action);
-      if (item.mission && !satelliteById(item.mission.id)) {
+      if (
+        item.mission &&
+        item.mission.id !== "apollo11" &&
+        !satelliteById(item.mission.id)
+      ) {
         button.disabled = true;
         button.title = "Satellite catalogue unavailable";
       }

@@ -43,7 +43,7 @@ const nodes = [];
 const measure = document.createElement("canvas").getContext("2d");
 
 const obstacles = document.querySelectorAll(
-  "header,footer,#traffic,#observer,#map,#telemetry,#zoom,#viewMenu,#timePanel,#skyPanel",
+  "header,footer,#traffic,#observer,#map,#telemetry,#zoom,#viewMenu,#timePanel,#skyPanel,#mission",
 );
 const modelProjection = new Matrix4();
 const box = new Box3();
@@ -92,7 +92,6 @@ export function drawLabels(camera, eye, view, station, body) {
   else up.copy(eye).normalize();
   rotation.setFromMatrix4(camera.matrixWorldInverse);
   const limb = local ? body.radius : 6371 / eye.length();
-  const px = (height * camera.projectionMatrix.elements[5]) / 2;
   let used = 0;
   for (const place of entries) {
     const { vector, country, name } = place;
@@ -112,13 +111,13 @@ export function drawLabels(camera, eye, view, station, body) {
     } else {
       point.multiplyScalar(6371).sub(eye);
     }
-    // Only the rotation is needed. The Earth shader uses the station as
-    // the eye even while the third-person camera orbits its model.
+    // The shader eye already includes the camera displacement. Apply only
+    // the view rotation, then the full projection including the timeline shift.
     point.applyMatrix3(rotation);
     if (point.z >= 0) continue;
-    const x =
-        width / 2 + (view.offset.x * height) / 2 - (px * point.x) / point.z,
-      y = height / 2 - (view.offset.y * height) / 2 + (px * point.y) / point.z;
+    point.applyMatrix4(camera.projectionMatrix);
+    const x = ((1 + point.x) * width) / 2,
+      y = ((1 - point.y) * height) / 2;
     if (x < 8 || x > width - 8 || y < 12 || y > height - 14) continue;
     measure.font = country
       ? "600 13px Inter Variable"

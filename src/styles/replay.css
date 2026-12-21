@@ -1,3 +1,4 @@
+#apolloLaunch,
 #launchButton,
 #launchSelected {
   border: 1px solid #58ddff63;
@@ -8,11 +9,13 @@
   font-size: 12px;
   gap: 8px;
 }
+#apolloLaunch,
 #launchButton {
   margin: 10px 0;
   width: 100%;
   justify-content: space-between;
 }
+#apolloLaunch small,
 #launchButton small {
   color: #c3dfed;
   font: 10px var(--mono);
@@ -28,6 +31,23 @@ body.mission-open :is(#map, #traffic) {
 }
 #mission {
   z-index: 2;
+}
+body.apollo #map {
+  display: none !important;
+}
+#phaseJump {
+  background: #0c273c;
+  color: #92efff;
+  border: 1px solid #58ddff63;
+  border-radius: 5px;
+  padding: 2px 6px;
+  margin-right: 10px;
+  font: inherit;
+}
+@container (max-width: 700px) {
+  body.apollo #flightNote {
+    display: none;
+  }
 }
 #mission .estimate input {
   vertical-align: middle;

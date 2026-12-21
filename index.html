@@ -14,7 +14,9 @@
     <div class="shade"></div>
     <div id="labels" hidden></div>
     <section id="viewMenu" class="glass" hidden aria-label="View options">
-      <h2>View <kbd>V</kbd></h2>
+      <h2>View <kbd>V</kbd>
+        <button id="closeView" aria-label="Close view options" title="Close (Esc)">×</button>
+      </h2>
       <div class="uiShortcut">Hide / show interface <kbd>H</kbd></div>
       <div class="sizeControl">
         <label for="uiScale"
@@ -29,6 +31,21 @@
           value="90"
         />
       </div>
+      <label>History limit <input id="historyLimit" type="number" min="1" max="200" value="30" /></label>
+      <fieldset id="imagerySettings">
+        <legend>Earth imagery</legend>
+        <select id="imageryProvider" aria-label="Imagery provider">
+          <option value="auto">Auto · government first</option>
+          <option value="government">Government only</option>
+          <option value="nasa">NASA only</option>
+          <option value="maptiler">Prefer MapTiler</option>
+        </select>
+        <label for="maptilerKey">MapTiler API key (optional)</label>
+        <input id="maptilerKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste browser key" />
+        <small>Saved in this browser. Restrict your key to this site. Tile requests use your quota.</small>
+        <small id="imageryStatus" role="status"></small>
+        <button id="clearMapKey">Remove key</button>
+      </fieldset>
       <div id="viewOptions">
         <label>Animate View flights<input id="animateView" type="checkbox" checked /></label>
         <label for="viewDuration">Flight duration <output id="durationLabel">2 s</output></label>
@@ -88,6 +105,11 @@
       </div>
       <button id="restore">Restore defaults</button>
     </section>
+    <div id="imageryCredits" hidden>
+      <a data-provider="usgs" href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USDA · USGS The National Map</a>
+      <a data-provider="gsi" href="https://maps.gsi.go.jp/development/" target="_blank" rel="noopener">Adapted from GSI Japan aerial imagery</a>
+      <a data-provider="maptiler" href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener"><img alt="MapTiler" /> © MapTiler</a>
+    </div>
     <div id="ui">
       <div id="performanceHud">
         <div id="fps" class="glass" hidden>— FPS</div>
@@ -129,6 +151,10 @@
         </div>
       </section>
       <header>
+        <div id="history" role="group" aria-label="Action history">
+          <button id="undo" title="Undo" aria-label="Undo" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+          <button id="redo" title="Redo" aria-label="Redo" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+        </div>
         <div id="globalBox" role="search">
           <input id="globalSearch" class="glass" type="search" placeholder="Search" aria-label="Search all objects and programs" aria-keyshortcuts="/" autocomplete="off" aria-controls="globalResults"/>
           <i data-lucide="search"></i>
@@ -180,6 +206,7 @@
           placeholder="Find a place, satellite or body…" autocomplete="off" />
         <div id="subjectMatches" hidden></div>
         <small id="subjectNote" role="status"></small>
+        <button id="apolloLaunch">Apollo 11 <small>Saturn V · July 1969</small></button>
         <button id="launchButton" disabled>Go to launch <small>STARLINK-30107</small></button>
         <label for="object">Camera target</label>
         <input
@@ -218,7 +245,7 @@
       </section>
       <div id="loading">Loading station…</div>
       <section class="glass" id="zoom">
-        <button id="plus" title="Zoom in"><i data-lucide="plus"></i></button>
+        <button id="plus" title="Zoom in (Shift + .)" aria-keyshortcuts="Shift+."><i data-lucide="plus"></i></button>
         <input
           id="fov"
           type="range"
@@ -227,7 +254,7 @@
           max="100"
           step=".1"
         />
-        <button id="minus" title="Zoom out"><i data-lucide="minus"></i></button>
+        <button id="minus" title="Zoom out (Shift + ,)" aria-keyshortcuts="Shift+,"><i data-lucide="minus"></i></button>
         <output id="factor"></output>
         <button id="reset" title="Reset View" aria-label="Reset View">
           <i data-lucide="rotate-ccw"></i>
@@ -259,7 +286,7 @@
         </div>
         <input type="range" id="missionScrub" step="0.1" aria-label="Mission elapsed seconds"/>
         <div id="events"></div>
-        <div class="estimate"><label><input type="checkbox" id="followBooster"/> Follow booster recovery</label> · Estimated flight path and event times</div>
+        <div class="estimate"><select id="phaseJump" aria-label="Jump to mission phase" hidden></select><label><input type="checkbox" id="followBooster"/> Follow booster recovery</label> <span id="flightNote">· Estimated flight path and event times</span></div>
       </section>
       <footer>
         <div class="hint">

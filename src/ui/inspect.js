@@ -44,7 +44,7 @@ function pick(x, y) {
       return place(vector, name);
     }
   }
-  if (!sky.clearSky.value && !view.body) {
+  if (!sky.clearSky.value && !sky.bodies) {
     if (
       group.visible &&
       caster.intersectObjects(
@@ -75,7 +75,7 @@ function pick(x, y) {
     if (point && view.mode !== "ground") return place(point.normalize());
     if (point) return;
   }
-  if (view.body) {
+  if (sky.bodies) {
     if (
       !sky.clearSky.value &&
       view.mode === "ground" &&
@@ -112,7 +112,7 @@ function pick(x, y) {
     }
     if (item) return item;
   }
-  const bodies = view.body
+  const bodies = sky.bodies
     ? []
     : [
         [
@@ -242,7 +242,8 @@ async function describe(item) {
 let click;
 function position() {
   if (card.hidden || card.classList.contains("placed")) return;
-  const scale = $("ui").getBoundingClientRect().width / $("ui").clientWidth;
+  const width = $("ui").getBoundingClientRect().width;
+  const scale = width / $("ui").clientWidth;
   const { width: w, height: h } = card.getBoundingClientRect();
   const obstacles = [
     ...document.querySelectorAll(
@@ -250,10 +251,10 @@ function position() {
     ),
   ].map((e) => e.getBoundingClientRect());
   let best = Infinity;
-  const right = innerWidth - w - 12;
+  const right = width - w - 12;
   const zoom = $("zoom").getBoundingClientRect();
   const dock = zoom.width && zoom.left > w + 24 ? zoom.left - w - 12 : right;
-  const positions = [dock, 12, (innerWidth - w) / 2];
+  const positions = [dock, 12, (width - w) / 2];
   for (const x of positions)
     for (const y of [(innerHeight - h) / 2, innerHeight - h - 12, 12, 90]) {
       if (y + h > innerHeight) continue;
@@ -275,9 +276,13 @@ function position() {
       }
     }
 }
-new ResizeObserver(position).observe(card);
+const layout = new ResizeObserver(position);
+layout.observe(card);
+layout.observe($("ui"));
 window.addEventListener("resize", position);
+let pendingPick;
 function close() {
+  clearTimeout(pendingPick);
   card.hidden = true;
   request?.abort();
 }
@@ -293,11 +298,15 @@ $("space").addEventListener("click", (e) => {
   if (document.body.classList.contains("ui-hidden")) return;
   const { clientX: x, clientY: y } = e;
   if (!down || Math.hypot(x - down[0], y - down[1]) > 4) return;
+  if (e.detail === 2) return close();
   const item = pick(x, y);
   if (!item) return close();
-  showItem(item, x, y);
+  // Pick immediately while the scene is moving, but let a second click zoom.
+  clearTimeout(pendingPick);
+  pendingPick = setTimeout(() => showItem(item, x, y), 250);
 });
 export function showItem(item, x = innerWidth / 2, y = innerHeight / 2) {
+  clearTimeout(pendingPick);
   lock.hidden = $("pickGoto").hidden = !!item.spacecraft || !!item.viewOnly;
   $("pickView").onclick = () =>
     document.dispatchEvent(

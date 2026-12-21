@@ -1,27 +1,47 @@
 import "../styles/windows.css";
+import { record } from "./history.js";
 
-// Work in viewport pixels during the gesture. CSS zoom differs between the
-// View menu and the simulator while the UI size slider is being dragged.
+// Work in viewport pixels during the gesture, then convert to UI coordinates.
 export function setupWindows() {
   const panels = document.querySelectorAll(
-    "#inspect,#viewMenu,#skyPanel,#traffic,#map,#telemetry,#profiler,#mission,#observer,#timePanel,#ui > dialog",
+    "#inspect,#skyPanel,#traffic,#map,#telemetry,#profiler,#mission,#observer,#timePanel,#ui > dialog",
   );
   const ui = document.getElementById("ui");
   const clamp = (value, max) => Math.max(0, Math.min(value, max));
+  // Preserve the user's horizontal placement while the drawer takes space.
+  const preferredLeft = new WeakMap();
+  function placement(panel) {
+    const placed = panel.classList.contains("placed");
+    const { left, top, width, height } = panel.style;
+    const x = preferredLeft.get(panel);
+    return () => {
+      panel.classList.toggle("placed", placed);
+      Object.assign(panel.style, { left, top, width, height });
+      if (placed) preferredLeft.set(panel, x);
+      constrain();
+    };
+  }
   function place(panel, left, top) {
     const rect = panel.getBoundingClientRect();
     if (!rect.width) return;
     const scale = panel.currentCSSZoom || rect.width / panel.offsetWidth;
     panel.classList.add("placed");
-    panel.style.left = clamp(left, innerWidth - rect.width) / scale + "px";
+    const x = clamp(left, ui.getBoundingClientRect().right - rect.width) / scale;
+    preferredLeft.set(panel, x);
+    panel.style.left = x + "px";
     panel.style.top = clamp(top, innerHeight - rect.height) / scale + "px";
   }
   function constrain() {
+    const right = ui.getBoundingClientRect().right;
     for (const panel of panels) {
       if (!panel.classList.contains("placed")) continue;
       const rect = panel.getBoundingClientRect();
-      if (rect.width && (rect.right > innerWidth || rect.bottom > innerHeight))
-        place(panel, rect.left, rect.top);
+      if (!rect.width) continue;
+      const scale = panel.currentCSSZoom || rect.width / panel.offsetWidth;
+      const maxLeft = Math.max(0, (right - rect.width) / scale);
+      panel.style.left = Math.min(preferredLeft.get(panel), maxLeft) + "px";
+      if (rect.bottom > innerHeight)
+        panel.style.top = Math.max(0, innerHeight - rect.height) / scale + "px";
     }
   }
   const bounds = new ResizeObserver(constrain);
@@ -33,6 +53,7 @@ export function setupWindows() {
     const handle = panel.querySelector("h1,h2,#missionTitle,#elevation");
     handle.classList.add("windowTitle");
     handle.title = "Drag to move · Resize from the bottom right";
+    const snapshot = () => placement(panel);
     let gesture;
     panel.addEventListener("pointerdown", (event) => {
       if (event.button || !event.isPrimary) return;
@@ -56,10 +77,15 @@ export function setupWindows() {
       const { rect, resize, x, y } = gesture;
       const dx = event.clientX - x,
         dy = event.clientY - y;
+      if (!gesture.started) {
+        if (!dx && !dy) return;
+        record(snapshot);
+        gesture.started = true;
+      }
       if (resize) {
         const scale = panel.currentCSSZoom || rect.width / panel.offsetWidth;
         const width = Math.min(
-          innerWidth - rect.left,
+          ui.getBoundingClientRect().right - rect.left,
           Math.max(180 * scale, rect.width + dx),
         );
         const height = Math.min(
@@ -86,6 +112,7 @@ export function setupWindows() {
   return () => {
     for (const panel of panels) {
       if (!panel.classList.contains("placed")) continue;
+      record(() => placement(panel));
       panel.classList.remove("placed");
       for (const key of ["left", "top", "width", "height"])
         panel.style[key] = "";

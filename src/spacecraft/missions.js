@@ -70,7 +70,8 @@ export const starlink62 = {
     [515, 0, 0, 0],
   ],
 };
-export const missions = [starlink62];
+import { apollo11 } from "./apollo-events.mjs";
+export const missions = [starlink62, apollo11];
 export const times = (m) =>
   Object.fromEntries(m.events.map(([key, t]) => [key, t]));
 export function clock(t) {
@@ -84,7 +85,7 @@ export function clock(t) {
   );
 }
 // Shape-preserving cubic interpolation avoids overshoot on the pad and at touchdown.
-function sample(keys, t, k) {
+export function sample(keys, t, k) {
   let i = 0;
   while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
   const a = keys[i],
@@ -126,7 +127,7 @@ export function flight(m, t, followBooster = false) {
   const km = booster
     ? distance(m.ascent, e.split) + distance(keys, t)
     : distance(keys, t);
-  return { e, t, booster, altitude, pitch, speed, km };
+  return { e, t, booster, altitude, pitch, speed, km, arc: km / 6550 };
 }
 
 // Follow the estimated ground track on a sphere. Supply a nonzero tangent
@@ -139,7 +140,7 @@ export function missionOrbit(m, date, theta, followBooster = false) {
     lat = m.lat * rad,
     lon = m.lon * rad,
     heading = m.heading * rad;
-  const arc = state.km / 6550;
+  const arc = state.arc;
   const latitude = Math.asin(
     Math.sin(lat) * Math.cos(arc) +
       Math.cos(lat) * Math.sin(arc) * Math.cos(heading),

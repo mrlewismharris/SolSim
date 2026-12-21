@@ -234,3 +234,75 @@
     display: none;
   }
 }
+
+#history {
+  display: flex;
+  align-items: center;
+  border-radius: 99px;
+  border: 1px solid #abcff04a;
+  background: #061523ad;
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+}
+#history button {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 0;
+}
+#history button:disabled { opacity: .4; cursor: default; }
+#history button:focus-visible { outline-offset: -3px; }
+#history svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#history::before { content: ""; height: 16px; width: 1px; background: #abcff04a; }
+#undo { order: -1; }
+#historyLimit {
+  width: 68px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  background: #172638;
+  cursor: text;
+}
+@container (max-width: 900px) {
+  header:has(#globalBox:focus-within) #history { display: none; }
+}
+@container (max-width: 560px) {
+  #history { position: absolute; top: 46px; left: 0; }
+}
+
+#imagerySettings {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 10px 0;
+  padding: 10px;
+  color: var(--cyan);
+}
+#imagerySettings :is(input,select) {
+  width: 100%;
+  padding: 8px;
+  background: #172638;
+  font-size: 13px;
+}
+#maptilerKey { cursor: text; }
+#imagerySettings small { display: block; margin: 7px 0; color: #b6c9db; }
+#clearMapKey { font-size: 12px; color: var(--cyan); padding: 4px; }
+#imageryCredits {
+  position: fixed;
+  bottom: 2px;
+  left: 4px;
+  z-index: 5;
+  font-size: 11px;
+  padding: 2px 5px;
+  background: #06101dd9;
+}
+#imageryCredits a { color: white; }
+#imageryCredits img { vertical-align: middle; }

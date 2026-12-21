@@ -28,7 +28,7 @@ vec3 waves(vec2 p, float pixel, int count) {
 }
 `;
 
-export function recoveryOcean() {
+export function recoveryOcean(ship = true) {
   const geometry = new T.PlaneGeometry(2, 2, 240, 240).rotateX(-Math.PI / 2);
   const positions = geometry.attributes.position;
   // Concentrate vertices near the deck and extend the perimeter to the horizon.
@@ -94,7 +94,7 @@ export function recoveryOcean() {
         color+=vec3(1.,.95,.83)*(1.6*pow(sun,490.)+.19*pow(sun,36.));
         // Broken foam around the hull and wind-blown whitecaps.
         vec2 q=abs(p)-vec2(26.,44.5);
-        float hull=length(max(q,0.))+min(max(q.x,q.y),0.);
+        float hull=${ship ? "length(max(q,0.))+min(max(q.x,q.y),0.)" : "100."};
         color*=.6+.4*smoothstep(0.,5.,hull);
         float wash=1.-smoothstep(0.,.7+3.2*warp.x,hull);
         float crest=smoothstep(.65,1.25,sea.x+.28*warp.y)*smoothstep(.18,.72,warp.x);

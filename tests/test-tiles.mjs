@@ -53,6 +53,8 @@ try {
   };
   const low = tile(35, 180),
     high = tile(180, 35);
+  // MODIS encodes water in alpha. Keep the synthetic terrain on land.
+  const landMask = PNG.sync.write(new PNG({ width: 512, height: 512, fill: true }));
   let fail = false,
     requests = 0;
   await page.route("**/api/tle", (r) => r.fulfill({ path: "data/fallback.txt" }));
@@ -64,7 +66,9 @@ try {
       status: fail ? 503 : 200,
       contentType: "image/png",
       headers: { "Access-Control-Allow-Origin": "*" },
-      body: detailed ? high : low,
+      body: r.request().url().includes("MODIS_Water_Mask")
+        ? landMask
+        : detailed ? high : low,
     });
   });
   await page.goto(process.env.ORBIT_URL || "http://127.0.0.1:8080");

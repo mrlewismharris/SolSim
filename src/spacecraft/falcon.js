@@ -1,7 +1,6 @@
 import { recoveryOcean, moveDeck } from "./ocean.js";
 import * as T from "three";
 import { constellation } from "./spacecraft.js";
-import terrainShader from "../shaders/launch-terrain.glsl?raw";
 
 const white = 0xe9ecea,
   black = 0x1a2029,
@@ -79,22 +78,11 @@ function tower(g, x, z, h, w) {
 }
 function platform(landing) {
   const g = new T.Group();
-  const terrain = landing
-    ? recoveryOcean()
-    : new T.Mesh(
-        new T.PlaneGeometry(15000, 15000).rotateX(-Math.PI / 2),
-        new T.ShaderMaterial({
-          transparent: true,
-
-          fragmentShader: terrainShader,
-          vertexShader:
-            "varying vec3 local; void main(){local=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-        }),
-      );
-  terrain.position.y = landing ? -4.1 : -0.05;
-  g.add(terrain);
-  if (landing) g.userData.ocean = terrain.material.uniforms;
   if (landing) {
+    const ocean = recoveryOcean();
+    ocean.position.y = -4.1;
+    g.add(ocean);
+    g.userData.ocean = ocean.material.uniforms;
     const deck = group(g);
     g.userData.deck = deck;
     box(deck, 0, -2, 0, 52, 4, 89, black);

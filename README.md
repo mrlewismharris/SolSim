@@ -2,9 +2,7 @@
 
 # SolSim · Real-time Solar System Simulator
 
-Explore the solar system in your browser with Three.js and Go.
-
-Orbit the planets and their moons, follow satellites around Earth, or watch the sky from a location on the ground. Start at the ISS in real time or use the clock to travel forwards and backwards.
+Browser-based solar system simulator built with Three.js and Go. Start at the ISS in real time, explore other worlds or replay missions forward and backward.
 
 ![Sunlit ISS modules and solar arrays above a layer of clouds](docs/media/iss-clouds.jpg)
 
@@ -16,191 +14,95 @@ Orbit the planets and their moons, follow satellites around Earth, or watch the 
 
 https://github.com/user-attachments/assets/9ac0d1b9-8b0f-4ab5-ab30-205564c23182
 
-## Features
+## Quick start
 
-- **ISS and satellite tracking** with a cached orbital catalogue and refresh diagnostics.
-- **Launch mission** for STARLINK-30107 with an animated Falcon 9, booster recovery and a scrollable mission timeline.
-- **Time travel** with configurable dates, times and playback speeds.
-- **Five camera modes** including Bird's Eye, Horizon, Free Look, Third Person and Ground View.
-- **Realistic Earth rendering** with high-resolution satellite imagery, clouds, city lights, ocean reflections and atmospheric effects.
-- **Dynamic lighting** with solar lens flare, eclipses and station shadows. Each planet and moon is lit from its own direction to the Sun, so Earth appears fully illuminated when viewed from the Sun.
-- **Interactive astronomy** featuring the Sun, Moon, planets and thousands of accurately positioned stars.
-- **Constellations** from multiple astronomical cultures.
-- **Object search and tracking** with Wikipedia integration, animated fly-to and target locking.
-- **Ground tracking** with orbital paths and estimated NASA communication links.
-- **Customisable interface** with adjustable scaling and toggleable panels.
+**Requirements** · [Go](https://go.dev/dl/) 1.23+ · [Node.js](https://nodejs.org/) 22+ · WebGL 2 browser
 
-## Requirements
-
-- [Go](https://go.dev/dl/) 1.23 or later
-- [Node.js](https://nodejs.org/) 22 or later
-- A modern browser with WebGL 2 support
-- An internet connection for live orbital data, imagery and Wikipedia integration
-
-## Installation
-
-Clone the repository:
+**Internet** · Live orbital data, streamed imagery, weather and Wikipedia
 
 ```bash
 git clone https://github.com/mrlewismharris/SolSim.git
 cd SolSim
-```
-
-Install the dependencies:
-
-```bash
 npm ci
-```
-
-Build the frontend:
-
-```bash
 npm run build
-```
-
-Start the Go web server:
-
-```bash
 go run .
 ```
 
-Open **http://localhost:8080** in your browser.
+- Open [localhost:8080](http://localhost:8080).
+- Custom port — `go run . -addr 127.0.0.1:8081`
+- Windows PowerShell — `.\run.ps1` to build and launch
 
-### Using a different port
+## Explore
 
-```bash
-go run . -addr 127.0.0.1:8081
-```
-
-### Windows
-
-Alternatively, Windows users can build and launch the simulator using PowerShell:
-
-```powershell
-.\run.ps1
-```
-
-## Project layout
-
-Run the build, server and test commands from the repository root. The Go server and its catalogue tests share the root package so `go run .` and `go test ./...` work here.
-
-| Directory | Contents |
-| --- | --- |
-| `src/` | Browser entry point in `main.js` |
-| `src/camera/` | Orbit, flight and target tracking |
-| `src/rendering/` | Scene, planets, surface views, stars and lighting |
-| `src/earth/` | Earth imagery, clouds, wind and city lights |
-| `src/spacecraft/` | Spacecraft models, fleet and launch simulation |
-| `src/ui/` and `src/styles/` | Interface controls, overlays and stylesheets |
-| `src/shaders/` | GLSL shaders |
-| `data/` | Sky and moon catalogues, orbital snapshot and ISS fallback |
-| `public/` | Static assets copied into the build |
-| `scripts/` | Star and sky data generators |
-| `tests/` | Browser tests, including `npm run test:views` |
-| `docs/media/` | Images and videos for documentation |
-
-## Choosing a viewpoint
-
-Press **/** to focus **Search SolSim**. Search by name or NORAD number. Coloured badges distinguish spacecraft, stars, planets, moons, places, missions and programs.
-
-Press **Enter** or choose **Go to** to make the first result your primary subject. For example, type Mars and press Enter to orbit Mars. **View from current location** keeps your current viewpoint. In third person it frames both objects and tracks their angular midpoint until you drag, pan, zoom or unlock. Choose **Reset View** beside the zoom slider to centre the primary subject again. **Zoom to** gives a close-up from your current location.
-
-Click an object and choose **Go to** in its information card to make the same trip. Open **View** with **V** to switch off **Animate View flights** or set **Flight duration** from 50 ms to 10 seconds. The default is 2 seconds. Shorter durations make flights faster. These settings are saved in your browser and leave **Zoom to** unchanged.
-
-Choose **Explore** on a program to filter its entries. Apollo links to the lunar landing sites modelled here. Starlink includes the 6-2 simulation and catalogue satellites grouped by launch designator. Only entries with a simulated flight open a launch timeline.
-
-Open **Sky → Viewing** to switch from the ISS to the Sun, any of the eight planets, Pluto or a moon. Drag to orbit the selected object. Use **Camera target** to point the camera at another object.
-
-In third person, drag a globe to move the point under your pointer. The view follows the surface as it rotates. Earth place names and the available Mars and Moon landmarks appear by default in planetary views. **View → Place labels** overrides this preference.
-
-Earth uses the ISS atmosphere, reflections, clouds, shadows and night lighting. Zoom up to 768× to stream local terrain from [NASA GIBS](https://www.earthdata.nasa.gov/data/tools/gibs). Offline, the bundled Earth maps remain available.
-
-Close-ups load higher-resolution [Solar System Scope](https://www.solarsystemscope.com/textures/) maps ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Mercury, Mars and the Moon use 8192 × 4096 maps. Venus, Jupiter, Saturn and the Sun use 4096 × 2048 maps. Uranus and Neptune retain their 2K maps with illustrative procedural cloud bands at close range.
-
-Type under **Viewing** to search the bundled place catalogue, selected space centres and ground receivers, or active satellites by name or NORAD number. **Go to** on a place flies above its home world and zooms in from orbit. Choose **Ground** to visit the selected site. To start tracking the ISS immediately, click a location on Earth or search for it in **Sky → Camera target**, then select **Teleport to Location**. The elevation readout tells you when the station is below the horizon.
-
-The same satellite groups appear in **Camera target**. A distant satellite is marked with a dot and ring in third person. The status shows range and visibility. When Earth blocks the second target from a spacecraft, **See through Earth** switches on automatically. You can override it in Sky.
-
-Drag a panel by its heading and resize it from its lower-right corner. The layout lasts for the current session. **View → Restore defaults** also resets panel positions and sizes.
-
-### Launch mission
-
-Open **Sky → Go to launch** to select **STARLINK-30107** in third person and set the simulator clock to five seconds before liftoff. You can also select the satellite in **Viewing** and use the normal time controls. Rewind through deployment and ascent to return to the pad. The rocket appears at 13:31 UTC, one hour before launch.
-
-**Mission control** toggles the timeline. Hiding it leaves the camera, time and playback speed unchanged. Select an event or drag the slider to change simulation time. The camera stays with the payload unless you enable **Follow booster recovery**. Use **Return to live** to resume the current orbit.
-
-This replay covers [Starlink 6-2 on 19 April 2023](https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/). It uses 14:31 UTC for liftoff and the [published mission schedule](https://spacex.com.pl/files/2023-04/starlink-group-6-2-press-kit.pdf#page=2) for key events. The models, trajectory, speed, altitude, separation motion and solar array deployment are illustrative estimates. After deployment, the simulator gradually aligns the estimated flight path with the catalogue orbit over 24 hours. Historical positions are approximate.
-
-### Ground on other worlds
-
-Choose a body under **Sky → Viewing**, then select **Ground**. Mars starts at [Pathfinder’s landing site](https://mars.nasa.gov/internal_resources/815/#page=3) and the Moon at [Apollo 11’s Tranquility Base](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html). Select the location button to change coordinates or choose another landing site. Each body remembers your location until you reload.
-
-Use **Camera target → View from current location** or **Zoom to** to follow objects from that location. Local landmarks show the bearing toward the site. Use **See through** to reveal a target below the horizon or behind haze. Landscapes and atmospheric colours are illustrative. The giant planets use cloud-top views and the Sun uses a photosphere view.
+- **Sky → Viewing** — ISS, satellites, Sun, planets, Pluto, moons or places. Search by name or NORAD ID.
+- **Camera target** — track another object. **See through** reveals hidden targets. **Reset View** recentres the subject.
+- **Search** — **Go to** changes subject. **View from current location** tracks a target. **Zoom to** gives a close-up. **Explore** opens a program.
+- **Earth** — drag to centre a region, zoom to 2 m altitude, then look around. Nearby terrain is approximate.
+- **Ground** — choose a site or coordinates. Mars defaults to [Pathfinder’s landing site](https://mars.nasa.gov/internal_resources/815/#page=3), the Moon to [Apollo 11’s Tranquility Base](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html). **Teleport to Location** on Earth also tracks the ISS.
+- **Ground track** — cyan ring = horizon, green wedge = camera bearing. Communication links are estimates.
+- **View** — right-hand drawer for labels, interface scale, clouds, FPS, profiler and animated flights (50 ms–10 s, default 2 s). Drag floating panel headings to move, lower-right corners to resize.
 
 ## Controls
 
-| Control | Action |
+**‹ / ›** — undo or redo camera, target, playback, mission, panel and View changes. **View → History limit** saves the limit (1–200 actions, default 30). Reloading clears history.
+
+| Input | Action |
 |---|---|
-| Space | Pause or resume at the selected speed |
-| `.` | Step toward faster forward playback or slower reverse playback |
-| `,` | Step toward slower forward playback or faster reverse playback |
-| Left click | Inspect an object |
-| Left drag | Orbit or look around |
-| Middle mouse drag | Rotate the camera |
-| Shift + left drag | Pan the view. On spacecraft the next orbit uses the detail at screen centre |
-| Scroll wheel | Zoom towards the cursor. In third person the selected spacecraft detail stays in place as you orbit |
-| V | Open the View menu |
-| H | Hide or restore the interface, labels and markers while keeping camera controls active |
-| F | Toggle the FPS counter |
-| / | Focus global search |
-| Esc | Close open panels |
+| `/` · Enter | Search · go to first result |
+| Click · double-click | Inspect · zoom in 2× |
+| Shift + `,` · Shift + `.` | Zoom out · zoom in |
+| Scroll · middle drag | Zoom toward cursor · rotate |
+| Left drag · arrows | Orbit, look around or navigate Earth |
+| Arrows in Bird’s Eye / Horizon | ← → rotate · ↑ ↓ pan |
+| Shift + left drag or arrows | Pan, or orbit on globes |
+| Space | Pause / resume |
+| `,` · `.` | Step toward reverse · step toward forward, even while paused |
+| V · H · F · Esc | View menu · toggle UI · toggle FPS · close panels |
 
-While paused, use `,` or `.` to choose the speed for when you resume. Press `,` at 0.25× to switch to reverse at −1×. Press `.` at −1× to switch back.
+## Mission replays
 
-## Frame profiling
+| Program | Mission | Start–end dates (UTC) | Implemented | Full mission | HQ |
+| --- | --- | --- | :---: | :---: | :---: |
+| Apollo | Apollo 11 | 1969-07-16 – 1969-07-24 | ✓ | ✓ | ✓ |
+| Starlink | Starlink 6-2 | 2023-04-19 – 2023-04-19 | ✓ | ✓ | |
+| Apollo | [Apollo 13](https://www.nasa.gov/mission/apollo-13/) · lunar flyby and emergency return | 1970-04-11 – 1970-04-17 | | | |
+| Vostok | [Vostok 1](https://sma.nasa.gov/SignificantIncidents/assets/the-flight-of-vostok-1.pdf) · first human spaceflight | 1961-04-12 – 1961-04-12 | | | |
+| Sputnik | [Sputnik 1](https://www.nasa.gov/history/65-years-ago-sputnik-ushers-in-the-space-age/) · first artificial satellite | 1957-10-04 – 1958-01-04 | | | |
+| Space Shuttle | [STS-1](https://esrs.jsc.nasa.gov/SearchPhotos/Metadata/MissionList.htm) · first shuttle flight | 1981-04-12 – 1981-04-14 | | | |
+| Apollo | [Apollo 8](https://www.nasa.gov/mission/apollo-8/) · first crewed lunar orbit | 1968-12-21 – 1968-12-27 | | | |
 
-Press **V** and scroll to the bottom of View. **FPS counter** and **Frame profiler** work independently. Both are off by default. The profiler refreshes about every 750 ms and ranks stages by the larger of their average CPU and GPU times. Bars are relative to the slowest stage.
+Dates run from liftoff through splashdown, landing, deployment or reentry, as applicable. **Full mission** means the replay covers the main flight from launch to that endpoint. **HQ** means detailed spacecraft models and a timeline grounded in mission records. The five proposed missions appear in suggested implementation order.
 
-CPU shows elapsed time in the simulation callback, including draw submission and any stalls. Peak shows the longest individual CPU measurement in the interval. GPU shows asynchronous samples of WebGL passes when supported. A dash means no sample. CPU and GPU can overlap, and the frame interval also includes work outside the callback and waiting for the display. Earth and clouds share one shader pass.
+**Mission control** toggles the timeline. Both replays start at T−5 s. Click events or scrub to seek, hover for UTC, reverse to retrace the flight.
 
-Run `console.table(window.solSimProfile.stages)` in the browser console with the profiler active to inspect every stage. Run `npm run test:profiler` to build and test the controls in Edge.
+- **Sky → Apollo 11** · 16 July 1969, 13:32 UTC. **Jump to phase** for rollout, launch, lunar landing, EVA, ascent, docking and splashdown. Camera follows Eagle after undocking.
+  - Timing — [NASA SP-4029, Apollo by the Numbers](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf#page=115), [NASA’s rollout record](https://www.flickr.com/photos/nasacommons/47100795144/) and [Apollo Flight Journal](https://apollojournals.org/afj/ap11fj/27day9-entry.html).
+  - Descent — [Apollo Lunar Surface Journal](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html) altitude and velocity callouts. Intermediate lateral drift estimated.
+- **Sky → Go to launch** · [Starlink 6-2 on 19 April 2023](https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/), 14:31 UTC. Falcon 9 carrying STARLINK-30107 appears on the pad one hour before launch. Select **Follow booster recovery** for landing or **Return to live** for the current orbit.
+  - Timing — [published mission schedule](https://spacex.com.pl/files/2023-04/starlink-group-6-2-press-kit.pdf#page=2). Estimated trajectory blends into the catalogue orbit over 24 hours after deployment.
 
-## Night lighting
+Flight paths, staging, crew movements and recovery are reconstructions. Some events appear only on the timeline.
 
-NASA VIIRS night lights and the bundled night map guide the density of simulated neighbourhoods, roads and lamps. Individual roads and lamps are illustrative. Each cloud layer picks up a diffuse glow from the area below it. Thin clouds let more light through. Run `npm run test:lights` for orbital and close-up captures.
+## Data and accuracy
 
-## Ground track
+- **Orbits** — SGP4 estimates degrade away from the orbital epoch. `/api/satellites` serves the catalogue, `/api/tle` the ISS.
+- **Refresh** — server checks [CelesTrak](https://celestrak.org/NORAD/documentation/gp-data-formats.php) every 2 h 5 min. Repeated requests may return HTTP 403. Browser checks hourly.
+- **Fallbacks** — [Caelo Works CelesTrak mirror](https://github.com/caelo-works/tle-mirror) → newer records from [SatNOGS DB](https://db.satnogs.org/api/tle/) → user cache (`orbit-solar-system`) → bundled December 2026 snapshot.
+- **Planets and moons** — Astronomy Engine and approximate Kepler orbits from [JPL mean elements](https://ssd.jpl.nasa.gov/sats/elem/). Default radius of 2 km when [JPL physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) omit it. Landscapes and atmospheres are illustrative.
+- **Earth** — [NASA GIBS](https://www.earthdata.nasa.gov/data/tools/gibs) imagery, VIIRS night lights and bundled offline maps. Roads and lamps simulated.
+- **Weather** — [Matt Eason’s Live Cloud Maps](https://github.com/matteason/live-cloud-maps) within ±3 h of now, otherwise bundled coverage. [NOAA GFS analysis](https://registry.opendata.aws/noaa-gfs-bdp-pds/) winds drive three cloud layers and shadows. Time travel reuses loaded weather.
 
-The cyan ring marks the geographic horizon from the selected spacecraft’s altitude. The green wedge shows camera bearing, using screen up when looking straight down. Ground view places the wedge at the observer. Select **Centre ISS** or **Centre satellite** to scroll the regional map with the spacecraft. The checkbox setting is saved locally.
+## Assets and credits
 
-## Clouds
+- **Planet textures** — [Solar System Scope](https://www.solarsystemscope.com/textures/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+- **Earth close-ups** — Go to a city and zoom in during daylight. Options → Earth imagery prioritises USGS (contiguous US) and GSI (Japan) where available. Optional MapTiler fallback uses your quota. Use an origin-restricted browser key, saved in local storage until cleared.
+- **Cape Canaveral** — [Sentinel-2A true-colour imagery](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/R/NM/2023/4/S2A_17RNM_20230418_0_L2A/TCI.tif), 18 April 2023, ~10 m/pixel. Contains modified Copernicus Sentinel data (2023), reprojected to WGS 84 and compressed as WebP.
+- **Spacecraft** — [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) and [model credits](public/spacecraft/credits.md). Dedicated, shared or representative models with a generic fallback. Scale and attitude illustrative.
+- **Apollo** — [NASA 3D Resources collection](https://science.nasa.gov/3d-resources/) models adapted for animation. [Saturn V](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Saturn%20V), [Eagle](https://science.nasa.gov/3d-resources/apollo-lunar-module/), [suited crew](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Astronaut) and the Apollo section of [Apollo–Soyuz](https://science.nasa.gov/3d-resources/apollo-soyuz/) as Columbia.
 
-Under **View (V)**, drag each layer’s opacity slider from 0% to 100%. Shadows fade with their layer. Switching a layer off preserves its opacity for next time. **Restore defaults** returns all three to 100%.
+## Development
 
-**View → Wind drift** moves clouds and shadows with the simulation clock. In Ground view, unlock the ISS, look up and select 100× or 1,000× to see the motion. Pause freezes drift and negative speeds reverse it.
-
-Wind comes from the latest available [NOAA GFS analysis](https://registry.opendata.aws/noaa-gfs-bdp-pds/) at 850, 600 and 300 hPa. The browser checks for each six-hour cycle and downloads the east and north wind components and low, middle and high cloud fractions on a 1° grid. View lets you isolate the layers, centred at approximately 1.5, 4.2 and 9.2 km. Pressure surfaces vary in height, so these are representative altitudes. The View menu shows the model time in UTC. The offline reference is the 18 December 2026 06 UTC analysis. Each level stores signed 16-bit east and north wind in cm/s and cover in tenths of a percent. Time travel uses the loaded analysis rather than a historical weather archive or forecast. Cloud detail blends between successive hourly patterns to limit stretching and keep coverage near the satellite map. Run `npm run test:wind` to verify motion, pause and rewind.
-
-**View → Cloud shadows** is on by default. It projects all three cloud layers onto land and water along the Sun’s direction. Ground view approximates distances to the hills and water. Run `npm run test:shadows` to compare daylight and night captures on port 8081.
-
-The three translucent 2D cloud layers use [Matt Eason’s Live Cloud Maps](https://github.com/matteason/live-cloud-maps) for broad coverage within three hours of the present. The browser checks every three hours and shows the fetch time in UTC. Satellite observations can be older. The bundled map supplies reference coverage outside that window and when recent data is unavailable. Fine detail, heights and shadows are simulated. This is not a forecast or historical weather archive.
-
-Run "npm run test:clouds" with the server on port 8081 or set ORBIT_URL to its address.
-
-## Accuracy
-
-Planetary views use Astronomy Engine. The other planets’ moons and Pluto’s moons follow approximate Kepler orbits using [JPL mean elements](https://ssd.jpl.nasa.gov/sats/elem/). These omit perturbations and precession. Where [JPL physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) lack a radius, the model uses a 2 km placeholder. Moon surfaces outside Earth’s system and Pluto’s surface are illustrative.
-
-The Go server serves the active catalogue at `/api/satellites` and extracts the ISS record from the same data for `/api/tle`. It checks [CelesTrak](https://celestrak.org/NORAD/documentation/gp-data-formats.php) every two hours and five minutes. Repeated downloads within the same update window can return HTTP 403. The last attempt and the catalogue persist in the `orbit-solar-system` directory under the operating system’s user cache.
-
-If the primary request fails, the server tries the [Caelo Works CelesTrak mirror](https://github.com/caelo-works/tle-mirror) and checks [SatNOGS DB](https://db.satnogs.org/api/tle/) for newer elements on individual satellites. SatNOGS covers a subset of the catalogue. Updates are compared by orbital epoch, so an older record cannot replace a newer one. If all sources fail, the server retains cached elements or uses the bundled December 2026 snapshot. The browser loads the catalogue on startup and checks the server for catalogue updates hourly.
-
-### Spacecraft models
-
-Open **Sky → Viewing** for alphabetised groups of satellites with dedicated and shared NASA models, above the moon lists. **Representative models** lists one active satellite per simplified design, including each Starlink variant. The simulator matches NORAD IDs to [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) models and loads them locally on demand. See [model credits](public/spacecraft/credits.md). Landsat 9, TDRS, GOES, GRACE-FO and NOAA 20–21 use representative family models. Recognised constellation names select simplified deployed designs, including Starlink, OneWeb and Iridium NEXT. The Viewing panel identifies the model type.
-
-The generic spacecraft remains visible while assets load, if loading fails, or if a satellite has no match. Models are scaled to fit the camera. Attitude, panel angles and dimensions are illustrative.
-
-Orbit uses SGP4 orbital propagation to estimate spacecraft positions. Historical and future positions become less accurate as the selected date moves away from the available orbital data.
-
-Communication links are estimated using satellite visibility and ground station locations. They do not represent confirmed live NASA network assignments.
+- **Source** — `src/main.js`, `src/{camera,rendering,earth,spacecraft,shaders,ui,styles}`
+- **Resources** — `data/` catalogues, `public/` assets, `scripts/` generators, `docs/media/` previews
+- **Tests** — from the repo root, `go test ./...` and browser suites in `tests/`, including `npm run test:views`, `npm run test:apollo` and `npm run test:launch`.
+- **Profiling** — enable **V → Frame profiler**, then run `console.table(window.solSimProfile.stages)` in the browser console. GPU timings depend on WebGL support.
