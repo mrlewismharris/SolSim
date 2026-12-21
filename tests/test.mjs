@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { PNG } from "pngjs";
 const browser = await chromium.launch({
-  channel: "msedge",
+  channel: process.platform === "win32" ? "msedge" : undefined,
   args: ["--enable-unsafe-swiftshader"],
 });
 try {

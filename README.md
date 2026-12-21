@@ -99,6 +99,12 @@ Run the build, server and test commands from the repository root. The Go server 
 | `tests/` | Browser tests, including `npm run test:views` |
 | `docs/media/` | Images and videos for documentation |
 
+## Automated tests
+
+The [Tests workflow](https://github.com/mrlewismharris/SolSim/actions/workflows/tests.yml) runs on every push to any branch. You can also start it manually from the Actions tab.
+
+GitHub runs `go test ./...` and `go vet ./...` alongside four browser jobs. Each job builds SolSim, starts the Go server and runs its share of `tests/test*.mjs` in Chromium. New suites matching that pattern are included automatically. A failed suite leaves the others running. Check the run summary for results and download the failed job’s logs and screenshots within seven days.
+
 ## Choosing a viewpoint
 
 Press **/** to focus **Search SolSim**. Search by name or NORAD number. Coloured badges distinguish spacecraft, stars, planets, moons, places, missions and programs.

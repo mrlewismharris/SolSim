@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const b = await chromium.launch({
-  channel: "msedge",
+  channel: process.platform === "win32" ? "msedge" : undefined,
   args: ["--enable-unsafe-swiftshader"],
 });
 try {
@@ -10,7 +10,7 @@ try {
 
   p.setDefaultTimeout(6500);
   await p.route("**/api/tle", (r) => r.fulfill({ path: "data/fallback.txt" }));
-  await p.goto("http://localhost:8080");
+  await p.goto(process.env.ORBIT_URL || "http://localhost:8080");
   await p.click("#dateBtn");
   await p.fill("#when", "2026-12-17T13:10:00");
   await p.click("#timeForm button");

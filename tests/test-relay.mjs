@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 import { PNG } from "pngjs";
 mkdirSync("screenshots", { recursive: true });
 const browser = await chromium.launch({
-  channel: "msedge",
+  channel: process.platform === "win32" ? "msedge" : undefined,
   args: ["--enable-unsafe-swiftshader"],
 });
 try {

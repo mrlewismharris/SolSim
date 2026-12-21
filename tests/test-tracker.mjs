@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const b = await chromium.launch({
-  channel: "msedge",
+  channel: process.platform === "win32" ? "msedge" : undefined,
   args: ["--enable-unsafe-swiftshader"],
 });
 try {
