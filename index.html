@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="data:," />
     <title>SolSim · Solar System Simulator</title>
-    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/src/styles/style.css" />
   </head>
   <body>
     <canvas id="space" aria-label="3D orbital simulation"></canvas>
@@ -15,6 +15,7 @@
     <div id="labels" hidden></div>
     <section id="viewMenu" class="glass" hidden aria-label="View options">
       <h2>View <kbd>V</kbd></h2>
+      <div class="uiShortcut">Hide / show interface <kbd>H</kbd></div>
       <div class="sizeControl">
         <label for="uiScale"
           >UI size <output id="scaleValue" for="uiScale">90%</output></label
@@ -88,6 +89,18 @@
       <button id="restore">Restore defaults</button>
     </section>
     <div id="ui">
+      <div id="performanceHud">
+        <div id="fps" class="glass" hidden>— FPS</div>
+        <div id="profiler" class="glass" hidden>
+          <h1>Frame profiler</h1>
+          <div id="frameSummary">Sampling…</div>
+          <table>
+            <thead><tr><th>Stage · ms</th><th>CPU</th><th>Peak</th><th>GPU</th></tr></thead>
+            <tbody id="frameRows"></tbody>
+          </table>
+          <div id="frameNote"></div>
+        </div>
+      </div>
       <section
         id="inspect"
         class="glass"
@@ -99,18 +112,20 @@
         <div id="pickFacts"></div>
         <div id="pickStatus"></div>
         <p id="pickText"></p>
-        <a id="wiki" target="_blank" rel="noopener">Wikipedia ↗</a> ·
-        <a
-          href="https://creativecommons.org/licenses/by-sa/4.0/"
-          target="_blank"
-          rel="noopener"
-          >CC BY-SA</a
-        >
+        <div>
+          <a id="wiki" target="_blank" rel="noopener">Wikipedia ↗</a> ·
+          <a
+            href="https://creativecommons.org/licenses/by-sa/4.0/"
+            target="_blank"
+            rel="noopener"
+            >CC BY-SA</a
+          >
+        </div>
         <button id="teleport" hidden>Teleport to Location</button>
         <div class="aim">
-          <button id="pickView">View</button>
-          <button id="pickLock">Lock on</button>
-          <button id="pickGoto"><i data-lucide="navigation"></i>Go to</button>
+          <button id="pickView">Go to</button>
+          <button id="pickLock">View from current location</button>
+          <button id="pickGoto">Zoom to</button>
         </div>
       </section>
       <header>
@@ -178,9 +193,9 @@
         <select id="object" aria-label="Sky object"></select>
         <div class="aim">
           <button id="track" aria-pressed="false">
-            <i data-lucide="crosshair"></i><span>Lock on</span>
+            <span>View from current location</span>
           </button>
-          <button id="goto"><i data-lucide="navigation"></i>Go to</button>
+          <button id="goto"><i data-lucide="navigation"></i>Zoom to</button>
         </div>
         <div id="visibility"></div>
         <label id="clearLabel" hidden
@@ -214,8 +229,9 @@
         />
         <button id="minus" title="Zoom out"><i data-lucide="minus"></i></button>
         <output id="factor"></output>
-        <button id="reset" title="Reset camera">
+        <button id="reset" title="Reset View" aria-label="Reset View">
           <i data-lucide="rotate-ccw"></i>
+          <span>Reset View</span>
         </button>
       </section>
       <div id="map" class="glass">
@@ -236,12 +252,7 @@
             <button id="previousEvent" title="Previous event">|◀</button>
             <button id="playReplay" title="Pause">Ⅱ</button>
             <button id="nextEvent" title="Next event">▶|</button>
-            <select id="missionRate" aria-label="Replay speed">
-              <option value="-10">−10×</option><option value="-1">−1×</option>
-              <option value="0.25">¼×</option><option value="1">1×</option>
-              <option value="5">5×</option><option value="20">20×</option>
-              <option value="100">100×</option><option value="600">600×</option>
-            </select>
+            <select id="missionRate" aria-label="Replay speed"></select>
           </div>
           <div id="flightData"><span id="flightStage"></span><span id="flightHeight"></span><span id="flightSpeed"></span></div>
           <button id="exitReplay">Hide</button>
@@ -294,8 +305,8 @@
           <button id="back">−10 min</button
           ><button id="pause" title="Play or pause"></button
           ><button id="ahead">+10 min</button>
-          <select id="rate" aria-label="Playback speed"></select>
         </div>
+        <label class="playbackSpeed">Playback speed<select id="rate"></select></label>
         <button class="primary" id="now">Return to live</button>
         <small
           >Positions far from the orbit epoch are approximate.
@@ -403,6 +414,6 @@
         </p>
       </dialog>
     </div>
-    <script type="module" src="/main.js"></script>
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>

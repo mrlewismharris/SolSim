@@ -27,7 +27,7 @@ const (
 	iss      = "25544"
 )
 
-//go:embed satellites.tle.gz
+//go:embed data/satellites.tle.gz
 var snapshot []byte
 
 type record struct{ name, a, b string }

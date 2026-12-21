@@ -25,5 +25,5 @@ for key in ['modern','chinese','norse','hawaiian_starlines']:
  cultures[key]=figures
  print(key,len(figures))
 print(len(stars))
-out=Path(__file__).resolve().parents[1]/'sky-data.json'
+out=Path(__file__).resolve().parents[1]/'data'/'sky-data.json'
 out.write_text(json.dumps(dict(stars=stars,cultures=cultures),ensure_ascii=False,separators=(',',':')),encoding='utf8')

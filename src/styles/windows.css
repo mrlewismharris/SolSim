@@ -1,0 +1,62 @@
+.windowTitle {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.floatingWindow.moving,
+.moving .windowTitle {
+  cursor: grabbing;
+  user-select: none;
+}
+.floatingWindow.moving {
+  z-index: 10 !important;
+}
+.floatingWindow.placed {
+  position: fixed !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  max-width: 100cqw;
+  max-height: 100cqh !important;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#viewMenu.placed {
+  max-width: calc(100vw / var(--menu-scale, 1));
+  max-height: calc(100dvh / var(--menu-scale, 1)) !important;
+}
+.floatingWindow::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 16px;
+  height: 16px;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 3px,
+    #bedfff80 3px 4px
+  );
+  clip-path: polygon(100% 10%, 100% 100%, 10% 100%);
+  cursor: nwse-resize;
+  touch-action: none;
+  pointer-events: auto;
+}
+#ui .windowTitle,
+#ui #profiler,
+#ui #map.placed,
+#ui #telemetry.placed {
+  pointer-events: auto;
+}
+#profiler:not(.placed) {
+  position: relative;
+}
+#map.placed {
+  display: flex;
+  flex-direction: column;
+}
+#map.placed canvas {
+  min-height: 58px;
+  object-fit: contain;
+  flex: 1;
+}

@@ -80,19 +80,48 @@ Alternatively, Windows users can build and launch the simulator using PowerShell
 .\run.ps1
 ```
 
+## Project layout
+
+Run the build, server and test commands from the repository root. The Go server and its catalogue tests share the root package so `go run .` and `go test ./...` work here.
+
+| Directory | Contents |
+| --- | --- |
+| `src/` | Browser entry point in `main.js` |
+| `src/camera/` | Orbit, flight and target tracking |
+| `src/rendering/` | Scene, planets, surface views, stars and lighting |
+| `src/earth/` | Earth imagery, clouds, wind and city lights |
+| `src/spacecraft/` | Spacecraft models, fleet and launch simulation |
+| `src/ui/` and `src/styles/` | Interface controls, overlays and stylesheets |
+| `src/shaders/` | GLSL shaders |
+| `data/` | Sky and moon catalogues, orbital snapshot and ISS fallback |
+| `public/` | Static assets copied into the build |
+| `scripts/` | Star and sky data generators |
+| `tests/` | Browser tests, including `npm run test:views` |
+| `docs/media/` | Images and videos for documentation |
+
 ## Choosing a viewpoint
 
-Press **/** to focus **Search SolSim**. Search by name or NORAD number. Coloured badges distinguish spacecraft, stars, planets, moons, places, missions and programs. **View** changes your viewpoint, **Lock on** tracks from your current location and **Go to** turns and zooms the camera. Named stars are viewed through the current camera.
+Press **/** to focus **Search SolSim**. Search by name or NORAD number. Coloured badges distinguish spacecraft, stars, planets, moons, places, missions and programs.
 
-Click an object and choose **View** in its information card to make the same trip. Open **View** with **V** to switch off **Animate View flights** or set **Flight duration** from 50 ms to 10 seconds. The default is 2 seconds. Shorter durations make flights faster. These settings are saved in your browser and leave **Go to** unchanged.
+Press **Enter** or choose **Go to** to make the first result your primary subject. For example, type Mars and press Enter to orbit Mars. **View from current location** keeps your current viewpoint. In third person it frames both objects and tracks their angular midpoint until you drag, pan, zoom or unlock. Choose **Reset View** beside the zoom slider to centre the primary subject again. **Zoom to** gives a close-up from your current location.
+
+Click an object and choose **Go to** in its information card to make the same trip. Open **View** with **V** to switch off **Animate View flights** or set **Flight duration** from 50 ms to 10 seconds. The default is 2 seconds. Shorter durations make flights faster. These settings are saved in your browser and leave **Zoom to** unchanged.
 
 Choose **Explore** on a program to filter its entries. Apollo links to the lunar landing sites modelled here. Starlink includes the 6-2 simulation and catalogue satellites grouped by launch designator. Only entries with a simulated flight open a launch timeline.
 
 Open **Sky → Viewing** to switch from the ISS to the Sun, any of the eight planets, Pluto or a moon. Drag to orbit the selected object. Use **Camera target** to point the camera at another object.
 
-Type under **Viewing** to search the bundled place catalogue, selected space centres and ground receivers, or active satellites by name or NORAD number. Selecting a place puts you at ground level. To start tracking the ISS immediately, click a location on Earth or search for it in **Sky → Camera target**, then select **Teleport to Location**. The elevation readout tells you when the station is below the horizon.
+In third person, drag a globe to move the point under your pointer. The view follows the surface as it rotates. Earth place names and the available Mars and Moon landmarks appear by default in planetary views. **View → Place labels** overrides this preference.
 
-The same satellite groups appear in **Camera target**. Choose **Lock on** to track a spacecraft at your current zoom, or **Go to** to zoom in. Your ground site or viewing satellite stays in place. A satellite cannot target itself. The status shows range and visibility. Use **See through Earth** to reveal an obstructed spacecraft.
+Earth uses the ISS atmosphere, reflections, clouds, shadows and night lighting. Zoom up to 768× to stream local terrain from [NASA GIBS](https://www.earthdata.nasa.gov/data/tools/gibs). Offline, the bundled Earth maps remain available.
+
+Close-ups load higher-resolution [Solar System Scope](https://www.solarsystemscope.com/textures/) maps ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Mercury, Mars and the Moon use 8192 × 4096 maps. Venus, Jupiter, Saturn and the Sun use 4096 × 2048 maps. Uranus and Neptune retain their 2K maps with illustrative procedural cloud bands at close range.
+
+Type under **Viewing** to search the bundled place catalogue, selected space centres and ground receivers, or active satellites by name or NORAD number. **Go to** on a place flies above its home world and zooms in from orbit. Choose **Ground** to visit the selected site. To start tracking the ISS immediately, click a location on Earth or search for it in **Sky → Camera target**, then select **Teleport to Location**. The elevation readout tells you when the station is below the horizon.
+
+The same satellite groups appear in **Camera target**. A distant satellite is marked with a dot and ring in third person. The status shows range and visibility. When Earth blocks the second target from a spacecraft, **See through Earth** switches on automatically. You can override it in Sky.
+
+Drag a panel by its heading and resize it from its lower-right corner. The layout lasts for the current session. **View → Restore defaults** also resets panel positions and sizes.
 
 ### Launch mission
 
@@ -106,7 +135,7 @@ This replay covers [Starlink 6-2 on 19 April 2023](https://spaceflightnow.com/20
 
 Choose a body under **Sky → Viewing**, then select **Ground**. Mars starts at [Pathfinder’s landing site](https://mars.nasa.gov/internal_resources/815/#page=3) and the Moon at [Apollo 11’s Tranquility Base](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html). Select the location button to change coordinates or choose another landing site. Each body remembers your location until you reload.
 
-Use **Camera target → Lock on** or **Go to** to follow objects from that location. Local landmarks show the bearing toward the site. Use **See through** to reveal a target below the horizon or behind haze. Landscapes and atmospheric colours are illustrative. The giant planets use cloud-top views and the Sun uses a photosphere view.
+Use **Camera target → View from current location** or **Zoom to** to follow objects from that location. Local landmarks show the bearing toward the site. Use **See through** to reveal a target below the horizon or behind haze. Landscapes and atmospheric colours are illustrative. The giant planets use cloud-top views and the Sun uses a photosphere view.
 
 ## Controls
 
@@ -118,13 +147,23 @@ Use **Camera target → Lock on** or **Go to** to follow objects from that locat
 | Left click | Inspect an object |
 | Left drag | Orbit or look around |
 | Middle mouse drag | Rotate the camera |
-| Shift + left drag | Pan the camera |
-| Scroll wheel | Zoom towards the cursor |
+| Shift + left drag | Pan the view. On spacecraft the next orbit uses the detail at screen centre |
+| Scroll wheel | Zoom towards the cursor. In third person the selected spacecraft detail stays in place as you orbit |
 | V | Open the View menu |
+| H | Hide or restore the interface, labels and markers while keeping camera controls active |
+| F | Toggle the FPS counter |
 | / | Focus global search |
 | Esc | Close open panels |
 
 While paused, use `,` or `.` to choose the speed for when you resume. Press `,` at 0.25× to switch to reverse at −1×. Press `.` at −1× to switch back.
+
+## Frame profiling
+
+Press **V** and scroll to the bottom of View. **FPS counter** and **Frame profiler** work independently. Both are off by default. The profiler refreshes about every 750 ms and ranks stages by the larger of their average CPU and GPU times. Bars are relative to the slowest stage.
+
+CPU shows elapsed time in the simulation callback, including draw submission and any stalls. Peak shows the longest individual CPU measurement in the interval. GPU shows asynchronous samples of WebGL passes when supported. A dash means no sample. CPU and GPU can overlap, and the frame interval also includes work outside the callback and waiting for the display. Earth and clouds share one shader pass.
+
+Run `console.table(window.solSimProfile.stages)` in the browser console with the profiler active to inspect every stage. Run `npm run test:profiler` to build and test the controls in Edge.
 
 ## Night lighting
 
@@ -138,7 +177,7 @@ The cyan ring marks the geographic horizon from the selected spacecraft’s alti
 
 Under **View (V)**, drag each layer’s opacity slider from 0% to 100%. Shadows fade with their layer. Switching a layer off preserves its opacity for next time. **Restore defaults** returns all three to 100%.
 
-**View → Wind drift** moves clouds and shadows with the simulation clock. In Ground view, unlock the ISS, look up and select 60× or 600× to see the motion. Pause freezes drift and negative speeds reverse it.
+**View → Wind drift** moves clouds and shadows with the simulation clock. In Ground view, unlock the ISS, look up and select 100× or 1,000× to see the motion. Pause freezes drift and negative speeds reverse it.
 
 Wind comes from the latest available [NOAA GFS analysis](https://registry.opendata.aws/noaa-gfs-bdp-pds/) at 850, 600 and 300 hPa. The browser checks for each six-hour cycle and downloads the east and north wind components and low, middle and high cloud fractions on a 1° grid. View lets you isolate the layers, centred at approximately 1.5, 4.2 and 9.2 km. Pressure surfaces vary in height, so these are representative altitudes. The View menu shows the model time in UTC. The offline reference is the 18 December 2026 06 UTC analysis. Each level stores signed 16-bit east and north wind in cm/s and cover in tenths of a percent. Time travel uses the loaded analysis rather than a historical weather archive or forecast. Cloud detail blends between successive hourly patterns to limit stretching and keep coverage near the satellite map. Run `npm run test:wind` to verify motion, pause and rewind.
 

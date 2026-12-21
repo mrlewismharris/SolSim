@@ -35,7 +35,7 @@ func TestFallback(t *testing.T) {
 	dir := t.TempDir()
 	c := newCache(dir)
 	newer := c.rows[iss]
-	old, err := os.ReadFile("fallback.txt")
+	old, err := os.ReadFile("data/fallback.txt")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,7 +89,7 @@ func TestPrimaryAndStaleMirror(t *testing.T) {
 	if calls != 1 {
 		t.Fatal("unexpected fallback")
 	}
-	old, _ := os.ReadFile("fallback.txt")
+	old, _ := os.ReadFile("data/fallback.txt")
 	c.rows.merge(parse(string(old)), false)
 	if c.rows[iss].text() != c.station {
 		t.Fatal("downgraded ISS epoch")
