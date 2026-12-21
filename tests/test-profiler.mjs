@@ -4,7 +4,7 @@ import { preview } from "vite";
 
 const server = await preview({ preview: { host: "127.0.0.1", port: 4175 } });
 const browser = await chromium.launch({
-  channel: process.platform === "win32" ? "msedge" : undefined,
+  channel: "msedge",
   args: ["--enable-unsafe-swiftshader"],
 });
 try {
