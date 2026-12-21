@@ -81,6 +81,11 @@ try {
   await p.fill("#lat", "-51.18478");
   await p.fill("#lon", "-1.242");
   await p.click("#coords button");
+  // Measure stellar positions under clear skies, independent of cloud cover.
+  const clouds = p.locator('#cloudLevels input[type="checkbox"]');
+  await p.keyboard.press("v");
+  for (const layer of await clouds.all()) await layer.uncheck();
+  await p.keyboard.press("v");
   await p.mouse.move(755, 180);
   await p.mouse.down();
   await p.mouse.move(755, 561.54, { steps: 6 });
@@ -110,6 +115,9 @@ try {
     [640, 400],
     [864, 253],
   ]);
+  await p.keyboard.press("v");
+  for (const layer of await clouds.all()) await layer.check();
+  await p.keyboard.press("v");
   await p.click("#live");
   await p.click('[data-mode="third"]');
   await p.setViewportSize({ width: 390, height: 844 });

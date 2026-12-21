@@ -74,7 +74,9 @@ try {
       (await p.isVisible("#telemetry")),
   );
   await p.setViewportSize({ width: 1280, height: 800 });
-  await time("00:14");
+  // With the bundled ISS orbit, the central crop covers Cairo at night.
+  // At 00:14 it covers rural Kazakhstan and can contain no bright lights.
+  await time("01:41");
   await p.click("[data-mode=bird]");
   await p.waitForTimeout(2100);
   const { data } = PNG.sync.read(
