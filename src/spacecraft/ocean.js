@@ -42,6 +42,7 @@ export function recoveryOcean(ship = true) {
     );
   }
   const material = new T.ShaderMaterial({
+    defines: ship ? {} : { SPLASHDOWN: 1 },
     transparent: true,
     uniforms: {
       swell: { value: swell },
@@ -55,6 +56,14 @@ export function recoveryOcean(ship = true) {
       void main(){
         local=position;
         local.y=waves(position.xz,0.,7).x*(1.-smoothstep(140.,550.,length(position.xz)));
+        #ifdef SPLASHDOWN
+        if(seconds>0. && seconds<16.){
+          float r=length(position.xz);
+          float d=r-1.8-3.3*seconds;
+          local.y+=.55*smoothstep(0.,.3,seconds)*exp(-seconds*.32)
+                   *sin(d*2.2+1.57)*exp(-.32*d*d)*smoothstep(1.4,2.6,r);
+        }
+        #endif
         vec4 world=modelMatrix*vec4(local,1.);
         eye=transpose(mat3(modelMatrix))*(cameraPosition-world.xyz);
         gl_Position=projectionMatrix*viewMatrix*world;
@@ -101,6 +110,20 @@ export function recoveryOcean(ship = true) {
         crest*=.5+.5*noise(p*.72-drift);
         float froth=mix(ripple,.5,smoothstep(.2,.8,pixel));
         float foam=smoothstep(.83,1.28,froth+.52*crest+.83*wash);
+        #ifdef SPLASHDOWN
+        float radius=length(p);
+        if(seconds>0. && seconds<22.){
+          float r=radius+.95*(warp.x+warp.y-1.)+.32*(ripple-.5);
+          float front=1.85+3.3*seconds;
+          float wave=abs(r-front)/(.68+.16*seconds);
+          float rim=(1.-smoothstep(.35,1.7,wave))*(1.-smoothstep(1.,9.,seconds));
+          float churn=(1.-smoothstep(1.8,min(front+1.,8.+.42*seconds),r))
+                     *(1.-smoothstep(1.,21.,seconds));
+          float bubbles=.6*froth+.4*noise(p*.78-drift*.7);
+          foam=max(foam,smoothstep(0.,.14,seconds)*smoothstep(.63,1.14,bubbles+max(churn,rim)*.74));
+        }
+        color*=.72+.28*smoothstep(1.6,3.5,radius+max(-seconds,0.)*5.);
+        #endif
         color=mix(color,vec3(.85,.96,.98),foam);
         float dist=length(eye);
         gl_FragColor=vec4(mix(color,vec3(.72,.84,.94),1.-exp(-dist*.00052)),1.-smoothstep(700.,3950.,dist));
@@ -112,7 +135,7 @@ export function recoveryOcean(ship = true) {
 
 // Match the seven displacement bands used by the vertex shader. Sampling
 // absolute time keeps buoyancy deterministic across seeks and reverse play.
-function surfaceHeight(x, z, t) {
+export function surfaceHeight(x, z, t) {
   let height = swell.z * Math.sin(x * swell.x + z * swell.y - t * swell.w);
   let k = 0.105,
     dx = 0.94,

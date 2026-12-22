@@ -25,6 +25,8 @@ function slot() {
     image: surface(),
     water: surface(),
     origin: new Vector2(),
+    eyeTile: new Vector2(),
+    inset: new Vector2(),
     columns: 0,
     layer: 0,
     hasMask: false,
@@ -38,6 +40,8 @@ function bind(prefix, slot) {
     Map: slot.image.texture,
     Water: slot.water.texture,
     Origin: slot.origin,
+    EyeTile: slot.eyeTile,
+    Inset: slot.inset,
     Columns: slot.columns,
     Layer: slot.layer,
     HasMask: slot.hasMask,
@@ -91,7 +95,10 @@ function footprint(camera, eye, sun, mission, preview = false) {
   const lod = Math.max(mission ? 6 : 0, Math.log2(3.75 / (1.25 * span)));
   if (lod < 4.25) return;
   if (!night && lod >= 11) {
-    const aerial = aerialPlan(xs[trim], xs.at(-1 - trim), ys[trim], ys.at(-1 - trim), preview, failures);
+    // The median hit keeps the local pad selected even when oblique rays
+    // extend several kilometres beyond the rocket.
+    const mid = Math.floor(hits.length / 2);
+    const aerial = aerialPlan(xs[trim], xs.at(-1 - trim), ys[trim], ys.at(-1 - trim), preview, failures, xs[mid], ys[mid]);
     if (aerial) return aerial;
   }
   const maxLevel = night ? 7 : 11;
@@ -174,12 +181,17 @@ let plan,
 let waitingSince = null;
 let dirty = false;
 
+// A full 2048px Cape image costs as much as sixteen 512px tiles.
+let cachedPixels = 0;
 function remember(key, image) {
-  cache.delete(key);
+  if (!cache.delete(key)) cachedPixels += image.width * image.height;
   cache.set(key, image);
-  if (cache.size > 72) {
+  while (cache.size > 72 || cachedPixels > 72 * 512 ** 2) {
     const oldest = [...cache.keys()].find((k) => !visible(k) && !ahead.has(k));
-    cache.get(oldest).close();
+    if (!oldest) break;
+    const expired = cache.get(oldest);
+    cachedPixels -= expired.width * expired.height;
+    expired.close();
     cache.delete(oldest);
   }
 }
@@ -319,6 +331,7 @@ function commit() {
     draw(back.image.ctx, plan.tiles);
     back.image.texture.needsUpdate = true;
     back.origin.set(plan.x, plan.y);
+    if (plan.inset) back.inset.fromArray(plan.inset);
     back.columns = plan.cols;
     back.layer = plan.layer;
     back.source = plan.source;
@@ -336,6 +349,19 @@ function commit() {
   bind("current", front);
   showCredits(front.source, back.source);
   detail.tileMix.value = 0;
+}
+
+// Subtract the atlas origin before converting to GPU floats. At street
+// level a single step in a global float UV can span several screen pixels.
+function locateEye(slot, u, latitude) {
+  const v = slot.layer === 3
+    ? 0.5 - Math.asinh(Math.tan(latitude)) / (2 * Math.PI)
+    : 0.25 - latitude / (2 * Math.PI);
+  if (!slot.columns) return;
+  const x = u * slot.columns - slot.origin.x;
+  // Choose the copy of the atlas nearest the camera at the date line.
+  const wrap = Math.round((x - 2) / slot.columns);
+  slot.eyeTile.set(x - wrap * slot.columns, v * slot.columns - slot.origin.y);
 }
 
 export function updateTiles(camera, eye, sun, enabled, route) {
@@ -378,4 +404,10 @@ export function updateTiles(camera, eye, sun, enabled, route) {
       now - (waitingSince ?? changed) > 850)
   )
     commit();
+  if (eye.lengthSq() < 6391 ** 2 && (front.columns || back.columns)) {
+    const u = 0.5 - Math.atan2(eye.z, eye.x) / (2 * Math.PI);
+    const latitude = Math.atan2(eye.y, Math.hypot(eye.x, eye.z));
+    locateEye(front, u, latitude);
+    locateEye(back, u, latitude);
+  }
 }

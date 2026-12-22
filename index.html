@@ -13,10 +13,11 @@
     <div id="aimPoint" hidden></div>
     <div class="shade"></div>
     <div id="labels" hidden></div>
-    <section id="viewMenu" class="glass" hidden aria-label="View options">
-      <h2>View <kbd>V</kbd>
-        <button id="closeView" aria-label="Close view options" title="Close (Esc)">×</button>
+    <section id="viewMenu" class="glass" hidden aria-label="Settings">
+      <h2>Settings <kbd>S</kbd>
+        <button id="closeView" aria-label="Close settings" title="Close (Esc)">×</button>
       </h2>
+      <h3>Interface</h3>
       <div class="uiShortcut">Hide / show interface <kbd>H</kbd></div>
       <div class="sizeControl">
         <label for="uiScale"
@@ -32,24 +33,18 @@
         />
       </div>
       <label>History limit <input id="historyLimit" type="number" min="1" max="200" value="30" /></label>
-      <fieldset id="imagerySettings">
-        <legend>Earth imagery</legend>
-        <select id="imageryProvider" aria-label="Imagery provider">
-          <option value="auto">Auto · government first</option>
-          <option value="government">Government only</option>
-          <option value="nasa">NASA only</option>
-          <option value="maptiler">Prefer MapTiler</option>
-        </select>
-        <label for="maptilerKey">MapTiler API key (optional)</label>
-        <input id="maptilerKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste browser key" />
-        <small>Saved in this browser. Restrict your key to this site. Tile requests use your quota.</small>
-        <small id="imageryStatus" role="status"></small>
-        <button id="clearMapKey">Remove key</button>
-      </fieldset>
       <div id="viewOptions">
-        <label>Animate View flights<input id="animateView" type="checkbox" checked /></label>
+        <h3>Camera &amp; zoom</h3>
+        <label for="scrollSpeed">Object scroll speed <output id="scrollValue" for="scrollSpeed">100%</output></label>
+        <input id="scrollSpeed" type="range" min="10" max="200" step="5" value="100" />
+        <label for="planetScrollSpeed">Planetary scroll speed <output id="planetScrollValue" for="planetScrollSpeed">25%</output></label>
+        <input id="planetScrollSpeed" type="range" min="5" max="200" step="5" value="25" />
+        <label>Animate camera flights<input id="animateView" type="checkbox" checked /></label>
         <label for="viewDuration">Flight duration <output id="durationLabel">2 s</output></label>
         <input id="viewDuration" type="range" min="50" max="10000" step="50" value="2000" />
+        <h3>Panels &amp; overlays</h3>
+        <div id="panelOptions"></div>
+        <h3>Clouds &amp; wind</h3>
         <label
           >Cloud shadows<input type="checkbox" id="cloudShadows" checked
         /></label>
@@ -102,6 +97,22 @@
             <output for="highOpacity">100%</output>
           </div>
         </div>
+      <fieldset id="imagerySettings">
+        <legend>Earth imagery</legend>
+        <select id="imageryProvider" aria-label="Imagery provider">
+          <option value="auto">Auto · government first</option>
+          <option value="government">Government only</option>
+          <option value="nasa">NASA only</option>
+          <option value="maptiler">Prefer MapTiler</option>
+        </select>
+        <label for="maptilerKey">MapTiler API key (optional)</label>
+        <input id="maptilerKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste browser key" />
+        <small>Saved in this browser. Restrict your key to this site. Tile requests use your quota.</small>
+        <small id="imageryStatus" role="status"></small>
+        <button id="clearMapKey" type="button"></button>
+      </fieldset>
+        <h3>Performance</h3>
+        <div id="performanceOptions"></div>
       </div>
       <button id="restore">Restore defaults</button>
     </section>
@@ -159,7 +170,13 @@
           <input id="globalSearch" class="glass" type="search" placeholder="Search" aria-label="Search all objects and programs" aria-keyshortcuts="/" autocomplete="off" aria-controls="globalResults"/>
           <i data-lucide="search"></i>
           <kbd>/</kbd>
-          <div id="globalResults" class="glass" hidden></div>
+          <div id="globalResults" class="glass" hidden>
+            <button id="exploreMissions" aria-haspopup="dialog" aria-controls="missionBrowser">
+              <i data-lucide="rocket"></i>Explore Missions<span aria-hidden="true">→</span>
+            </button>
+            <div id="searchFilters" role="group" aria-label="Filter by category"></div>
+            <div id="searchMatches"></div>
+          </div>
         </div>
         <button
           id="skyBtn"
@@ -171,9 +188,10 @@
         >
           <i data-lucide="telescope"></i><span>Sky</span>
         </button>
-        <button id="launchSelected" hidden aria-controls="mission">Mission control</button>
         <div class="time glass">
-          <button id="live" title="Return to real time">LIVE</button
+          <button id="quickPlayback" aria-keyshortcuts="Space"></button>
+          <select id="quickRate" aria-label="Simulation speed" title="Simulation speed"></select>
+          <button id="live" data-status="LIVE" title="Return to real time"><span>LIVE</span></button
           ><button id="dateBtn" title="Time controls">
             <i data-lucide="calendar-days"></i><span id="date"></span
             ><strong id="clock"></strong> UTC<i data-lucide="chevron-down"></i>
@@ -185,11 +203,11 @@
         <button
           class="glass square"
           id="viewBtn"
-          title="View (V)"
-          aria-label="View"
+          title="Settings (S)"
+          aria-label="Settings"
           aria-controls="viewMenu"
           aria-expanded="false"
-          aria-keyshortcuts="V"
+          aria-keyshortcuts="S"
         >
           <i data-lucide="sliders-horizontal"></i>
         </button>
@@ -206,8 +224,6 @@
           placeholder="Find a place, satellite or body…" autocomplete="off" />
         <div id="subjectMatches" hidden></div>
         <small id="subjectNote" role="status"></small>
-        <button id="apolloLaunch">Apollo 11 <small>Saturn V · July 1969</small></button>
-        <button id="launchButton" disabled>Go to launch <small>STARLINK-30107</small></button>
         <label for="object">Camera target</label>
         <input
           id="findTarget"
@@ -263,16 +279,59 @@
       </section>
       <div id="map" class="glass">
         <h1><i data-lucide="globe-2"></i>Ground track</h1>
-        <canvas width="660" height="330" aria-label="Ground track and camera bearing"></canvas>
+        <div id="trackViews">
+          <canvas id="flatTrack" width="660" height="330" aria-label="Ground track and camera bearing"></canvas>
+          <canvas id="trackGlobe" width="360" height="360" aria-label="Earth and orbital ground track centred on the satellite"></canvas>
+        </div>
         <div
           id="relay"
           title="Estimated ISS link via the nearest visible TDRS region (diamond) to a ground terminal (square). Z covers the Indian Ocean. Actual NASA assignments may differ."
         ></div>
         <label id="followLabel"><input type="checkbox" id="followISS" />Centre ISS</label>
       </div>
+      <section id="guide" class="glass" hidden aria-label="Guided mission">
+        <div class="guideRow">
+          <h1>Guided mission</h1>
+          <button id="guideSound" title="Mute guide audio" aria-label="Mute guide audio"><i data-lucide="volume-2"></i><i data-lucide="volume-x"></i></button>
+          <button id="guideClose" title="End guided mission" aria-label="End guided mission"><i data-lucide="x"></i></button>
+        </div>
+        <div id="eventGuide" hidden>
+          <p id="eventExplanation"></p>
+          <div class="guideRow">
+            <button id="eventBack" aria-label="Previous guided event">‹</button>
+            <select id="guidedEvents" aria-label="Guided event"></select>
+            <button id="eventForward" aria-label="Next guided event">›</button>
+          </div>
+        </div>
+        <div id="apolloGuide">
+        <div id="guideStory" hidden>
+          <video id="guideFilm" muted playsinline hidden></video>
+          <img id="guidePhoto" hidden alt=""/>
+          <div id="guideInterview" hidden></div>
+          <div class="guideRow"><strong id="guideTitle"></strong><small id="guideCredit"></small></div>
+          <p id="guideCaption"></p>
+          <label id="guideQueue" hidden><input id="guideInclude" type="checkbox"/> Include spectator interview (YouTube)</label>
+          <button id="guideWatch" hidden>Watch Jay Foster &middot; NASA on YouTube</button>
+          <a href="https://www.youtube.com/watch?v=EBnZZw3Ko7c" target="_blank" rel="noopener" id="guideLink" hidden>Open interview on YouTube &#8599;</a>
+        </div>
+        <div class="guideRow">
+          <div id="guideVoice" title="Approximate speaker from the mission transcripts"><i data-lucide="mic"></i><span></span></div>
+          <label title="Automatically skip gaps between chapters at 1x"><input id="guideHighlights" type="checkbox" checked/> Highlights</label>
+        </div>
+        <div class="guideRow">
+          <button id="guidePrev" aria-label="Previous guide chapter">&#8249;</button>
+          <select id="guideChapters" aria-label="Play guide chapter"></select>
+          <button id="guideNext" aria-label="Next guide chapter">&#8250;</button>
+        </div>
+        </div>
+      </section>
       <section id="mission" class="glass" hidden aria-label="Mission timeline">
         <div id="missionTop">
-          <div><strong id="missionTitle"></strong><small id="missionSite"></small></div>
+          <div><strong id="missionTitle"></strong> <span id="motionType"></span><small id="missionSite"></small></div>
+          <button id="guideStart" hidden aria-controls="guide" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2a1 1 0 0 1 1.5-.86l10 6a1 1 0 0 1 0 1.72l-10 6A1 1 0 0 1 3 14Z"/></svg>
+            Guided mission
+          </button>
           <output id="missionTime"></output>
           <div id="missionTools">
             <button id="restartReplay" title="Restart at T−5">↺</button>
@@ -286,9 +345,20 @@
         </div>
         <input type="range" id="missionScrub" step="0.1" aria-label="Mission elapsed seconds"/>
         <div id="events"></div>
-        <div class="estimate"><select id="phaseJump" aria-label="Jump to mission phase" hidden></select><label><input type="checkbox" id="followBooster"/> Follow booster recovery</label> <span id="flightNote">· Estimated flight path and event times</span></div>
+        <div class="estimate">
+          <select id="phaseJump" aria-label="Jump to mission phase" hidden></select>
+          <div id="broadcastControls" hidden>
+            <select id="broadcastCamera" aria-label="Launch camera" title="Select a ground camera from arrival at Pad 39A through first stage separation">
+              <option value="">Third person</option>
+            </select>
+            <label title="Follow the NASA launch footage from Pad 39A through first stage separation"><input type="checkbox" id="autoBroadcast"/> Auto-Switch Broadcast Cameras</label>
+          </div>
+          <label><input type="checkbox" id="followBooster"/> Follow booster recovery</label>
+          <span id="flightNote">· Estimated flight path and event times</span>
+        </div>
       </section>
       <footer>
+        <button id="launchSelected" hidden aria-controls="mission">Mission control</button>
         <div class="hint">
           <i data-lucide="mouse"></i><span id="hint"></span>
         </div>
@@ -330,16 +400,40 @@
         </form>
         <div class="row">
           <button id="back">−10 min</button
-          ><button id="pause" title="Play or pause"></button
           ><button id="ahead">+10 min</button>
         </div>
-        <label class="playbackSpeed">Playback speed<select id="rate"></select></label>
+        <div class="playbackSpeed">
+          <button id="pause" aria-keyshortcuts="Space"></button>
+          <select id="rate" aria-label="Playback speed"></select>
+        </div>
         <button class="primary" id="now">Return to live</button>
         <small
           >Positions far from the orbit epoch are approximate.
           <span id="epoch"></span
         ></small>
       </section>
+      <dialog class="glass" id="missionBrowser" aria-labelledby="missionHeading">
+        <div class="missionHeading">
+          <h2 id="missionHeading">Explore Missions</h2>
+          <button id="closeMissions" aria-label="Close mission browser">×</button>
+        </div>
+        <input type="search" id="missionQuery" aria-label="Search missions" placeholder="Search by program, mission or era…" autocomplete="off" />
+        <div id="missionSuggestions"></div>
+        <div class="missionColumns">
+          <div id="missionList" role="group" aria-label="Available missions"></div>
+          <div id="missionDetail">
+            <img id="missionPicture" alt="" />
+            <small id="missionMeta"></small>
+            <h3 id="selectedMission"></h3>
+            <p id="missionDescription"></p>
+            <small id="launchUnavailable" hidden>Waiting for the satellite catalogue</small>
+            <div class="launchChoices">
+              <button id="standardLaunch">Standard Launch</button>
+              <button id="guidedLaunch">Launch Guided Mission</button>
+            </div>
+          </div>
+        </div>
+      </dialog>
       <dialog class="glass" id="explorer" aria-labelledby="programName">
         <button class="close" aria-label="Close program explorer">×</button>
         <button id="programBack" hidden>← Back to program</button>
@@ -353,6 +447,12 @@
         <h2>Ground location</h2>
         <select id="landmarks" aria-label="Landing site" hidden></select>
         <form id="coords">
+          <div id="placeSearch">
+            <label for="placeName">Place name</label>
+            <input id="placeName" type="search" autocomplete="off" placeholder="Search cities, countries or sites" />
+            <div id="placeMatches"></div>
+            <small id="placeMessage" role="status"></small>
+          </div>
           <label
             >Latitude °<input
               id="lat"

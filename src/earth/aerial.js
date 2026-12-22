@@ -35,13 +35,55 @@ document.getElementById("restore").addEventListener("click", () => {
 });
 
 const mercator = v => .5 - Math.asinh(Math.tan((.5 - v) * Math.PI)) / (2 * Math.PI);
-export function aerialPlan(west, east, north, south, preview, failures) {
+// USGS NAIP Plus exports are square in Web Mercator. The atlas origin
+// need not be on an XYZ grid. Keep both scales centred on the surveyed site.
+function patch(name, lon, lat, width) {
+  return {
+    key: "/cape/" + name + ".jpg",
+    u: (180 + lon) / 360,
+    v: mercator((90 - lat) / 180),
+    cols: (4 * 2 * Math.PI * 6378137) / width,
+  };
+}
+const coast = patch("coast", -80.613, 28.585, 10240);
+const pads = [
+  patch("lc39a-2560", -80.6041, 28.6084, 2560),
+  patch("slc40-2560", -80.5774, 28.5619, 2560),
+];
+
+function capePlan(u, v, level, failures) {
+  const distance = site => Math.max(Math.abs(site.u - u), Math.abs(site.v - v)) * site.cols;
+  const wide = level < 15;
+  if (wide && distance(coast) > 1.8) return;
+  const pad = distance(pads[0]) < distance(pads[1]) ? pads[0] : pads[1];
+  if (!wide && distance(pad) > 1.4) return;
+  const main = wide ? coast : pad;
+  if (failures.has(main.key)) return;
+
+  // Aerial imagery needs no water mask. Use its slot for an inset with
+  // four times the resolution, retaining the same pad across a zoom change.
+  const inset = wide ? pad.key : pad.key.replace("2560", "640");
+  const rect = [0, 0, 2048, 2048];
+  const { cols } = main;
+  return {
+    key: main.key + ":" + inset, layer: 3, source: "usgs",
+    cols, x: main.u * cols - 2, y: main.v * cols - 2,
+    inset: [0.5 + (pad.u - main.u) * cols / 4, 0.5 - (pad.v - main.v) * cols / 4],
+    tiles: new Map([[main.key, rect]]), masks: new Map([[inset, rect]]),
+  };
+}
+
+export function aerialPlan(west, east, north, south, preview, failures, focusU, focusV) {
   if (provider.value === "nasa" || north < .028 || south > .972) return;
   const u = (west + east) / 2;
   const lon = (u - Math.floor(u)) * 360 - 180;
   const lat = 90 - (north + south) * 90;
   const top = mercator(north), bottom = mercator(south);
   const level = Math.floor(Math.log2(3 / Math.max(east - west, bottom - top)));
+  if (provider.value !== "maptiler" && level >= 12 && Math.abs(lon + 80.6) < 0.3 && Math.abs(lat - 28.58) < 0.3) {
+    const local = capePlan(focusU ?? u, mercator(focusV ?? (north + south) / 2), level, failures);
+    if (local) return local;
+  }
   if (level < 13) return;
   const sources = [];
   if (provider.value !== "maptiler") {
@@ -71,6 +113,7 @@ export function aerialPlan(west, east, north, south, preview, failures) {
 }
 
 export function tileURL(id, base) {
+  if (id.startsWith("/cape/")) return id;
   const [source, , z, x, y] = id.split("/");
   if (source === "gsi")
     return `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${x}/${y}.jpg`;

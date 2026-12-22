@@ -42,6 +42,39 @@ async function load() {
 const nodes = [];
 const measure = document.createElement("canvas").getContext("2d");
 
+// Keep only the last measurement per place, including changing ground distances.
+let widths = new WeakMap();
+document.fonts.addEventListener("loadingdone", () => {
+  widths = new WeakMap();
+});
+function labelHalfWidth(place, text) {
+  const cached = widths.get(place);
+  if (cached?.text === text) return cached.half;
+  measure.font = place.country
+    ? "600 13px Inter Variable"
+    : "500 12px Inter Variable";
+  const half = measure.measureText(text).width / 2 + 12;
+  widths.set(place, { text, half });
+  return half;
+}
+
+// Find the horizontal room on either side before doing any text layout.
+// Even an empty label needs 12 px of padding on each side.
+function availableHalfWidth(x, y, width, occupied, rects) {
+  let room = Math.min(x, width - x);
+  for (const label of occupied) {
+    if (Math.abs(label.y - y) >= 35) continue;
+    room = Math.min(room, Math.abs(label.x - x) - label.half - 12);
+    if (room < 12) return room;
+  }
+  for (const rect of rects) {
+    if (y + 15 <= rect.top || y - 15 >= rect.bottom) continue;
+    room = Math.min(room, Math.max(rect.left - x, x - rect.right) - 4);
+    if (room < 12) return room;
+  }
+  return room;
+}
+
 const obstacles = document.querySelectorAll(
   "header,footer,#traffic,#observer,#map,#telemetry,#zoom,#viewMenu,#timePanel,#skyPanel,#mission",
 );
@@ -119,27 +152,10 @@ export function drawLabels(camera, eye, view, station, body) {
     const x = ((1 + point.x) * width) / 2,
       y = ((1 - point.y) * height) / 2;
     if (x < 8 || x > width - 8 || y < 12 || y > height - 14) continue;
-    measure.font = country
-      ? "600 13px Inter Variable"
-      : "500 12px Inter Variable";
-    const half = measure.measureText(text).width / 2 + 12;
-    if (x - half < 0 || x + half > width) continue;
-    if (
-      rects.some(
-        (r) =>
-          x + half > r.left - 4 &&
-          x - half < r.right + 4 &&
-          y + 15 > r.top &&
-          y - 15 < r.bottom,
-      )
-    )
-      continue;
-    if (
-      occupied.some(
-        (r) => Math.abs(r.x - x) < half + r.half + 12 && Math.abs(r.y - y) < 35,
-      )
-    )
-      continue;
+    const room = availableHalfWidth(x, y, width, occupied, rects);
+    if (room < 12) continue;
+    const half = labelHalfWidth(place, text);
+    if (half > room) continue;
     occupied.push({ x, y, half });
     let el = nodes[used];
     if (!el) {
@@ -147,7 +163,7 @@ export function drawLabels(camera, eye, view, station, body) {
       nodes.push(el);
       root.append(el);
     }
-    el.hidden = false;
+    if (el.hidden) el.hidden = false;
     el.place = place;
     if (el.textContent !== text) el.textContent = text;
     el.classList.toggle("country", Boolean(country));
@@ -159,5 +175,8 @@ export function drawLabels(camera, eye, view, station, body) {
       "px) translate(-50%,-100%)";
     if (++used === limit) break;
   }
-  for (let j = used; j < nodes.length; j++) nodes[j].hidden = true;
+  for (let j = used; j < nodes.length; j++) {
+    if (nodes[j].hidden) break;
+    nodes[j].hidden = true;
+  }
 }

@@ -1,16 +1,20 @@
 varying vec2 screen;
 uniform mat4 inv,cam;
 uniform vec2 currentOrigin, previousOrigin;
+uniform vec2 currentEyeTile, previousEyeTile;
+uniform vec2 currentInset, previousInset;
+uniform vec3 groundOrigin;
 uniform float currentColumns, previousColumns, tileMix;
 uniform int currentLayer, previousLayer;
 uniform sampler2D currentMap, previousMap, currentWater, previousWater;
 uniform bool currentHasMask, previousHasMask;
 uniform sampler2D dayMap,nightMap,clouds,moonMap,waterMap;
-uniform vec3 eye,sun,moon,lunarEye,lunarFace;
+uniform vec3 eye,sun,moon,lunarEye,lunarFace,lunarPole;
 uniform bool ground,clearSky;
 uniform float earthHeight;
 uniform float launchSky;
-uniform bool coastalLaunch,capeReady;
+uniform bool coastalLaunch,capeReady,pacific;
+uniform vec4 pressView; // fixed horizontal axis and Apollo mission seconds
 uniform sampler2D surfaceDetail;
 uniform float moonRadius;
 uniform sampler2D sunMap;
@@ -48,6 +52,7 @@ float hash(vec2 p){
 }
 float waves(vec2 p){
  float weight=1.-smoothstep(.35,1.35,length(fwidth(p)));
+ if(weight<=0.)return 0.;
  vec2 i=floor(p), f=fract(p);
  f=f*f*(3.-2.*f);
  float value=mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
@@ -78,13 +83,20 @@ struct Surface {
 // Each atlas has its own origin and level. Sample both at the same physical
 // location, even when a drag or zoom continues after a download completes.
 Surface readSurface(Surface base,vec2 st,sampler2D imagery,sampler2D mask,
-                    vec2 origin,float cols,int layer,bool hasMask){
+                    vec2 origin,float cols,int layer,bool hasMask,
+                    vec2 eyeTile,vec2 insetCenter,bool localAtlas,vec3 delta){
  if(cols<1.)return base;
- vec2 tile=vec2(mod(st.x*cols-origin.x,cols),(1.-st.y)*cols*.5-origin.y)/4.;
- if(layer==3){
-  float lat=clamp((st.y-.5)*pi,-1.4844,1.4844);
-  float mercator=.5-log(tan(pi*.25+lat*.5))/(2.*pi);
-  tile.y=(mercator*cols-origin.y)/4.;
+ vec2 tile;
+ if(localAtlas){
+  vec2 offset=vec2(delta.x,layer==3?delta.z:delta.y);
+  tile=(eyeTile+offset*cols)/4.;
+ }else{
+  float v=(1.-st.y)*.5;
+  if(layer==3){
+   float lat=clamp((st.y-.5)*pi,-1.4844,1.4844);
+   v=.5-log(tan(pi*.25+lat*.5))/(2.*pi);
+  }
+  tile=vec2(mod(st.x*cols-origin.x,cols),v*cols-origin.y)/4.;
  }
  vec2 tc=vec2(tile.x,1.-tile.y);
  vec4 data=texture2D(imagery,tc);
@@ -96,6 +108,14 @@ Surface readSurface(Surface base,vec2 st,sampler2D imagery,sampler2D mask,
  if(layer==3){
   base.aerial=weight*data.a;
   base.land=mix(base.land,data.rgb,base.aerial);
+  if(hasMask){
+   // This inset is one quarter of the atlas width. Both resolutions
+   // share camera-relative coordinates, including during a crossfade.
+   vec2 inset=(tc-insetCenter)*4.;
+   float fade=1.-smoothstep(.39,.5,max(abs(inset.x),abs(inset.y)));
+   base.land=mix(base.land,texture2D(mask,inset+.5).rgb,fade);
+   base.aerial=mix(base.aerial,1.,fade);
+  }
   base.water*=1.-base.aerial;
   return base;
  }
@@ -254,10 +274,11 @@ vec3 cityEmission(vec3 n,vec3 mask,float water,float pixel){
  w/=dot(w,vec3(1.));
  float density=smoothstep(.015,.94,mask.r)*(1.-smoothstep(.12,.87,water));
  // Different scales represent individual lamps, blocks and whole districts.
- vec3 lamps=streetBand(p/24.,w);
+ float blockScale=smoothstep(.022,.19,pixel);
+ // At orbital distances the lamp band contributes exactly zero.
+ vec3 lamps=blockScale<1. ? streetBand(p/24.,w) : vec3(0.);
  vec3 blocks=streetBand(p.zxy/103.,w.zxy);
  vec3 districts=streetBand(p.yzx/413.,w.yzx);
- float blockScale=smoothstep(.022,.19,pixel);
  float districtScale=smoothstep(.16,.85,pixel);
  vec3 pattern=mix(mix(lamps,blocks,blockScale),districts,districtScale);
  float network=waves(p.xy*.22+p.z*.12)+.55*waves(p.yz*1.3+p.x*.8);
@@ -292,8 +313,16 @@ vec4 cloudLayer(vec3 ray,float b,float h,bool fromBelow){
  vec3 scattering=vec3(0.);
  for(int j=0;j<3;j++){
   int layer=fromBelow?j:2-j;
-  if(layerOpacity[layer]<=0. || trans<.012)continue;
   vec3 deck=decks[layer];
+  float opacity=layerOpacity[layer];
+  if(earthHeight>0. && !coastalLaunch){
+   // Fade by vertical separation even for oblique rays. Hide the deck
+   // throughout its thickness and restore it when looking up from below.
+   float gap=earthHeight-deck.x;
+   float fadeEnd=gap>0. ? 1.5*deck.y : min(deck.x,deck.y);
+   opacity*=smoothstep(.5*deck.y,fadeEnd,abs(gap));
+  }
+  if(opacity<=0. || trans<.012)continue;
   float outer=shellRoot(h,deck.x+.5*deck.y);
   float inner=shellRoot(h,deck.x-.5*deck.y);
   float start=fromBelow?-b+inner:-b-outer;
@@ -305,7 +334,7 @@ vec4 cloudLayer(vec3 ray,float b,float h,bool fromBelow){
   vec2 field=movingField(p,pixel,layer);
   float depth=opticalDepth(field,layer)*min(2.,span/deck.y);
   if(depth<.0001)continue;
-  float absorb=layerOpacity[layer]*(1.-exp(-depth))*smoothstep(0.,deck.y,center);
+  float absorb=opacity*(1.-exp(-depth))*smoothstep(0.,deck.y,center);
   vec3 normal=normalize(p);
   float light=dot(normal,sun);
   float daylight=smoothstep(-.10,.16,light);
@@ -337,6 +366,77 @@ float relief(vec2 p){
  float d=length(p);
  return max(0.,hills)*min(.12*d,.105)*smoothstep(.008,.16,d);
 }
+// Longitude, latitude and Mercator offsets from the point under the eye.
+// Work in the local frame to avoid subtracting nearly equal global UVs.
+vec3 groundDelta(vec3 displacement){
+ vec3 up=normalize(eye);
+ float c=length(up.xz);
+ vec3 east=vec3(up.z,0.,-up.x)/c;
+ float x=dot(displacement,east);
+ float y=dot(displacement,cross(up,east));
+ float radial=6371.+earthHeight+dot(displacement,up);
+ float horizontal=radial*c-y*up.y;
+ float lon=atan(x,horizontal);
+ float bend=x*x/(length(vec2(horizontal,x))+horizontal);
+ float lat=atan(y-up.y*bend,radial+c*bend);
+ // Integrate sec(latitude) over the short arc for Web Mercator.
+ float m=lat/c;
+ float merc=m*(1.+.5*up.y*m+(1.+up.y*up.y)*m*m/6.);
+ return vec3(lon,-lat,-merc)/(2.*pi);
+}
+
+// Press-site view across the turn basin. At this grazing angle a single
+// pixel can span tens of metres of the satellite image. Project onto an
+// approximate far bank first, then intersect the water in front of it.
+vec4 pressBasin(vec3 ray, vec3 up){
+ vec3 right=pressView.xyz;
+ float scale=1300./max(.01,dot(ray,cross(up,right)));
+ float x=dot(ray,right)*scale;
+ float eyeM=earthHeight*1000.;
+ float y=eyeM+dot(ray,up)*scale;
+ float aa=max(.03,fwidth(y)*.65);
+ float ridge=9.6+.85*waves(vec2(x*.055,5.))+.57*waves(vec2(x*.31,8.))
+             +.3*waves(vec2(x*1.3,3.));
+ if(y>ridge+aa)return vec4(0.);
+ float t=pressView.w;
+ float day=smoothstep(-.12,.24,dot(up,sun));
+ float spit=1.-smoothstep(-40.,-13.,x);
+ float shore=.9-1.5*spit+.35*waves(vec2(x*.08,7.))+.16*waves(vec2(x*.56,4.));
+ float height=y-shore;
+ vec2 bank=vec2(x,y);
+ float brush=.56*waves(bank*vec2(.09,.55))+.35*waves(bank*vec2(.46,.97))+.23*waves(bank*1.74);
+ vec3 scrub=mix(vec3(.095,.105,.14),vec3(.32,.29,.215),clamp(.5+brush*1.7,0.,1.));
+ // A second lower line of shrubs in front of the hazier far shore.
+ float thicket=3.6+1.6*waves(vec2(.076*x,4.))+brush*1.5;
+ scrub*=.78+.22*smoothstep(thicket-.35,thicket+.35,height);
+ scrub+=.04*waves(bank*3.);
+ scrub=mix(scrub,vec3(.065,.085,.089),1.-smoothstep(.0,1.3,height+brush));
+ scrub=mix(scrub,vec3(.38,.51,.61),.08+.31*smoothstep(2.,9.,y+brush*5.));
+
+ vec2 p=vec2(x,1300.)*(eyeM/max(1.,eyeM-y));
+ // Wind lanes move more slowly than the short cross ripples. The waves
+ // helper filters each scale against the projected pixel footprint.
+ float lane=waves(p*vec2(.022,.012)+vec2(.018,-.007)*t);
+ float chop=waves(p*vec2(.091,.045)+vec2(-.06,.02)*t);
+ float ripples=waves(p*vec2(.38,.15)+vec2(-.2,.12)*t);
+ vec2 slope=vec2(x,height+lane*.48);
+ float fine=waves(slope*vec2(.74,1.6)+vec2(.26,.65)*t)
+           +.52*waves(slope*vec2(1.5,3.1)-vec2(.18,.87)*t);
+ float sky=exp(min(0.,height)*.085);
+ vec3 water=mix(vec3(.235,.196,.275),vec3(.31,.525,.73),sky);
+ water+=vec3(.055,.069,.083)*(lane+chop*.73+ripples*.6+fine*.54);
+ float reflectionDepth=max(0.,-height+fine*.65+ripples*.36);
+ water=mix(water,scrub,.64*exp(-reflectionDepth*1.45));
+ vec3 color=mix(water,scrub,smoothstep(-aa,aa,height));
+ // Two narrow pilings off the bank and their broken reflections.
+ float reflectionMix=smoothstep(0.,.6,-y);
+ float post=abs(abs(x+.36*reflectionMix*(fine+ripples))-.74);
+ float mask=1.-smoothstep(.12-aa,.12+aa,post);
+ mask*=smoothstep(-4.,-.3,y)*(1.-smoothstep(6.6-aa,6.6+aa,y));
+ color=mix(color,vec3(.05,.06,.08),mask*(.86-.3*reflectionMix));
+ return vec4(color*mix(vec3(.05,.07,.11),vec3(1.),day),1.-smoothstep(ridge-aa,ridge+aa,y));
+}
+
 vec3 planet(vec3 ray, float h, float b){
  // Rationalized near root retains metre precision down to the surface.
  float range=earthHeight>0.?earthHeight*(12742.+earthHeight)/(-b+sqrt(h)):-b-sqrt(h);
@@ -347,9 +447,11 @@ vec3 planet(vec3 ray, float h, float b){
  float light=dot(n,sun);
  float day=smoothstep(-.13,.16,light);
  Surface base=Surface(texture2D(dayMap,st).rgb,texture2D(nightMap,st).rgb,texture2D(waterMap,st).r,0.);
- Surface surface=readSurface(base,st,currentMap,currentWater,currentOrigin,currentColumns,currentLayer,currentHasMask);
+ bool localAtlas=earthHeight>0. && range<20. && length(eye.xz)>64.;
+ vec3 delta=localAtlas ? groundDelta(ray*range) : vec3(0.);
+ Surface surface=readSurface(base,st,currentMap,currentWater,currentOrigin,currentColumns,currentLayer,currentHasMask,currentEyeTile,currentInset,localAtlas,delta);
  if(tileMix<1.){
-  Surface old=readSurface(base,st,previousMap,previousWater,previousOrigin,previousColumns,previousLayer,previousHasMask);
+  Surface old=readSurface(base,st,previousMap,previousWater,previousOrigin,previousColumns,previousLayer,previousHasMask,previousEyeTile,previousInset,localAtlas,delta);
   float blend=smoothstep(0.,1.,tileMix);
   surface.land=mix(old.land,surface.land,blend);
   surface.lights=mix(old.lights,surface.lights,blend);
@@ -384,11 +486,13 @@ vec3 planet(vec3 ray, float h, float b){
  float ripple=exp(.76*swell+.8*waves(wind*vec2(1.,4.)));
  color+=reflection(ray,n,.127+.025*swell,ripple)*smoothstep(.1,.9,water)*(1.-shadow);
  if(!coastalLaunch && earthHeight>0. && range<20.){
-  vec3 up=normalize(eye);
-  vec3 east=normalize(cross(vec3(0.,1.,0.),up));
-  vec2 p=range*vec2(dot(ray,east),dot(ray,cross(up,east)));
-  float detail=.16*waves(p*32.)+.14*waves(p*143.)+.15*waves(p*675.)+.19*waves(p*3290.)+.23*waves(p*16000.)+.19*waves(p*78000.);
-  color*=1.+(1.-surface.aerial)*detail*(1.-smoothstep(1.,20.,range));
+  // The eye and ray endpoint share an Earth-fixed, repeating 3D lattice.
+  // Mip filtering removes detail smaller than the projected pixel.
+  vec3 p=groundOrigin+ray*range;
+  float grain=.16*detail(p,1./32.,pixel)+.14*detail(p,1./128.,pixel)
+             +.15*detail(p,1./672.,pixel)+.19*detail(p,1./3296.,pixel)
+             +.23*detail(p,1./16000.,pixel)+.19*detail(p,1./78016.,pixel);
+  color*=1.+(1.-surface.aerial)*grain*(1.-smoothstep(1.,20.,range));
  }
  color=mix(color,deck.rgb,deck.a);
  color+=cities*(1.-day)*deck.a*(.13+.25*(1.-deck.a));
@@ -416,7 +520,7 @@ void main(){
   if(b<0. && h>=0.){
    float d=c/(-b+sqrt(h));
    vec3 n=normalize(lunarEye+ray*d);
-   vec3 east=normalize(cross(vec3(0.,1.,0.),lunarFace));
+   vec3 east=normalize(cross(lunarPole,lunarFace));
    vec3 pole=cross(lunarFace,east);
    vec3 local=vec3(dot(n,lunarFace),dot(n,pole),-dot(n,east));
    vec3 rock=texture2D(moonMap,uv(local)).rgb;
@@ -431,6 +535,11 @@ void main(){
  }
  if(clearSky){gl_FragColor=vec4(color,opacity);return;}
  vec3 up=normalize(eye);
+ vec4 basin=vec4(0.);
+ if(dot(pressView.xyz,pressView.xyz)>.5){
+  basin=pressBasin(ray,up);
+  if(basin.a>=1.){gl_FragColor=basin;return;}
+ }
  vec4 background=vec4(color,opacity);
  float panorama=ground?1.:launchSky;
  vec4 localSky=vec4(0.);
@@ -473,6 +582,23 @@ void main(){
    color+=reflection(ray,up,.16,clamp(.45+water*38.,.04,1.))*(1.-shadow);
   }
   color*=1.-vec3(.49,.44,.36)*shadow;
+  if(pacific){
+   // Morning light scattered over the open Pacific. The distant ocean
+   // meets the same haze as the metre-scale water around the capsule.
+   float elevation=a-waterline;
+   float eastGlow=pow(max(0.,dot(ray,sun)),5.);
+   vec3 haze=mix(vec3(.78,.86,.92),vec3(1.,.82,.64),eastGlow);
+   if(elevation>=0.){
+    float height=max(0.,elevation);
+    vec3 air=mix(haze,vec3(.18,.47,.79),1.-exp(-height*3.9));
+    color=air+vec3(1.,.62,.28)*eastGlow*.13*exp(-height*9.)
+           +.28*(color-vec3(.18,.21,.26))*smoothstep(.01,.18,height);
+   }else{
+    vec3 distant=mix(vec3(.25,.48,.64),vec3(.66,.76,.83),exp(elevation*14.));
+    color=mix(distant,haze,.32*exp(elevation*80.));
+   }
+   opacity=1.;
+  }
   localSky=vec4(color,opacity);
   if(panorama>=1.){gl_FragColor=localSky;return;}
   color=background.rgb;
@@ -546,6 +672,6 @@ void main(){
    }
   }
  }
- gl_FragColor=mix(vec4(color,opacity),localSky,panorama);
+ gl_FragColor=mix(mix(vec4(color,opacity),localSky,panorama),vec4(basin.rgb,1.),basin.a);
 }
 

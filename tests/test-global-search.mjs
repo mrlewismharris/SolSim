@@ -56,6 +56,52 @@ try {
   assert(await p.isChecked("#animateView"));
   assert.equal(await p.inputValue("#viewDuration"), "2000");
   await p.click("#viewBtn");
+  await p.click("#globalSearch");
+  assert.ok(await p.isVisible("#globalResults h3"));
+  await snap("suggestions");
+  const categories = p.locator("#searchFilters");
+  const all = categories.getByLabel("All", { exact: true });
+  assert.equal(await categories.locator("input:checked").count(), 9);
+  await all.uncheck();
+  assert.equal(await p.locator("#globalResults .searchRow").count(), 0);
+  for (const [category, example] of Object.entries({
+    Planets: "Saturn", Moons: "Europa", Stars: "Sirius", Satellites: "Juno",
+    Constellations: "Orion", Missions: "Starlink 6-2", Programs: "Apollo",
+    Places: "Kennedy Space Center",
+  })) {
+    const box = categories.getByLabel(category, { exact: true });
+    await box.check();
+    assert.ok((await p.locator("#searchMatches strong").allTextContents()).includes(example), category);
+    await box.uncheck();
+  }
+  await categories.getByLabel("Planets").check();
+  await p.fill("#globalSearch", "mars");
+  assert.deepEqual(await p.locator("#searchMatches strong").allTextContents(), ["Mars"]);
+  await categories.getByLabel("Satellites").check();
+  await categories.getByLabel("Planets").uncheck();
+  assert.ok(await p.isVisible('[aria-label="Go to Mars Reconnaissance Orbiter"]'));
+  assert.equal(await p.locator("#searchMatches .planet").count(), 0);
+  await all.check();
+  await p.fill("#globalSearch", "");
+  await action("Go to Mars Reconnaissance Orbiter");
+  assert.equal(await p.inputValue("#subject"), "Mars Reconnaissance Orbiter");
+  await p.waitForTimeout(2400);
+  await snap("mro");
+  await search("Mars satellites");
+  assert.ok(await p.isVisible('[aria-label="Go to Mars Odyssey"]'));
+  await search("MRO");
+  assert.equal(await p.innerText("#globalResults .searchRow:first-child strong"), "Mars Reconnaissance Orbiter");
+  await p.fill("#globalSearch", "");
+  assert.ok(await p.isVisible("#globalResults h3"));
+  await action("Go to Juno");
+  assert.equal(await p.inputValue("#subject"), "Juno");
+  await p.waitForTimeout(2400);
+  await snap("juno");
+  await search("Cassini");
+  await action("Go to Cassini");
+  assert.equal(await p.inputValue("#subject"), "Cassini");
+  await p.waitForTimeout(2400);
+  await snap("cassini");
   await search("mars");
   assert.deepEqual(await p.locator("#globalResults .searchRow").first().locator("button").allTextContents(),
     ["Go to", "View from current location", "Zoom to"]);
@@ -65,6 +111,35 @@ try {
   await search("Sirius");
   await action("Go to Sirius");
   assert.equal(await p.innerText("#pickName"), "Sirius");
+  await p.click("#dismissPick");
+  const firstMatch = p.locator("#globalResults .searchRow").first();
+  await search("orion");
+  assert.equal(await firstMatch.locator("strong").innerText(), "Orion");
+  assert.equal(await firstMatch.locator(".kind").innerText(), "Constellation");
+  await p.keyboard.press("Enter");
+  assert.equal(await p.innerText("#pickName"), "Orion");
+  assert.ok(await p.isChecked("#patterns"));
+  await p.waitForFunction(() => document.querySelector("#visibility").textContent.startsWith("Tracking Orion"));
+  const orionZoom = parseFloat(await p.innerText("#factor"));
+  await snap("orion");
+  await p.click("#dismissPick");
+  for (const query of ["Crux", "the southern cross", "southern cross"]) {
+    await search(query);
+    assert.equal(await firstMatch.locator("strong").innerText(), "Crux");
+    assert.match(await firstMatch.innerText(), /Southern Cross/);
+  }
+  await action("Zoom to Crux");
+  await p.waitForFunction(() => document.querySelector("#visibility").textContent.startsWith("Tracking Crux"));
+  assert.ok(parseFloat(await p.innerText("#factor")) > orionZoom);
+  await snap("crux");
+  await search("Aurvandil's Toe");
+  await action("View from current location Aurvandil's Toe");
+  assert.ok(await p.isChecked('#cultureList input[value="norse"]'));
+  assert.ok(await p.isChecked('#cultureList input[value="modern"]'));
+  await search("Sea and Mountain");
+  await action("Go to Sea and Mountain");
+  await p.waitForFunction(() => document.querySelector("#visibility").textContent.startsWith("Tracking Sea and Mountain"));
+  assert.match(await p.innerText("#pickFacts"), /Chinese · 4 stars/);
   await p.click("#dismissPick");
   await search("starlink");
   await p.waitForSelector("#globalResults .sat");
@@ -117,6 +192,13 @@ try {
   await p.waitForSelector("#mission");
   await p.setViewportSize({ width: 390, height: 844 });
   await search("mars");
+  await categories.getByLabel("Satellites").uncheck();
+  assert.equal(await p.locator("#searchMatches .sat").count(), 0);
+  assert.ok(await categories.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  assert.ok(await p.locator("#globalResults").evaluate((el) => {
+    const bounds = el.getBoundingClientRect();
+    return bounds.left >= 0 && bounds.right <= innerWidth;
+  }));
   await snap("mobile");
   await action("View from current location Mars");
   assert.equal(await p.inputValue("#subject"), "56287");

@@ -27,7 +27,7 @@ try {
   await page.keyboard.press("f");
   assert.ok(await page.isVisible("#fps"));
   assert.equal(await page.isVisible("#viewMenu"), false);
-  await page.keyboard.press("v");
+  await page.keyboard.press("s");
   assert.ok(await fps.isChecked());
   await page.keyboard.press("f");
   assert.equal(await page.isVisible("#fps"), false);
@@ -39,7 +39,7 @@ try {
   );
   assert.equal(await page.isVisible("#profiler"), false);
   await profiler.check();
-  await page.keyboard.press("v");
+  await page.keyboard.press("s");
   await page.waitForFunction(() => window.solSimProfile?.frames > 0);
   await page.keyboard.press("h");
   assert.ok(await page.isVisible("#space"));
@@ -74,7 +74,7 @@ try {
   await page.reload();
   await page.waitForSelector("#profiler");
   assert.ok(await page.isVisible("#fps"));
-  await page.keyboard.press("v");
+  await page.keyboard.press("s");
   await fps.uncheck();
   await page.waitForFunction(() => window.solSimProfile?.frames > 0);
   assert.match(await page.innerText("#frameNote"), /unavailable/);

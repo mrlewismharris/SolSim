@@ -1,0 +1,399 @@
+import { apollo11, events } from "../spacecraft/apollo-events.mjs";
+import {
+  archive,
+  chapters,
+  radioAt,
+  speakerAt,
+} from "../spacecraft/apollo-guide.mjs";
+import { clock } from "../spacecraft/missions.js";
+import "../styles/mission-guide.css";
+
+const $ = (id) => document.getElementById(id);
+const elapsed = (ms) => (ms - apollo11.start) / 1000;
+const chapterIndex = (t) => chapters.findLastIndex((c) => c.start <= t);
+
+// Text tours use the replay's own event times, including the predicted
+// Griffin timeline. Leave time before each event to see it happen.
+function eventTour(mission, setTime, rate) {
+  const notes = {
+    countdown: "Watch the engines light before liftoff. The rocket starts to turn as it climbs away from the pad.",
+    maxq: "The rocket is passing through its highest aerodynamic load. The air thins rapidly as it climbs.",
+    sideSep: "Watch the two side boosters peel away. The centre core continues accelerating Griffin.",
+    split: "The spent stage falls away. The upper stage engine takes over for the climb to orbit.",
+    fairing: "The two halves of the protective shell open, exposing the payload above the dense atmosphere.",
+    seco: "The upper stage shuts down its engine and coasts with the satellites still attached.",
+    restart: "A short second burn adjusts the orbit before the satellites separate.",
+    deploy: "Watch the stack of Starlink satellites separate from the upper stage.",
+    arrays: "The satellites unfold their solar arrays to generate power in orbit.",
+    tli: "The upper stage fires again to stretch the orbit out towards the Moon.",
+    detach: "Griffin separates from the upper stage and begins flying independently.",
+    ...mission.notes,
+  };
+  const steps = mission.events.filter(([key]) => notes[key]);
+  const select = $("guidedEvents");
+  select.replaceChildren(...steps.map(([, , label], i) => new Option(label, i)));
+  const start = (i) => steps[i][1] - (i ? 4 : 0);
+  const jump = (i) => setTime(mission.start + start(i) * 1000, 1);
+  select.onchange = () => jump(select.selectedIndex);
+  $("eventBack").onclick = () => jump(select.selectedIndex - 1);
+  $("eventForward").onclick = () => jump(select.selectedIndex + 1);
+  let last, previous;
+  return (date) => {
+    const t = (+date - mission.start) / 1000;
+    const i = Math.max(0, steps.findLastIndex((_, index) => start(index) <= t));
+    if (last !== i) {
+      last = i;
+      select.selectedIndex = i;
+      $("eventExplanation").textContent = notes[steps[i][0]];
+      $("eventBack").disabled = !i;
+      $("eventForward").disabled = i === steps.length - 1;
+    }
+    const stop = steps[i][1] + 20;
+    if (rate() === 1 && previous < stop && t >= stop && t - previous < 3 && i + 1 < steps.length)
+      jump(i + 1);
+    previous = t;
+  };
+}
+
+// Use the simulation clock even after a scrub, a dropped frame or a slow load.
+// Avoid replacing an in-flight seek with another seek every animation frame.
+function track(element) {
+  let source,
+    blocked = false;
+  function sync(src, offset, playing) {
+    if (src !== source) {
+      element.pause();
+      blocked = false;
+      source = src;
+      if (src) element.src = src;
+      else {
+        element.removeAttribute("src");
+        element.load();
+      }
+    }
+    if (!src) return;
+    if (!playing && !element.paused) element.pause();
+    if (
+      !element.seeking &&
+      Math.abs(offset - element.currentTime) > (playing ? 0.32 : 0.08)
+    )
+      element.currentTime = offset;
+    if (
+      playing &&
+      !blocked &&
+      element.paused &&
+      !element.ended &&
+      !element.error
+    )
+      element.play().catch((error) => {
+        if (source === src && error.name !== "AbortError") blocked = true;
+      });
+  }
+  return {
+    sync,
+    clear: () => sync(undefined, 0, false),
+    failed: () => source && (element.error || blocked),
+    active: () =>
+      source && !element.paused && element.readyState >= 2 && !element.seeking,
+  };
+}
+
+// Only contact YouTube when the viewer explicitly opens the oral history.
+let youtube;
+function loadInterview() {
+  return (youtube ??= new Promise((resolve, reject) => {
+    if (window.YT?.Player) return resolve(window.YT);
+    window.onYouTubeIframeAPIReady = () => resolve(window.YT);
+    const script = document.createElement("script");
+    script.src = "https://www.youtube.com/iframe_api";
+    script.onerror = reject;
+    document.head.append(script);
+  }));
+}
+
+export function missionGuide(current, setTime, rate) {
+  const panel = $("guide"),
+    select = $("guideChapters"),
+    highlights = $("guideHighlights");
+  const film = $("guideFilm"),
+    photo = $("guidePhoto"),
+    voice = $("guideVoice");
+  const radio = new Audio(),
+    commentary = new Audio();
+  const loop = track(radio),
+    narration = track(commentary),
+    video = track(film);
+  const interview = $("guideInterview");
+  let calls,
+    muted = false,
+    shown,
+    previousTime,
+    player,
+    speaking = false,
+    restart = false;
+  const placeholder = new Option("Jump to a chapter…", "");
+  placeholder.disabled = true;
+  select.add(placeholder);
+  chapters.forEach((chapter, i) =>
+    select.add(
+      new Option(`${i + 1}. ${chapter.title}  ·  ${clock(chapter.start)}`, i),
+    ),
+  );
+  const playChapter = (i) => {
+    if (!chapters[i]) return;
+    if (!interview.hidden) stopInterview();
+    previousTime = undefined;
+    setTime(apollo11.start + chapters[i].start * 1000, 1);
+  };
+  select.onchange = () => {
+    if (select.value !== "") playChapter(+select.value);
+    select.blur();
+  };
+  $("guideNext").onclick = () =>
+    playChapter(
+      (shown ? chapters.indexOf(shown) : chapterIndex(elapsed(current()))) + 1,
+    );
+  $("guidePrev").onclick = () =>
+    playChapter(
+      shown ? chapters.indexOf(shown) - 1 : chapterIndex(elapsed(current())),
+    );
+  highlights.onchange = () => {
+    if (highlights.checked && !shown)
+      playChapter((chapterIndex(elapsed(current())) + 1) % chapters.length);
+  };
+
+  function stopInterview() {
+    player?.destroy();
+    player = null;
+    speaking = restart = false;
+    interview.replaceChildren();
+    interview.hidden = true;
+    $("guideLink").hidden = true;
+    $("guideWatch").textContent = "Watch Jay Foster · NASA on YouTube";
+    shown = undefined;
+  }
+  function finishInterview() {
+    const next = chapters.indexOf(shown) + 1;
+    stopInterview();
+    if (highlights.checked && elapsed(current()) >= chapters[next].start)
+      playChapter(next);
+  }
+  $("guideWatch").onclick = async () => {
+    if (!interview.hidden) return finishInterview();
+    $("guideInclude").checked = false;
+    film.hidden = true;
+    if (rate() !== 1) setTime(current(), 1);
+    interview.hidden = $("guideLink").hidden = false;
+    $("guideWatch").textContent = "Close interview";
+    const mount = document.createElement("div");
+    interview.replaceChildren(mount);
+    try {
+      const YT = await loadInterview();
+      if (!mount.isConnected) return;
+      player = new YT.Player(mount, {
+        videoId: "EBnZZw3Ko7c",
+        playerVars: { playsinline: 1, autoplay: 1 },
+        events: {
+          onReady: ({ target }) => {
+            if (muted) target.mute();
+            if (rate() !== 1) target.pauseVideo();
+          },
+          onStateChange: ({ data, target }) => {
+            if (target !== player) return;
+            speaking = data === YT.PlayerState.PLAYING;
+            if (data === YT.PlayerState.ENDED) finishInterview();
+          },
+          onError: () => {
+            speaking = false;
+          },
+        },
+      });
+    } catch {
+      if (mount.isConnected) mount.textContent = "Interview unavailable here.";
+    }
+  };
+
+  let tour, tourMission;
+  function close() {
+    panel.hidden = true;
+    tour = tourMission = null;
+    $("eventGuide").hidden = true;
+    $("apolloGuide").hidden = $("guideSound").hidden = false;
+    $("guideInclude").checked = false;
+    $("guideStart").setAttribute("aria-pressed", "false");
+    stopInterview();
+    video.clear();
+    narration.clear();
+    loop.clear();
+    previousTime = undefined;
+  }
+  $("guideClose").onclick = close;
+  $("guideStart").onclick = () => {
+    if (!panel.hidden) return close();
+    panel.hidden = false;
+    $("guideStart").setAttribute("aria-pressed", "true");
+    if (!calls)
+      fetch(archive + "radio.json")
+        .then((r) => r.json())
+        .then((data) => {
+          calls = data;
+        })
+        .catch(() => {});
+    const t = elapsed(current());
+    if (t < 90 || t >= events.end) playChapter(0);
+    else if (highlights.checked) {
+      const i = chapterIndex(t);
+      playChapter(t < chapters[i].end ? i : i + 1);
+    }
+    frame(current(), apollo11, false);
+  };
+  $("guideSound").onclick = () => {
+    muted = !muted;
+    $("guideSound").title = muted ? "Unmute guide audio" : "Mute guide audio";
+    $("guideSound").setAttribute("aria-label", $("guideSound").title);
+    $("guideSound").classList.toggle("muted", muted);
+    if (muted) player?.mute?.();
+    else player?.unMute?.();
+    radio.muted = commentary.muted = muted;
+    if (!muted) {
+      loop.clear();
+      narration.clear();
+      frame(current(), apollo11, false);
+    }
+  };
+
+  function story(chapter, i) {
+    if (chapter && shown === chapter) return;
+    $("guidePrev").disabled = i < 0 || (i === 0 && !!chapter);
+    $("guideNext").disabled = i >= chapters.length - 1;
+    if (shown === chapter) return;
+    shown = chapter;
+    $("guideStory").hidden = !chapter;
+    select.value = chapter ? i : "";
+    film.hidden = photo.hidden = true;
+    if (!chapter) return;
+    const { media, title, caption } = chapter;
+    $("guideTitle").textContent = title;
+    $("guideCaption").textContent = caption;
+    $("guideQueue").hidden = media !== "launch.mp4";
+    $("guideWatch").hidden = media !== "spectators.mp4";
+    const still = media && !media.endsWith(".mp4");
+    $("guideCredit").textContent = still
+      ? "NASA · " + media
+      : media === "step.mp4"
+        ? "NASA TV"
+        : media
+          ? "NASA film"
+          : "Flight log";
+    if (still) {
+      photo.src = archive + media + ".jpg";
+      photo.alt = title;
+      photo.hidden = false;
+    } else if (media) film.hidden = false;
+  }
+
+  function frame(date, mission, live) {
+    if (panel.hidden) return;
+    if (tour) return mission === tourMission && !live ? tour(date) : close();
+    if (mission !== apollo11 || live) return close();
+    const t = elapsed(date),
+      speed = rate(),
+      playing = speed === 1;
+    const i = chapterIndex(t);
+    const chapter = i >= 0 && t < chapters[i].end ? chapters[i] : null;
+    const jump =
+      previousTime != null && (t < previousTime - 0.1 || t > previousTime + 2);
+    previousTime = t;
+    if (!interview.hidden && (jump || (speed && !playing))) stopInterview();
+    if (!playing && speaking) {
+      restart = true;
+      player.pauseVideo();
+    } else if (playing && restart) {
+      restart = false;
+      player.playVideo();
+    }
+    if (
+      interview.hidden &&
+      playing &&
+      highlights.checked &&
+      !jump &&
+      shown &&
+      !chapter &&
+      t >= shown.end
+    ) {
+      if (i === chapters.length - 1) {
+        setTime(apollo11.start + events.end * 1000, 0);
+        return;
+      }
+      // Never initiate a remote tape request on the frame between highlights.
+      return playChapter(i + 1);
+    }
+    if (interview.hidden) story(chapter, i);
+    // Show the launch-day crowd first, then bring in the optional oral history.
+    if (
+      playing &&
+      interview.hidden &&
+      $("guideInclude").checked &&
+      chapter?.media === "spectators.mp4" &&
+      t >= chapter.start + 8
+    ) {
+      $("guideWatch").click();
+    }
+    const movie = interview.hidden && chapter?.media?.endsWith(".mp4");
+    video.sync(
+      movie ? archive + chapter.media : undefined,
+      movie ? t - chapter.start : 0,
+      playing,
+    );
+    const audio = radioAt(t, chapter);
+    const countdown = t >= -30 && t < 12;
+    const audible = playing && !muted;
+    narration.sync(
+      countdown ? archive + "countdown.mp3" : undefined,
+      t + 30,
+      audible,
+    );
+    // Voice-over gets priority. Bring up the radio again as soon as it ends.
+    const volume = speaking || narration.active() ? 0.16 : 1;
+    if (radio.volume !== volume) radio.volume = volume;
+    if (audio && (audible || radio.getAttribute("src") === audio.src))
+      loop.sync(audio.src, t - audio.start, audible);
+    else loop.clear();
+
+    const speaker = !audible
+      ? ""
+      : speaking
+        ? "Jay Foster"
+        : narration.active()
+          ? "Jack King"
+          : loop.active()
+            ? speakerAt(calls, t)
+            : "";
+    const label =
+      speaker ||
+      (muted
+        ? "Muted"
+        : !speed
+          ? "Paused"
+          : !playing
+            ? "Audio at 1×"
+            : loop.failed() || narration.failed()
+              ? "Audio unavailable"
+              : audio || countdown
+                ? "Mission audio"
+                : "Radio quiet");
+    if (voice.lastElementChild.textContent !== label) {
+      voice.lastElementChild.textContent = label;
+      voice.classList.toggle("speaking", !!speaker);
+    }
+  }
+  function start(mission) {
+    if (mission === apollo11) return $("guideStart").click();
+    tourMission = mission;
+    tour = eventTour(mission, setTime, rate);
+    $("apolloGuide").hidden = $("guideSound").hidden = true;
+    panel.hidden = $("eventGuide").hidden = false;
+    tour(current());
+  }
+  return { frame, start };
+}

@@ -1,7 +1,112 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { Vector3 } from "three";
 import { apollo11, events } from "../src/spacecraft/apollo-events.mjs";
 import { descent } from "../src/spacecraft/apollo-descent.mjs";
+import { apolloOrbit } from "../src/spacecraft/apollo-orbit.js";
+import { moonBlocksColumbia } from "../src/spacecraft/apollo-columbia.mjs";
+import {
+  broadcastCamera,
+  broadcastFrame,
+  broadcastStations,
+} from "../src/camera/apollo-broadcast.mjs";
+import {
+  stackCentre,
+  crawlerHeight,
+  trenchDepth,
+} from "../src/spacecraft/apollo-launch.mjs";
+
+// Reconstruct the deck from the camera target, then check the bottom
+// of the crawler or flame trench against the Earth sphere.
+const flightAt = (t) =>
+  apolloOrbit(apollo11.start + t * 1000, new Vector3(384400, 0, 0)).pos.flight;
+// The capsule should still be descending under the mains just before impact.
+const beforeSplash = flightAt(events.splash - 0.1);
+assert.ok(beforeSplash.speed > 0.005 && beforeSplash.speed < 0.008);
+assert.ok(Math.abs(beforeSplash.altitude - beforeSplash.speed * 0.1) < 0.000001);
+assert.equal(flightAt(events.splash).altitude, 0);
+assert.equal(flightAt(events.splash + 1).speed, 0);
+
+// Track Columbia across the former visibility cutoffs and every lunar
+// revolution, independently of Eagle's descent, surface stay and ascent.
+const lunarCentre = new Vector3(384400, 0, 0);
+let previousCSM;
+for (let t = events.undock; t <= events.redock; t += 30) {
+  const f = flightAt(t);
+  const c = f.columbia;
+  assert.ok(c.altitude > 103 && c.altitude < 119);
+  assert.ok(Math.abs(c.point.distanceTo(lunarCentre) - 1737.4035 - c.altitude) < 1e-6);
+  const reconstructed = f.point.clone()
+    .addScaledVector(f.forward, c.offset.x / 1000)
+    .addScaledVector(f.up, c.offset.y / 1000)
+    .addScaledVector(f.right, c.offset.z / 1000);
+  assert.ok(reconstructed.distanceTo(c.point) < 1e-6);
+  if (previousCSM) {
+    const speed = previousCSM.distanceTo(c.point) / 30;
+    assert.ok(speed > 1.60 && speed < 1.67, `Columbia speed at ${t}`);
+  }
+  previousCSM = c.point;
+}
+const separation = (t) => flightAt(t).columbia.offset.length();
+assert.ok(separation(events.undock) < 0.001);
+assert.ok(Math.abs(separation(events.undock + 201) - 12.192) < 0.01);
+assert.ok(separation(events.doi) > 3000);
+assert.ok(separation(events.insert) > 450000);
+assert.ok(separation(events.station) < 20);
+assert.ok(separation(events.redock) < 0.001);
+const pass = 122 * 3600 + 22 * 60 + 51;
+for (const [t, hidden] of [[pass, false], [pass - 3540, true], [pass, false]]) {
+  const f = flightAt(t);
+  assert.equal(moonBlocksColumbia(new Vector3(), f.columbia.offset, f.altitude), hidden);
+}
+
+const deckAt = (f) =>
+  f.point
+    .clone()
+    .multiplyScalar(1000)
+    .addScaledVector(f.forward, f.padOffset.x)
+    .addScaledVector(f.right, f.padOffset.z)
+    .addScaledVector(f.up, f.padOffset.y - stackCentre - 1000 * f.altitude);
+for (const t of [events.pad, events.arrive, events.ignite, 0]) {
+  const flight = flightAt(t);
+  assert.equal(flight.altitude, 0);
+  const depth = t < events.arrive ? crawlerHeight : trenchDepth;
+  assert.ok(Math.abs(deckAt(flight).length() - depth - 6371000) < 0.001);
+}
+const pad = deckAt(flightAt(0));
+for (const t of [3, 10, events.pitch, 25, 60, 5])
+  assert.ok(deckAt(flightAt(t)).distanceTo(pad) < 0.001);
+
+// Broadcast cuts follow the clock in either direction, including seeks
+// over multiple cameras. A tracking lens can pan, but its site stays put.
+for (const [t, id] of [
+  [events.pad, ""],
+  [-30, "press"],
+  [-11.8, "overhead"],
+  [-7.7, "deck"],
+  [-1.7, "pad"],
+  [5.5, "tower"],
+  [10, "cape"],
+  [63, "patrick"],
+  [events.split, "patrick"],
+  [events.split + 5, ""],
+  [9.9, "tower"],
+  [events.ignite, "deck"],
+]) {
+  assert.equal(broadcastCamera("auto", t), id);
+  assert.equal(broadcastCamera("", t), "");
+}
+for (const id of Object.keys(broadcastStations)) {
+  const eyeAt = (t) => {
+    const f = flightAt(t);
+    const shot = broadcastFrame(id, f, 16 / 9);
+    assert.ok(shot.range > 0 && shot.tangent > 0 && Number.isFinite(shot.tangent));
+    return f.point.clone().addScaledVector(shot.position, 0.001);
+  };
+  const eye = eyeAt(0);
+  assert.ok(eye.length() > 6371 && eye.length() < 6371.1);
+  assert.ok(eye.distanceTo(eyeAt(160)) < 1e-9);
+}
 
 // ALSJ, GET 102:45:08 and Mission Report contact velocities in ft/s.
 const sixtyFeet = descent(102 * 3600 + 45 * 60 + 8);
@@ -67,6 +172,33 @@ try {
     apollo11.events.length,
   );
   assert.ok(await page.isHidden("#followBooster"));
+  assert.ok(await page.isVisible("#missionTop #guideStart"));
+  const auto = page.getByRole("checkbox", { name: "Auto-Switch Broadcast Cameras" });
+  const camera = page.locator("#broadcastCamera");
+  assert.ok(!(await auto.isChecked()));
+  await auto.check();
+  for (const [phase, id] of [
+    ["ignite", "deck"],
+    ["lift", "pad"],
+    ["split", "patrick"],
+    ["park", ""],
+    ["ignite", "deck"],
+  ]) {
+    await page.selectOption("#phaseJump", phase);
+    await page.waitForFunction(
+      (id) => document.querySelector("#broadcastCamera").value === id, id,
+    );
+    assert.equal(await camera.isEnabled(), !!id);
+    assert.ok(await auto.isChecked());
+  }
+  await camera.selectOption("press");
+  // The linked control reflects the new camera on the next render.
+  await page.waitForFunction(() => !document.querySelector("#autoBroadcast").checked);
+  await page.selectOption("#phaseJump", "lift");
+  assert.equal(await camera.inputValue(), "press");
+  await auto.check();
+  await auto.uncheck();
+  await page.waitForFunction(() => document.querySelector("#broadcastCamera").value === "");
   for (const [key, expected] of Object.entries({
     pad: "1969-05-20T16:30:00",
     arrive: "1969-05-20T23:46:00",
@@ -100,6 +232,12 @@ try {
         .slice(0, 19),
       expected,
     );
+    if (
+      process.env.LUNAR_SHOTS &&
+      ["touch", "step", "flag", "ascent"].includes(key)
+    ) {
+      await page.screenshot({ path: "screenshots/apollo-" + key + ".png" });
+    }
     if (key === "flag") assert.match(await page.innerText("#stats"), /23.47/);
   }
   await page.selectOption("#phaseJump", "flag");

@@ -55,6 +55,7 @@ export function fleet(group, shadow) {
       active = null;
     }
     shadow.needsUpdate = true;
+    group.userData.needsBackground = false;
     fallback.visible = !!item || !station;
     if (!item) return;
     const { asset, design, label } = satelliteModel(item);
@@ -65,6 +66,14 @@ export function fleet(group, shadow) {
         return;
       }
       active = prepare(model);
+      // Blended and transmissive materials must see the Earth behind them.
+      active.traverse((part) => {
+        if (!part.material) return;
+        for (const material of [part.material].flat()) {
+          if (material.transparent || material.transmission > 0 || !material.depthWrite)
+            group.userData.needsBackground = true;
+        }
+      });
       group.add(active);
       fallback.visible = false;
       shadow.needsUpdate = true;

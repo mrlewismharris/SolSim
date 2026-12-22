@@ -2,15 +2,39 @@ import { MathUtils, Quaternion, Raycaster, Vector3 } from "three";
 
 export const halfFovTangent = Math.tan(MathUtils.degToRad(23));
 
+// Orbit pivots and object inspection must agree on the visible geometry.
+export function intersectModel(ray, model) {
+  const meshes = [];
+  model?.traverseVisible((o) => {
+    if (o.isMesh && !o.material.transparent) meshes.push(o);
+  });
+  return ray.intersectObjects(meshes, false).find(({ object, point }) => {
+    // Apollo clips shared stage meshes in the fragment shader.
+    const bounds = object.userData.stageBounds;
+    if (!bounds) return true;
+    const y = object.worldToLocal(point.clone()).y;
+    return y >= bounds[0] && y < bounds[1];
+  });
+}
+
 // Resolve the wheel anchor (or the centre after a pan) only once, when
 // the user actually starts orbiting. Keep it in spacecraft coordinates.
-export function beginOrbit(view, { camera, group }) {
+export function beginOrbit(view, { camera, group, orbitModel, replayLift }) {
   const pivot = view.orbitPivot;
   if (!pivot || !group.visible) return;
   if (!pivot.point) {
-    const ray = new Raycaster();
-    ray.setFromCamera({ x: pivot.x / camera.aspect, y: pivot.y }, camera);
-    const [hit] = ray.intersectObjects(group.children.filter(c => c.visible), true);
+    // Store the anchor in the same coordinates as view.offset. The replay
+    // adds its own vertical shift at projection time, in full screen heights.
+    pivot.y -= 2 * replayLift;
+    // Use the latest pan even if the next pointer event came before a render.
+    const tangent = halfFovTangent / view.zoom;
+    const direction = new Vector3(
+      (pivot.x - view.offset.x) * tangent,
+      (pivot.y - view.offset.y) * tangent,
+      -1,
+    ).normalize().applyQuaternion(camera.quaternion);
+    const ray = new Raycaster(camera.position, direction);
+    const hit = intersectModel(ray, orbitModel);
     // Gaps between components still have a useful pivot at model depth.
     const point = hit?.point ?? ray.ray.at(
       camera.position.distanceTo(group.position) /
@@ -42,12 +66,28 @@ export function alignOrbit(view, camera, group) {
 // Return the surface normal under the pointer in camera space. Work in
 // planet radii so that the same projection works for every orbital range.
 const vertical = new Vector3(0, 1, 0);
+const east = new Vector3(1, 0, 0);
+const outward = new Vector3(0, 0, 1);
+
+export function earthAltitude(zoom) {
+  return Math.max(0.002, 0.002 * (48 / zoom) ** 4);
+}
+
+export function earthTilt(height, pitch) {
+  const approach = MathUtils.smoothstep(Math.log(height), Math.log(0.005), Math.log(5));
+  return MathUtils.degToRad(80 + pitch) * (1 - approach);
+}
+
 function globePoint(view, range, x, y, zoom) {
-  const scale = halfFovTangent / zoom;
+  const scale = view.navigatingEarth ? halfFovTangent : halfFovTangent / zoom;
   const ray = new Vector3(x * scale, y * scale, -1).normalize();
   // Undo the extra look direction before solving in the orbit frame.
   if (view.turn) ray.applyAxisAngle(vertical, MathUtils.degToRad(view.turn));
   if (view.thirdRotation) ray.applyQuaternion(view.thirdRotation);
+  if (view.navigatingEarth) {
+    ray.applyAxisAngle(east, earthTilt(earthAltitude(zoom), view.pitch));
+    ray.applyAxisAngle(outward, -MathUtils.degToRad(view.yaw));
+  }
   const b = -ray.z * range;
   const h = b * b - range * range + 1;
   if (h <= 0 || b <= 0) return;
@@ -57,8 +97,21 @@ function globePoint(view, range, x, y, zoom) {
 }
 
 export function zoomGlobe(view, { sky }, x, y, next) {
+  if (!x && !y) return;
+  if (view.navigatingEarth) {
+    if (view.earthLon == null) return;
+    // Earth descends at fixed FOV. Solve for the camera location instead
+    // of adjusting the look angles, which control heading near the ground.
+    const hit = (zoom) => globePoint(view, 1 + earthAltitude(zoom) / 6371, x, y, zoom);
+    const orbit = solveOrbit(view.earthLat, hit(view.zoom), hit(next));
+    if (orbit) {
+      view.earthLat = orbit.pitch;
+      view.earthLon -= orbit.yawDelta;
+    }
+    return;
+  }
   const body = sky.bodies?.[view.body];
-  if (!body || (!x && !y)) return;
+  if (!body) return;
   const range = 1 / body.radius;
   // Match the cursor's surface point across the old and new fields of
   // view. Beyond the limb there is no surface to grab, so zoom centrally.
@@ -81,7 +134,11 @@ export function dragGlobe(view, { sky }, x, y, dx, dy) {
 
 function moveOrbit(view, body, from, to, dx, dy) {
   const startYaw = view.yaw;
-  if (!solveOrbit(view, from, to)) {
+  const orbit = solveOrbit(view.pitch, from, to);
+  if (orbit) {
+    view.yaw += orbit.yawDelta;
+    view.pitch = orbit.pitch;
+  } else {
     if (dx == null) return;
     // Over empty sky or near a pole use the projected scale at disc centre.
     const scale = MathUtils.radToDeg(2 * (1 / body.radius - 1) * halfFovTangent / view.zoom) / innerHeight;
@@ -100,8 +157,8 @@ function moveOrbit(view, body, from, to, dx, dy) {
   view.orbitSite = [null, view.pitch, lon - (view.yaw - startYaw)];
 }
 
-function solveOrbit(view, from, to) {
-  const pitch = MathUtils.degToRad(view.pitch);
+function solveOrbit(latitudeDegrees, from, to) {
+  const pitch = MathUtils.degToRad(latitudeDegrees);
   // Solve for the north-up orbit that puts the grabbed latitude and
   // longitude under the new pointer, including off-centre zoom and pan.
   if (from && to) {
@@ -117,9 +174,10 @@ function solveOrbit(view, from, to) {
     const longitude = (p, angle) =>
       Math.atan2(p.x, p.z * Math.cos(angle) - p.y * Math.sin(angle));
     if (Math.abs(next) < Math.PI / 2 && Math.abs(latitude) < .99999) {
-      view.yaw += MathUtils.radToDeg(longitude(to, next) - longitude(from, pitch));
-      view.pitch = MathUtils.radToDeg(next);
-      return true;
+      return {
+        yawDelta: MathUtils.radToDeg(longitude(to, next) - longitude(from, pitch)),
+        pitch: MathUtils.radToDeg(next),
+      };
     }
   }
 }

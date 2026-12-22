@@ -11,6 +11,23 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   await p.route("**/api/tle", (r) => r.fulfill({ path: "data/fallback.txt" }));
   await p.goto(process.env.ORBIT_URL || "http://localhost:8080");
+  await p.waitForSelector("#loading", { state: "detached" });
+  await p.click("#viewBtn");
+  assert.equal(await p.inputValue("#scrollSpeed"), "100");
+  assert.equal(await p.inputValue("#planetScrollSpeed"), "25");
+  await p.fill("#planetScrollSpeed", "45");
+  await p.fill("#scrollSpeed", "60");
+  await p.reload();
+  await p.waitForSelector("#loading", { state: "detached" });
+  await p.click("#viewBtn");
+  assert.equal(await p.innerText("#scrollValue"), "60%");
+  assert.equal(await p.inputValue("#planetScrollSpeed"), "45");
+  await p.getByRole("button", { name: "Reset Planetary scroll speed to default" }).click();
+  assert.equal(await p.inputValue("#planetScrollSpeed"), "25");
+  assert.equal(await p.inputValue("#scrollSpeed"), "60");
+  await p.click("#restore");
+  assert.equal(await p.inputValue("#scrollSpeed"), "100");
+  await p.click("#closeView");
   await p.click("#dateBtn");
   await p.fill("#when", "2026-12-17T13:10:00");
   await p.click("#timeForm button");
@@ -96,9 +113,9 @@ try {
   assert.equal(await p.innerText("#factor"), "2.0×");
   assert.ok(await p.isHidden("#inspect"));
   await p.click("#reset");
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   await p.getByLabel("Place labels").check();
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   const city = p.getByText("Malanje", { exact: true });
   await city.waitFor({ state: "visible" });
   // The marker starts 2px below the label and has a 5px diameter.

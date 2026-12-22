@@ -50,13 +50,13 @@ try {
     return total / 72000;
   }
   for (let layer = 0; layer < 3; layer++) {
-    await p.keyboard.press("v");
+    await p.keyboard.press("s");
     for (let i = 0; i < 3; i++)
       await p
         .locator("#cloudLevels input[type=checkbox]")
         .nth(i)
         .setChecked(i === layer);
-    await p.keyboard.press("v");
+    await p.keyboard.press("s");
     await time("00:00");
     const start = await capture();
     assert.ok(delta(start, await capture()) < 0.1);

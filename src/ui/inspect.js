@@ -1,6 +1,8 @@
 import { Raycaster, Vector3, Sphere } from "three";
 import { pickFrame, view } from "../rendering/scene.js";
+import { intersectModel } from "../camera/view-flight.js";
 import { pickStar } from "../rendering/stars.js";
+import { orbiterByName } from "../spacecraft/orbiters.js";
 import { stars } from "../../data/sky-data.json";
 import { planets } from "../rendering/planets.js";
 import { sites } from "../rendering/surface.js";
@@ -25,7 +27,7 @@ function place(point, name) {
   };
 }
 function pick(x, y) {
-  const { camera, group, sky } = pickFrame();
+  const { camera, group, sky, inspectionRoot } = pickFrame();
   const caster = new Raycaster();
   caster.setFromCamera(
     { x: (x * 2) / innerWidth - 1, y: 1 - (y * 2) / innerHeight },
@@ -45,7 +47,14 @@ function pick(x, y) {
     }
   }
   if (!sky.clearSky.value && !sky.bodies) {
-    if (
+    if (group.visible && inspectionRoot !== group) {
+      caster.near = camera.near;
+      caster.far = camera.far;
+      const hit = intersectModel(caster, inspectionRoot);
+      for (let part = hit?.object; part; part = part.parent) {
+        if (part.userData.inspection) return part.userData.inspection;
+      }
+    } else if (
       group.visible &&
       caster.intersectObjects(
         group.children.filter((child) => child.visible),
@@ -96,7 +105,13 @@ function pick(x, y) {
         );
       if (!hit || hit.length() >= nearest) continue;
       nearest = hit.length();
-      if (name === "Earth") item = place(hit.sub(center).normalize());
+      if (orbiterByName.has(name)) {
+        const probe = orbiterByName.get(name);
+        item = {
+          ...probe, viewOnly: true, facts: probe.type,
+          article: ["Juno", "Cassini", "MAVEN"].includes(name) ? name + " (spacecraft)" : name,
+        };
+      } else if (name === "Earth") item = place(hit.sub(center).normalize());
       else if (name === view.body && name !== "Sun" && body.orientation) {
         const local = hit.sub(center).normalize().applyQuaternion(body.orientation.clone().invert());
         const { lat, lon, name: coordinates } = place(local);
@@ -165,6 +180,12 @@ async function describe(item) {
   const signal = request.signal,
     link = $("wiki"),
     text = $("pickText");
+  if (item.description) {
+    text.textContent = item.description;
+    link.href = "https://en.wikipedia.org/wiki/" + encodeURIComponent(item.article.replaceAll(" ", "_"));
+    link.hidden = false;
+    return;
+  }
   text.textContent = "Loading Wikipedia…";
   link.hidden = true;
   try {
@@ -247,7 +268,7 @@ function position() {
   const { width: w, height: h } = card.getBoundingClientRect();
   const obstacles = [
     ...document.querySelectorAll(
-      "header,footer,#skyPanel,#map,#traffic,#zoom,#observer,#telemetry,#viewMenu",
+      "header,footer,#skyPanel,#map,#traffic,#zoom,#observer,#telemetry,#viewMenu,#mission,#guide",
     ),
   ].map((e) => e.getBoundingClientRect());
   let best = Infinity;
@@ -307,6 +328,7 @@ $("space").addEventListener("click", (e) => {
 });
 export function showItem(item, x = innerWidth / 2, y = innerHeight / 2) {
   clearTimeout(pendingPick);
+  $("pickView").hidden = !!item.description;
   lock.hidden = $("pickGoto").hidden = !!item.spacecraft || !!item.viewOnly;
   $("pickView").onclick = () =>
     document.dispatchEvent(

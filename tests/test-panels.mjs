@@ -31,12 +31,12 @@ try {
     );
   }
   await time("13:10");
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   await p.getByLabel("Place labels").check();
   assert.ok(await p.isVisible("#viewMenu"));
   await p.getByRole("checkbox", { name: "Network activity" }).check();
   await snap("menu");
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   await snap("panels");
   await p.click("[data-mode=bird]");
   await snap("cities");
@@ -67,7 +67,7 @@ try {
   );
   await p.click("#viewBtn");
   await p.click("#restore");
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   assert.ok(
     (await p.isHidden("#traffic")) &&
       (await p.isHidden("#labels")) &&

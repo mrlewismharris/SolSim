@@ -40,6 +40,9 @@ export function drawRelay(ctx, center, geo, caption, zoom = 1) {
   if (!relay) return;
 
   const width = ctx.canvas.width;
+  const rect = ctx.canvas.getBoundingClientRect();
+  const scale = Math.min(rect.width, rect.height * 2) / width;
+  const stroke = Math.min(4, 1.5 / scale) / zoom;
   // Unwrap each hop relative to its start, then clip copies at the date line.
   function project(point, start) {
     const x = ((point.lon + 180) * width) / 360;
@@ -57,22 +60,35 @@ export function drawRelay(ctx, center, geo, caption, zoom = 1) {
     ctx.moveTo(...center);
     ctx.lineTo(...satellite);
     ctx.lineTo(x, y);
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = "#101a29";
-    ctx.lineWidth = 10 / zoom;
-    ctx.stroke();
-    ctx.strokeStyle = "#ffca70";
-    ctx.lineWidth = 5 / zoom;
-    ctx.stroke();
-    ctx.fillStyle = "#101a29";
+    paintRelay(ctx, satellite, [x, y], stroke, zoom);
+    ctx.restore();
+  }
+  return relay;
+}
+
+// Stroke the projected route, with markers only for visible endpoints.
+export function paintRelay(ctx, satellite, terminal, stroke, zoom = 1) {
+  ctx.save();
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#101a29";
+  ctx.lineWidth = stroke * 2;
+  ctx.stroke();
+  ctx.strokeStyle = "#ffca70";
+  ctx.lineWidth = stroke;
+  ctx.stroke();
+  if (terminal) {
+    const [x, y] = terminal;
     const r = 9 / zoom;
+    ctx.fillStyle = "#101a29";
     ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
     ctx.strokeRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  if (satellite) {
     ctx.translate(...satellite);
     ctx.scale(1 / zoom, 1 / zoom);
     ctx.rotate(Math.PI / 4);
     ctx.fillStyle = "#ffca70";
     ctx.fillRect(-10, -10, 20, 20);
-    ctx.restore();
   }
+  ctx.restore();
 }

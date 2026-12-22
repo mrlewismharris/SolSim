@@ -75,6 +75,7 @@ export function targetSnapshot() {
   };
 }
 export function targetResult(item, animate) {
+  if (item.constellation) return lockPick(item, animate);
   remember();
   stopTracking();
   if (item.lat != null) {
@@ -102,14 +103,15 @@ export function lockPick(item, animate = false, duration = 2000) {
   remember();
   const clear = $("clearEarth").checked;
   stopTracking();
-  if (item.point || item.index != null) {
+  const usePicked = item.point || item.index != null || item.constellation;
+  if (usePicked) {
     custom = item;
     $("pickedOption")?.remove();
     const option = new Option(item.name, "picked");
     option.id = "pickedOption";
     select.append(option);
   }
-  select.value = item.point || item.index != null ? "picked" : item.name;
+  select.value = usePicked ? "picked" : item.name;
   $(animate ? "goto" : "track").click();
   if (flight && animate) flight.duration = duration;
   $("clearEarth").checked = clear && !item.point && item.name !== "ISS";
@@ -292,6 +294,21 @@ function framePair(camera, view, sky, vertical, north, side, size) {
   zoomChanged(logZoom(pair.z, Math.min(1, fit), progress));
   if (pair.progress === 1) flight = null;
 }
+// Average unit directions so patterns crossing zero right ascension stay
+// together. Fit the outermost star regardless of how the sky is rotated.
+const member = new T.Vector3();
+function frameConstellation(ids) {
+  target.set(0, 0, 0);
+  for (const id of ids) {
+    if (!starDirection(id, member)) return null;
+    target.add(member);
+  }
+  target.normalize();
+  let minDot = 1;
+  for (const id of ids)
+    minDot = Math.min(minDot, target.dot(starDirection(id, member)));
+  return Math.acos(Math.max(-1, minDot));
+}
 export function pointCamera(
   camera,
   view,
@@ -308,13 +325,24 @@ export function pointCamera(
     ? sky.bodies[select.value]
     : (sky.extraBody ?? planets[select.value]);
   const place = picked?.point;
+  const pattern = picked?.constellation;
   const ground = view.mode === "ground";
   const isISS = name === "ISS";
   const eye = sky.eye.value;
   const margin = ground || view.body ? 0 : Math.acos(6371 / eye.length());
   let zoom = 8;
   const landmark = landmarks.get(select.value);
-  if (remote) {
+  let patternRadius;
+  if (pattern) {
+    patternRadius = frameConstellation(pattern.ids);
+    if (patternRadius == null) {
+      $("visibility").textContent = "Loading catalogue…";
+      return;
+    }
+    if (pattern.ids.length > 1)
+      zoom = 0.76 * Math.tan(23 * Math.PI / 180) /
+        Math.tan(T.MathUtils.clamp(patternRadius, 0.005, 1.5));
+  } else if (remote) {
     target.copy(remote.delta).normalize();
     zoom = Math.max(1, remote.delta.length() * 4.3);
   } else if (landmark) {
@@ -380,6 +408,10 @@ export function pointCamera(
       : !place && !isISS;
   if (view.pair && !view.body && canClear && !view.pair.manualVisibility)
     $("clearEarth").checked = hidden;
+  if (pattern && flight && !view.pair && canClear && !flight.visibilitySet) {
+    $("clearEarth").checked = pitch + margin < patternRadius;
+    flight.visibilitySet = true;
+  }
   sky.clearSky.value = canClear && focused && $("clearEarth").checked;
   $("clearLabel").hidden = !(
     canClear &&
@@ -433,7 +465,7 @@ export function pointCamera(
   if (focused && $("pickLock").textContent === "Unlock")
     $("pickStatus").textContent = flight ? "Flying to " + name : visibility;
   if (focused) {
-    const size = remote
+    const size = pattern ? Math.sin(patternRadius) : remote
       ? 0.05 / remote.delta.length()
       : (sky.siteTarget?.radius ??
         planet?.radius ??
@@ -459,6 +491,7 @@ export function pointCamera(
     }
     $("aimPoint").hidden =
       !!flight ||
+      !!pattern ||
       (isISS && !remote) ||
       (hidden && !sky.clearSky.value) ||
       size * innerHeight * view.zoom > 9;

@@ -4,7 +4,7 @@ import { record } from "./history.js";
 // Work in viewport pixels during the gesture, then convert to UI coordinates.
 export function setupWindows() {
   const panels = document.querySelectorAll(
-    "#inspect,#skyPanel,#traffic,#map,#telemetry,#profiler,#mission,#observer,#timePanel,#ui > dialog",
+    "#inspect,#skyPanel,#traffic,#map,#telemetry,#profiler,#guide,#mission,#observer,#timePanel,#ui > dialog",
   );
   const ui = document.getElementById("ui");
   const clamp = (value, max) => Math.max(0, Math.min(value, max));

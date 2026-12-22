@@ -1,6 +1,7 @@
 import { satelliteModel } from "../spacecraft/satellite-models.js";
 import moons from "../../data/moons.json";
 import { planets } from "../rendering/planets.js";
+import { orbiters } from "../spacecraft/orbiters.js";
 
 const $ = (id) => document.getElementById(id);
 const select = $("subject"),
@@ -39,7 +40,13 @@ for (const name of [
     body: name,
   });
 }
-select.add(new Option("Apollo 11 · Saturn V", "apollo11"));
+const probes = document.createElement("optgroup");
+probes.label = "Planetary and lunar orbiters";
+for (const item of orbiters) {
+  add(item, item.keywords);
+  probes.append(new Option(item.name, item.name));
+}
+select.append(probes);
 const modelGroups = [
   "Satellites · Dedicated models",
   "Satellites · Shared NASA models",
@@ -103,7 +110,9 @@ for (const parent of new Set(Object.values(moons).map((row) => row[0]))) {
   }
   select.append(group);
 }
+const groundPlaces = [];
 function place(name, lon, lat, type) {
+  groundPlaces.push({ name, lon, lat, type, key: normalize(name) });
   add({
     name,
     lon,
@@ -171,33 +180,42 @@ async function refreshSatellites() {
     unavailable = true;
   }
 }
+let placesReady;
+export async function findPlaces(text) {
+  await placesReady;
+  const query = normalize(text.trim());
+  const rank = (key) => key === query ? 0 : key.startsWith(query) ? 1 : 2;
+  return groundPlaces
+    .filter(({ key }) => key.includes(query))
+    .sort((a, b) => rank(a.key) - rank(b.key))
+    .slice(0, 8);
+}
 async function loadCatalogues() {
   const fetchData = async (url) => {
     const r = await fetch(url);
     if (!r.ok) throw Error(url);
     return r;
   };
-  await Promise.all([
-    fetchData("/places.json")
-      .then((r) => r.json())
-      .then((rows) => {
-        for (const [name, lon, lat, country] of rows)
-          place(name, lon, lat, country ? "Country" : "");
-      })
-      .catch(() => (error += " Places unavailable.")),
-    refreshSatellites(),
-  ]);
+  placesReady = fetchData("/places.json")
+    .then((r) => r.json())
+    .then((rows) => {
+      for (const [name, lon, lat, country] of rows)
+        place(name, lon, lat, country ? "Country" : "");
+    })
+    .catch(() => (error += " Places unavailable."));
+  await Promise.all([placesReady, refreshSatellites()]);
 }
 
 export function showSubject(item) {
   $("currentSubject")?.remove();
-  if ((item.tle && !listed.has(item.id)) || item.lat != null) {
-    const option = new Option(item.name, "current");
+  if (item.mission || (item.tle && !listed.has(item.id)) || item.lat != null) {
+    const option = new Option(item.name, item.mission ? item.id : "current");
+    option.hidden = !!item.mission;
     option.id = "currentSubject";
     select.prepend(option);
   }
   select.value =
-    item.id === "apollo11"
+    item.mission
       ? item.id
       : listed.has(item.id)
         ? item.id
@@ -205,7 +223,7 @@ export function showSubject(item) {
   search.value = "";
   results.hidden = true;
   const moon = moons[item.body];
-  $("subjectNote").textContent = item.tle
+  $("subjectNote").textContent = item.parent ? item.type : item.tle
     ? item.type + " · " + (item.modelLabel || satelliteModel(item).label)
     : moon
       ? moon[0] +
@@ -219,7 +237,6 @@ export function showSubject(item) {
 export function setupSubjects(choose, updated, targets) {
   publishTargets = targets;
   select.onchange = () => {
-    if (select.value === "apollo11") return $("apolloLaunch").click();
     const item =
       satellites.get(select.value) ??
       entries.find(

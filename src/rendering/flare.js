@@ -105,7 +105,12 @@ export function renderFlare(renderer, camera, scene, station, sky) {
     renderer.setClearColor(0xffffff);
     renderer.clear();
     scene.overrideMaterial = black;
+    // This is only a silhouette pass. Don't allocate a second shadow map
+    // for the inactive fleet while a mission owns the model shadow target.
+    const shadows = renderer.shadowMap.enabled;
+    renderer.shadowMap.enabled = false;
     renderer.render(scene, solarCamera);
+    renderer.shadowMap.enabled = shadows;
     scene.overrideMaterial = null;
     renderer.setRenderTarget(null);
     renderer.setClearColor(clear);

@@ -1,4 +1,6 @@
 import { recoveryOcean, moveDeck } from "./ocean.js";
+import { flameFlare } from "../rendering/emitters.js";
+import { updateModelShadow } from "../rendering/model-shadows.js";
 import * as T from "three";
 import { constellation } from "./spacecraft.js";
 
@@ -176,12 +178,14 @@ function plume(parent, x, y, z, r) {
         vertexShader:
           "varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
         fragmentShader: `varying vec2 st;uniform float time,layer;
- void main(){float t=st.y;float pulse=.85+.15*sin(65.*t+time*38.+3.*sin(st.x*31.4));
+ // Space the pulses farther apart so faster flow stays readable at 30 fps.
+ void main(){float t=st.y;float pulse=.85+.15*sin(45.*t+time*52.6+3.*sin(st.x*31.4));
  vec3 flame=mix(vec3(.98,.22,.025),vec3(1.,.95,.7),t*t);
  gl_FragColor=vec4(flame,pow(t,1.3+layer)*pulse*(1.-.39*layer));}`,
       }),
     );
     m.position.y = -0.5;
+    if (i === 0) flameFlare(m, 0.34, r < 0.25 ? 0.35 : 0.73);
     g.add(m);
   }
   return g;
@@ -215,6 +219,7 @@ function smoke() {
     );
   return g;
 }
+export { group, mesh, box, tube, strut, tower, platform, plume, burn, rocket, smoke };
 function rocket(m) {
   const root = new T.Group(),
     booster = group(root),
@@ -349,18 +354,6 @@ export function createFalcon(m) {
   local.add(craft.root, pad, ship, vapor);
   scene.add(sun, fill);
   sun.castShadow = true;
-  Object.assign(sun.shadow.camera, {
-    left: -77,
-    right: 77,
-    top: 77,
-    bottom: -77,
-    near: 0.5,
-    far: 390,
-  });
-  sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.normalBias = 0.12;
-  sun.shadow.bias = -0.00045;
   scene.traverse((o) => {
     if (o.isMesh && o.material.isMeshStandardMaterial) {
       o.castShadow = true;
@@ -493,6 +486,7 @@ export function createFalcon(m) {
     if (!booster || t < e.touch - 1.5)
       focus.applyQuaternion(craft.root.quaternion);
     local.position.copy(focus).negate();
+    updateModelShadow(renderer, sun, local, 77, t);
     renderer.render(scene, camera);
   };
 }

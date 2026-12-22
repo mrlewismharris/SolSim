@@ -1,10 +1,12 @@
 import { normalize, searchCatalogue, satelliteById } from "./subjects.js";
 import { showItem } from "./inspect.js";
 import { pickFrame } from "../rendering/scene.js";
+import { constellations, showCulture } from "../rendering/patterns.js";
 import { departure, flightDuration } from "../camera/view-flight.js";
 import { lockPick, targetResult } from "../camera/targets.js";
 import { stars } from "../../data/sky-data.json";
-import { missions } from "../spacecraft/missions.js";
+import { missions, starlink62 } from "../spacecraft/missions.js";
+import { setupMissionBrowser } from "./mission-browser.js";
 import { sites } from "../rendering/surface.js";
 import moons from "../../data/moons.json";
 import { satelliteModel } from "../spacecraft/satellite-models.js";
@@ -21,16 +23,62 @@ const key = (s) =>
   normalize(s)
     .replace(/[-·\s]+/g, " ")
     .trim();
+const categories = {
+  Planets: ["Planet", "Dwarf planet"],
+  Moons: ["Moon"],
+  Stars: ["Star", "Sun"],
+  Satellites: ["Earth satellite", "Orbiter"],
+  Constellations: ["Constellation"],
+  Missions: ["Mission", "Launch group"],
+  Programs: ["Program"],
+  Places: ["Place", "Landmark", "Ground receiver", "Country"],
+};
+const categoryFor = new Map(Object.entries(categories).flatMap(
+  ([category, badges]) => badges.map((badge) => [badge, category]),
+));
 function entry(item, badge, color, info = "", aliases = "") {
   const name = key(item.name);
   return {
     item,
     name,
     badge,
+    category: categoryFor.get(badge),
     color,
     info,
     terms: key([name, item.key, badge, info, aliases].join(" ")),
   };
+}
+const commonNames = {
+  Crux: "Southern Cross",
+  Orion: "Hunter",
+  "Ursa Major": "Great Bear",
+  "Ursa Minor": "Little Bear",
+  Cygnus: "Swan",
+  Scorpius: "Scorpion",
+  Leo: "Lion",
+  Taurus: "Bull",
+  Gemini: "Twins",
+  Sagittarius: "Archer",
+};
+function constellationEntry(constellation) {
+  const { name, culture, label, ids } = constellation;
+  const modern = culture === "modern";
+  const alias = modern && commonNames[name];
+  const info = alias ? alias + " · " + label : label;
+  const item = {
+    name,
+    constellation,
+    facts: info + " · " + (ids.length === 1 ? "1 star" : ids.length + " stars"),
+    article: modern ? name + " (constellation)" : "Constellation",
+  };
+  if (!modern)
+    item.description = `${name} is a star pattern in the ${label} sky map.`;
+  const row = entry(item, "Constellation", "planet", info, "constellations");
+  if (alias) {
+    row.alias = key(alias);
+    row.terms += ` the ${row.alias} (${row.name})`;
+  }
+  return row;
 }
 function catalogue() {
   const rows = [],
@@ -57,13 +105,14 @@ function catalogue() {
       { name: mission.title, mission },
       "Mission",
       "mission",
-      mission.vehicle + " · " + mission.name,
+      mission.vehicle + " · " + mission.name + " · " + mission.motion,
       (mission.id === "apollo11"
         ? "NASA moon landing Apollo XI launch "
-        : "SpaceX launch ") + mission.id,
+        : mission.id === "griffin1" ? "Voyager Astrobotic FLIP BEACON CubeRover Moon Base Spacex launch Griffin 1 " : "SpaceX launch ") + mission.id,
     );
     rows.push(row);
-    (mission.id === "apollo11" ? apollo : starlink).push(row);
+    if (mission.id === "apollo11") apollo.push(row);
+    if (mission === starlink62) starlink.push(row);
   }
   for (const [world, locations] of Object.entries(sites)) {
     for (const site of locations) {
@@ -78,9 +127,13 @@ function catalogue() {
       if (isApollo) apollo.push(row);
     }
   }
+  // Resolve ties such as Southern Cross before identically named places.
+  rows.push(...constellations.map(constellationEntry));
   for (const item of searchCatalogue()) {
     const { body, name, type } = item;
-    if (item.tle || name === "ISS") {
+    if (item.parent) {
+      rows.push({ ...entry(item, "Orbiter", "sat", item.type), alias: key(item.alias) });
+    } else if (item.tle || name === "ISS") {
       const model = item.tle ? satelliteModel(item) : null;
       const family = name.startsWith("STARLINK-") ? "Starlink" : model?.title;
       const row = entry(
@@ -158,18 +211,43 @@ function catalogue() {
     rows.push(entry({ name, star: true }, "Star", "sun"));
   return rows;
 }
-export function setupGlobalSearch(view, choose) {
+export function setupGlobalSearch(view, choose, launchMission) {
   const input = $("globalSearch"),
     results = $("globalResults"),
+    matches = $("searchMatches"),
+    filters = $("searchFilters"),
     dialog = $("explorer"),
     filter = $("filterProgram");
   let rows = catalogue(),
     program,
     previous;
+  const controls = ["All", ...Object.keys(categories)].map((name) => {
+    const label = node("label", name);
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.value = name;
+    box.checked = true;
+    label.prepend(box);
+    filters.append(label);
+    return box;
+  });
+  const [all, ...types] = controls;
+  filters.onchange = (event) => {
+    if (event.target === all)
+      for (const box of types) box.checked = all.checked;
+    all.checked = types.every((box) => box.checked);
+    all.indeterminate = !all.checked && types.some((box) => box.checked);
+    suggest();
+  };
   function close() {
     results.hidden = true;
     input.blur();
   }
+  const browser = setupMissionBrowser(launchMission);
+  $("exploreMissions").onclick = () => {
+    close();
+    browser.open();
+  };
   function act(item, action) {
     close();
     input.value = "";
@@ -197,14 +275,15 @@ export function setupGlobalSearch(view, choose) {
     navigate(item, action);
   }
   function navigate(item, action) {
+    if (item.constellation) showCulture(item.constellation.culture);
     if (item.mission) {
       if (action === "Go to")
-        return $(item.mission.id === "apollo11" ? "apolloLaunch" : "launchButton").click();
+        return launchMission(item.mission);
       item = satelliteById(item.mission.id);
     }
     if (action === "Go to") {
       if (item.site || item.lat != null) return choose(item);
-      if (!item.star) {
+      if (!item.star && !item.constellation) {
         const flight = departure(pickFrame());
         choose(item);
         view.departure = flight;
@@ -215,7 +294,7 @@ export function setupGlobalSearch(view, choose) {
         article: item.article || item.name,
         facts: item.facts || "Named star",
       });
-      // Stars have a direction but no orbitable model. Centre the star alone.
+      // Stars and constellations have a direction but no orbitable model.
       lockPick(item, true, flightDuration());
       $("pickLock").textContent = "Unlock";
       return;
@@ -249,7 +328,7 @@ export function setupGlobalSearch(view, choose) {
       (item.mission && item.mission.id === view.subject?.id);
     const actions = item.members
       ? ["Explore"]
-      : self || item.mission?.id === "apollo11"
+      : self || item.parent || (item.mission && item.mission !== starlink62)
         ? ["Go to"]
         : ["Go to", "View from current location", "Zoom to"];
     for (const action of actions) {
@@ -258,7 +337,7 @@ export function setupGlobalSearch(view, choose) {
       button.onclick = () => act(item, action);
       if (
         item.mission &&
-        item.mission.id !== "apollo11" &&
+        item.mission === starlink62 &&
         !satelliteById(item.mission.id)
       ) {
         button.disabled = true;
@@ -313,22 +392,36 @@ export function setupGlobalSearch(view, choose) {
   }
   function suggest() {
     const q = key(input.value);
-    results.hidden = !q;
-    if (!q) return;
+    results.hidden = false;
+    const enabled = new Set(types.filter((box) => box.checked).map((box) => box.value));
+    if (!enabled.size) {
+      matches.replaceChildren(node("p", "Select a category to see results."));
+      return;
+    }
+    const include = (row) => enabled.has(row.category);
+    if (!q) {
+      const suggestions = ["Mars Reconnaissance Orbiter", "Juno", "Saturn",
+        "Orion", "Apollo", "ISS", "Lunar Reconnaissance Orbiter", "Crux",
+        "Europa", "Sirius", "Starlink 6-2", "Kennedy Space Center"];
+      display(matches, suggestions.map((name) =>
+        rows.find((row) => row.item.name === name && include(row))).filter(Boolean));
+      matches.prepend(node("h3", "Suggested destinations"));
+      return;
+    }
     const hits = [[], [], [], []];
     for (const row of rows) {
-      if (row.terms.includes(q))
+      if (include(row) && row.terms.includes(q))
         hits[
-          row.name === q
+          row.name === q || row.alias === q
             ? 0
-            : row.name.startsWith(q)
+            : row.name.startsWith(q) || row.alias?.startsWith(q)
               ? 1
               : row.name.includes(q)
                 ? 2
                 : 3
         ].push(row);
     }
-    display(results, hits.flat());
+    display(matches, hits.flat());
   }
   $("programBack").onclick = () => {
     const parent = previous;
@@ -345,6 +438,9 @@ export function setupGlobalSearch(view, choose) {
   };
   filter.oninput = listMembers;
   input.oninput = suggest;
+  input.onclick = () => {
+    if (results.hidden) suggest();
+  };
   input.onfocus = () => {
     $("closeSky").click();
     suggest();
@@ -380,12 +476,16 @@ export function setupGlobalSearch(view, choose) {
     if (results.hidden) return;
     if (e.key === "Enter" && e.target === input) {
       e.preventDefault();
-      results.querySelector("button:enabled")?.click();
+      matches.querySelector("button:enabled")?.click();
       return;
     }
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       const buttons = [input, ...results.querySelectorAll("button:enabled")];
+      if (filters.contains(e.target)) {
+        (e.key === "ArrowUp" ? input : buttons[1])?.focus();
+        return;
+      }
       buttons[
         buttons.indexOf(e.target) + (e.key === "ArrowDown" ? 1 : -1)
       ]?.focus();
@@ -393,6 +493,7 @@ export function setupGlobalSearch(view, choose) {
   });
   return () => {
     rows = catalogue();
+    browser.refresh();
     if (!results.hidden) suggest();
   };
 }

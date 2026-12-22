@@ -5,6 +5,8 @@ import { ImprovedNoise } from "three/addons/math/ImprovedNoise.js";
 import { surfaceFrame } from "./surface.js";
 import moons from "../../data/moons.json";
 import { radii } from "./planets.js";
+import { orbiterByName, orbitalElements } from "../spacecraft/orbiters.js";
+import { orbiterModel } from "../spacecraft/orbiter-model.js";
 
 const V = T.Vector3,
   Y = new V(0, 1, 0),
@@ -129,6 +131,13 @@ function surface(name) {
 }
 function model(name, sky) {
   if (models.has(name)) return models.get(name);
+  if (orbiterByName.has(name)) {
+    const mesh = orbiterModel(name);
+    mesh.name = name;
+    models.set(name, mesh);
+    scene.add(mesh);
+    return mesh;
+  }
   const map =
     name === "Earth"
       ? sky.dayMap.value.clone()
@@ -261,7 +270,7 @@ function update(date, parent, extra) {
   }
 }
 function radius(name) {
-  return sizes[name] ?? moons[name][1] ?? 2;
+  return sizes[name] ?? orbiterByName.get(name)?.radius ?? moons[name][1] ?? 2;
 }
 
 // Keep the observer and targeting vectors in the same Earth-fixed frame as stars.
@@ -270,8 +279,14 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
   const landmark = selection?.surfaceSite;
   const extra = landmark?.world ?? selection?.value;
   const name = view.body ?? "Earth",
-    parent = moons[name]?.[0] ?? name;
+    craft = orbiterByName.get(name),
+    parent = craft?.parent ?? moons[name]?.[0] ?? name;
   update(date, parent, extra);
+  if (craft) {
+    const elements = orbitalElements(craft, radius(parent));
+    positions[name] = moonOffset(elements, +date / 86400000 - 10957.5, axes[parent])
+      .add(positions[parent]);
+  }
   function fixed(v) {
     const p = RotateVector(rotation, { x: v.x, y: -v.z, z: v.y });
     return new V(p.x, p.z, -p.y).applyAxisAngle(Y, -sidereal);
@@ -291,7 +306,9 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
     view.body && view.mode === "ground"
       ? surfaceFrame(view, orientation(name), radius(name))
       : null;
-  const up = site?.up ?? fixed(axes[name]);
+  const up = craft
+    ? fixed(positions[name].clone().sub(positions[parent])).normalize()
+    : site?.up ?? fixed(axes[name]);
   const towardSun = fixed(
     positions.Sun.clone().sub(positions[name]),
   ).normalize();
@@ -347,6 +364,7 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
   for (const mesh of models.values()) mesh.visible = false;
   const bodies = {};
   for (const key of Object.keys(positions)) {
+    if (orbiterByName.has(key) && key !== name) continue;
     if (!view.body && key !== extra) continue;
     if (moons[key] && moons[key][0] !== parent && key !== extra) continue;
     const dir = fixed(positions[key].clone().sub(positions[name])).sub(offset);
@@ -389,6 +407,13 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
     const depth = view.body ? 100 * Math.min(1e4, distance / range) : 40;
     mesh.position.copy(dir).multiplyScalar(depth);
     mesh.scale.setScalar(depth * size);
+    if (craft && key === name) {
+      mesh.quaternion.setFromRotationMatrix(
+        new T.Matrix4().makeBasis(side.clone().negate(), up, north),
+      );
+      if (craft.wideOrbit) mesh.rotateX(-50 * rad);
+      continue;
+    }
     if (radius(key) < 150) mesh.scale.multiply(new V(1.16, 0.86, 1));
     mesh.scale.y *=
       { Jupiter: 0.935, Saturn: 0.902, Neptune: 0.983, Uranus: 0.977 }[key] ??

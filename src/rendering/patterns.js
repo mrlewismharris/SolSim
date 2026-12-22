@@ -12,6 +12,19 @@ const list = document.getElementById("cultureList");
 const toggle = document.getElementById("patterns");
 const summary = document.getElementById("selectedCultures");
 const active = new Set(["modern"]);
+// Missing catalogue matches are null breaks in the rendered lines.
+export const constellations = sets.flatMap(([culture, label]) =>
+  cultures[culture]
+    .map(([name, lines]) => ({
+      name, culture, label,
+      ids: [...new Set(lines.flat().filter((id) => id != null))],
+    }))
+    .filter(({ ids }) => ids.length),
+);
+export function showCulture(culture) {
+  if (!active.has(culture)) list.querySelector(`input[value="${culture}"]`).click();
+  toggle.checked = true;
+}
 function displaySelection() {
   summary.replaceChildren();
   for (const [key, name, color] of sets)
@@ -27,6 +40,7 @@ for (const [key, name, color] of sets) {
   label.style.color = color;
   const input = document.createElement("input");
   input.type = "checkbox";
+  input.value = key;
   input.checked = active.has(key);
   input.style.accentColor = color;
   input.onchange = () => {

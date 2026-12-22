@@ -27,9 +27,9 @@ try {
     await p.click("#timeForm button");
     await p.waitForTimeout(500);
     const capture = async (enabled) => {
-      await p.keyboard.press("v");
+      await p.keyboard.press("s");
       await p.getByLabel("Cloud shadows").setChecked(enabled);
-      await p.keyboard.press("v");
+      await p.keyboard.press("s");
       await p.waitForTimeout(450);
       return PNG.sync.read(
         await p.screenshot({
@@ -51,10 +51,10 @@ try {
     assert.ok(minute === "44" ? darkened === 0 : darkened > 1000);
     assert.equal(lightened, 0);
   }
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   await p.getByLabel("Cloud shadows").uncheck();
   await p.reload();
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   assert.equal(await p.getByLabel("Cloud shadows").isChecked(), false);
   await p.click("#restore");
   assert.equal(await p.getByLabel("Cloud shadows").isChecked(), true);

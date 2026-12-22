@@ -38,13 +38,13 @@ go run .
 - **Camera target** — track another object. **See through** reveals hidden targets. **Reset View** recentres the subject.
 - **Search** — **Go to** changes subject. **View from current location** tracks a target. **Zoom to** gives a close-up. **Explore** opens a program.
 - **Earth** — drag to centre a region, zoom to 2 m altitude, then look around. Nearby terrain is approximate.
-- **Ground** — choose a site or coordinates. Mars defaults to [Pathfinder’s landing site](https://mars.nasa.gov/internal_resources/815/#page=3), the Moon to [Apollo 11’s Tranquility Base](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html). **Teleport to Location** on Earth also tracks the ISS.
+- **Ground** — search by place name on Earth, choose a landing site or enter coordinates. Press Enter to use the first match, or select a result and click **Set location**. Mars defaults to [Pathfinder’s landing site](https://mars.nasa.gov/internal_resources/815/#page=3), the Moon to [Apollo 11’s Tranquility Base](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html). **Teleport to Location** on Earth also tracks the ISS.
 - **Ground track** — cyan ring = horizon, green wedge = camera bearing. Communication links are estimates.
-- **View** — right-hand drawer for labels, interface scale, clouds, FPS, profiler and animated flights (50 ms–10 s, default 2 s). Drag floating panel headings to move, lower-right corners to resize.
+- **Settings** — right-hand drawer for scroll zoom speed (objects default to 100%, planets to 25%), labels, interface scale, clouds, FPS, profiler and animated flights (50 ms–10 s, default 2 s). Drag floating panel headings to move, lower-right corners to resize.
 
 ## Controls
 
-**‹ / ›** — undo or redo camera, target, playback, mission, panel and View changes. **View → History limit** saves the limit (1–200 actions, default 30). Reloading clears history.
+**‹ / ›** — undo or redo camera, target, playback, mission, panel and settings changes. **Settings → History limit** saves the limit (1–200 actions, default 30). Reloading clears history.
 
 | Input | Action |
 |---|---|
@@ -57,31 +57,58 @@ go run .
 | Shift + left drag or arrows | Pan, or orbit on globes |
 | Space | Pause / resume |
 | `,` · `.` | Step toward reverse · step toward forward, even while paused |
-| V · H · F · Esc | View menu · toggle UI · toggle FPS · close panels |
+| S · H · F · Esc | Settings menu · toggle UI · toggle FPS · close panels |
 
-## Mission replays
+## Mapped Missions
 
-| Program | Mission | Start–end dates (UTC) | Implemented | Full mission | HQ |
-| --- | --- | --- | :---: | :---: | :---: |
-| Apollo | Apollo 11 | 1969-07-16 – 1969-07-24 | ✓ | ✓ | ✓ |
-| Starlink | Starlink 6-2 | 2023-04-19 – 2023-04-19 | ✓ | ✓ | |
-| Apollo | [Apollo 13](https://www.nasa.gov/mission/apollo-13/) · lunar flyby and emergency return | 1970-04-11 – 1970-04-17 | | | |
-| Vostok | [Vostok 1](https://sma.nasa.gov/SignificantIncidents/assets/the-flight-of-vostok-1.pdf) · first human spaceflight | 1961-04-12 – 1961-04-12 | | | |
-| Sputnik | [Sputnik 1](https://www.nasa.gov/history/65-years-ago-sputnik-ushers-in-the-space-age/) · first artificial satellite | 1957-10-04 – 1958-01-04 | | | |
-| Space Shuttle | [STS-1](https://esrs.jsc.nasa.gov/SearchPhotos/Metadata/MissionList.htm) · first shuttle flight | 1981-04-12 – 1981-04-14 | | | |
-| Apollo | [Apollo 8](https://www.nasa.gov/mission/apollo-8/) · first crewed lunar orbit | 1968-12-21 – 1968-12-27 | | | |
+| Program | Mission | Launch | Implemented | Full mission | HQ Models | Guided Mission |
+| --- | --- | --- | :---: | :---: | :---: | :---: |
+| Apollo | Apollo 11 | 1969-07-16 | ✓ | ✓ | ✓ | ✓ |
+| Starlink | Starlink 6-2 | 2023-04-19 | ✓ | ✓ | | ✓ |
+| CLPS | Griffin-1 · predicted | 2027-01-06 | ✓ | ✓ | ✓ | ✓ |
+| Apollo | [Apollo 13](https://www.nasa.gov/mission/apollo-13/) · lunar flyby and emergency return | 1970-04-11 | | | | |
+| Vostok | [Vostok 1](https://sma.nasa.gov/SignificantIncidents/assets/the-flight-of-vostok-1.pdf) · first human spaceflight | 1961-04-12 | | | | |
+| Sputnik | [Sputnik 1](https://www.nasa.gov/history/65-years-ago-sputnik-ushers-in-the-space-age/) · first artificial satellite | 1957-10-04 | | | | |
+| Space Shuttle | [STS-1](https://esrs.jsc.nasa.gov/SearchPhotos/Metadata/MissionList.htm) · first shuttle flight | 1981-04-12 | | | | |
+| Apollo | [Apollo 8](https://www.nasa.gov/mission/apollo-8/) · first crewed lunar orbit | 1968-12-21 | | | | |
 
-Dates run from liftoff through splashdown, landing, deployment or reentry, as applicable. **Full mission** means the replay covers the main flight from launch to that endpoint. **HQ** means detailed spacecraft models and a timeline grounded in mission records. The five proposed missions appear in suggested implementation order.
+[Full mission roadmap and satellite inventory](roadmap.md)
 
-**Mission control** toggles the timeline. Both replays start at T−5 s. Click events or scrub to seek, hover for UTC, reverse to retrace the flight.
+Launch dates use UTC. The Griffin-1 date is a scenario assumption. **Full mission** covers launch through the main flight objective or recovery. **HQ Models** identifies detailed spacecraft models. **Guided Mission** adds timed chapters with explanations. Apollo 11 also includes archival media and commentary. The five proposed missions appear in suggested implementation order.
 
-- **Sky → Apollo 11** · 16 July 1969, 13:32 UTC. **Jump to phase** for rollout, launch, lunar landing, EVA, ascent, docking and splashdown. Camera follows Eagle after undocking.
+Open **Search → Explore Missions** and choose **Standard Launch** or **Launch Guided Mission**. **Mission control** toggles the timeline. Standard launches start at T−5 s. Click events or scrub to seek, hover for UTC, reverse to retrace the flight.
+
+- **Apollo 11** · 16 July 1969, 13:32 UTC. **Jump to phase** for rollout, launch, lunar landing, EVA, ascent, docking and splashdown. Camera follows Eagle after undocking.
   - Timing — [NASA SP-4029, Apollo by the Numbers](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf#page=115), [NASA’s rollout record](https://www.flickr.com/photos/nasacommons/47100795144/) and [Apollo Flight Journal](https://apollojournals.org/afj/ap11fj/27day9-entry.html).
   - Descent — [Apollo Lunar Surface Journal](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html) altitude and velocity callouts. Intermediate lateral drift estimated.
-- **Sky → Go to launch** · [Starlink 6-2 on 19 April 2023](https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/), 14:31 UTC. Falcon 9 carrying STARLINK-30107 appears on the pad one hour before launch. Select **Follow booster recovery** for landing or **Return to live** for the current orbit.
+- **Starlink 6-2** · [19 April 2023](https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/), 14:31 UTC. Falcon 9 carrying STARLINK-30107 appears on the pad one hour before launch. Select **Follow booster recovery** for landing or **Return to live** for the current orbit.
   - Timing — [published mission schedule](https://spacex.com.pl/files/2023-04/starlink-group-6-2-press-kit.pdf#page=2). Estimated trajectory blends into the catalogue orbit over 24 hours after deployment.
 
-Flight paths, staging, crew movements and recovery are reconstructions. Some events appear only on the timeline.
+- **Griffin-1** · Search for Griffin-1 or CubeRover. **Jump to phase** takes you to the launch, lunar approach, powered descent, either rover deployment and individual surface activities. Use 1× for deployment and accelerated time for the cruise. The camera follows the active rover and shows its ground distance from Griffin and speed.
+
+### Apollo 11 guided mission
+
+Open **Apollo 11 → Mission control → Guided mission**. Starting near launch rewinds to T−30 seconds for the original countdown. **Highlights** plays 30 chapters at 1× and skips the gaps. Turn it off for continuous mission time. Use the chapter menu or the arrows to jump, or drag the window by its title to move it.
+
+The guide plays archival films, photographs and radio recordings. The microphone shows the likely speaker from the transcripts. Call durations are approximate and the control room loop includes other voices. Pause, reverse and speeds other than 1× silence the recordings. During the countdown, tick **Include spectator interview** to queue the optional [NASA interview with Jay Foster](https://www.youtube.com/watch?v=EBnZZw3Ko7c) recorded decades later. You can also start it from the spectators card. Playing it lowers the radio volume.
+
+Chapter material is bundled locally. Between chapters, the guide streams the CAPCOM loop from [Apollo in Real Time](https://apolloinrealtime.org/11/) where available. The interview requires YouTube. See [archive sources and timing notes](docs/apollo-guide.md).
+
+### How to read mission data
+
+The badge beside the title describes the flight path. Each timeline badge describes the **event time** independently of the animated motion.
+
+- **Recorded** — A time documented in a historical mission record, such as Apollo 11 touchdown.
+- **Reconstructed** — A historical path or estimated event time assembled from published information. This covers the Apollo 11 and Starlink 6-2 trajectories.
+- **Predicted** — An illustrative flight plan generated before the mission. All Griffin-1 times and motion use this label, including after the scenario date passes.
+
+### Griffin-1 assumptions and sources
+
+The simulated launch on 6 January 2027 at 11:30 UTC, 14-day flight, landing near Mons Mouton at 85.50° S, 32.00° W, and five days of surface activity are scenario choices. [NASA lists early 2027 and the Nobile region](https://www.nasa.gov/event/clps-flight-astrobotics-griffin-mission-one/). Voyager describes [Falcon Heavy and a January target](https://voyagertechnologies.com/insights/testing-like-we-fly/), [site selection near Mons Mouton](https://voyagertechnologies.com/insights/how-voyager-chose-griffins-lunar-landing-site/) and [a minimum five-day surface objective](https://voyagertechnologies.com/insights/meet-voyagers-lunar-missions/).
+
+The simulation joins an interpolated ascent, a 200 km parking orbit, a Keplerian transfer, a blended lunar approach, elliptical capture orbits, a 100 km polar orbit and a scripted descent from 15 km. It uses Astronomy Engine for lunar position and rotation. Burn timings, manoeuvre profiles, vehicle dimensions, local terrain and rover routes are approximate. This is a visual scenario without flight telemetry or a validated navigation solution. Some operations appear only as timeline events.
+
+[Griffin hardware](https://www.astrobotic.com/lunar-delivery/landers/griffin-lander/) informed the propulsion and sensor layout. FLIP’s deck exit draws on an [Astrolab tether test](https://www.hou.usra.edu/meetings/leag2025/pdf/5034.pdf) and [its payload announcement](https://www.astrolab.space/2026/05/18/astrolab-announces-nasa-payloads-for-upcoming-mission-to-the-moon/). [Voyager’s CubeRover description](https://voyagertechnologies.com/insights/paving-the-way-to-lunar-mobility/) covers cable lowering, BEACON navigation and the drawbar pull test. Science events illustrate instrument activities without generating measurements.
 
 ## Data and accuracy
 
@@ -95,8 +122,8 @@ Flight paths, staging, crew movements and recovery are reconstructions. Some eve
 ## Assets and credits
 
 - **Planet textures** — [Solar System Scope](https://www.solarsystemscope.com/textures/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
-- **Earth close-ups** — Go to a city and zoom in during daylight. Options → Earth imagery prioritises USGS (contiguous US) and GSI (Japan) where available. Optional MapTiler fallback uses your quota. Use an origin-restricted browser key, saved in local storage until cleared.
-- **Cape Canaveral** — [Sentinel-2A true-colour imagery](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/R/NM/2023/4/S2A_17RNM_20230418_0_L2A/TCI.tif), 18 April 2023, ~10 m/pixel. Contains modified Copernicus Sentinel data (2023), reprojected to WGS 84 and compressed as WebP.
+- **Earth close-ups** — Go to a city and zoom in during daylight. Settings → Earth imagery prioritises USGS (contiguous US) and GSI (Japan) where available. Optional MapTiler fallback uses your quota. Use an origin-restricted browser key, saved in local storage until cleared.
+- **Cape Canaveral** — Bundled [USGS and USDA NAIP Plus aerial imagery](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer) covers the launch area at about 4.4 m/pixel. LC-39A and SLC-40 have nested 1.1 m and 0.27 m/pixel textures. These figures describe the texture grid. Survey detail varies and the imagery shows modern facilities, including during historical replays. Wider launch views use [Sentinel-2A true colour](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/R/NM/2023/4/S2A_17RNM_20230418_0_L2A/TCI.tif), 18 April 2023, about 10 m/pixel. Contains modified Copernicus Sentinel data (2023), reprojected to WGS 84 and compressed as WebP.
 - **Spacecraft** — [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) and [model credits](public/spacecraft/credits.md). Dedicated, shared or representative models with a generic fallback. Scale and attitude illustrative.
 - **Apollo** — [NASA 3D Resources collection](https://science.nasa.gov/3d-resources/) models adapted for animation. [Saturn V](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Saturn%20V), [Eagle](https://science.nasa.gov/3d-resources/apollo-lunar-module/), [suited crew](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Astronaut) and the Apollo section of [Apollo–Soyuz](https://science.nasa.gov/3d-resources/apollo-soyuz/) as Columbia.
 
@@ -104,5 +131,5 @@ Flight paths, staging, crew movements and recovery are reconstructions. Some eve
 
 - **Source** — `src/main.js`, `src/{camera,rendering,earth,spacecraft,shaders,ui,styles}`
 - **Resources** — `data/` catalogues, `public/` assets, `scripts/` generators, `docs/media/` previews
-- **Tests** — from the repo root, `go test ./...` and browser suites in `tests/`, including `npm run test:views`, `npm run test:apollo` and `npm run test:launch`.
-- **Profiling** — enable **V → Frame profiler**, then run `console.table(window.solSimProfile.stages)` in the browser console. GPU timings depend on WebGL support.
+- **Tests** — from the repo root, `go test ./...` and browser suites in `tests/`, including `npm run test:views`, `npm run test:apollo`, `npm run test:griffin` and `npm run test:launch`.
+- **Profiling** — enable **S → Performance → Frame profiler**, then run `console.table(window.solSimProfile.stages)` in the browser console. GPU timings depend on WebGL support.

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { createServer } from "vite";
 import { PNG } from "pngjs";
+import { events } from "../src/spacecraft/apollo-events.mjs";
 
 // Serve the source modules so the test can measure actual camera directions.
 const server = await createServer({
@@ -40,17 +41,26 @@ try {
   await p.goto(server.resolvedUrls.local[0]);
   await p.waitForSelector("#loading", { state: "detached" });
   const speeds = [-100000, -10000, -1000, -100, -10, -1, .25, 1, 5, 10, 20, 100, 1000, 10000, 100000];
-  for (const selector of ["#rate", "#missionRate"]) {
+  for (const selector of ["#rate", "#missionRate", "#quickRate"]) {
     assert.deepEqual(await p.locator(selector + " option").evaluateAll(
       (options) => options.map(o => Number(o.value))), speeds);
   }
+  await p.click("#quickPlayback");
+  await p.selectOption("#quickRate", "-10");
+  assert.equal(await p.innerText("#live"), "PAUSED");
+  assert.equal(await p.inputValue("#rate"), "-10");
+  await p.click("#quickPlayback");
+  assert.equal(await p.inputValue("#quickRate"), "-10");
+  await p.selectOption("#quickRate", "5");
+  assert.equal(await p.inputValue("#rate"), "5");
+  assert.equal(await p.isVisible("#timePanel"), false);
   await p.click("#dateBtn");
   await p.selectOption("#rate", "10000");
   await p.keyboard.press(".");
-  assert.equal(await p.innerText("#live"), "100,000×");
+  assert.equal(await p.innerText("#quickRate option:checked"), "100,000×");
   await p.selectOption("#rate", "-10000");
   await p.keyboard.press(",");
-  assert.equal(await p.innerText("#live"), "-100,000×");
+  assert.equal(await p.innerText("#quickRate option:checked"), "-100,000×");
   await p.selectOption("#rate", "1");
   await p.click("#dateBtn");
   await p.evaluate(async () => {
@@ -110,6 +120,11 @@ try {
     }
   });
   assert.ok(hit);
+  await p.mouse.click(hit.x, hit.y);
+  await p.waitForSelector("#inspect");
+  assert.equal(await p.innerText("#pickName"), "ISS");
+  assert.ok(await p.isVisible("#pickView"));
+  await p.click("#dismissPick");
   async function checkPart(x, y) {
     const drift = await p.evaluate(({ x, y }) => {
       const { camera, group } = sim.pickFrame();
@@ -131,6 +146,14 @@ try {
   await drag(630, 370, -130, -60);
   await checkPart(640, 400);
   await p.click("#reset");
+  const modelShadow = () => p.evaluate(() => {
+    const scene = sim.pickFrame().inspectionRoot.parent;
+    const { map, camera, normalBias } = scene.children.find(o => o.isDirectionalLight).shadow;
+    const span = Math.max(camera.right - camera.left, camera.top - camera.bottom);
+    return { id: map.texture.uuid, texel: span / map.width, normalBias };
+  });
+  const stationShadow = await modelShadow();
+  assert.ok(stationShadow.normalBias > 0 && stationShadow.normalBias < stationShadow.texel);
   await action("Sun", "View from current location Sun");
   assert.equal(await p.inputValue("#subject"), "ISS");
   await checkSun();
@@ -157,9 +180,28 @@ try {
   await p.click("#reset span");
   await p.waitForFunction(() => {
     const { camera, sky } = sim.pickFrame();
-    const earth = sky.bodies.Earth.dir;
+    const earth = sky.eye.value.clone().negate();
     return !sim.view.thirdRotation && camera.getWorldDirection(earth.clone()).angleTo(earth) < 1e-6;
   });
+  // Intersect an off-centre camera ray with Earth before and after descent.
+  async function surfacePoint() {
+    return p.evaluate(() => {
+      const { camera, sky } = sim.pickFrame();
+      const eye = sky.eye.value;
+      const ray = eye.clone().set(0.125, 0.15, 0).unproject(camera)
+        .sub(camera.position).normalize();
+      const b = -eye.dot(ray);
+      return ray.multiplyScalar(b - Math.sqrt(b * b - eye.lengthSq() + 6371 ** 2))
+        .add(eye).toArray();
+    });
+  }
+  const initialPoint = await surfacePoint();
+  await p.mouse.move(720, 340);
+  await p.mouse.wheel(0, -Math.log(2) / (.0015 * .25));
+  await p.waitForFunction(() => Math.abs(sim.view.zoom - 2) < .001);
+  const finalPoint = await surfacePoint();
+  assert.ok(Math.hypot(...initialPoint.map((v, i) => v - finalPoint[i])) < 0.01);
+  await p.click("#reset");
   await p.keyboard.press("/");
   await p.fill("#globalSearch", "mars");
   await p.keyboard.press("Enter");
@@ -169,11 +211,11 @@ try {
   await action("Earth", "Go to Earth");
   await p.click("#reset");
   await p.waitForSelector("#labels span:visible");
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   await p.getByLabel("Place labels").uncheck();
   assert.ok(await p.isHidden("#labels"));
   await p.getByLabel("Place labels").check();
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   await action("London", "Go to London");
   assert.equal(await p.inputValue("#subject"), "Earth");
   assert.ok(
@@ -208,7 +250,7 @@ try {
   const cityX = Math.round(afterRotation.x + afterRotation.width / 2);
   const cityY = Math.round(afterRotation.y + afterRotation.height + 5);
   await p.mouse.move(cityX, cityY);
-  await p.mouse.wheel(0, -Math.log(2) / .0015);
+  await p.mouse.wheel(0, -Math.log(2) / (.0015 * .25));
   await p.waitForFunction(() => Math.abs(sim.view.zoom - 48) < .001);
   const zoomed = await city.boundingBox();
   assert.ok(Math.abs(zoomed.x - afterRotation.x) < 2);
@@ -266,10 +308,10 @@ try {
       r.bottom <= innerHeight + 1
     );
   });
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   await p.click("#restore");
   assert.equal(await p.locator("#inspect.placed").count(), 0);
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   await p.click("#dismissPick");
   await p.setViewportSize({ width: 1280, height: 800 });
   await p.click("#skyBtn");
@@ -284,6 +326,78 @@ try {
     -50,
   );
   assert.ok((await box("#skyPanel")).width > sky.width + 60);
+
+  // The replay shifts the projection up. Starting an orbit after a pan
+  // must not apply that shift a second time, or pick the hidden ISS.
+  await p.click("#skyBtn");
+  await action("Apollo 11", "Go to Apollo 11");
+  await p.click("#playReplay");
+  await p.waitForFunction(() => sim.pickFrame().orbitModel?.getObjectByName("saturn"));
+  // Both phases were inside the old timed gap in Columbia's visibility.
+  for (const t of [events.undock + 201, events.redock - 421, events.undock + 201]) {
+    await p.locator("#missionScrub").evaluate(async (input, seconds) => {
+      input.value = seconds;
+      input.dispatchEvent(new Event("input"));
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }, t);
+    assert.ok(await p.evaluate(() => {
+      const { camera, inspectionRoot } = sim.pickFrame();
+      const csm = inspectionRoot.getObjectByName("Columbia");
+      const centre = csm.getWorldPosition(camera.position.clone()).project(camera);
+      return csm.visible && Math.max(Math.abs(centre.x), Math.abs(centre.y), Math.abs(centre.z)) <= 1;
+    }), `Columbia should be in frame at ${t}`);
+  }
+  // Click the actual hardware in the default 1280 × 800 replay framing.
+  // The information panel must also work with Wikipedia requests blocked.
+  for (const [phase, x, y, name] of [
+    ["arrive", 631, 394, "Saturn V · S-IC"],
+    ["arrive", 640, 304, "Saturn V · S-II"],
+    ["arrive", 618, 271, "Mobile launcher"],
+    ["park", 592, 261, "Saturn V · S-IVB"],
+    ["loi", 657, 316, "Columbia · Service module"],
+    ["flag", 642, 278, "Eagle · Ascent stage"],
+    ["flag", 467, 352, "Neil Armstrong"],
+    ["splash", 640, 493, "Columbia"],
+  ]) {
+    await p.selectOption("#phaseJump", phase);
+    await p.waitForFunction(
+      (key) => document.querySelector("#events [aria-current=step]")?.dataset.event === key,
+      phase,
+    );
+    await p.mouse.click(x, y);
+    await p.waitForSelector("#inspect", { timeout: 4000 });
+    assert.equal(await p.innerText("#pickName"), name);
+    if (phase === "loi") {
+      const dockedShadow = await modelShadow();
+      assert.equal(dockedShadow.id, stationShadow.id, "Reuse the fleet shadow target");
+      assert.ok(dockedShadow.texel < stationShadow.texel / 3, "Fit the smaller docked craft");
+      assert.ok(dockedShadow.normalBias < stationShadow.normalBias);
+    }
+    assert.match(await p.innerText("#pickFacts"), /^Apollo 11/);
+    assert.ok((await p.innerText("#pickText")).length > 30);
+    assert.ok(await p.isHidden("#pickView"));
+    await p.click("#dismissPick");
+  }
+  await p.selectOption("#phaseJump", "park");
+  await p.waitForFunction(() => document.querySelector("#events [aria-current=step]")?.dataset.event === "park");
+  for (const timeline of [true, false]) {
+    if (!timeline) await p.click("#exitReplay");
+    await p.keyboard.down("Shift");
+    await drag(630, 370, 26, timeline ? 82 : -34);
+    await p.keyboard.up("Shift");
+    const position = () => p.evaluate(async () => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const { camera, group } = sim.pickFrame();
+      const point = group.position.clone().project(camera);
+      return [640 * point.x, 400 * point.y];
+    });
+    const [x, y] = await position();
+    await drag(630, 370, 5, 0);
+    const [u, v] = await position();
+    const drift = Math.hypot(u - x, v - y);
+    assert.ok(drift < 5, "Apollo pan to orbit jumped " + drift + " px");
+    assert.ok(await p.evaluate(() => sim.pickFrame().orbitModel !== sim.pickFrame().group));
+  }
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

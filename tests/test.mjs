@@ -33,7 +33,8 @@ try {
     [".", "0.25×"],
   ]) {
     await p.keyboard.press(key);
-    assert.equal(await p.innerText("#live"), label);
+    const selector = label === "PAUSED" ? "#live" : "#quickRate option:checked";
+    assert.equal(await p.innerText(selector), label);
   }
   await p.click("#dateBtn");
   await p.fill("#when", "2026-12-17T13:10:00");
@@ -83,9 +84,9 @@ try {
   await p.click("#coords button");
   // Measure stellar positions under clear skies, independent of cloud cover.
   const clouds = p.locator('#cloudLevels input[type="checkbox"]');
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   for (const layer of await clouds.all()) await layer.uncheck();
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   await p.mouse.move(755, 180);
   await p.mouse.down();
   await p.mouse.move(755, 561.54, { steps: 6 });
@@ -115,9 +116,9 @@ try {
     [640, 400],
     [864, 253],
   ]);
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   for (const layer of await clouds.all()) await layer.check();
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   await p.click("#live");
   await p.click('[data-mode="third"]');
   await p.setViewportSize({ width: 390, height: 844 });

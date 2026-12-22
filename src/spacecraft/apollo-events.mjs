@@ -206,6 +206,7 @@ hornet 196:21:00 Aboard USS Hornet
 end 196:26:00 Mobile quarantine`;
 export const apollo11 = {
   id: "apollo11",
+  motion: "Reconstructed",
   title: "Apollo 11",
   name: "Columbia & Eagle",
   vehicle: "Saturn V",
@@ -224,7 +225,8 @@ export const apollo11 = {
       .split("\n")
       .map((row) => {
         const [key, time, ...label] = row.split(" ");
-        return [key, seconds(time), label.join(" ")];
+        const title = label.join(" ");
+        return [key, seconds(time), title, title.includes("est.") ? "Reconstructed" : "Recorded"];
       }),
   ],
 };

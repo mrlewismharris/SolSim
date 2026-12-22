@@ -6,7 +6,6 @@ const ui = $("ui");
 const options = [
   ["Sky controls", "#skyBtn", true],
   ["Place labels", "#labels", false],
-  ["Network activity", "#traffic", false],
   ["Telemetry", "#telemetry", true],
   ["Ground track", "#map", true],
   ["Estimated TDRS link", "#relay", true],
@@ -17,6 +16,7 @@ const options = [
   ["Ground controls", "#observer", true],
   ["ISS marker", "#target", true],
   ["Info & fullscreen", "#info,#full", true],
+  ["Network activity", "#traffic", false],
   ["FPS counter", "#fps", false],
   ["Frame profiler", "#profiler", false],
 ];
@@ -136,6 +136,25 @@ animate.onchange = duration.onchange = () => {
 };
 const resetWindows = setupWindows();
 const resets = [loadSize, loadCloudSettings, loadFollow, loadFlights];
+for (const id of ["scrollSpeed", "planetScrollSpeed"]) {
+  const speed = $(id);
+  const output = menu.querySelector(`output[for="${id}"]`);
+  const preview = () => {
+    output.value = speed.value + "%";
+    speed.setAttribute("aria-valuetext", output.value);
+  };
+  const load = () => {
+    speed.value = saved[id] ?? speed.defaultValue;
+    preview();
+  };
+  load();
+  resets.push(load);
+  speed.oninput = preview;
+  speed.onchange = () => {
+    saved[id] = speed.valueAsNumber;
+    persist();
+  };
+}
 let planetLabels = false;
 export function setPlanetLabels(enabled) {
   planetLabels = enabled;
@@ -144,6 +163,7 @@ export function setPlanetLabels(enabled) {
     $("placeLabels").checked = enabled;
   }
 }
+const panelDefaults = new Map();
 for (const [name, selector, initial] of options) {
   const label = document.createElement("label");
   const input = document.createElement("input");
@@ -155,9 +175,10 @@ for (const [name, selector, initial] of options) {
     label.title = "Toggle FPS counter (F)";
   }
   label.append(name, input);
-  $("viewOptions").append(label);
+  const performance = ["#traffic", "#fps", "#profiler"].includes(selector);
+  $(performance ? "performanceOptions" : "panelOptions").append(label);
   const elements = document.querySelectorAll(selector);
-  function apply(value) {
+  const apply = (value) => {
     if (selector === "#labels" && !(selector in saved)) value = planetLabels;
     input.checked =
       selector === "#map" && !(selector in saved)
@@ -175,7 +196,7 @@ for (const [name, selector, initial] of options) {
       $("map").classList.toggle("explicit", value && selector in saved);
       if (!(selector in saved)) $("map").classList.remove("suppressed");
     }
-  }
+  };
   if (selector === "#map")
     new ResizeObserver(() => apply(saved[selector] ?? initial)).observe(ui);
   input.onchange = () => {
@@ -183,8 +204,42 @@ for (const [name, selector, initial] of options) {
     apply(input.checked);
     persist();
   };
-  apply(saved[selector] ?? initial);
-  resets.push(() => apply(saved[selector] ?? initial));
+  const loadPanel = () => {
+    apply(saved[selector] ?? initial);
+  };
+  loadPanel();
+  resets.push(loadPanel);
+  // Removing the override restores adaptive defaults for labels and the map.
+  panelDefaults.set(input, () => {
+    delete saved[selector];
+    loadPanel();
+    persist();
+  });
+}
+function resetSetting(control) {
+  if (control.type === "checkbox") control.checked = control.defaultChecked;
+  else if (control.tagName === "SELECT") control.selectedIndex = 0;
+  else control.value = control.defaultValue;
+  control.dispatchEvent(new Event("input", { bubbles: true }));
+  control.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+for (const control of menu.querySelectorAll("input, select")) {
+  const label = control.labels[0];
+  const name = control.getAttribute("aria-label") ?? label.firstChild.textContent.trim();
+  const clearKey = control.id === "maptilerKey";
+  const button = clearKey ? $("clearMapKey") : document.createElement("button");
+  button.type = "button";
+  button.className = "resetSetting";
+  button.title = clearKey ? "Remove MapTiler API key" : "Reset " + name + " to default";
+  button.innerHTML = '<i data-lucide="rotate-cw" aria-hidden="true"></i>';
+  if (!clearKey) button.onclick = panelDefaults.get(control) ?? (() => resetSetting(control));
+
+  const content = label ?? control.closest(".cloudOpacity") ?? control;
+  const row = document.createElement("div");
+  row.className = "settingRow";
+  content.replaceWith(row);
+  row.append(content, button);
 }
 $("restore").onclick = () => {
   saved = {};
@@ -220,7 +275,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (document.body.classList.contains("ui-hidden")) return;
-  if (key === "v") openMenu(menu.hidden);
+  if (key === "s") openMenu(menu.hidden);
   if (key === "f") $("fpsToggle").click();
 });
 // Let a control receive its click before the layout moves back.

@@ -1,23 +1,55 @@
 import { clock, times } from "../spacecraft/missions.js";
+import {
+  broadcastAvailable,
+  broadcastCamera,
+  broadcastStations,
+} from "../camera/apollo-broadcast.mjs";
 import "../styles/replay.css";
 const $ = (id) => document.getElementById(id);
+export function broadcastControls(view, choose) {
+  const select = $("broadcastCamera");
+  const auto = $("autoBroadcast");
+  for (const [id, station] of Object.entries(broadcastStations))
+    select.add(new Option(station.label, id));
+  select.onchange = () => choose(select.value);
+  auto.onchange = () => choose(auto.checked ? "auto" : "");
+  return (t) => {
+    const id = broadcastCamera(view.broadcast, t);
+    const disabled = !broadcastAvailable(t);
+    auto.checked = view.broadcast === "auto";
+    if (select.disabled !== disabled) select.disabled = disabled;
+    if (select.value !== id) select.value = id;
+    return id;
+  };
+}
+
 export function replayControls(m, exit, current, setTime, rate) {
   const list = $("events");
   const e = times(m);
   const apollo = m.id === "apollo11";
-  $("followBooster").parentElement.hidden = apollo;
-  $("flightNote").textContent = apollo
-    ? "NASA event times · Reconstructed motion · est. = estimated"
-    : "· Estimated flight path and event times";
+  const griffin = m.id === "griffin1";
+  const lunar = apollo || griffin;
+  $("motionType").textContent = $("motionType").dataset.source = m.motion;
+  $("motionType").title =
+    m.motion + " trajectory · Event labels describe timing separately";
+  $("followBooster").parentElement.hidden = lunar;
+  $("flightNote").textContent = griffin
+    ? "Scenario only · 6 Jan 2027 UTC · Near Mons Mouton · Times, site and rover paths estimated"
+    : apollo
+      ? "NASA event times · Reconstructed motion · est. = estimated"
+      : "· Estimated flight path and event times";
 
+  const defaultNote = $("flightNote").textContent;
   let last = -2;
   const seek = (t, speed = rate()) =>
     setTime(m.start + Math.round(t * 1000), speed);
   const phases = $("phaseJump");
-  phases.hidden = !apollo;
+  phases.hidden = !lunar;
+  $("guideStart").hidden = !apollo;
+  $("broadcastControls").hidden = !apollo;
   phases.replaceChildren(new Option("Jump to phase…", ""));
-  if (apollo) {
-    for (const key of [
+  if (lunar) {
+    for (const key of m.phases ?? [
       "pad",
       "arrive",
       "terminal",
@@ -65,16 +97,21 @@ export function replayControls(m, exit, current, setTime, rate) {
     seek(event[1]);
   }
   list.replaceChildren();
-  for (const [key, t, label] of m.events) {
+  for (const [key, t, label, source = m.motion] of m.events) {
     const b = document.createElement("button");
     b.dataset.event = key;
-    if (apollo)
-      b.title = new Date(m.start + Math.round(t * 1000))
+    b.title =
+      source +
+      " event time · " +
+      new Date(m.start + Math.round(t * 1000))
         .toISOString()
         .replace("T", " ")
         .replace("Z", " UTC");
     const time = document.createElement("time");
     time.textContent = clock(t);
+    const badge = document.createElement("small");
+    badge.textContent = badge.dataset.source = source;
+    time.append(badge);
     b.append(time, label);
     b.onclick = () => jump(m.events.findIndex((row) => row[0] === key));
     list.append(b);
@@ -92,7 +129,7 @@ export function replayControls(m, exit, current, setTime, rate) {
   $("nextEvent").onclick = () => jump(last + 1);
   $("restartReplay").onclick = () => seek(e.countdown, 1);
   const scrub = $("missionScrub");
-  scrub.step = apollo ? "any" : "0.1";
+  scrub.step = lunar ? "any" : "0.1";
   scrub.removeAttribute("aria-valuetext");
   scrub.min = e.pad;
   scrub.max = e.end;
@@ -107,6 +144,9 @@ export function replayControls(m, exit, current, setTime, rate) {
     const index = m.events.findLastIndex((row) => row[1] <= t);
     if (index !== last) {
       last = index;
+      if (m.notes)
+        $("flightNote").textContent =
+          m.notes[m.events[index]?.[0]] ?? defaultNote;
       Array.from(list.children).forEach((b, i) => {
         b.classList.toggle("past", i < index);
         b.setAttribute("aria-current", i === index ? "step" : "false");
@@ -114,7 +154,7 @@ export function replayControls(m, exit, current, setTime, rate) {
       const current = list.children[Math.max(0, index)];
       list.scrollTo({
         left: current.offsetLeft - list.clientWidth * 0.31,
-        behavior: apollo ? "instant" : "smooth",
+        behavior: lunar ? "instant" : "smooth",
       });
       $("previousEvent").disabled = index <= 0;
       $("nextEvent").disabled = index === m.events.length - 1;
@@ -127,13 +167,19 @@ export function replayControls(m, exit, current, setTime, rate) {
     }
     scrub.value = t;
     $("missionTime").textContent = clock(t);
-    if (!state || t < e.pad || (apollo && t > e.end)) {
+    if (!state || t < e.pad || (lunar && t > e.end)) {
       $("flightStage").textContent =
-        t < e.pad ? "Before rollout" : apollo ? "Recovered" : "In orbit";
+        t < e.pad
+          ? "Before rollout"
+          : griffin
+            ? "Scenario complete"
+            : apollo
+              ? "Recovered"
+              : "In orbit";
       $("flightHeight").textContent = $("flightSpeed").textContent = "";
       return;
     }
-    $("flightStage").textContent = apollo
+    $("flightStage").textContent = lunar
       ? state.stage + (state.local ? " · Moon" : "")
       : state.booster
         ? "Booster recovery"
@@ -143,8 +189,17 @@ export function replayControls(m, exit, current, setTime, rate) {
             ? m.name
             : "Upper stage";
     if (state.landingMotion && state.altitude < 1) {
-      $("flightHeight").textContent = (state.altitude * 1000).toFixed(1) + " m";
-      $("flightSpeed").textContent = (state.speed * 1000).toFixed(2) + " m/s";
+      const rover =
+        state.stage === "FLIP"
+          ? state.surface.flip
+          : state.stage === "CubeRover"
+            ? state.surface.cube
+            : null;
+      $("flightHeight").textContent = rover
+        ? Math.hypot(rover.x, rover.z).toFixed(2) + " m from lander"
+        : (state.altitude * 1000).toFixed(1) + " m";
+      $("flightSpeed").textContent =
+        (state.speed * 1000).toFixed(rover ? 3 : 2) + " m/s";
       return;
     }
     $("flightHeight").textContent = state.altitude.toFixed(2) + " km";

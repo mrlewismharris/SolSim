@@ -14,7 +14,7 @@ try {
   const slider = page.locator("#uiScale");
   assert.equal(await slider.inputValue(), "90");
   const rect = (id) => page.locator(id).boundingBox();
-  await page.keyboard.press("v");
+  await page.keyboard.press("s");
   const waitForDrawer = () => page.waitForFunction(() => {
     const menu = document.querySelector("#viewMenu").getBoundingClientRect();
     const ui = document.querySelector("#ui").getBoundingClientRect();
@@ -38,7 +38,7 @@ try {
   assert.equal((await rect("#space")).width, 1280);
   await page.mouse.up();
   await page.reload();
-  await page.keyboard.press("v");
+  await page.keyboard.press("s");
   await waitForDrawer();
   assert.equal(await slider.inputValue(), "150");
   for (const width of [1280, 390, 320]) {
@@ -66,7 +66,7 @@ try {
   }
   await page.click("#closeView");
   await page.waitForSelector("#viewMenu", {state: "hidden"});
-  await page.keyboard.press("v");
+  await page.keyboard.press("s");
   await slider.fill("125");
   await page.click("#restore");
   assert.equal(await slider.inputValue(), "90");

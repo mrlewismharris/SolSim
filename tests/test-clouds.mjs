@@ -46,11 +46,12 @@ try {
   await p.click("#timeForm button");
   await p.waitForTimeout(1700);
   await snap("flat");
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   assert.equal(await p.locator("#cloudLevels input:checked").count(), 3);
   const sliders = p.locator("#cloudLevels input[type=range]");
   const values = () =>
     sliders.evaluateAll((els) => els.map((el) => el.valueAsNumber));
+  await sliders.first().scrollIntoViewIfNeeded();
   const track = await sliders.first().boundingBox();
   await p.mouse.move(track.x + track.width - 8, track.y + track.height / 2);
   await p.mouse.down();
@@ -64,7 +65,7 @@ try {
   assert.deepEqual(await values(), [Number(mid), 0, 72]);
   await p.locator("#highCloud").uncheck();
   assert.ok(await sliders.nth(2).isDisabled());
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   await snap("low-middle");
   assert.match(await p.textContent("#cloudSource"), /time shifted/);
   await p.mouse.move(400, 260);
@@ -75,7 +76,7 @@ try {
   await snap("ground");
   await p.route("**/clouds.jpg", (r) => r.abort());
   await p.reload();
-  await p.keyboard.press("v");
+  await p.keyboard.press("s");
   assert.equal(await p.locator("#highCloud").isChecked(), false);
   assert.match(await p.textContent("#cloudSource"), /local/);
   assert.deepEqual(await values(), [Number(mid), 0, 72]);

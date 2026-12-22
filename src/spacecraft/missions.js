@@ -5,6 +5,7 @@ import { gstime } from "satellite.js";
 // https://spacex.com.pl/files/2023-04/starlink-group-6-2-press-kit.pdf
 export const starlink62 = {
   id: "56287",
+  motion: "Reconstructed",
   name: "STARLINK-30107",
   title: "Starlink 6-2",
   vehicle: "Falcon 9",
@@ -71,7 +72,8 @@ export const starlink62 = {
   ],
 };
 import { apollo11 } from "./apollo-events.mjs";
-export const missions = [starlink62, apollo11];
+import { griffin1 } from "./griffin-events.mjs";
+export const missions = [starlink62, apollo11, griffin1];
 export const times = (m) =>
   Object.fromEntries(m.events.map(([key, t]) => [key, t]));
 export function clock(t) {

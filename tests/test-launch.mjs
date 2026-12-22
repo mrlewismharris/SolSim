@@ -21,8 +21,10 @@ try {
     }
   });
   await p.goto(process.env.ORBIT_URL || "http://localhost:8080");
-  await p.click("#skyBtn");
-  await p.click("#launchButton");
+  await p.click("#globalSearch");
+  await p.click("#exploreMissions");
+  await p.click('#missionList button[value="56287"]');
+  await p.click("#standardLaunch");
   await p.click("#playReplay");
   await p.check("#followBooster");
   for (const t of [-3600, -5, 4, 72, 151, 189, 380, 505, 516, 3920, 3983]) {
