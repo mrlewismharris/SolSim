@@ -5,6 +5,7 @@ import { createFalcon } from "../spacecraft/falcon.js";
 import { renderSurface } from "./surface.js";
 import { solarFrame, renderSolar, updatePlanetDetail } from "./solar.js";
 import { fleet } from "../spacecraft/fleet.js";
+import { drawDetailedOrbiter } from "../spacecraft/orbiter-model.js";
 import { streetTexture } from "../earth/city-lights.js";
 import { drawGriffin } from "../spacecraft/griffin-models.js";
 import { lunarGlobe } from "./lunar-globe.js";
@@ -20,7 +21,7 @@ import {
 } from "astronomy-engine";
 import { updatePlanets, renderPlanets } from "./planets.js";
 import { drawPatterns } from "./patterns.js";
-import { isTracking, pointCamera } from "../camera/targets.js";
+import { focusedReceiver, isTracking, pointCamera } from "../camera/targets.js";
 import { renderStars, updateStarFrame } from "./stars.js";
 import { drawLabels } from "../ui/labels.js";
 import { approachBody } from "../camera/view-flight.js";
@@ -29,11 +30,16 @@ import { detail, updateTiles } from "../earth/tiles.js";
 import { renderFlare } from "./flare.js";
 import { updateModelShadow } from "./model-shadows.js";
 import { renderBloom } from "./bloom.js";
+import { drawTrajectory, earthTrajectory } from "./trajectory.js";
+import { drawStationLink } from "./station-link.js";
+import { createSystemView } from "./system-view.js";
 import { solarClearance, visibleSun } from "./sunlight.js";
 import frag from "../shaders/earth.glsl?raw";
+import auroraShader from "../shaders/aurora.glsl?raw";
 import surfaceNoise from "../shaders/surface-noise.glsl?raw";
 import basinShader from "../shaders/press-basin.glsl?raw";
 import { cloudUniforms, updateClouds } from "../earth/clouds.js";
+import { lightningUniforms, updateLightning } from "../earth/lightning.js";
 
 const V = T.Vector3,
   rad = Math.PI / 180;
@@ -61,9 +67,13 @@ function texture(name, extension) {
   return { value: tex };
 }
 const streets = streetTexture();
+const aurora = document.getElementById("aurora");
 let capeMap;
 const uniforms = {
   ...cloudUniforms,
+  ...lightningUniforms,
+  auroraEnabled: { value: true },
+  auroraTime: { value: 0 },
   viewportHeight: { value: 1 },
   ...detail,
   Sun: { value: new V() },
@@ -105,7 +115,7 @@ const background = new T.Mesh(
     // Composite the Earth, sky glow and lunar disc over the star points.
     transparent: true,
     premultipliedAlpha: true,
-    fragmentShader: surfaceNoise + frag,
+    fragmentShader: surfaceNoise + frag.replace("#include <aurora>", auroraShader),
     vertexShader:
       "varying vec2 screen;void main(){screen=position.xy;gl_Position=vec4(screen,1.,1.);}",
   }),
@@ -250,9 +260,9 @@ export function moonPosition(date) {
     .applyAxisAngle(Y, -SiderealTime(date) * 15 * rad);
 }
 let launchDraw, launchMission;
-let orbitModel, inspectionRoot, replayLift = 0;
+let orbitModel, inspectionRoot, solarOrbiter, replayLift = 0;
 export function pickFrame() {
-  return { camera, group, sky: uniforms, orbitModel, inspectionRoot, replayLift };
+  return { camera, group, sky: uniforms, orbitModel, solarOrbiter, inspectionRoot, replayLift };
 }
 export const view = {
   get navigatingEarth() {
@@ -276,11 +286,17 @@ export function reset() {
   view.broadcast = "";
   view.departure = null;
   view.orbitSite = null;
+  view.orbitRange = null;
   view.orbitPivot = null;
   view.thirdRotation = null;
   view.turn = 0;
   view.pitch = { third: 26, free: -20, ground: 9 }[view.mode] || 0;
   view.yaw = view.mode === "third" ? 32 : 0;
+  // Keep the near solar wing clear of the ground track panel.
+  if (view.mode === "third" && view.subject?.asset === "mro") {
+    view.yaw = -26;
+    view.pitch = 22;
+  }
   // Frame the distant planet diagonally, clear of the bottom controls.
   if (view.mode === "third" && view.subject?.wideOrbit) {
     view.pitch = 73;
@@ -314,6 +330,11 @@ function earthFillsFrame(eye) {
   return true;
 }
 
+let systemView;
+export function renderSystem(date, state, lines) {
+  systemView ??= createSystemView(uniforms.dayMap.value);
+  systemView(renderer,date,state,lines);
+}
 export function render(date, pos, geo, rate, remote, profile) {
   if (view.pair) {
     const pair = view.pair;
@@ -323,6 +344,9 @@ export function render(date, pos, geo, rate, remote, profile) {
   }
   profile?.phase("Cloud updates");
   updateClouds(date);
+  uniforms.auroraEnabled.value = aurora.checked;
+  // The repeating noise traverses whole periods in 4096 simulation seconds.
+  uniforms.auroraTime.value = T.MathUtils.euclideanModulo(+date, 4096000) / 4096000;
   profile?.phase("Scene setup");
   const approach = updateApproach(view, isTracking());
   const { mode, yaw, lat, lon, lock } = view;
@@ -370,6 +394,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   const ground = mode === "ground";
   const earth = view.navigatingEarth;
   const solar = view.body && !earth;
+  solarOrbiter = null;
   uniforms.earthHeight.value = -1;
   uniforms.coastalLaunch.value = !ground && !view.body && !!pos.flight;
   uniforms.pacific.value = !!lunarMission && !pos.flight.surface &&
@@ -423,7 +448,12 @@ export function render(date, pos, geo, rate, remote, profile) {
   const remoteUp = remote && new V().setFromSphericalCoords(
     1, Math.PI / 2 - remote.geo.latitude, Math.PI / 2 + remote.geo.longitude,
   );
-  if (view.pair && view.body === "Earth" && remote) view.pair.nearby = remoteUp;
+  if (view.pair?.orbit && view.body === "Earth" && remote) {
+    const orbit = view.pair.orbit;
+    orbit.position = remoteUp.clone().multiplyScalar(6371 + remote.geo.height);
+    orbit.normal = orbit.position.clone().cross(fixed(remote.pos.velocity)).normalize();
+    orbit.path = () => earthTrajectory(orbit, remote, date, theta);
+  }
   if (earth) {
     group.visible = false;
     view.earthLon ??= Math.atan2(-sun.z, sun.x) / rad;
@@ -472,7 +502,9 @@ export function render(date, pos, geo, rate, remote, profile) {
       view,
       camera,
       uniforms,
+      pos,
     );
+    solarOrbiter = frame.orbiter;
     vertical = frame.up;
     north = frame.north;
     side = frame.side;
@@ -611,6 +643,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   // only if even the horizon is in full daylight (see planet() in earth.glsl).
   // The chord to the limb bounds the change in dot(normal, sun).
   const eye = uniforms.eye.value;
+  updateLightning(date, uniforms);
   // Wrap in double precision before uploading. All ground noise frequencies
   // repeat an integer number of times in this two-kilometre cube.
   if (earth) uniforms.groundOrigin.value.set(eye.x % 2, eye.y % 2, eye.z % 2);
@@ -698,8 +731,8 @@ export function render(date, pos, geo, rate, remote, profile) {
   );
   if (trackingRemote) group.visible = !remote.hidden || uniforms.clearSky.value;
   if (vehicle.absent) group.visible = false;
-  const zoom = earth ? 1 : view.zoom;
-  if (!earth) alignOrbit(view, camera, group);
+  const zoom = earth || (view.body === "Earth" && view.pair?.orbit) ? 1 : view.zoom;
+  if (!earth) alignOrbit(view, camera, solarOrbiter ?? group);
   camera.fov = (2 * Math.atan((shot?.tangent ?? halfFovTangent) / zoom)) / rad;
   // The station is the only depth-tested object. Keep the depth range tight
   // around its ~110 m span, even when the observer is hundreds of km away.
@@ -737,19 +770,24 @@ export function render(date, pos, geo, rate, remote, profile) {
     1,
   );
   camera.updateMatrixWorld();
+  drawTrajectory(camera, view.pair);
+  const receiver = !view.body && !pos.flight && !trackingRemote &&
+    (view.station ?? focusedReceiver());
+  drawStationLink(camera, mode, point, eye, receiver);
   profile?.phase("Labels");
   const uiHidden = document.body.classList.contains("ui-hidden");
   const earthOrbit = view.body === "Earth";
+  const detailBody = view.subject?.parent ?? view.body;
+  const subject = uniforms.bodies?.[detailBody];
   if ((lunarMission && pos.flight.local) || uiHidden || (view.body && !earthOrbit && ground) || uniforms.clearSky.value)
     document.getElementById("labels").style.visibility = "hidden";
   else {
     document.getElementById("labels").style.visibility = "";
-    drawLabels(camera, uniforms.eye.value, view, group, uniforms.bodies?.[view.body]);
+    drawLabels(camera, uniforms.eye.value, view, group, subject);
   }
   profile?.phase("Terrain tiles");
-  const subject = uniforms.bodies?.[view.body];
   updatePlanetDetail(
-    subject?.orientation ? view.body : null,
+    subject?.orientation ? detailBody : null,
     (subject?.radius ?? 0) * camera.projectionMatrix.elements[5] * uniforms.viewportHeight.value / 2,
   );
   const missionView =
@@ -806,7 +844,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   renderer.clear();
   const skyOccluded = !solar && !ground && !lunarMission && !uniforms.clearSky.value &&
     !uniforms.launchSky.value && earthFillsFrame(eye);
-  if (mode !== "bird" && !skyOccluded) {
+  if ((solar || mode !== "bird") && !skyOccluded) {
     profile?.phase("Constellations", true);
     if (!uiHidden) drawPatterns(renderer, camera);
     profile?.phase("Stars", true);
@@ -814,6 +852,7 @@ export function render(date, pos, geo, rate, remote, profile) {
     if (solar) {
       profile?.phase("Solar system", true);
       renderSolar(renderer, camera);
+      drawDetailedOrbiter(renderer, camera, solarOrbiter);
       if (earthOrbit) {
         profile?.phase("Earth & clouds", true);
         renderer.render(bg, camera);

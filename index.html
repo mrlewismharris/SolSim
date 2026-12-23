@@ -9,9 +9,15 @@
   </head>
   <body>
     <canvas id="space" aria-label="3D orbital simulation"></canvas>
+    <canvas id="orbitTrajectory" hidden aria-hidden="true"></canvas>
+    <div id="stationLink" hidden aria-hidden="true">
+      <span class="downlink"></span>
+      <span class="uplink"></span>
+    </div>
     <div id="target" hidden></div>
     <div id="aimPoint" hidden></div>
     <div class="shade"></div>
+    <div id="systemLabels" hidden></div>
     <div id="labels" hidden></div>
     <section id="viewMenu" class="glass" hidden aria-label="Settings">
       <h2>Settings <kbd>S</kbd>
@@ -42,9 +48,17 @@
         <label>Animate camera flights<input id="animateView" type="checkbox" checked /></label>
         <label for="viewDuration">Flight duration <output id="durationLabel">2 s</output></label>
         <input id="viewDuration" type="range" min="50" max="10000" step="50" value="2000" />
+        <label for="bloomAmount">Bloom amount <output for="bloomAmount">100%</output></label>
+        <input id="bloomAmount" type="range" min="0" max="250" step="5" value="100" />
         <h3>Panels &amp; overlays</h3>
         <div id="panelOptions"></div>
-        <h3>Clouds &amp; wind</h3>
+        <h3>Atmosphere</h3>
+        <label title="Brief flashes in storm clouds and occasional cloud-to-ground bolts"
+          >Lightning flashes<input type="checkbox" id="lightning" checked
+        /></label>
+        <label title="Simulated northern lights, visible at high northern latitudes after dark"
+          >Aurora borealis<input type="checkbox" id="aurora" checked
+        /></label>
         <label
           >Cloud shadows<input type="checkbox" id="cloudShadows" checked
         /></label>
@@ -144,20 +158,25 @@
         <h2 id="pickName"></h2>
         <div id="pickFacts"></div>
         <div id="pickStatus"></div>
+        <div id="stationKey" hidden>
+          <span class="downlink">↓ Downlink</span>
+          <span class="uplink">↑ Uplink</span>
+          <span id="stationBearing"></span>
+        </div>
         <p id="pickText"></p>
         <div>
-          <a id="wiki" target="_blank" rel="noopener">Wikipedia ↗</a> ·
-          <a
+          <a id="wiki" target="_blank" rel="noopener">Wikipedia ↗</a>
+          <span id="wikiLicense"> · <a
             href="https://creativecommons.org/licenses/by-sa/4.0/"
             target="_blank"
             rel="noopener"
             >CC BY-SA</a
-          >
+          ></span>
         </div>
         <button id="teleport" hidden>Teleport to Location</button>
         <div class="aim">
           <button id="pickView">Go to</button>
-          <button id="pickLock">View from current location</button>
+          <button id="pickLock" title="Track this object in the current view">Focus</button>
           <button id="pickGoto">Zoom to</button>
         </div>
       </section>
@@ -202,6 +221,11 @@
         </button>
         <button
           class="glass square"
+          id="keybindingsBtn" title="Keybindings" aria-label="Keybindings" aria-haspopup="dialog" aria-controls="keybindings"
+        >
+          <i data-lucide="keyboard"></i>
+        </button>
+        <button class="glass square"
           id="viewBtn"
           title="Settings (S)"
           aria-label="Settings"
@@ -236,7 +260,7 @@
         <select id="object" aria-label="Sky object"></select>
         <div class="aim">
           <button id="track" aria-pressed="false">
-            <span>View from current location</span>
+            <span>Focus</span>
           </button>
           <button id="goto"><i data-lucide="navigation"></i>Zoom to</button>
         </div>
@@ -260,6 +284,12 @@
         <span id="warning" hidden>Extrapolated orbit</span>
       </section>
       <div id="loading">Loading station…</div>
+      <section id="systemPanel" class="glass" hidden>
+        <h1><i data-lucide="orbit"></i> Solar system</h1>
+        <button id="exitSystem" aria-label="Exit solar system view" title="Return to previous view">×</button>
+        <label><input type="checkbox" id="systemLines" checked /> Orbit trajectory lines</label>
+        <small>Distances compressed · Sizes enlarged</small>
+      </section>
       <section class="glass" id="zoom">
         <button id="plus" title="Zoom in (Shift + .)" aria-keyshortcuts="Shift+."><i data-lucide="plus"></i></button>
         <input
@@ -272,6 +302,9 @@
         />
         <button id="minus" title="Zoom out (Shift + ,)" aria-keyshortcuts="Shift+,"><i data-lucide="minus"></i></button>
         <output id="factor"></output>
+        <button id="systemButton" title="Solar system view" aria-label="Solar system view" aria-pressed="false">
+          <i data-lucide="orbit"></i>
+        </button>
         <button id="reset" title="Reset View" aria-label="Reset View">
           <i data-lucide="rotate-ccw"></i>
           <span>Reset View</span>
@@ -280,13 +313,17 @@
       <div id="map" class="glass">
         <h1><i data-lucide="globe-2"></i><span>Ground track</span></h1>
         <div id="trackViews">
-          <canvas id="flatTrack" width="660" height="330" aria-label="Ground track and camera bearing"></canvas>
-          <canvas id="trackGlobe" width="360" height="360" aria-label="Earth and orbital ground track centred on the satellite"></canvas>
+          <div class="trackProjection">
+            <canvas id="flatTrack" width="660" height="330" aria-label="Ground track and camera bearing"></canvas>
+          </div>
+          <div class="trackProjection">
+            <canvas id="trackGlobe" width="360" height="360" aria-label="Earth and orbital ground track centred on the satellite"></canvas>
+          </div>
         </div>
-        <div
+        <button type="button"
           id="relay"
-          title="Estimated ISS link via the nearest visible TDRS region (diamond) to a ground terminal (square). Z covers the Indian Ocean. Actual NASA assignments may differ."
-        ></div>
+          title="Select the square or this link for station details. Select the diamond for relay details. Actual NASA assignments may differ."
+        ></button>
         <label id="followLabel"><input type="checkbox" id="followISS" />Centre ISS</label>
         <div id="apolloTrack">
           <div class="trackHeading">
@@ -424,6 +461,18 @@
           <span id="epoch"></span
         ></small>
       </section>
+      <dialog class="glass" id="keybindings" aria-labelledby="keysTitle">
+        <div class="keysBar">
+          <h2 id="keysTitle">Keybindings</h2>
+          <button id="closeKeys" aria-label="Close keybindings">×</button>
+        </div>
+        <input id="keyFilter" type="search" placeholder="Search actions or keys" aria-label="Search actions or keys" autofocus />
+        <div id="keyList"></div>
+        <div class="keysBar">
+          <span id="keyStatus" role="status"></span>
+          <button id="resetKeys">Restore defaults</button>
+        </div>
+      </dialog>
       <dialog class="glass" id="missionBrowser" aria-labelledby="missionHeading">
         <div class="missionHeading">
           <h2 id="missionHeading">Explore Missions</h2>
@@ -522,7 +571,7 @@
             target="_blank"
             >NASA/JSC/Integrated Graphics, Operations, and Analysis
             Laboratory</a
-          >. Satellite models adapted from the <a href="https://github.com/nasa/NASA-3D-Resources" target="_blank">NASA 3D Resources collection</a>. Earth, Sun, Moon and planet textures by
+          >. Satellite models adapted from <a href="https://github.com/nasa/NASA-3D-Resources" target="_blank">NASA 3D Resources</a>, <a href="https://science.nasa.gov/resource/trace-gas-orbiter-3d-model/" target="_blank">NASA Science</a> and <a href="https://scifleet.esa.int/" target="_blank">ESA Science Satellite Fleet</a>. Earth, Sun, Moon and planet textures by
           <a href="https://www.solarsystemscope.com/textures/" target="_blank"
             >Solar System Scope</a
           >

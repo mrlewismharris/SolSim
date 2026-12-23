@@ -2,6 +2,7 @@ varying vec2 st;
 uniform sampler2D lights;
 uniform vec2 stepUV;
 uniform vec3 emitter;
+uniform float flamePower;
 
 // Four bilinear taps at each scale soften the square mip footprints.
 vec3 halo(vec2 p, float level) {
@@ -53,6 +54,13 @@ void main() {
   vec3 wide = halo(st,3.65);
   vec3 veil = halo(st,5.);
   vec3 bloom = .19*tight + .34*mid + .48*wide + .49*veil;
+  if (flamePower > 0.) {
+    // Let the blurred highlights trace the actual plume, even when tilted.
+    // Limit the extra scatter to the engine region and protect the core.
+    vec2 delta = (st - (.5 + .5*emitter.xy))*vec2(stepUV.y/stepUV.x,1.);
+    float local = flamePower * (1.-smoothstep(.13,.46,length(delta)));
+    bloom += local * (.38*mid + 1.05*wide + .65*veil);
+  }
 
   // Horizontal diffraction has a much longer reach than the halo.
   vec3 streak = vec3(0.);

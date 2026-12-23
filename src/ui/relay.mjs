@@ -1,8 +1,18 @@
 const rad = Math.PI / 180;
 const earth = 6378,
   geosynchronous = 42164; // radii in km
-const sands = { name: "White Sands", lat: 32.35, lon: -106.61 };
-const guam = { name: "Guam", lat: 13.61, lon: 144.86 };
+const sands = {
+  name: "White Sands", lat: 32.35, lon: -106.61,
+  title: "White Sands Complex",
+  location: "New Mexico, USA",
+  description: "The antennas near Las Cruces connect NASA’s Tracking and Data Relay Satellites (TDRS) to mission control. They receive crew voice, video and telemetry from the ISS through the relay network and send commands back to the station.",
+};
+const guam = {
+  name: "Guam", lat: 13.61, lon: 144.86,
+  title: "Guam Remote Ground Terminal",
+  location: "Guam, western Pacific",
+  description: "This NASA terminal extends ISS communications across the Indian Ocean. Its antennas exchange signals with Tracking and Data Relay Satellites (TDRS) beyond the horizon of White Sands, closing a gap in the network’s coverage.",
+};
 // Nominal regions, not individual spacecraft or scheduled contacts.
 // https://nssdc.gsfc.nasa.gov/multi/tdrs.html
 const relays = [
@@ -37,6 +47,7 @@ export function drawRelay(ctx, center, geo, caption, zoom = 1) {
     ? "Est. TDRS " + relay.name + " → " + relay.terminal.name
     : "Est. link unavailable";
   if (caption.textContent !== label) caption.textContent = label;
+  if (caption.disabled !== !relay) caption.disabled = !relay;
   if (!relay) return;
 
   const width = ctx.canvas.width;
@@ -53,6 +64,15 @@ export function drawRelay(ctx, center, geo, caption, zoom = 1) {
   }
   const satellite = project(relay, center);
   const [x, y] = project(relay.terminal, satellite);
+  // Use the canvas transform to include Centre ISS zoom and the same
+  // wrapped copy that falls inside the map at the date line.
+  const matrix = ctx.getTransform();
+  function marker([u, v]) {
+    const point = matrix.transformPoint({ x: u, y: v });
+    const period = width * zoom;
+    point.x += period * Math.round((width / 2 - point.x) / period);
+    return [point.x, point.y];
+  }
   for (const shift of [-width, 0, width]) {
     ctx.save();
     ctx.translate(shift, 0);
@@ -63,7 +83,7 @@ export function drawRelay(ctx, center, geo, caption, zoom = 1) {
     paintRelay(ctx, satellite, [x, y], stroke, zoom);
     ctx.restore();
   }
-  return relay;
+  return { relay, rect, satellite: marker(satellite), terminal: marker([x, y]) };
 }
 
 // Stroke the projected route, with markers only for visible endpoints.

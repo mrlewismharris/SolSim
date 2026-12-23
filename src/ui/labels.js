@@ -76,7 +76,7 @@ function availableHalfWidth(x, y, width, occupied, rects) {
 }
 
 const obstacles = document.querySelectorAll(
-  "header,footer,#traffic,#observer,#map,#telemetry,#zoom,#viewMenu,#timePanel,#skyPanel,#mission",
+  "header,footer,#traffic,#observer,#map,#telemetry,#zoom,#viewMenu,#timePanel,#skyPanel,#mission,#aimPoint",
 );
 const modelProjection = new Matrix4();
 const box = new Box3();
@@ -102,11 +102,12 @@ function stationBounds(camera, station, width, height, rects) {
 }
 export function drawLabels(camera, eye, view, station, body) {
   if (root.hidden) return;
-  const local = view.body && view.body !== "Earth";
+  const world = view.subject?.parent ?? view.body;
+  const local = world && world !== "Earth";
   if (!local && !places) {
     if (!loading) load();
   }
-  const entries = local ? landmarks.get(view.body) : places;
+  const entries = local ? landmarks.get(world) : places;
   if (!entries || (local && !body?.orientation)) {
     for (const node of nodes) node.hidden = true;
     return;

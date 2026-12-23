@@ -154,7 +154,7 @@ try {
   });
   const stationShadow = await modelShadow();
   assert.ok(stationShadow.normalBias > 0 && stationShadow.normalBias < stationShadow.texel);
-  await action("Sun", "View from current location Sun");
+  await action("Sun", "Focus Sun");
   assert.equal(await p.inputValue("#subject"), "ISS");
   await checkSun();
   await p.evaluate(() => document.querySelector("#ahead").click());
@@ -174,7 +174,7 @@ try {
   await p.click("#skyBtn");
   await p.selectOption("#subject", "Earth");
   await p.waitForSelector("#labels span:visible");
-  await action("Mars", "View from current location Mars");
+  await action("Mars", "Focus Mars");
   assert.equal(await p.inputValue("#subject"), "Earth");
   await drag(640, 360, 45, 20);
   await p.click("#reset span");
@@ -208,6 +208,68 @@ try {
   await p.waitForFunction(() => sim.view.body === "Mars" && !sim.view.departure);
   assert.equal(await p.inputValue("#subject"), "Mars");
   assert.equal(await p.getAttribute("#track", "aria-pressed"), "false");
+  // A probe is drawn in the solar scene, but must use spacecraft controls.
+  // Check the actual camera after a drag, not just the UI's yaw value.
+  const probes = await p.evaluate(async () =>
+    (await import("/src/spacecraft/orbiters.js")).orbiters);
+  for (const { name, parent, low, high } of probes) {
+    await action(name, "Go to " + name);
+    await p.waitForFunction((key) => sim.pickFrame().sky.bodies?.[key]?.image, parent);
+    assert.ok(await p.isVisible("#telemetry"));
+    assert.ok(await p.isVisible("#trackGlobe"));
+    assert.ok(await p.isHidden("#relay"));
+    assert.equal(await p.textContent("#map h1 span"), parent + " ground track");
+    const [height, speed] = await p.locator("#stats .stat > div").evaluateAll(
+      (fields) => fields.map((field) => parseFloat(field.textContent)));
+    assert.ok(height >= low && height <= high, name + " altitude " + height);
+    assert.ok(speed > 0 && speed < 65);
+    await p.waitForFunction((name) => {
+      const craft = sim.pickFrame().solarOrbiter;
+      return craft?.name === name && !!craft.userData.detail?.sun.shadow.map;
+    }, name);
+    const triangles = await p.evaluate(() => {
+      let count = 0;
+      sim.pickFrame().solarOrbiter.traverseVisible((part) => {
+        if (part.isMesh && part.material.map && part.castShadow && part.receiveShadow)
+          count += part.geometry.index.count / 3;
+      });
+      return count;
+    });
+    assert.ok(triangles > 1000, name + " should display its textured model");
+    if (name === "Mars Reconnaissance Orbiter") {
+      assert.ok(speed > 3.3 && speed < 3.5);
+      assert.ok(triangles > 120000, "MRO should display the textured NASA model");
+    }
+    await p.evaluate(() => { window.beforeDrag = sim.pickFrame().camera.quaternion.clone(); });
+    await drag(640, 350, 185, 60);
+    await p.waitForFunction(() =>
+      !sim.view.orbitSite && beforeDrag.angleTo(sim.pickFrame().camera.quaternion) > 0.1);
+    if (name !== "Mars Reconnaissance Orbiter") continue;
+    await p.keyboard.down("Shift");
+    await drag(640, 400, 45, 20);
+    await p.keyboard.up("Shift");
+    await drag(650, 380, 78, -44);
+    await p.waitForFunction(() => {
+      const { camera, solarOrbiter } = sim.pickFrame();
+      const point = sim.view.orbitPivot?.point?.clone();
+      if (!point) return false;
+      const screen = solarOrbiter.localToWorld(point).project(camera);
+      return Math.hypot(screen.x, screen.y) < 0.001;
+    });
+    await p.mouse.wheel(0, -Math.log(2) / 0.0015);
+    await p.waitForFunction(() => Math.abs(sim.view.zoom - 2) < .001);
+    for (const mode of ["bird", "horizon", "free", "ground", "third"]) {
+      await p.click('[data-mode="' + mode + '"]');
+      await p.waitForFunction((key) => sim.view.mode === key, mode);
+      assert.equal(await p.inputValue("#subject"), mode === "ground" ? parent : name);
+      if (mode === "bird") await p.waitForFunction(() => {
+        const { camera, sky, solarOrbiter } = sim.pickFrame();
+        const mars = sky.bodies.Mars.dir;
+        return !solarOrbiter && camera.getWorldDirection(mars.clone()).angleTo(mars) < 1e-6;
+      });
+    }
+  }
+  assert.deepEqual(errors, []);
   await action("Earth", "Go to Earth");
   await p.click("#reset");
   await p.waitForSelector("#labels span:visible");
@@ -280,7 +342,7 @@ try {
   await p.click('[data-mode="ground"]');
   assert.equal(await p.innerText("#location span"), "Apollo 12");
   await p.click('[data-mode="third"]');
-  await action("Sun", "View from current location Sun");
+  await action("Sun", "Focus Sun");
   await checkSun();
   await p.click("#plus");
   assert.equal(await p.getAttribute("#track", "aria-pressed"), "false");

@@ -78,25 +78,63 @@ export function createTrackGlobe(canvas, land) {
     }
   }
 
-  let orientation;
-  function rotate(lon, lat) {
+  // Invert the orthographic projection at inset resolution. Only read
+  // pixels from the source texture once when switching worlds.
+  let texture, pixels, globe;
+  function drawPlanet(image, lon, lat) {
+    const width = 720, height = width / 2;
+    if (texture !== image) {
+      const source = document.createElement("canvas");
+      source.width = width;
+      source.height = height;
+      const context = source.getContext("2d");
+      context.drawImage(image, 0, 0, width, height);
+      pixels = new Uint32Array(context.getImageData(0, 0, width, height).data.buffer);
+      texture = image;
+    }
+    globe ??= paint.createImageData(size, size);
+    const out = new Uint32Array(globe.data.buffer);
+    const sin = Math.sin(lat), cos = Math.cos(lat);
+    for (let y = 0; y < size; y++) {
+      const north = (mid - y - 0.5) / radius;
+      for (let x = 0; x < size; x++) {
+        const east = (x + 0.5 - mid) / radius;
+        const z2 = 1 - north * north - east * east;
+        if (z2 < 0) continue;
+        const z = Math.sqrt(z2);
+        const lambda = lon + Math.atan2(east, z * cos - north * sin);
+        const phi = Math.asin(north * cos + z * sin);
+        const u = Math.floor(width * (1.5 + lambda / (2 * Math.PI))) % width;
+        const v = Math.min(height - 1, Math.floor(height * (0.5 - phi / Math.PI)));
+        out[y * size + x] = pixels[v * width + u];
+      }
+    }
+    paint.putImageData(globe, 0, 0);
+  }
+
+  let orientation, lastImage;
+  function rotate(lon, lat, image) {
     // Keep the surface and track aligned to within a fraction of a pixel.
     const key = [lon, lat].map((angle) => Math.round(angle * 8) / 8);
-    if (orientation === String(key)) return;
+    if (orientation === String(key) && lastImage === image) return;
     orientation = String(key);
+    lastImage = image;
     projection.rotate([-key[0], -key[1]]);
     paint.clearRect(0, 0, size, size);
+    if (image) drawPlanet(image, key[0] / degrees, key[1] / degrees);
     paint.beginPath();
     paint.arc(mid, mid, radius, 0, Math.PI * 2);
-    paint.fillStyle = "#192c40";
+    paint.fillStyle = image ? "#07132455" : "#192c40";
     paint.fill();
     paint.strokeStyle = "#91daef";
     paint.lineWidth = 2;
     paint.stroke();
-    paint.beginPath();
-    drawLand(key[0] / degrees, key[1] / degrees);
-    paint.fillStyle = "#43576b";
-    paint.fill("evenodd");
+    if (image === undefined) {
+      paint.beginPath();
+      drawLand(key[0] / degrees, key[1] / degrees);
+      paint.fillStyle = "#43576b";
+      paint.fill("evenodd");
+    }
     paint.beginPath();
     paint.arc(mid, mid, radius, 0, Math.PI * 2);
     paint.fillStyle = shade;
@@ -115,12 +153,14 @@ export function createTrackGlobe(canvas, land) {
     }
     const rect = canvas.getBoundingClientRect();
     const scale = Math.min(rect.width, rect.height) / size;
-    paintRelay(ctx, marker(satellite), marker(terminal), Math.min(4, 1.5 / scale));
+    const markers = { rect, satellite: marker(satellite), terminal: marker(terminal) };
+    paintRelay(ctx, markers.satellite, markers.terminal, Math.min(4, 1.5 / scale));
+    return markers;
   }
 
-  const draw = (geo, samples, relay) => {
+  const draw = (geo, samples, relay, body) => {
     const point = coordinates(geo);
-    rotate(...point);
+    rotate(...point, body ? body.image ?? null : undefined);
     ctx.clearRect(0, 0, size, size);
     ctx.drawImage(surface, 0, 0);
     const points = samples.map(coordinates);
@@ -134,13 +174,14 @@ export function createTrackGlobe(canvas, land) {
       ctx.setLineDash([10, 7]);
     }
     ctx.setLineDash([]);
-    if (relay) drawLink(point, relay);
+    const markers = relay && drawLink(point, relay);
     for (const [r, color] of [[17, "#40dcff55"], [10, "#40dcff"], [6, "white"]]) {
       ctx.beginPath();
       ctx.arc(...projection(point), r, 0, Math.PI * 2);
       ctx.fillStyle = color;
       ctx.fill();
     }
+    return markers;
   };
   // The Apollo inset shares the same shaded, clipped Earth at several scales.
   draw.earth = (context, x, y, r, geo) => {

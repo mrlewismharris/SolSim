@@ -20,6 +20,7 @@ export function flameFlare(mesh, y, gain, power) {
 }
 
 export function resolveEmitter(camera, sun, emitter) {
+  const flamePower = peak;
   emitter.set(0, 0, 0);
   if (centre.z > 0) {
     emitter.set(centre.x / centre.z, centre.y / centre.z, peak);
@@ -37,4 +38,5 @@ export function resolveEmitter(camera, sun, emitter) {
       );
     }
   }
+  return flamePower;
 }

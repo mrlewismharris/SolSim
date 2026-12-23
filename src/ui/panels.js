@@ -8,6 +8,7 @@ const options = [
   ["Place labels", "#labels", false],
   ["Telemetry", "#telemetry", true],
   ["Ground track", "#map", true],
+  ["Satellite orbit lines", "#orbitTrajectory", true],
   ["Estimated TDRS link", "#relay", true],
   ["Zoom", "#zoom", true],
   ["Camera views", "nav", true],
@@ -93,13 +94,23 @@ const levels = [
 });
 const drift = $("windDrift");
 const shadows = $("cloudShadows");
-function loadCloudSettings() {
+const aurora = $("aurora");
+const lightning = $("lightning");
+lightning.defaultChecked = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+function loadAtmosphereSettings() {
   for (const reset of levels) reset();
   drift.checked = saved.windDrift !== false;
   shadows.checked = saved.cloudShadows !== false;
+  aurora.checked = saved.aurora !== false;
+  lightning.checked = saved.lightning ?? lightning.defaultChecked;
 }
-loadCloudSettings();
-drift.onchange = shadows.onchange = () => {
+loadAtmosphereSettings();
+lightning.onchange = () => {
+  saved.lightning = lightning.checked;
+  persist();
+};
+drift.onchange = shadows.onchange = aurora.onchange = () => {
+  saved.aurora = aurora.checked;
   saved.windDrift = drift.checked;
   saved.cloudShadows = shadows.checked;
   persist();
@@ -135,23 +146,23 @@ animate.onchange = duration.onchange = () => {
   persist();
 };
 const resetWindows = setupWindows();
-const resets = [loadSize, loadCloudSettings, loadFollow, loadFlights];
-for (const id of ["scrollSpeed", "planetScrollSpeed"]) {
-  const speed = $(id);
+const resets = [loadSize, loadAtmosphereSettings, loadFollow, loadFlights];
+for (const id of ["scrollSpeed", "planetScrollSpeed", "bloomAmount"]) {
+  const control = $(id);
   const output = menu.querySelector(`output[for="${id}"]`);
   const preview = () => {
-    output.value = speed.value + "%";
-    speed.setAttribute("aria-valuetext", output.value);
+    output.value = control.value + "%";
+    control.setAttribute("aria-valuetext", output.value);
   };
   const load = () => {
-    speed.value = saved[id] ?? speed.defaultValue;
+    control.value = saved[id] ?? control.defaultValue;
     preview();
   };
   load();
   resets.push(load);
-  speed.oninput = preview;
-  speed.onchange = () => {
-    saved[id] = speed.valueAsNumber;
+  control.oninput = preview;
+  control.onchange = () => {
+    saved[id] = control.valueAsNumber;
     persist();
   };
 }
@@ -168,7 +179,12 @@ for (const [name, selector, initial] of options) {
   const label = document.createElement("label");
   const input = document.createElement("input");
   input.type = "checkbox";
+  input.dataset.panel = selector;
   if (selector === "#labels") input.id = "placeLabels";
+  if (selector === "#orbitTrajectory") {
+    input.id = "satelliteOrbitLines";
+    label.title = "Show the orbit of the satellite in focus around its parent body";
+  }
   if (selector === "#fps") {
     input.id = "fpsToggle";
     input.setAttribute("aria-keyshortcuts", "F");
@@ -262,24 +278,6 @@ $("closeView").onclick = () => openMenu(false);
 $("viewBtn").onclick = () => openMenu(menu.hidden);
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") openMenu(false);
-  if (
-    e.repeat ||
-    e.altKey ||
-    e.ctrlKey ||
-    e.metaKey ||
-    e.target.closest(
-      "input:not([type=checkbox]):not([type=range]),select,textarea,[contenteditable],dialog",
-    )
-  )
-    return;
-  const key = e.key.toLowerCase();
-  if (key === "h" && !e.isComposing) {
-    document.body.classList.toggle("ui-hidden");
-    return;
-  }
-  if (document.body.classList.contains("ui-hidden")) return;
-  if (key === "s") openMenu(menu.hidden);
-  if (key === "f") $("fpsToggle").click();
 });
 // Let a control receive its click before the layout moves back.
 document.addEventListener("click", (e) => {

@@ -1,3 +1,4 @@
+import { setupKeybindings, shortcutTitle } from "./ui/keybindings.js";
 import { record } from "./ui/history.js";
 import { beginFrame } from "./ui/profiler.js";
 import { beginOrbit, departure, dragGlobe, zoomGlobe } from "./camera/view-flight.js";
@@ -13,12 +14,15 @@ import { griffinOrbit } from "./spacecraft/griffin-orbit.js";
 import { lunarReadout } from "./ui/lunar-telemetry.mjs";
 import { apolloOrbit } from "./spacecraft/apollo-orbit.js";
 import { moonPosition } from "./rendering/scene.js";
+import { orbiterState } from "./rendering/solar.js";
 import { createApolloGlobe } from "./ui/apollo-globe.js";
 import { createTrackGlobe } from "./ui/track-globe.js";
 import { drawRelay } from "./ui/relay.mjs";
+import { setupTrackDetails } from "./ui/track-details.js";
 import {
   createIcons,
   Activity,
+  Orbit,
   CalendarDays,
   ChevronDown,
   Info,
@@ -36,6 +40,7 @@ import {
   MapPin,
   Pause,
   Play,
+  Keyboard,
   SlidersHorizontal,
   Radio,
   Telescope,
@@ -60,12 +65,14 @@ import { twoline2satrec, propagate, eciToGeodetic, gstime } from "satellite.js";
 import land from "world-atlas/land-110m.json";
 import { feature } from "topojson-client";
 import { groundCoverage } from "./ui/tracker.js";
-import { view, reset, render, pickFrame } from "./rendering/scene.js";
+import { view, reset, render, renderSystem, pickFrame } from "./rendering/scene.js";
+import { systemBodies } from "./rendering/system-view.js";
 import fallback from "../data/fallback.txt?raw";
 
 const $ = (id) => document.getElementById(id);
 const icons = {
   Activity,
+  Orbit,
   CalendarDays,
   ChevronDown,
   Info,
@@ -83,6 +90,7 @@ const icons = {
   MapPin,
   Pause,
   Play,
+  Keyboard,
   SlidersHorizontal,
   Radio,
   Telescope,
@@ -143,15 +151,64 @@ let targetZoom = 1,
   anchorY = 0,
   lastFrame = 0;
 const minZoom = 0.38;
+const systemMin = .55, systemMax = 16;
+let wheelPressure = 0, pressureStart = 0, cooldown = 0, bumpTimer;
+function defaultSystem() {
+  return { yaw: .28, pitch: .69, zoom: 1, target: 1, x: 0, y: 0 };
+}
+function setSystem(state) {
+  view.system = state;
+  document.body.classList.toggle("systemView", !!state);
+  $("systemLabels").hidden = $("systemPanel").hidden = !state;
+  $("systemButton").setAttribute("aria-pressed", String(!!state));
+  $("systemButton").title = state ? "Return to previous view" : "Solar system view";
+  $("zoom").classList.remove("bump");
+  wheelPressure = 0;
+  if (state) {
+    $("dismissPick").click();
+    $("closeSky").click();
+    $("hint").textContent = "Drag to rotate · Shift + drag to pan · Select a planet to visit";
+    // Keep hit testing in sync even if a click arrives before the next frame.
+    renderSystem(new Date(current()), state, $("systemLines").checked);
+  } else {
+    $("hint").textContent = previousHint;
+    lastUpdate = -Infinity;
+  }
+  showZoom();
+}
+let previousHint;
+function toggleSystem() {
+  rememberView();
+  if (!view.system) previousHint = $("hint").textContent;
+  setSystem(view.system ? null : defaultSystem());
+}
+$("systemButton").onclick = $("exitSystem").onclick = toggleSystem;
+$("skyBtn").addEventListener("click", () => {
+  if (view.system) toggleSystem();
+}, true);
+function visitBody(name) {
+  chooseSubject({ name, body: name });
+}
+$("systemLabels").onclick = (e) => {
+  if (e.target.dataset.body) visitBody(e.target.dataset.body);
+};
+function floorZoom() {
+  return globeOrbit() && systemBodies.has(view.body) ? .4 : minZoom;
+}
 const siteZoom = 24;
 const maxZoom = () =>
-  ["ground", "free"].includes(view.mode) ? 100000 : !view.navigatingEarth && view.body === "Earth" ? 32768 : 48;
+  ["ground", "free"].includes(view.mode) ? 100000 :
+    !view.navigatingEarth && !view.pair?.orbit && view.body === "Earth" ? 32768 : 48;
 function change(mode) {
+  if (view.system) setSystem(null);
   stopTracking();
   if (mode === "ground" && view.subject?.parent) {
-    const body = view.subject.parent;
+    const orbiter = view.subject;
+    const body = orbiter.parent;
     selectOrbit({ body, name: body });
-  }
+    view.returnOrbiter = orbiter;
+  } else if (mode !== "ground" && view.returnOrbiter)
+    selectOrbit(view.returnOrbiter);
   if (mode === "ground" && (view.body === "Earth" || view.satellite)) {
     const earth = view.body === "Earth";
     selectOrbit({});
@@ -179,7 +236,7 @@ function change(mode) {
   );
   if (mode !== "ground") view.lock = $("lock").checked = false;
   view.mode = mode;
-  setPlanetLabels(!!view.body && mode !== "ground");
+  setPlanetLabels(!!view.body && !view.subject?.parent && mode !== "ground");
   document.body.classList.toggle("ground", mode === "ground");
   $("observer").hidden = mode !== "ground";
   $("hint").textContent = {
@@ -195,7 +252,7 @@ function change(mode) {
   }
   reset();
   $("reset").classList.remove("showLabel");
-  if (view.body && mode === "free") view.yaw = 180;
+  if (view.body && !view.subject?.parent && mode === "free") view.yaw = 180;
   if (mode === "ground" && !local) showSubject(view.site);
   else showSubject(view.subject || { name: "ISS" });
   targetZoom = 1;
@@ -206,14 +263,22 @@ for (const el of modes) el.onclick = () => {
   change(el.dataset.mode);
 };
 function showZoom() {
+  const z = view.system?.zoom ?? view.zoom;
+  const low = view.system ? systemMin : floorZoom();
+  const high = view.system ? systemMax : maxZoom();
   const p =
-    (100 * Math.log(view.zoom / minZoom)) / Math.log(maxZoom() / minZoom);
+    (100 * Math.log(z / low)) / Math.log(high / low);
   $("fov").value = p;
   $("fov").style.setProperty("--fill", p + "%");
-  if (view.navigatingEarth) {
+  if (view.system) {
+    $("factor").value = z.toFixed(1) + "×";
+    return;
+  }
+  if (view.navigatingEarth || (view.body === "Earth" && view.pair?.orbit)) {
     const h = view.altitude;
     $("factor").value =
       h < 1 ? Math.round(h * 1000) + " m" : h.toFixed(h < 10 ? 1 : 0) + " km";
+    if (view.pair?.orbit) return;
     $("hint").textContent =
       h < 0.1
         ? "Drag to look around · Scroll to ascend"
@@ -222,15 +287,25 @@ function showZoom() {
   }
   $("factor").value = view.zoom.toFixed(view.zoom < 10 ? 1 : 0) + "×";
 }
+function globeOrbit() {
+  return view.mode === "third" && view.body && !view.subject?.parent;
+}
 function spacecraftOrbit() {
-  return view.mode === "third" && !view.body && view.subject?.id !== starlink62.id;
+  return view.mode === "third" && !globeOrbit() && view.subject?.id !== starlink62.id;
 }
 function requestZoom(value, x = 0, y = 0, group) {
-  if (Math.max(minZoom, Math.min(maxZoom(), value)) !== targetZoom || view.pair)
+  if (view.system) {
+    rememberView(group);
+    view.system.target = Math.max(systemMin, Math.min(systemMax, value));
+    view.system.ax = x * innerHeight / 2;
+    view.system.ay = -y * innerHeight / 2;
+    return;
+  }
+  if (Math.max(floorZoom(), Math.min(maxZoom(), value)) !== targetZoom || view.pair)
     rememberView(group);
   if (view.pair) stopTracking();
   view.departure = null;
-  targetZoom = Math.max(minZoom, Math.min(maxZoom(), value));
+  targetZoom = Math.max(floorZoom(), Math.min(maxZoom(), value));
   cancelFlight();
   const tracking = isTracking() || (view.mode === "ground" && view.lock);
   anchorX = tracking ? 0 : x;
@@ -241,7 +316,15 @@ function requestZoom(value, x = 0, y = 0, group) {
   }
 }
 function applyZoom(next) {
-  if (view.mode === "third" && view.body && !view.offset.lengthSq()) {
+  if (view.system) {
+    const s = view.system;
+    s.x = s.ax + (s.x - s.ax) * next / s.zoom;
+    s.y = s.ay + (s.y - s.ay) * next / s.zoom;
+    s.zoom = next;
+    showZoom();
+    return;
+  }
+  if (globeOrbit() && !view.offset.lengthSq()) {
     zoomGlobe(view, pickFrame(), anchorX, anchorY, next);
     view.zoom = next;
     showZoom();
@@ -266,7 +349,7 @@ function applyZoom(next) {
   showZoom();
 }
 function animateZoom(now) {
-  if (view.orbitSite && view.departure) {
+  if (!view.system && view.orbitSite && view.departure) {
     const { start, duration } = view.departure;
     const t = Math.min(1, (now - start) / duration);
     const u = Math.max(0, (t - 0.35) / 0.65);
@@ -275,24 +358,33 @@ function animateZoom(now) {
   }
   const dt = Math.min(40, now - lastFrame);
   lastFrame = now;
-  if (targetZoom === view.zoom) return;
-  const remaining = Math.log(targetZoom / view.zoom);
+  const target = view.system?.target ?? targetZoom;
+  const zoom = view.system?.zoom ?? view.zoom;
+  if (target === zoom) return;
+  const remaining = Math.log(target / zoom);
   const step = remaining * (1 - Math.exp(-dt / 72));
   applyZoom(
-    Math.abs(remaining) < 0.0005 ? targetZoom : view.zoom * Math.exp(step),
+    Math.abs(remaining) < 0.0005 ? target : zoom * Math.exp(step),
   );
 }
 $("fov").oninput = (e) => {
-  requestZoom(minZoom * (maxZoom() / minZoom) ** (e.target.value / 100), 0, 0, sliderGroup);
-  applyZoom(targetZoom);
+  const low = view.system ? systemMin : floorZoom();
+  const high = view.system ? systemMax : maxZoom();
+  requestZoom(low * (high / low) ** (e.target.value / 100), 0, 0, sliderGroup);
+  applyZoom(view.system?.target ?? targetZoom);
 };
 function stepZoom(inward, group) {
-  requestZoom(inward ? targetZoom * 1.25 : targetZoom / 1.25, 0, 0, group);
+  const target = view.system?.target ?? targetZoom;
+  requestZoom(inward ? target * 1.25 : target / 1.25, 0, 0, group);
 }
 $("plus").onclick = () => stepZoom(true);
 $("minus").onclick = () => stepZoom(false);
 let zoomKeyGroup;
-$("reset").onclick = () => { rememberView(); change(view.mode); };
+$("reset").onclick = () => {
+  rememberView();
+  if (view.system) setSystem(defaultSystem());
+  else change(view.mode);
+};
 change("third");
 setupTargets(view, change, (zoom) => {
   targetZoom = Math.min(maxZoom(), Math.max(minZoom, zoom));
@@ -337,11 +429,30 @@ canvas.onwheel = canvas.ondblclick = (e) => {
   if (wheel) lastWheel = e.timeStamp;
   const rect = canvas.getBoundingClientRect();
   const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? rect.height : 1;
-  const globe = view.mode === "third" && view.body;
-  const speed = $(globe ? "planetScrollSpeed" : "scrollSpeed");
+  const speed = $(view.system || globeOrbit() ? "planetScrollSpeed" : "scrollSpeed");
   const sensitivity = 0.0015 * (speed.valueAsNumber / 100);
+  const delta = e.deltaY * unit;
+  // Absorb the first notch at the detent. Only sustained outward
+  // motion can cross it, independent of the user's zoom sensitivity.
+  if (view.system && wheel && delta > 0 && e.timeStamp < cooldown) return;
+  if (!view.system && wheel && delta > 0 && targetZoom <= .40001 && floorZoom() === .4) {
+    if (e.timeStamp - pressureStart > 260 || !wheelPressure) {
+      pressureStart = e.timeStamp;
+      wheelPressure = 0;
+      $("zoom").classList.add("bump");
+      clearTimeout(bumpTimer);
+      bumpTimer = setTimeout(() => $("zoom").classList.remove("bump"), 750);
+    }
+    wheelPressure += Math.min(delta, 125);
+    if (wheelPressure >= 280 && view.zoom < .45) {
+      cooldown = e.timeStamp + 350;
+      toggleSystem();
+    }
+    return;
+  }
+  wheelPressure = 0;
   requestZoom(
-    targetZoom * (wheel ? Math.exp(-e.deltaY * unit * sensitivity) : 2),
+    (view.system?.target ?? targetZoom) * (wheel ? Math.exp(-delta * sensitivity) : 2),
     (2 * (e.clientX - rect.left) - rect.width) / rect.height,
     1 - (2 * (e.clientY - rect.top)) / rect.height,
     wheel ? wheelGroup : null,
@@ -354,20 +465,28 @@ canvas.onauxclick = (e) => {
 canvas.onpointerdown = (e) => {
   if (!e.isPrimary || (e.button !== 0 && e.button !== 1)) return;
   if (e.button === 1) e.preventDefault(); // Suppress browser autoscroll.
-  if (view.mode === "ground" && view.lock) return;
+  if (!view.system && view.mode === "ground" && view.lock) return;
   canvas.setPointerCapture(e.pointerId);
   drag = {
     id: e.pointerId,
     middle: e.button === 1,
+    startX: e.clientX, startY: e.clientY,
     x: e.clientX,
     y: e.clientY,
   };
 };
+canvas.addEventListener("pointerup", (e) => {
+  if (!view.system || drag?.id !== e.pointerId || drag.middle || e.shiftKey ||
+      Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4) return;
+  const hit = view.system.targets?.find(({x,y,r}) =>
+    Math.hypot(x-e.clientX, y-e.clientY) < Math.max(12,r+3));
+  if (hit) visitBody(hit.name);
+});
 canvas.onlostpointercapture = (e) => {
   if (drag?.id === e.pointerId) drag = null;
 };
 canvas.onpointermove = (e) => {
-  if (drag?.id !== e.pointerId || (view.mode === "ground" && view.lock)) return;
+  if (drag?.id !== e.pointerId || (!view.system && view.mode === "ground" && view.lock)) return;
   const dx = e.clientX - drag.x,
     dy = e.clientY - drag.y;
   drag.x = e.clientX;
@@ -377,6 +496,17 @@ canvas.onpointermove = (e) => {
 function moveCamera(dx, dy, middle, pan, x, y) {
   if (!dx && (!dy || middle)) return;
   rememberView(drag ?? arrowGroup);
+  if (view.system) {
+    const s = view.system;
+    if (pan) {
+      s.x += dx;
+      s.y += dy;
+    } else {
+      s.yaw -= dx * .005;
+      s.pitch = Math.max(-1.56, Math.min(1.56, s.pitch + dy * .005));
+    }
+    return;
+  }
   view.broadcast = "";
   view.departure = null;
   if (isTracking()) stopTracking();
@@ -409,7 +539,7 @@ function moveCamera(dx, dy, middle, pan, x, y) {
     else view.turn -= dx * scale;
     return;
   }
-  if (pan && !(view.body && view.mode === "third")) {
+  if (pan && !globeOrbit()) {
     // The projection offset is in half-viewport heights, regardless of FOV.
     view.offset.x += (2 * dx) / innerHeight;
     view.offset.y -= (2 * dy) / innerHeight;
@@ -418,7 +548,7 @@ function moveCamera(dx, dy, middle, pan, x, y) {
   }
   if (view.mode === "bird") return;
   // Orbit moves the camera around the subject. Other views turn in place.
-  if (view.body && view.mode === "third") {
+  if (globeOrbit()) {
     if (view.orbitSite?.[0])
       $("hint").textContent = "Drag to orbit · Middle drag to turn";
     dragGlobe(view, pickFrame(), x, y, dx, dy);
@@ -434,16 +564,18 @@ function moveCamera(dx, dy, middle, pan, x, y) {
 }
 
 // Integrate held arrows on the render clock, including while time is paused.
-const arrows = new Set();
-let panKeys = false, lastArrowFrame = 0;
+const arrows = new Map();
+let lastArrowFrame = 0;
 function steer(seconds) {
+  const panKeys = [...arrows.values()].some(key => key.pan);
   const right = arrows.has("ArrowRight") - arrows.has("ArrowLeft");
   const up = arrows.has("ArrowUp") - arrows.has("ArrowDown");
-  if ((!right && !up) || (view.mode === "ground" && view.lock)) return;
+  if ((!right && !up) || (!view.system && view.mode === "ground" && view.lock)) return;
   const step = (seconds * innerHeight * 0.55) / Math.hypot(right, up);
   const dx = right * step, dy = up * step;
-  const globe = view.mode === "third" && view.body;
-  if (panKeys && !globe) {
+  if (view.system) {
+    moveCamera(-dx, dy, false, panKeys);
+  } else if (panKeys && !globeOrbit()) {
     moveCamera(-dx, dy, false, true);
   } else if (view.mode === "bird" || view.mode === "horizon") {
     if (dx) moveCamera(dx, 0, true, false);
@@ -460,9 +592,10 @@ window.addEventListener("blur", releaseArrows);
 document.addEventListener("visibilitychange", releaseArrows);
 document.addEventListener("focusin", releaseArrows);
 document.addEventListener("keyup", (e) => {
-  arrows.delete(e.key);
+  for (const [direction, key] of arrows) {
+    if (key.code === (e.code || e.key)) arrows.delete(direction);
+  }
   if (!arrows.size) arrowGroup = null;
-  panKeys = e.shiftKey;
 });
 function utc(value) {
   return new Date(value).toISOString().slice(0, 16).replace("T", " ") + " UTC";
@@ -552,10 +685,17 @@ function site(lat, lon, name) {
 }
 let followColumbia = false;
 function selectOrbit(item) {
+  if (view.system) setSystem(null);
+  view.station = null;
+  $("stationKey").hidden = true;
   followColumbia = false;
   document.querySelector("#map h1 span").textContent =
-    item.mission === apollo11 ? "Mission track" : "Ground track";
+    item.mission === apollo11 ? "Mission track" :
+      item.parent ? item.parent + " ground track" : "Ground track";
+  $("trackGlobe").setAttribute("aria-label",
+    (item.parent || "Earth") + " and orbital ground track centred on the satellite");
   view.returnEarth = false;
+  view.returnOrbiter = null;
   const mission = item.mission ?? (item.id === starlink62.id ? starlink62 : null);
   document.body.classList.toggle("lunarMission", !!item.mission);
   document.body.classList.toggle("apollo", item.mission === apollo11);
@@ -563,10 +703,13 @@ function selectOrbit(item) {
   $("launchSelected").hidden = !mission;
   if (!mission) toggleMission(false);
   view.body = item.body;
-  view.satellite = item.tle || mission ? item.name : null;
+  view.satellite = item.tle || mission || item.parent ? item.name : null;
   view.subject = item.body || item.tle || mission ? item : null;
-  load(item.tle || issData);
-  document.body.classList.toggle("solar", !!view.body);
+  if (item.parent) {
+    $("source").textContent = $("epoch").textContent = item.type;
+    if ($("about").open) orbitInfo();
+  } else load(item.tle || issData);
+  document.body.classList.toggle("solar", !!view.body && !item.parent);
   document.body.classList.toggle("satellite", !!view.satellite);
   $("followLabel").lastChild.textContent = view.satellite
     ? "Centre satellite"
@@ -604,7 +747,9 @@ function chooseSubject(item, teleport) {
   } else change("third");
   $("closeSky").click();
 }
-const refreshSearch = setupGlobalSearch(view, chooseSubject, launchMission);
+const refreshSearch = setupGlobalSearch(view, chooseSubject, launchMission, () => {
+  if (view.system) toggleSystem();
+});
 setupSubjects(
   chooseSubject,
   (updates) => {
@@ -732,13 +877,16 @@ function rememberView(group) {
   record(cameraSnapshot, group);
 }
 function cameraSnapshot() {
+  const system = view.system && { ...view.system, targets: null };
   const { subject, mode, site: location, orbitPivot } = view;
   const locations = { ...view.locations };
   const target = targetSnapshot();
   const state = {
     yaw: view.yaw, pitch: view.pitch, turn: view.turn, zoom: view.zoom,
     lock: view.lock, returnEarth: view.returnEarth, orbitSite: view.orbitSite,
+    returnOrbiter: view.returnOrbiter,
     earthLat: view.earthLat, earthLon: view.earthLon,
+    orbitRange: view.orbitRange,
     thirdRotation: view.thirdRotation?.clone(),
     broadcast: view.broadcast,
     orbitPivot: orbitPivot && { ...orbitPivot, point: orbitPivot.point?.clone() },
@@ -768,6 +916,10 @@ function cameraSnapshot() {
     $("followBooster").checked = booster;
     followColumbia = columbia;
     toggleMission(mission);
+    if (system) {
+      previousHint = $("hint").textContent;
+      setSystem(system);
+    }
   };
 }
 $("followBooster").addEventListener("change", () => {
@@ -792,7 +944,7 @@ function playback() {
   const speed = speedLabel(rate || resumeSpeed);
   const action = rate ? "Pause simulation" : "Play at " + speed;
   for (const button of [$("pause"), $("quickPlayback")]) {
-    button.title = action + " (Space)";
+    button.title = shortcutTitle(action, "pause");
     button.setAttribute("aria-label", action);
     button.innerHTML = '<i data-lucide="' + icon + '"></i>';
   }
@@ -833,7 +985,6 @@ for (const speed of speeds) {
   $("missionRate").add(new Option(speedLabel(speed), speed));
 }
 $("rate").value = 1;
-playback();
 $("dateBtn").onclick = () => {
   $("when").value = new Date(current()).toISOString().slice(0, 19);
   $("timePanel").hidden = !$("timePanel").hidden;
@@ -843,48 +994,22 @@ document.addEventListener("pointerdown", (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") $("timePanel").hidden = true;
-  if (
-    e.defaultPrevented ||
-    e.altKey ||
-    e.ctrlKey ||
-    e.metaKey ||
-    e.isComposing ||
-    e.target.closest(
-      "input:not([type=range]),textarea,[contenteditable],dialog",
-    ) ||
-    (e.target.closest("select") && !e.target.matches("#rate,#missionRate,#quickRate"))
-  )
-    return;
-  if (e.key === "Shift") panKeys = true;
-  if (e.key.startsWith("Arrow")) {
-    if (e.target.closest("input,select,#globalBox,#matches,#subjectMatches")) return;
-    e.preventDefault();
-    if (e.repeat) return;
-    panKeys = e.shiftKey;
+});
+setupKeybindings({
+  playback,
+  move(e, direction, pan) {
     if (!arrows.size) { lastArrowFrame = performance.now(); arrowGroup = {}; }
-    arrows.add(e.key);
+    arrows.set(direction, { code: e.code || e.key, pan });
     steer(1 / 30); // Short taps can start and end between frames.
-    return;
-  }
-  if (e.key === " ") {
-    e.preventDefault();
-    if (!e.repeat) $("pause").click();
-    return;
-  }
-  if (e.shiftKey) {
-    // Shift changes the reported key to > or < on many keyboards.
-    const inward = e.code === "Period" || e.key === "." || e.key === ">";
-    if (inward || e.code === "Comma" || e.key === "," || e.key === "<") {
-      e.preventDefault();
-      if (!e.repeat) zoomKeyGroup = {};
-      stepZoom(inward, zoomKeyGroup);
-    }
-    return;
-  }
-  if (e.key !== "." && e.key !== ",") return;
-  e.preventDefault();
-  const next = speeds[$("rate").selectedIndex + (e.key === "." ? 1 : -1)];
-  if (next !== undefined) selectSpeed(next);
+  },
+  zoom(inward, repeat) {
+    if (!repeat) zoomKeyGroup = {};
+    stepZoom(inward, zoomKeyGroup);
+  },
+  speed(delta) {
+    const next = speeds[$("rate").selectedIndex + delta];
+    if (next !== undefined) selectSpeed(next);
+  },
 });
 function selectSpeed(speed) {
   if (rate) return setTime(current(), speed);
@@ -928,6 +1053,7 @@ const ctx = $("flatTrack").getContext("2d");
 const coast = new Path2D();
 const continents = feature(land, land.objects.land).features[0];
 const drawGlobe = createTrackGlobe($("trackGlobe"), continents);
+const updateTrackDetails = setupTrackDetails(ctx.canvas, $("trackGlobe"), $("relay"));
 const drawApolloGlobe = createApolloGlobe($("apolloTrack"), drawGlobe.earth);
 for (const button of $("apolloTrack").querySelectorAll("button"))
   button.onclick = () => {
@@ -958,10 +1084,13 @@ baseContext.fill(coast, "evenodd");
 
 // Fixed UTC samples can be reused during forward and reverse playback.
 let trackCache;
-function trackSamples(date, currentGeo) {
+function trackSamples(date, currentGeo, period) {
   const booster = $("followBooster").checked;
-  const columbia = followColumbia;
-  const step = 30000;
+  // Span one orbit. On long orbits at the gas giants limit the window
+  // to roughly one planetary rotation to avoid dozens of overlapping laps.
+  const giant = ["Jupiter", "Saturn"].includes(view.subject?.parent);
+  const span = giant ? Math.min(period, 10 * 3600000) : period;
+  const step = span ? Math.round(span / 184) : 30000;
   const anchor = Math.floor(+date / step) * step;
   if (
     trackCache?.elements !== viewerElements ||
@@ -992,9 +1121,15 @@ function targetOrbit(date) {
   if (!item) return;
   const tle = item.id === "25544" ? issData : item.tle;
   if (targetElements?.tle !== tle) targetElements = elementsFor(tle);
-  return { item, ...orbit(date, targetElements, item) };
+  const elements = targetElements;
+  return {
+    item, ...orbit(date, elements, item),
+    period: (2 * Math.PI / elements.sat.no) * 60000,
+    sample: (time) => propagatedOrbit(time, elements).geo,
+  };
 }
 function orbit(date, elements = viewerElements, item = view.subject) {
+  if (item?.parent) return orbiterState(date, item);
   if (item?.id === griffin1.id) return griffinOrbit(date, moonPosition(date));
   if (item?.id === apollo11.id) return apolloOrbit(date, moonPosition(date), item === view.subject && followColumbia);
   if (item?.id === starlink62.id) {
@@ -1032,9 +1167,12 @@ function propagatedOrbit(date, { sat, ballistic, epoch }) {
   return { pos, geo: eciToGeodetic(pos.position, gstime(date)) };
 }
 let lastTrack;
-function map(date, currentGeo) {
-  const samples = trackSamples(date, currentGeo);
+function map(date, { geo: currentGeo, pos, period }) {
+  const samples = trackSamples(date, currentGeo, period);
   const { camera, sky } = pickFrame();
+  const parent = view.subject?.parent;
+  const body = parent && sky.bodies[parent];
+  const image = body?.image;
   const relayVisible = !!$("relay").offsetWidth;
   const follow = $("followISS").checked;
   // While paused the track only changes with camera bearing, field of
@@ -1042,7 +1180,7 @@ function map(date, currentGeo) {
   if (!rate) {
     const rect = ctx.canvas.getBoundingClientRect();
     const inputs = [
-      samples, +date, follow, relayVisible, rect.width, rect.height,
+      samples, +date, follow, relayVisible, rect.width, rect.height, image,
       view.mode, view.lat, view.lon, ...sky.eye.value.toArray(),
       ...camera.quaternion.toArray(), ...camera.projectionMatrix.elements,
     ];
@@ -1079,7 +1217,12 @@ function map(date, currentGeo) {
   for (const shift of zoom > 1 ? [-660, 0, 660] : [0]) {
     ctx.save();
     ctx.translate(shift, 0);
-    ctx.drawImage(baseMap, 0, 0, 660, 330);
+    if (!parent) ctx.drawImage(baseMap, 0, 0, 660, 330);
+    else if (image) {
+      ctx.globalAlpha = 0.68;
+      ctx.drawImage(image, 0, 0, 660, 330);
+      ctx.globalAlpha = 1;
+    }
     ctx.strokeStyle = "#55e0ff";
     ctx.lineWidth = 3 / zoom;
     ctx.stroke(paths[0]);
@@ -1087,15 +1230,17 @@ function map(date, currentGeo) {
     ctx.stroke(paths[1]);
     ctx.restore();
   }
-  const relay = relayVisible
+  const flat = relayVisible
     ? drawRelay(ctx, center, currentGeo, $("relay"), zoom)
     : null;
-  drawGlobe(currentGeo, samples, relay);
+  const globe = drawGlobe(currentGeo, samples, flat?.relay, body);
+  updateTrackDetails(flat, globe);
   const site =
     view.mode === "ground"
       ? { latitude: view.lat / deg, longitude: view.lon / deg }
       : null;
-  groundCoverage(ctx, currentGeo, center, zoom, camera, sky.eye.value, site);
+  groundCoverage(ctx, currentGeo, center, zoom, camera, sky.eye.value, site,
+    pos.bodyRadius, body?.orientation);
   ctx.restore();
   const marker = zoom > 1 ? [330, 165] : center;
   for (const [radius, color] of [
@@ -1156,6 +1301,14 @@ function frame(now) {
     }
   }
   if (!live && rate) updateTimeStatus(+date);
+  if (view.system) {
+    updateText($("clock"), date.toISOString().slice(11, 19));
+    updateText($("date"), formatDate.format(date));
+    renderSystem(date, view.system, $("systemLines").checked);
+    profile?.end();
+    requestAnimationFrame(frame);
+    return;
+  }
   guide.frame(date, view.subject?.id === starlink62.id ? starlink62 : view.subject?.mission, live);
   const state = orbit(date);
   if (state.pos.mission === apollo11) {
@@ -1172,7 +1325,9 @@ function frame(now) {
     lastUpdate = now;
     updateText($("clock"), date.toISOString().slice(11, 19));
     updateText($("date"), formatDate.format(date));
-    const hideWarning = !!state.pos.flight || Math.abs(+date - epoch) < 3 * 86400000;
+    const hideWarning = !view.subject?.parent &&
+      (!!state.pos.flight || Math.abs(+date - epoch) < 3 * 86400000);
+    updateText($("warning"), view.subject?.parent ? "Illustrative orbit" : "Extrapolated orbit");
     if ($("warning").hidden !== hideWarning) $("warning").hidden = hideWarning;
     const v = state.pos.velocity;
     const lunar = lunarReadout(state.pos.flight);
@@ -1216,10 +1371,9 @@ function frame(now) {
     drawApolloGlobe(state.pos.flight, now);
   } else if (!state.pos.lunarMission && $("map").offsetWidth) {
     profile?.phase("Ground track");
-    map(date, geo);
+    map(date, state);
   }
   profile?.end();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-import "./ui/inspect.js";

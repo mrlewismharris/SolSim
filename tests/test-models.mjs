@@ -4,6 +4,7 @@ import { gunzipSync } from "node:zlib";
 import { readFileSync, readdirSync, mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { satelliteModel } from "../src/spacecraft/satellite-models.js";
+import { orbiters } from "../src/spacecraft/orbiters.js";
 const rows = gunzipSync(readFileSync("data/satellites.tle.gz"))
   .toString()
   .trim()
@@ -22,16 +23,21 @@ for (const id of ["25994", "28485", "33401", "43435"]) {
   const item = { id, name: id };
   samples[satelliteModel(item).asset] = item;
 }
-assert.equal(
-  readdirSync("public/spacecraft").filter((x) => x.endsWith(".glb")).length,
-  Object.values(samples).filter((x) => satelliteModel(x).asset).length,
+const assets = [...Object.values(samples).map(satelliteModel), ...orbiters]
+  .filter((item) => item.asset).map((item) => item.asset + ".glb");
+assert.deepEqual(
+  readdirSync("public/spacecraft").filter((x) => x.endsWith(".glb")).sort(),
+  assets.sort(),
 );
 const server = await createServer({
   server: { host: "127.0.0.1", port: 0 },
   logLevel: "error",
 });
 await server.listen();
-const b = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+const b = await chromium.launch({
+  channel: process.platform === "win32" ? "msedge" : undefined,
+  args: ["--enable-unsafe-swiftshader"],
+});
 try {
   const p = await b.newPage({ viewport: { width: 960, height: 720 } });
   p.on("console", (m) => console.log(m.text().slice(0, 240)));

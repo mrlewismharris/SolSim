@@ -104,7 +104,7 @@ try {
   await snap("cassini");
   await search("mars");
   assert.deepEqual(await p.locator("#globalResults .searchRow").first().locator("button").allTextContents(),
-    ["Go to", "View from current location", "Zoom to"]);
+    ["Go to", "Focus", "Zoom to"]);
   await p.keyboard.press("Enter");
   assert.equal(await p.inputValue("#subject"), "Mars");
   assert.equal(await p.getAttribute("#track", "aria-pressed"), "false");
@@ -133,7 +133,7 @@ try {
   assert.ok(parseFloat(await p.innerText("#factor")) > orionZoom);
   await snap("crux");
   await search("Aurvandil's Toe");
-  await action("View from current location Aurvandil's Toe");
+  await action("Focus Aurvandil's Toe");
   assert.ok(await p.isChecked('#cultureList input[value="norse"]'));
   assert.ok(await p.isChecked('#cultureList input[value="modern"]'));
   await search("Sea and Mountain");
@@ -162,7 +162,7 @@ try {
       .textContent.startsWith("Tracking Phobos"),
   );
   await search("Apollo 12");
-  await action("View from current location Apollo 12");
+  await action("Focus Apollo 12");
   await p.waitForFunction(() =>
     document
       .querySelector("#visibility")
@@ -175,13 +175,13 @@ try {
   assert.ok(await p.isVisible('[data-mode="third"].active'));
   assert.equal(await p.innerText("#location span"), "Apollo 12");
   await search("Apollo 15");
-  await action("View from current location Apollo 15");
+  await action("Focus Apollo 15");
   await search("London");
   await action("Go to London");
   assert.equal(await p.inputValue("#subject"), "Earth");
   assert.ok(await p.isVisible('[data-mode="third"].active'));
   await search("56288");
-  await action("View from current location STARLINK-30106");
+  await action("Focus STARLINK-30106");
   await p.waitForFunction(() =>
     document
       .querySelector("#visibility")
@@ -200,7 +200,7 @@ try {
     return bounds.left >= 0 && bounds.right <= innerWidth;
   }));
   await snap("mobile");
-  await action("View from current location Mars");
+  await action("Focus Mars");
   assert.equal(await p.inputValue("#subject"), "56287");
   assert.equal(await p.inputValue("#object"), "Mars");
   assert.deepEqual(errors, []);

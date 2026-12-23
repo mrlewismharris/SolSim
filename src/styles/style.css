@@ -340,12 +340,19 @@ h1 {
 }
 #relay {
   pointer-events: auto;
+  width: 100%;
   color: #ffca70;
   font-size: 10px;
   font-weight: 600;
   text-align: center;
   padding: 3px 0 5px;
-  cursor: help;
+}
+#relay:disabled {
+  cursor: default;
+}
+#relay:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 #followLabel {
   display: flex;
@@ -366,12 +373,33 @@ h1 {
   margin-top: 6px;
   aspect-ratio: 3;
 }
+.trackProjection {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
 #trackViews canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   min-width: 0;
   min-height: 0;
   object-fit: contain;
+}
+.trackMarker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  padding: 0;
+  pointer-events: auto;
+}
+.trackMarker:is(:hover, :focus-visible) {
+  outline: 1px solid #ffca70;
+  background: #ffca7026;
+  box-shadow: 0 0 8px #ffca7055;
 }
 footer {
   bottom: var(--pad);
@@ -453,6 +481,58 @@ nav .active {
 #factor {
   font: 12px var(--mono);
   color: var(--cyan);
+}
+#systemButton[aria-pressed=true], #zoom.bump #systemButton {
+  background: #12384c;
+  color: var(--cyan);
+  box-shadow: inset 0 0 0 1px #55e0ff66;
+}
+#zoom.bump #systemButton::after {
+  content: "Scroll faster for Solar system";
+  position: absolute;
+  right: 100%;
+  white-space: nowrap;
+  border-radius: 8px 0 0 8px;
+  background: #093f54;
+  color: #bdefff;
+  padding: 9px;
+  font-size: 12px;
+}
+#zoom.bump #minus { animation: zoomStop .24s ease-out; }
+@keyframes zoomStop {
+  35% { transform: translateY(5px); color: var(--cyan); }
+  70% { transform: translateY(-2px); }
+}
+#systemPanel {
+  bottom: var(--pad);
+  left: var(--pad);
+  padding: 15px 18px;
+  width: min(250px, 76cqw);
+  overflow: auto;
+}
+#systemPanel h1 { color: var(--cyan); margin: 0 20px 12px 0; }
+#systemPanel label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+#systemPanel small { display: block; color: #adbed0; margin-top: 8px; font-size: 11px; }
+#exitSystem { position: absolute; right: 8px; top: 7px; width: 28px; height: 28px; font-size: 20px; }
+#systemLabels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#systemLabels button {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  font: 500 12px "Inter Variable", sans-serif;
+  color: #e1eeff;
+  text-shadow: 0 1px 3px black, 0 0 5px black;
+  padding: 2px 5px;
+  white-space: nowrap;
+}
+#systemLabels button:hover { color: var(--cyan); background: #071624dd; }
+body.systemView :is(#labels,#mission,#guide,#observer,#telemetry,#map,#target,#aimPoint,#orbitTrajectory,#stationLink,nav,#launchSelected,#inspect) {
+  display: none !important;
+}
+body.systemView footer { pointer-events: none; }
+@container (max-width: 1000px) {
+  body.systemView footer { display: none; }
 }
 #reset {
   position: relative;
@@ -1351,6 +1431,82 @@ body.ground:has(#traffic:not([hidden])) #observer {
     display: none;
   }
 }
+#orbitTrajectory {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#stationKey {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+#stationBearing {
+  margin-left: auto;
+  color: #bfcee0;
+  font-weight: 400;
+}
+.downlink { color: var(--cyan); }
+.uplink { color: #ffca70; }
+#stationLink {
+  position: fixed;
+  top: -5px;
+  left: 0;
+  height: 10px;
+  transform-origin: left center;
+  pointer-events: none;
+}
+#stationLink span {
+  display: block;
+  height: 4px;
+  border: 1px solid #001124cc;
+  background: repeating-linear-gradient(to right, currentColor 0 11px, transparent 11px 19px) #00112477;
+  background-size: 19px 100%;
+  animation: dataFlow 550ms linear infinite;
+}
+#stationLink .uplink {
+  margin-top: 2px;
+  animation-direction: reverse;
+}
+@keyframes dataFlow {
+  from { background-position: 0px 0px; }
+  to { background-position: 19px 0; }
+}
+#stationLink::before, #stationLink::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  background: #071324;
+  border: 2px solid #ffca70;
+  box-shadow: 0 0 0 1px #001124aa;
+}
+#stationLink::before {
+  z-index: 1;
+  left: 0;
+  border-radius: 50%;
+  border-color: var(--cyan);
+  transform: translate(-50%, -50%);
+}
+#stationLink::after {
+  left: 100%;
+  transform: translate(-50%, -50%) rotate(var(--upright));
+}
+#stationLink.continues::after {
+  transform: translate(-75%, -50%) rotate(45deg);
+  border: solid #ffca70;
+  border-width: 3px 3px 0 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 1px 1px #001124);
+}
+#stationLink.fromEdge::before { display: none; }
 #aimPoint {
   pointer-events: none;
   position: fixed;
@@ -1363,7 +1519,9 @@ body.ground:has(#traffic:not([hidden])) #observer {
   box-shadow: 0 0 8px #38bce433;
 }
 #aimPoint.satelliteTarget {
-  background: radial-gradient(circle, white 1px, var(--cyan) 2px, transparent 4px);
+  border-color: #76eaff;
+  box-shadow: 0 0 0 1px #011b2b88, 0 0 9px #39d8ff55;
+  background: radial-gradient(circle, white 1px, var(--cyan) 2px, #032337 4px, transparent 5px);
 }
 @container (max-width: 445px) {
   #info {
@@ -1433,15 +1591,19 @@ body.ground:has(#traffic:not([hidden])) #observer {
 #pickText {
   font-size: 14px;
   line-height: 1.55;
+  white-space: pre-line;
   flex: 1 1 min(250px, 40cqh);
   min-height: 65px;
   overflow: auto;
   padding-right: 6px;
 }
+#inspect:not(.placed):has(#wikiLicense[hidden]) #pickText {
+  flex-basis: auto;
+}
 #inspect > :not(#pickText) {
   flex-shrink: 0;
 }
-#scrollSpeed, #planetScrollSpeed, #viewDuration {width:100%;margin:4px 0 10px}
+#scrollSpeed, #planetScrollSpeed, #viewDuration, #bloomAmount {width:100%;margin:4px 0 10px}
 #durationLabel {color:var(--cyan)}
 #inspect .aim {
   flex-wrap:wrap;

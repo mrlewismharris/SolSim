@@ -1,0 +1,95 @@
+#keybindings {
+  margin: auto;
+  padding: 20px;
+  width: min(560px, 94cqw);
+  height: min(690px, 90cqh);
+  max-height: 95cqh;
+  background: #061321fa;
+  box-shadow: 0 22px 85px #0009;
+}
+#keybindings[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#keybindings::backdrop { background: #01091299; }
+.keysBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+#keysTitle { margin: 0; font-size: 20px; flex: 1; }
+#keybindings button {
+  background: #142c41;
+  font-size: 13px;
+  padding: 7px 11px;
+  flex: none;
+}
+#keybindings #closeKeys, #keyList button:last-child {
+  padding: 3px 8px;
+  font-size: 18px;
+}
+#keyFilter {
+  background: #030e19;
+  border: 1px solid #8ac8ff55;
+  padding: 11px 13px;
+  cursor: text;
+  width: 100%;
+  font-size: 14px;
+}
+#keyList {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: 6px;
+  font-size: 13px;
+}
+#keyList.empty::after { content: "No matching actions"; color: #aec5d8; }
+#keyList h3 {
+  margin: 0;
+  padding: 13px 0 8px;
+  color: var(--cyan);
+  font-size: 11px;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+#keyList .keysBar { padding: 6px 0; border-bottom: 1px solid #bedfff18; }
+#keyList [data-action] {
+  margin-left: auto;
+  min-width: 88px;
+  max-width: 52%;
+  color: #daf6ff;
+  font: 12px var(--mono);
+  border: 1px solid #709ec261;
+}
+#keyList button:disabled { visibility: hidden; }
+#keyList kbd { color: #bad3e7; font: 12px var(--mono); }
+#keyList .keysBar:has(:disabled) [data-action] {
+  color: #a4bdd0;
+  border-style: dashed;
+  background: transparent;
+}
+#keybindings button:hover, #keybindings #keyList .recording {
+  color: var(--cyan);
+  background: #0a415a;
+  border-color: var(--cyan);
+}
+#keyStatus { font-size: 12px; color: #bad3e7; }
+@container (max-width: 530px) {
+  header #live { display: none; }
+}
+@container (max-width: 450px) {
+  #keybindings { padding: 12px; }
+  header #full { display: none; }
+  #ui header { gap: 4px; }
+}
+@container (max-width: 410px) {
+  header #quickRate { width: 62px; }
+  header #dateBtn { font-size: 0; gap: 0; }
+  header #clock { font-size: 11px; }
+  header #dateBtn svg { display: none; }
+}
+@container (max-width: 350px) {
+  header #quickRate { display: none; }
+}

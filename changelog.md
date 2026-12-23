@@ -1,0 +1,240 @@
+# SolSim changelog
+
+[Back to the README](README.md)
+
+Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
+
+## 2026-12-23 · Solar system view, satellite tracking and custom keybindings
+
+### Major changes
+
+- **Added** a solar system overview with selectable worlds and optional orbit lines. Open it from the zoom controls or scroll quickly past the 0.4× stop.
+- **Added** a searchable keybindings window beside Settings, with conflict warnings, saved shortcuts and a restore defaults option.
+- **Added** satellite tracking from the parent planet, with orbit lines enabled by default.
+- **Added** clickable ground stations, station details and animated two-way communication links in the 3D view.
+- **Added** animated northern lights, simulated storm flashes and occasional cloud-to-ground lightning.
+- **Added** dedicated spacecraft models for nine lunar and planetary orbiters and NASA surface maps for eleven moons of Jupiter and Saturn.
+- **Modified** planetary orbiter views to support the same camera controls, telemetry and ground track features as Earth satellites.
+
+### Minor changes
+
+- **Added** settings for bloom strength, aurora visibility, lightning and satellite trajectories.
+- **Added** tests for camera navigation, tracking, station links, atmospheric effects, bloom, keybindings, models and moon textures.
+- **Added** a commit-by-commit changelog and links to the changelog and roadmap from the README.
+- **Modified** the search action label from View from current location to Focus.
+- **Modified** moon texture loading to retain small previews and fetch full-resolution maps on approach.
+- **Modified** the satellite roadmap to mark retired spacecraft and dedicated models with ticks, preserving mixed fleet counts in the notes.
+- **Removed** hard-coded shortcut handlers and the generated surface markings on moons with new maps.
+
+## 2026-12-23 · Apollo 11 mission tracking and flight effects · [`dd09e27`](https://github.com/mrlewismharris/solsim/commit/dd09e270e27261d65bbefddceefe837f7ad8b328)
+
+### Major changes
+
+- **Added** an interactive mission track with Earth and Moon globes, flown and projected paths, and a wider view during transfers.
+- **Added** independent Eagle and Columbia views, lunar telemetry, stage tracking and reconstructed communications routes.
+- **Added** the Vehicle Assembly Building, Launch Control Center and launch tower details for rollout.
+- **Modified** engine firing times and effects for the J-2 restart, service engine, lunar descent and course corrections.
+- **Modified** lunar terrain around Tranquility Base and the dust kicked up by Eagle during descent.
+
+### Minor changes
+
+- **Added** regression tests for engine burns, launch hardware, the lunar surface and mission tracking.
+- **Modified** vehicle finishes, press site scenery, broadcast camera framing and heat shield glow.
+- **Modified** the Apollo guide to identify historical sources and explain visual estimates.
+
+## 2026-12-22 · Guided missions, Griffin-1 and expanded search · [`b1130f7`](https://github.com/mrlewismharris/solsim/commit/b1130f70691e62c256a8cf7de26d462baed81079)
+
+### Major changes
+
+- **Added** a searchable mission browser with standard and guided launches, chapter navigation and highlights.
+- **Added** a predicted Griffin-1 replay with a lunar lander, rovers and surface operations.
+- **Added** Apollo 11 archive footage, ground broadcast cameras, automatic camera cuts and a splashdown sequence.
+- **Added** search suggestions, category filters, constellation results and spacecraft orbiting other worlds.
+- **Modified** Columbia’s trajectory to keep it in lunar orbit from Eagle’s departure through rendezvous.
+- **Modified** Saturn V ignition, plume motion, ice shedding and launch pad scenery.
+
+### Minor changes
+
+- **Added** a mission roadmap, grouped satellite inventory and tests for replay, search and rendering.
+- **Modified** model shadows, flame bloom and ISS solar arrays to reduce shimmering.
+- **Modified** camera controls to preserve the viewing point when switching from panning to rotation.
+- **Modified** the View menu into Settings and switched its shortcut to `S`.
+
+## 2026-12-21 · Apollo 11 replay, Earth imagery and undo history · [`733e102`](https://github.com/mrlewismharris/solsim/commit/733e1028e91f9ef58f091409f9275dbb123f0fc3)
+
+### Major changes
+
+- **Added** Apollo 11 from crawler rollout to splashdown, with event timings, spacecraft models and a lunar descent based on NASA callouts.
+- **Added** undo and redo for simulation controls, with a configurable history limit.
+- **Added** USGS and Japanese GSI imagery, NASA fallback coverage and optional MapTiler support.
+- **Modified** Earth zoom and terrain blending for smoother transitions, with imagery loaded ahead of mission events.
+- **Removed** the procedural launch terrain shader in favour of satellite imagery.
+
+### Minor changes
+
+- **Added** double-click zoom, arrow-key navigation and `Shift` shortcuts for zooming.
+- **Added** browser checks for Apollo 11, history, navigation and imagery loading.
+- **Modified** geographic label placement and the options drawer animation.
+- **Modified** the README to summarise replay coverage and five planned missions.
+
+## 2026-12-21 · Revert automated push checks · [`808f930`](https://github.com/mrlewismharris/solsim/commit/808f930c1f6261d9992c5eb60fd5abdea33d601f)
+
+### Major changes
+
+- **Removed** the GitHub Actions workflow introduced in `c562350`, including push and manual runs.
+
+### Minor changes
+
+- **Modified** browser tests to restore their previous Edge launch settings.
+- **Removed** the workflow instructions from the README.
+
+## 2026-12-21 · Automated Go and browser checks · [`c562350`](https://github.com/mrlewismharris/solsim/commit/c562350f5e4c8d65c29b705ad518463f4e0a4d18)
+
+### Major changes
+
+- **Added** GitHub Actions runs on push and manual request, with Go tests, `go vet` and four parallel Linux browser jobs.
+
+### Minor changes
+
+- **Added** screenshot and log collection for failed runs.
+- **Modified** browser tests to use Playwright Chromium outside Windows and Edge on Windows.
+
+## 2026-12-21 · More reliable night lighting and constellation tests · [`7dbd71c`](https://github.com/mrlewismharris/solsim/commit/7dbd71cab83e985d06b85cb4c8ff57f370e8ba0d)
+
+### Minor changes
+
+- **Modified** the city light test to sample an ISS night pass over Cairo.
+- **Modified** the Orion’s Belt check to clear clouds before measuring star positions.
+
+## 2026-12-21 · Project reorganisation and close-up rendering · [`ad412b0`](https://github.com/mrlewismharris/solsim/commit/ad412b09a38f87db00f2df6ff58fd76c613a5908)
+
+### Major changes
+
+- **Added** high-resolution textures for the Sun, Moon, Mercury, Venus, Mars, Jupiter and Saturn.
+- **Added** movable, resizable windows, an FPS counter and a frame profiler.
+- **Modified** the project layout to group camera, rendering, Earth, spacecraft and interface code under `src/`, with separate data and test directories.
+- **Modified** cloud rendering, camera flights and cursor-centred zoom around spacecraft.
+
+### Minor changes
+
+- **Added** `H` to hide the interface, `F` for the FPS counter and more playback speeds.
+- **Added** browser checks for profiling and camera views.
+- **Modified** imports, catalogue paths, launch dependencies and project layout documentation.
+
+## 2026-12-20 · Global search and animated camera flights · [`d256ccc`](https://github.com/mrlewismharris/solsim/commit/d256ccc40665dd8ffc7c2fb4210dceada5958a53)
+
+### Major changes
+
+- **Added** global search with colour-coded result types, keyboard navigation and View, Lock on and Go to actions.
+- **Added** a program explorer grouping missions and satellites.
+- **Added** animated camera flights with a saved duration and an option to disable transitions.
+- **Modified** targeting for distant moons and planetary landmarks.
+
+### Minor changes
+
+- **Added** search regression tests and a View button in object details.
+- **Modified** the toolbar to use expandable search, enlarged information windows and set the default interface scale to 90%.
+
+## 2026-12-20 · Inline booster landing video · [`c8b5525`](https://github.com/mrlewismharris/solsim/commit/c8b5525d3d3521916e5998fbe98fc847a3e7e893)
+
+### Minor changes
+
+- **Modified** the README to embed the eight-second Falcon 9 drone ship landing clip alongside its MP4 download.
+
+## 2026-12-20 · Playback shortcuts and simulator showcase · [`e0f3d44`](https://github.com/mrlewismharris/solsim/commit/e0f3d4463a71075ab6589bde49d12f43747a8afa)
+
+### Major changes
+
+- **Added** `Space` to pause or resume and `,` / `.` to step through playback speeds, including while paused.
+
+### Minor changes
+
+- **Added** shortcut tests, ISS and Earth screenshots and a Falcon 9 landing video.
+- **Modified** keyboard handling to ignore shortcut presses while typing or using dialogs.
+
+## 2026-12-20 · SolSim project name · [`825b6ff`](https://github.com/mrlewismharris/solsim/commit/825b6ff489b9226e17870cc7a1cd2d2ee27a7dcb)
+
+### Minor changes
+
+- **Modified** the app title, README, repository links and installation commands to use SolSim.
+- **Modified** Go and npm package metadata and ignored local SolSim executables.
+
+## 2026-12-20 · Mission clock and ocean recovery · [`3f07e1b`](https://github.com/mrlewismharris/solsim/commit/3f07e1b841bd009557de3b1f247ca00d26ff1853)
+
+### Major changes
+
+- **Added** an animated ocean and moving drone ship for Falcon 9 recovery.
+- **Modified** Starlink 6-2 to use the simulation clock, allowing continuous playback and rewind through deployment, ascent and the countdown.
+- **Modified** Mission control so hiding the timeline preserves the current camera, time and playback speed.
+- **Removed** the separate launch sky shader.
+
+### Minor changes
+
+- **Added** an AI authorship disclosure to the README.
+- **Modified** launch tests and documented the transition from the estimated flight path to the catalogue orbit.
+
+## 2026-12-20 · Solar system exploration, satellites and Starlink 6-2 · [`36d059e`](https://github.com/mrlewismharris/solsim/commit/36d059ede98aa4c3ce9ef97c823839d285d5da1c)
+
+### Major changes
+
+- **Added** planetary and lunar orbit views, surface observation sites and selectable satellite targets.
+- **Added** a cached satellite catalogue, bundled orbital data and dedicated spacecraft models including Hubble, Chandra and Landsat 8.
+- **Added** the Starlink 6-2 replay with a Falcon 9 model, interactive timeline, stage separation and booster recovery.
+- **Modified** lighting to calculate sunlight separately for each celestial body.
+
+### Minor changes
+
+- **Added** catalogue tests and browser coverage for launches, models, orbital targets and surface views.
+- **Added** spacecraft model credits and documentation for selecting viewing subjects.
+
+## 2026-12-18 · Weather, cloud layers and night lighting · [`bdf2eeb`](https://github.com/mrlewismharris/solsim/commit/bdf2eeb94002b80279216e254fd1d7ae2f58770f)
+
+### Major changes
+
+- **Added** live cloud coverage, wind-driven movement and a bundled forecast snapshot.
+- **Added** simulated neighbourhoods, roads and lamps guided by satellite night imagery.
+- **Modified** clouds to form connected banks and rounded billows across three translucent layers.
+- **Modified** cloud shadows to follow sunlight over land and water, with city light reflected into clouds at night.
+
+### Minor changes
+
+- **Added** checks for cloud coverage, shadows, night lighting, wind and tracking.
+- **Modified** the ground track to show the geographic horizon and camera bearing.
+
+## 2026-12-17 · Full simulator screenshot · [`93e61f3`](https://github.com/mrlewismharris/solsim/commit/93e61f386986909482a4fcb146cda43d61c2fa12)
+
+### Minor changes
+
+- **Modified** `1.jpg` from a 600 × 338 orbital view to a 1912 × 911 capture showing telemetry, ground track and camera controls.
+
+## 2026-12-17 · First README screenshot · [`6fd365f`](https://github.com/mrlewismharris/solsim/commit/6fd365ffc718cfe36533631ab10fb2d9dcd45b0d)
+
+### Minor changes
+
+- **Added** `1.jpg`, a 600 × 338 view of the ISS against Earth’s illuminated horizon.
+
+## 2026-12-17 · ISS simulator documentation · [`9885fa2`](https://github.com/mrlewismharris/solsim/commit/9885fa2c85ad62cf53ea406a9f02e8fbecf13574)
+
+### Minor changes
+
+- **Added** a feature overview, requirements, screenshot reference and controls table.
+- **Modified** the README to separate installation, Windows startup and custom port instructions.
+
+## 2026-12-17 · First working ISS simulator · [`cb05e6e`](https://github.com/mrlewismharris/solsim/commit/cb05e6e5e0560cd029e17b9f8896fa4481613692)
+
+### Major changes
+
+- **Added** the Three.js viewer and Go server, with CelesTrak orbital updates, a bundled fallback and SGP4 position estimates.
+- **Added** a 3D ISS model, sunlight and self-shadowing, Earth day and night maps, clouds and streamed NASA imagery.
+- **Added** a star catalogue, constellations, planets, the Moon and searchable sky targets.
+- **Added** orbital and ground cameras, station tracking, object inspection and live, paused, forward and reverse playback.
+
+### Minor changes
+
+- **Added** Windows startup instructions, catalogue conversion scripts and browser tests for camera controls, panels, sky views and imagery.
+
+## 2026-12-17 · Repository licence · [`ca06cfd`](https://github.com/mrlewismharris/solsim/commit/ca06cfd455c9fb862132d5f6d0ac272a20ddf820)
+
+### Minor changes
+
+- **Added** the MIT licence with the 2026 LMH copyright notice.

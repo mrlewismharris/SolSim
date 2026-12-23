@@ -24,7 +24,7 @@ export function prepare(model) {
   return frame;
 }
 
-function dispose(model) {
+export function dispose(model) {
   const resources = new Set();
   model.traverse((o) => {
     if (!o.isMesh) return;

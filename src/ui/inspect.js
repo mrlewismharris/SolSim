@@ -180,9 +180,12 @@ async function describe(item) {
   const signal = request.signal,
     link = $("wiki"),
     text = $("pickText");
+  $("wikiLicense").hidden = !!item.source;
+  link.textContent = item.source ? item.source.label + " ↗" : "Wikipedia ↗";
+  text.scrollTop = 0;
   if (item.description) {
     text.textContent = item.description;
-    link.href = "https://en.wikipedia.org/wiki/" + encodeURIComponent(item.article.replaceAll(" ", "_"));
+    link.href = item.source?.url ?? "https://en.wikipedia.org/wiki/" + encodeURIComponent(item.article.replaceAll(" ", "_"));
     link.hidden = false;
     return;
   }
@@ -304,6 +307,7 @@ window.addEventListener("resize", position);
 let pendingPick;
 function close() {
   clearTimeout(pendingPick);
+  view.station = null;
   card.hidden = true;
   request?.abort();
 }
@@ -313,9 +317,10 @@ document.addEventListener("keydown", (e) => {
 });
 let down;
 $("space").addEventListener("pointerdown", (e) => {
-  down = e.button === 0 && !e.shiftKey ? [e.clientX, e.clientY] : null;
+  down = !view.system && e.button === 0 && !e.shiftKey ? [e.clientX, e.clientY] : null;
 });
 $("space").addEventListener("click", (e) => {
+  if (view.system) return;
   if (document.body.classList.contains("ui-hidden")) return;
   const { clientX: x, clientY: y } = e;
   if (!down || Math.hypot(x - down[0], y - down[1]) > 4) return;
@@ -328,6 +333,9 @@ $("space").addEventListener("click", (e) => {
 });
 export function showItem(item, x = innerWidth / 2, y = innerHeight / 2) {
   clearTimeout(pendingPick);
+  view.station = item.groundStation ? item.point : null;
+  $("stationKey").hidden = !view.station;
+  $("stationBearing").textContent = "";
   $("pickView").hidden = !!item.description;
   lock.hidden = $("pickGoto").hidden = !!item.spacecraft || !!item.viewOnly;
   $("pickView").onclick = () =>
@@ -344,7 +352,7 @@ export function showItem(item, x = innerWidth / 2, y = innerHeight / 2) {
   $("pickName").textContent = item.name;
   $("pickFacts").textContent = item.facts;
   $("pickStatus").textContent = "";
-  lock.textContent = "View from current location";
+  lock.textContent = "Focus";
   $("pickGoto").onclick = () => {
     lockPick(item, true);
     lock.textContent = "Unlock";

@@ -19,7 +19,8 @@ export function intersectModel(ray, model) {
 
 // Resolve the wheel anchor (or the centre after a pan) only once, when
 // the user actually starts orbiting. Keep it in spacecraft coordinates.
-export function beginOrbit(view, { camera, group, orbitModel, replayLift }) {
+export function beginOrbit(view, { camera, group, orbitModel, solarOrbiter, replayLift }) {
+  if (solarOrbiter) group = orbitModel = solarOrbiter;
   const pivot = view.orbitPivot;
   if (!pivot || !group.visible) return;
   if (!pivot.point) {
@@ -42,7 +43,7 @@ export function beginOrbit(view, { camera, group, orbitModel, replayLift }) {
       new Vector3(),
     );
     pivot.point = group.worldToLocal(point);
-    if (!hit && pivot.point.length() > 80) {
+    if (!hit && pivot.point.length() > (solarOrbiter ? 1.25 : 80)) {
       view.orbitPivot = null;
       return;
     }
@@ -55,7 +56,7 @@ export function alignOrbit(view, camera, group) {
   if (!pivot?.pending) return;
   pivot.pending = false;
   // The camera and model matrices still describe the previous frame here.
-  const p = pivot.point.clone().applyQuaternion(group.quaternion)
+  const p = pivot.point.clone().multiply(group.scale).applyQuaternion(group.quaternion)
     .add(group.position).sub(camera.position)
     .applyQuaternion(camera.quaternion.clone().invert());
   if (p.z >= 0) return;
@@ -71,6 +72,10 @@ const outward = new Vector3(0, 0, 1);
 
 export function earthAltitude(zoom) {
   return Math.max(0.002, 0.002 * (48 / zoom) ** 4);
+}
+
+export function earthZoom(altitude) {
+  return 48 * (0.002 / Math.max(0.002, altitude)) ** 0.25;
 }
 
 export function earthTilt(height, pitch) {

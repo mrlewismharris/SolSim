@@ -211,7 +211,7 @@ function catalogue() {
     rows.push(entry({ name, star: true }, "Star", "sun"));
   return rows;
 }
-export function setupGlobalSearch(view, choose, launchMission) {
+export function setupGlobalSearch(view, choose, launchMission, leaveSystem) {
   const input = $("globalSearch"),
     results = $("globalResults"),
     matches = $("searchMatches"),
@@ -275,6 +275,7 @@ export function setupGlobalSearch(view, choose, launchMission) {
     navigate(item, action);
   }
   function navigate(item, action) {
+    leaveSystem();
     if (item.constellation) showCulture(item.constellation.culture);
     if (item.mission) {
       if (action === "Go to")
@@ -326,14 +327,19 @@ export function setupGlobalSearch(view, choose, launchMission) {
         view.body === item.world &&
         view.surfaceSite[0] === item.name) ||
       (item.mission && item.mission.id === view.subject?.id);
-    const actions = item.members
-      ? ["Explore"]
-      : self || item.parent || (item.mission && item.mission !== starlink62)
-        ? ["Go to"]
-        : ["Go to", "View from current location", "Zoom to"];
+    const localSatellite = view.mode === "third" && view.body &&
+      (item.parent === view.body || (view.body === "Earth" && (item.tle || item.name === "ISS")));
+    let actions = ["Go to", "Focus", "Zoom to"];
+    if (item.members) actions = ["Explore"];
+    else if (self || (item.mission && item.mission !== starlink62)) actions = ["Go to"];
+    else if (item.parent) actions = localSatellite ? ["Go to", "Focus"] : ["Go to"];
     for (const action of actions) {
       const button = node("button", action);
       button.setAttribute("aria-label", action + " " + item.name);
+      if (action === "Focus")
+        button.title = localSatellite
+          ? "Rotate " + view.body + " to follow " + item.name
+          : "Track " + item.name + " in the current view";
       button.onclick = () => act(item, action);
       if (
         item.mission &&
@@ -453,20 +459,6 @@ export function setupGlobalSearch(view, choose, launchMission) {
       results.hidden = true;
   });
   document.addEventListener("keydown", (e) => {
-    if (
-      e.key === "/" &&
-      !e.ctrlKey &&
-      !e.altKey &&
-      !e.metaKey &&
-      !e.target.closest("input,textarea,select,[contenteditable],dialog[open]")
-    ) {
-      e.preventDefault();
-      $("closeSky").click();
-      $("timePanel").hidden = true;
-      input.focus();
-      input.select();
-      return;
-    }
     if (!e.target.closest("#globalBox")) return;
     if (e.key === "Escape") {
       e.preventDefault();

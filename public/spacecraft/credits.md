@@ -1,4 +1,21 @@
-# NASA spacecraft assets
+# Spacecraft assets
+
+## Planetary and lunar orbiters
+
+These models use Meshopt compression, WebP textures and adjusted material finishes. Mars Express and Venus Express use the European Space Agency’s OBJ geometry and texture packs from [ESA Science Satellite Fleet](https://scifleet.esa.int/#/model-downloads).
+
+- [Mars Express · ESA](https://scifleet.esa.int/downloads/mars_express/mars_express.obj) as `mex.glb`
+- [Venus Express · ESA](https://scifleet.esa.int/downloads/venus_express/venus_express.obj) as `vex.glb`
+- [ExoMars Trace Gas Orbiter · NASA Science](https://science.nasa.gov/resource/trace-gas-orbiter-3d-model/) as `tgo.glb`
+- [Cassini-Huygens (A) · NASA](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Cassini-Huygens%20%28A%29) as `cassini.glb`, orbiter after probe separation
+- [Juno (A) · NASA](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Juno%20%28A%29) as `juno.glb`
+- [Lunar Reconnaissance Orbiter (B) · NASA](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Lunar%20Reconnaissance%20Orbiter%20%28B%29) as `lro.glb`
+- [Mars Odyssey · NASA](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Mars%20Odyssey) as `odyssey.glb`
+- [MAVEN (B) · NASA](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Mars%20Atmosphere%20and%20Volatile%20EvolutioN%20%28MAVEN%29%20%28B%29) as `maven.glb`
+
+- [Mars Reconnaissance Orbiter (MRO) (A) · NASA](https://science.nasa.gov/3d-resources/mars-reconnaissance-orbiter-mro-a/) as `mro.glb`. Repacked with glTF Transform for Meshopt, retaining the original geometry and WebP texture with adjusted material finishes.
+
+## Earth satellites
 
 Adapted from [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources). Geometry repacked with glTF Transform and gltfpack for Meshopt decoding. Terra uses material colours in place of unavailable external textures.
 

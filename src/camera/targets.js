@@ -4,7 +4,8 @@ import { stars } from "../../data/sky-data.json";
 import { starDirection } from "../rendering/stars.js";
 import { sites, localTargets } from "../rendering/surface.js";
 import { planets } from "../rendering/planets.js";
-import { flightDuration, orbitAngles, pairOrbit } from "./view-flight.js";
+import { orbiterByName } from "../spacecraft/orbiters.js";
+import { earthZoom, flightDuration, orbitAngles, pairOrbit } from "./view-flight.js";
 
 const $ = (id) => document.getElementById(id);
 const select = $("object");
@@ -128,6 +129,10 @@ let flight = null,
 export function isTracking() {
   return focused;
 }
+export function focusedReceiver() {
+  if (focused && select.value === "picked" && custom?.type === "Ground receiver")
+    return custom.point;
+}
 function group(label, names) {
   const el = document.createElement("optgroup");
   el.label = label;
@@ -163,18 +168,26 @@ function open(value) {
   if (value) $("timePanel").hidden = true;
 }
 export function stopTracking() {
+  const orbit = activeView?.pair?.orbit;
   if (activeView) activeView.pair = null;
+  if (orbit?.eye && activeView.body === "Earth") {
+    // Hand the camera back to Earth's altitude-based zoom at the same scale.
+    const distance = orbit.eye.length();
+    activeView.earthLat = T.MathUtils.radToDeg(Math.asin(orbit.eye.y / distance));
+    activeView.earthLon = T.MathUtils.radToDeg(Math.atan2(-orbit.eye.z, orbit.eye.x));
+    activeView.pitch = activeView.yaw = 0;
+  }
   $("aimPoint").style.left = $("aimPoint").style.top = "";
   $("aimPoint").classList.remove("satelliteTarget");
   if (trackingStation) $("lock").checked = false;
   trackingStation = false;
   if (focused) $("hint").textContent = previousHint;
   focused = false;
-  $("pickLock").textContent = "View from current location";
+  $("pickLock").textContent = "Focus";
   $("pickStatus").textContent = "";
   flight = null;
   $("track").setAttribute("aria-pressed", "false");
-  $("track").querySelector("span").textContent = "View from current location";
+  $("track").querySelector("span").textContent = "Focus";
   $("clearEarth").checked = false;
   $("clearLabel").hidden = true;
   $("aimPoint").hidden = true;
@@ -238,6 +251,21 @@ export function setupTargets(view, change, sync, saveView) {
       ? { start, z, offset, time: performance.now(), duration: pair ? flightDuration() : 2000 }
       : null;
     if (pair) {
+      const craft = orbiterByName.get(select.value);
+      if (view.body && (craft?.parent === view.body ||
+          (view.body === "Earth" && selectedSatellite(view)))) {
+        flight.orbit = { craft };
+        view.thirdRotation = null;
+        if (view.body === "Earth") {
+          const lat = view.orbitSite?.[1] ?? view.earthLat;
+          const lon = view.orbitSite?.[2] ?? view.earthLon;
+          if (lat != null && lon != null)
+            flight.from = new T.Vector3().setFromSphericalCoords(
+              1, T.MathUtils.degToRad(90 - lat), T.MathUtils.degToRad(90 + lon),
+            );
+          if (view.navigatingEarth) flight.startRange = 6371 + view.altitude;
+        }
+      }
       $("reset").classList.add("showLabel");
       if (view.orbitSite) previousHint = "Drag to orbit · Middle drag to turn";
       view.orbitSite = null;
@@ -329,6 +357,26 @@ export function pointCamera(
   const ground = view.mode === "ground";
   const isISS = name === "ISS";
   const eye = sky.eye.value;
+  const orbit = view.pair?.orbit;
+  if (orbit?.position) {
+    const pair = view.pair;
+    const marker = $("aimPoint");
+    marker.classList.add("satelliteTarget");
+    marker.hidden = pair.progress < 1;
+    view.offset.copy(pair.offset).multiplyScalar(1 - pair.progress);
+    if (view.body === "Earth") {
+      // Earth navigation zooms by altitude, even while tracking from space.
+      zoomChanged(earthZoom(orbit.eye.length() - orbit.radius));
+    } else zoomChanged(logZoom(pair.z, 1, pair.progress));
+    if (pair.progress === 1) flight = null;
+    const altitude = Math.round(orbit.position.length() - orbit.radius);
+    const status = "Tracking " + name + " · " + altitude.toLocaleString() + " km above " + view.body;
+    if ($("visibility").textContent !== status) $("visibility").textContent = status;
+    sky.clearSky.value = false;
+    $("clearLabel").hidden = true;
+    lastOrientation.copy(camera.quaternion);
+    return;
+  }
   const margin = ground || view.body ? 0 : Math.acos(6371 / eye.length());
   let zoom = 8;
   const landmark = landmarks.get(select.value);

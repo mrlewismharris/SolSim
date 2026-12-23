@@ -1,0 +1,267 @@
+import "../styles/keybindings.css";
+
+const $ = (id) => document.getElementById(id);
+const storage = "solsim-keybindings";
+const bindings = new Map();
+const modifiers = ["Control", "Alt", "Shift", "Meta"];
+const punctuation = { Period: ".", Comma: ",", Slash: "/", Equal: "=", Minus: "-", Semicolon: ";",
+  Quote: "'", Backquote: "`", BracketLeft: "[", BracketRight: "]", Backslash: "\\" };
+
+function chord(e) {
+  if (modifiers.includes(e.key) || ["AltGraph", "Dead", "Unidentified"].includes(e.key)) return "";
+  const key = punctuation[e.code] || (e.key === " " ? "Space" :
+    e.key.length === 1 ? e.key.toUpperCase() : e.key);
+  return [...modifiers.filter(m => e.getModifierState(m)), key].join("+");
+}
+function display(key) {
+  return key.replace("Control+", "Ctrl+").replaceAll("+", " + ");
+}
+export function shortcutTitle(title, id) {
+  const key = bindings.get(id);
+  return key ? title + " (" + display(key) + ")" : title;
+}
+
+export function setupKeybindings({ move, zoom, speed, playback }) {
+  const dialog = $("keybindings"), list = $("keyList"), filter = $("keyFilter");
+  const actions = [];
+  function add(group, id, label, initial = "", run, target = $(id)) {
+    actions.push({ group, id, label, initial, target, run: run || (() => target.click()) });
+  }
+  function controls(group, names, contextual = false) {
+    for (const [id, label] of Object.entries(names)) {
+      const target = $(id);
+      add(group, id, label, "", () => {
+        if (!contextual || target.getClientRects().length) target.click();
+      });
+    }
+  }
+
+  add("Time", "pause", "Play / pause", "Space");
+  add("Time", "faster", "Increase simulation speed", ".", () => speed(1));
+  add("Time", "slower", "Decrease simulation speed", ",", () => speed(-1));
+  controls("Time", { dateBtn: "Date and time", back: "Back 10 minutes", ahead: "Forward 10 minutes", live: "Return to live" });
+
+  add("Camera", "plus", "Zoom in", "Shift+.", e => zoom(true, e.repeat));
+  add("Camera", "minus", "Zoom out", "Shift+,", e => zoom(false, e.repeat));
+  for (const pan of [false, true]) {
+    for (const direction of ["Left", "Right", "Up", "Down"]) {
+      const arrow = "Arrow" + direction;
+      add("Camera", (pan ? "pan" : "move") + direction,
+        (pan ? "Pan " : "Rotate ") + direction.toLowerCase(),
+        (pan ? "Shift+" : "") + arrow, e => move(e, arrow, pan));
+    }
+  }
+  controls("Camera", { reset: "Reset view", systemButton: "Solar system view", location: "Observer location" });
+  for (const button of document.querySelectorAll("nav [data-mode]")) {
+    add("Camera", "mode-" + button.dataset.mode, button.textContent.trim(), "", undefined, button);
+  }
+  controls("Camera", { systemLines: "Solar system orbit lines", lock: "Ground camera lock",
+    followISS: "Centre ground track", relay: "Ground station details" }, true);
+
+  add("Interface", "globalSearch", "Search objects and programs", "/", () => {
+    $("closeSky").click();
+    $("timePanel").hidden = true;
+    $("globalSearch").focus();
+    $("globalSearch").select();
+  });
+  add("Interface", "viewBtn", "Settings", "S");
+  add("Interface", "interface", "Hide / show interface", "H", () => document.body.classList.toggle("ui-hidden"));
+  controls("Interface", { keybindingsBtn: "Keybindings", skyBtn: "Sky", info: "About SolSim",
+    full: "Toggle fullscreen", undo: "Undo", redo: "Redo" });
+  controls("Sky", { track: "Focus selected object", goto: "Zoom to selected object",
+    clearEarth: "See through Earth", patterns: "Constellations" });
+  for (const id of ["findSubject", "findTarget"]) {
+    add("Sky", id, id === "findSubject" ? "Find viewing object" : "Find camera target", "", () => {
+      if ($("skyPanel").hidden) $("skyBtn").click();
+      $(id).focus();
+      $(id).select();
+    });
+  }
+  controls("Object details", { pickView: "Go to object", pickGoto: "Zoom to object",
+    pickLock: "Focus object", teleport: "Teleport", dismissPick: "Close details" }, true);
+  controls("Missions", { exploreMissions: "Explore missions" });
+  for (const button of document.querySelectorAll("#apolloTrack button[value]")) {
+    add("Missions", "follow" + button.value, "Follow " + button.value, "", () => {
+      if (button.getClientRects().length) button.click();
+    }, button);
+  }
+  controls("Missions", { launchSelected: "Mission control", restartReplay: "Restart replay",
+    previousEvent: "Previous event", nextEvent: "Next event", playReplay: "Play / pause replay",
+    autoBroadcast: "Auto-switch broadcast cameras", followBooster: "Follow booster recovery",
+    guideStart: "Guided mission", guideSound: "Mute / unmute guide", guideHighlights: "Highlights",
+    guideInclude: "Include spectator interview", guideWatch: "Watch spectator interview",
+    guidePrev: "Previous chapter", guideNext: "Next chapter", eventBack: "Previous guided event",
+    eventForward: "Next guided event", guideClose: "End guided mission", exitReplay: "Hide timeline" }, true);
+
+  for (const input of document.querySelectorAll('#viewMenu input[type="checkbox"]')) {
+    const name = input.closest("label").textContent.trim().replace(/\s+/g, " ");
+    add(input.dataset.panel ? "Panels and overlays" : "Visual settings",
+      input.id || "panel:" + input.dataset.panel, name, input.id === "fpsToggle" ? "F" : "", undefined, input);
+  }
+
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(storage)); } catch {}
+  const status = $("keyStatus");
+  const hint = "Select a shortcut, then press a key or combination.";
+  let recording;
+  function refresh() {
+    for (const { id, label, button, clear, target } of actions) {
+      const key = bindings.get(id);
+      button.textContent = display(key) || "Unbound";
+      button.setAttribute("aria-label", label + ", " + button.textContent);
+      clear.disabled = !key;
+      if (target) {
+        if (key) target.setAttribute("aria-keyshortcuts", key);
+        else target.removeAttribute("aria-keyshortcuts");
+      }
+    }
+    for (const [selector, id] of [["#viewMenu h2 kbd", "viewBtn"], [".uiShortcut kbd", "interface"], ["#globalBox kbd", "globalSearch"]]) {
+      const kbd = document.querySelector(selector);
+      kbd.textContent = display(bindings.get(id));
+      kbd.hidden = !kbd.textContent || (id === "globalSearch" && kbd.textContent.length > 3);
+    }
+    for (const id of ["viewBtn", "plus", "minus"]) {
+      $(id).title = shortcutTitle(actions.find(a => a.id === id).label, id);
+    }
+    $("fpsToggle").closest("label").title = shortcutTitle("Toggle FPS counter", "fpsToggle");
+    if (bindings.get("pause")) $("quickPlayback").setAttribute("aria-keyshortcuts", bindings.get("pause"));
+    else $("quickPlayback").removeAttribute("aria-keyshortcuts");
+    playback();
+    filter.oninput();
+  }
+  function stop(message = hint) {
+    if (recording) {
+      recording.button.classList.remove("recording");
+      recording.button.textContent = display(bindings.get(recording.id)) || "Unbound";
+      recording = null;
+    }
+    status.textContent = message;
+  }
+  function save(message) {
+    stop(message);
+    try { localStorage.setItem(storage, JSON.stringify(Object.fromEntries(bindings))); }
+    catch { status.textContent = "Changes apply until this page closes."; }
+    refresh();
+  }
+  const groups = new Map();
+  const rows = document.createDocumentFragment();
+  const entries = [];
+  function makeRow(group, label, button) {
+    if (!groups.has(group)) {
+      const heading = document.createElement("h3");
+      heading.textContent = group;
+      rows.append(heading);
+      groups.set(group, heading);
+    }
+    const row = document.createElement("div");
+    row.className = "keysBar";
+    row.append(label, button);
+    rows.append(row);
+    entries.push({ group, label, button, row });
+    return row;
+  }
+  for (const action of actions) {
+    const { id, group, label, initial } = action;
+    const key = saved?.[id];
+    bindings.set(id, typeof key === "string" ? key : initial);
+    const button = document.createElement("button"), clear = document.createElement("button");
+    button.dataset.action = id;
+    button.onclick = () => {
+      const cancel = recording === action;
+      stop();
+      if (cancel) return;
+      recording = action;
+      button.classList.add("recording");
+      button.textContent = "Press keys…";
+      status.textContent = "Esc cancels. Delete clears the shortcut.";
+    };
+    button.onblur = () => { if (recording === action) stop(); };
+    clear.textContent = "×";
+    clear.title = "Clear shortcut for " + label;
+    clear.setAttribute("aria-label", clear.title);
+    clear.onclick = () => {
+      button.focus();
+      bindings.set(id, "");
+      save("Shortcut cleared.");
+    };
+    makeRow(group, label, button).append(clear);
+    Object.assign(action, { button, clear });
+  }
+  for (const [label, gesture] of [
+    ["Inspect object", "Click"], ["Zoom in 2×", "Double-click"],
+    ["Orbit or look around", "Drag"], ["Pan or orbit globe", "Shift + drag"],
+    ["Rotate camera", "Middle drag"], ["Zoom toward cursor", "Scroll"],
+    ["Navigate search results", "Arrow keys"], ["Choose search result", "Enter"],
+    ["Close panel or cancel", "Esc"], ["Move between controls", "Tab"],
+  ]) {
+    const key = document.createElement("kbd");
+    key.textContent = gesture;
+    makeRow("Fixed controls", label, key);
+  }
+  filter.oninput = () => {
+    const query = filter.value.trim().toLowerCase();
+    for (const heading of groups.values()) heading.hidden = true;
+    let count = 0;
+    for (const { group, label, button, row } of entries) {
+      row.hidden = ![group, label, button.textContent].join(" ").toLowerCase().includes(query);
+      if (!row.hidden) {
+        groups.get(group).hidden = false;
+        count++;
+      }
+    }
+    list.classList.toggle("empty", !count);
+  };
+  $("keybindingsBtn").onclick = () => {
+    stop();
+    list.append(rows);
+    filter.value = "";
+    filter.oninput();
+    list.scrollTop = 0;
+    dialog.showModal();
+  };
+  $("closeKeys").onclick = () => dialog.close();
+  dialog.onclose = () => {
+    stop();
+    rows.append(...list.childNodes);
+  };
+  $("resetKeys").onclick = () => {
+    for (const { id, initial } of actions) bindings.set(id, initial);
+    save("Default shortcuts restored.");
+  };
+  dialog.addEventListener("keydown", e => {
+    if (!recording) return;
+    if (e.key === "Tab") return stop();
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.repeat || e.isComposing) return;
+    if (e.key === "Escape") return stop();
+    const key = chord(e);
+    if (!key) return;
+    const value = ["Delete", "Backspace"].includes(key) ? "" : key;
+    const conflict = value && actions.find(a => a !== recording && bindings.get(a.id) === value);
+    if (conflict) {
+      status.textContent = "Already used by " + conflict.label + ". Try another key or press Esc.";
+      return;
+    }
+    bindings.set(recording.id, value);
+    save(value ? "Shortcut saved." : "Shortcut cleared.");
+  });
+  refresh();
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") document.body.classList.remove("ui-hidden");
+    if (e.defaultPrevented || e.isComposing || e.target.closest(
+      'dialog,textarea,[contenteditable],input:not([type=range]):not([type=checkbox]),select:not(#rate,#quickRate,#missionRate)'
+    )) return;
+    const key = chord(e);
+    if (!key) return;
+    const action = actions.find(a => bindings.get(a.id) === key);
+    if (!action) return;
+    if (e.target.closest("input,select,#globalBox,#matches,#subjectMatches") &&
+        (e.key.startsWith("Arrow") || e.key === " ")) return;
+    e.preventDefault();
+    if (e.repeat && !["plus", "minus", "faster", "slower"].includes(action.id)) return;
+    if (action.group === "Interface" && action.id !== "interface") document.body.classList.remove("ui-hidden");
+    action.run(e);
+  });
+}

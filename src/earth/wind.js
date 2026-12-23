@@ -25,8 +25,10 @@ export const windUniforms = {
 };
 let loaded = 0,
   reference = false;
+export let windLayers;
 function install(layers, time, bundled) {
   if (loaded && (bundled || (!reference && time <= loaded))) return;
+  windLayers = layers;
   // Rotate zonal/east and meridional/north components into the same
   // Earth-fixed basis as the terrain before interpolation at the poles.
   layers.forEach(({ u, v, cover }, layer) => {

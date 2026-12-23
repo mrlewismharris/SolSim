@@ -291,7 +291,70 @@ vec3 cityGlow(vec3 normal,float altitude){
  return vec3(1.,.56,.25)*max(0.,glow-.025)*(1.08/(1.+altitude*.22));
 }
 
-vec4 cloudLayer(vec3 ray,float b,float h,bool fromBelow){
+uniform int flashCount;
+uniform vec4 flashes[16];
+vec3 lightning(vec3 normal,float pixel,float density,float day,bool below){
+ // Scatter inside each visible deck. Widen subpixel flashes while conserving
+ // their energy so an orbital view doesn't turn them into sparkling pixels.
+ vec3 surface=normal*6371.;
+ float glow=0.;
+ float footprint=pixel*pixel*.35;
+ float radius=below?2.2:6.;
+ float core=radius*radius, halo=core*8.;
+ for(int i=0;i<flashCount;i++){
+  vec3 delta=surface-flashes[i].xyz;
+  float d2=dot(delta,delta);
+  if(d2>8.*(halo+footprint))continue;
+  delta+=radius*eddy(surface,.46*radius,pixel);
+  d2=dot(delta,delta);
+  glow+=flashes[i].w*(1.6*core/(core+footprint)*exp(-d2/(core+footprint))
+                     +.54*halo/(halo+footprint)*exp(-d2/(halo+footprint)));
+ }
+ float intensity=glow*smoothstep(.08,.45,density)*mix(1.,.27,day);
+ if(glow>0.)intensity*=.92+.65*lobe(surface,.37*radius,pixel)+.39*detail(surface,.07*radius,pixel);
+ return vec3(.72,.81,1.)*(below?.32:1.)*intensity;
+}
+uniform vec4 strike;
+const int boltSize=111;
+uniform vec4 boltPoints[boltSize];
+// Return the channel's radiance and its distance along this ray. All
+// points are relative to the eye in km, in the same frame as the clouds.
+vec4 groundChannel(vec3 ray){
+ if(strike.w<=0.)return vec4(0.);
+ vec3 center=strike.xyz+1.9*normalize(eye+strike.xyz);
+ float forward=dot(center,ray);
+ if(forward< -4. || length(center-forward*ray)>4.)return vec4(0.);
+ float pixel=2.*inv[1][1]/viewportHeight;
+ vec4 a=boltPoints[0];
+ float best=0.,range=0.;
+ for(int i=1;i<boltSize;i++){
+  vec4 b=boltPoints[i];
+  if(b.w>0.){
+   vec3 edge=b.xyz-a.xyz;
+   vec3 across=edge-ray*dot(edge,ray);
+   float t=clamp(-dot(a.xyz,across)/max(1e-10,dot(across,across)),0.,1.);
+   vec3 p=a.xyz+t*edge;
+   float depth=dot(p,ray);
+   if(depth>0.){
+    float width=max(.0025,depth*pixel*.65);
+    vec3 gap=p-depth*ray;
+    if(dot(gap,gap)<1600.*width*width){
+     float d=length(gap)/width;
+     float value=b.w*(2.7*exp(-d*d)+.46*exp(-d*.38)+.075*exp(-d*.095));
+     if(value>best){
+      best=value;
+      range=depth;
+     }
+    }
+   }
+  }
+  a=b;
+ }
+ float energy=best*strike.w*(1.-smoothstep(2.6,3.8,length(eye+range*ray)-6371.));
+ return vec4(vec3(.72,.81,1.)*energy,range);
+}
+
+vec4 cloudLayer(vec3 ray,float b,float h,bool fromBelow,inout vec4 bolt){
  float trans=1.;
  vec3 scattering=vec3(0.);
  for(int j=0;j<3;j++){
@@ -318,6 +381,8 @@ vec4 cloudLayer(vec3 ray,float b,float h,bool fromBelow){
   float depth=opticalDepth(field,layer)*min(2.,span/deck.y);
   if(depth<.0001)continue;
   float absorb=opacity*(1.-exp(-depth))*smoothstep(0.,deck.y,center);
+  // Foreground cloud hides the higher channel while the lower path is exposed.
+  if(bolt.w>0.)bolt.rgb*=1.-absorb*smoothstep(start,start+max(span,.001),bolt.w);
   vec3 normal=normalize(p);
   float light=dot(normal,sun);
   float daylight=smoothstep(-.10,.16,light);
@@ -334,6 +399,7 @@ vec4 cloudLayer(vec3 ray,float b,float h,bool fromBelow){
    float bright=clamp(.58+.32*field.y+1.05*slope+.055*float(layer)-(fromBelow?.29:0.),.08,1.);
    color=mix(dark,mix(shade,lit,bright),daylight);
   }
+  if(flashCount>0)color+=lightning(normal,pixel,field.y,daylight,fromBelow);
   scattering+=trans*absorb*color;
   trans*=1.-absorb;
   if(trans<.012)break;
@@ -368,7 +434,7 @@ vec3 groundDelta(vec3 displacement){
  return vec3(lon,-lat,-merc)/(2.*pi);
 }
 
-vec3 planet(vec3 ray, float h, float b){
+vec3 planet(vec3 ray, float h, float b, vec4 bolt){
  // Rationalized near root retains metre precision down to the surface.
  float range=earthHeight>0.?earthHeight*(12742.+earthHeight)/(-b+sqrt(h)):-b-sqrt(h);
  vec3 n=normalize(eye+ray*range);
@@ -401,7 +467,7 @@ vec3 planet(vec3 ray, float h, float b){
  }
  vec3 tex=surface.land, lights=surface.lights;
  float water=surface.water;
- vec4 deck=cloudLayer(ray,b,h,false);
+ vec4 deck=cloudLayer(ray,b,h,false,bolt);
  float pixel=range*2.*inv[1][1]/viewportHeight;
  float shadow=deck.a>.999?0.:cloudShadow(n,pixel);
  // Keep diffuse skylight in shadow, with a slightly cooler tint.
@@ -426,6 +492,7 @@ vec3 planet(vec3 ray, float h, float b){
   color*=1.+(1.-surface.aerial)*grain*(1.-smoothstep(1.,20.,range));
  }
  color=mix(color,deck.rgb,deck.a);
+ if(bolt.w<range)color+=bolt.rgb;
  color+=cities*(1.-day)*deck.a*(.13+.25*(1.-deck.a));
  if(earthHeight>0.){
   float fog=(1.-exp(-range*.06))*exp(-earthHeight*.24);
@@ -437,6 +504,7 @@ vec3 planet(vec3 ray, float h, float b){
  color=mix(color,haze,.84*edge*mix(.045,1.,day));
  return color+vec3(.28,.44,.5)*pow(edge,5.)*mix(.045,1.,day);
 }
+#include <aurora>
 void main(){
  vec3 ray=normalize(mat3(cam)*(inv*vec4(screen,1.,1.)).xyz);
  vec3 color=sky(ray);
@@ -470,6 +538,8 @@ void main(){
  // opaque part of the bank or water. Skip the terrain and cloud sampling.
  if(pressForeground && dot(ray,up)<-.004) discard;
  vec4 background=vec4(color,opacity);
+ vec4 bolt=groundChannel(ray);
+ vec3 lights=auroraEnabled ? northernLights(ray) : vec3(0.);
  float panorama=ground?1.:launchSky;
  vec4 localSky=vec4(0.);
  if(panorama>0.){
@@ -487,10 +557,12 @@ void main(){
   float skyline=coastalLaunch ? waterline : max(ridge,hills+.009);
   opacity=max(opacity,max(day,1.-smoothstep(skyline,.12,a)));
   if(a>=ridge){
+   color+=lights*smoothstep(.015,.15,a)*(1.-day);
    float b=dot(eye,ray);
-   vec4 deck=cloudLayer(ray,b,6371.*6371.-dot(eye,eye)+b*b,true);
+   vec4 localBolt=bolt;
+   vec4 deck=cloudLayer(ray,b,6371.*6371.-dot(eye,eye)+b*b,true,localBolt);
    float alpha=deck.a*smoothstep(.01,.15,a);
-   color=mix(color,deck.rgb,alpha);
+   color=mix(color,deck.rgb,alpha)+localBolt.rgb;
    opacity+=alpha*(1.-opacity);
   }
   // The ground panorama uses illustrative distances for hills and water.
@@ -537,7 +609,7 @@ void main(){
   float b=dot(eye,ray);
   float h=earthHeight>0.?b*b-earthHeight*(12742.+earthHeight):6371.*6371.-dot(eye,eye)+b*b;
   if(b<0.&&h>=0.){
-   color=planet(ray,h,b);
+   color=planet(ray,h,b,bolt);
    opacity=1.;
   }
   else if(b<0.){
@@ -549,6 +621,7 @@ void main(){
    color+=limb*mix(.045,1.,lit)*(vec3(.05,.32,.94)*exp(-alt/52.)+vec3(.38,.65,.8)*exp(-alt/13.)+vec3(.024,.085,.23)*exp(-alt/160.));
   }
  }
+ color+=lights;
  if(earthHeight>0. && earthHeight<60. && dot(ray,up)>-sqrt(earthHeight*(12742.+earthHeight))/(6371.+earthHeight)){
   float a=dot(ray,up);
   float day=smoothstep(-.2,.1,dot(sun,up));
@@ -556,9 +629,9 @@ void main(){
   vec3 blue=mix(vec3(.67,.81,.94),vec3(.06,.33,.78),sqrt(max(0.,a)));
   color=mix(color,blue+color*.35,air);
   opacity+=air*(1.-opacity);
-  vec4 cloudsBelow=cloudLayer(ray,dot(eye,ray),pow(dot(eye,ray),2.)-earthHeight*(12742.+earthHeight),true);
+  vec4 cloudsBelow=cloudLayer(ray,dot(eye,ray),pow(dot(eye,ray),2.)-earthHeight*(12742.+earthHeight),true,bolt);
   float alpha=cloudsBelow.a*smoothstep(.01,.14,a);
-  color=mix(color,cloudsBelow.rgb,alpha);
+  color=mix(color,cloudsBelow.rgb,alpha)+bolt.rgb;
   opacity+=alpha*(1.-opacity);
  }
  // March only near the horizon and below the local relief ceiling.

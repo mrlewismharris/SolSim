@@ -4,6 +4,8 @@
 
 Browser-based solar system simulator built with Three.js and Go. Start at the ISS in real time, explore other worlds or replay missions forward and backward.
 
+[Changelog](changelog.md) · [Roadmap](roadmap.md)
+
 ![Sunlit ISS modules and solar arrays above a layer of clouds](docs/media/iss-clouds.jpg)
 
 | Solar flare over Earth's horizon | Himalayan terrain from orbit |
@@ -34,15 +36,23 @@ go run .
 
 ## Explore
 
+- **Solar system** — Press the orbit icon above Reset View, or zoom out from a planet to 0.4× and scroll out quickly past the stop. Drag to rotate, Shift-drag to pan, and select a world to visit it. The Solar system panel toggles orbit lines. Use × or the orbit icon to return. The view uses the simulation clock, with enlarged bodies and compressed orbital spacing.
+
 - **Sky → Viewing** — ISS, satellites, Sun, planets, Pluto, moons or places. Search by name or NORAD ID.
 - **Camera target** — track another object. **See through** reveals hidden targets. **Reset View** recentres the subject.
-- **Search** — **Go to** changes subject. **View from current location** tracks a target. **Zoom to** gives a close-up. **Explore** opens a program.
+- **Planetary and lunar orbiters** — Choose **Go to** to orbit the spacecraft with the mouse, pan with Shift + drag or switch to Bird’s eye, Horizon or Free look. Telemetry and both ground track maps use the orbiter’s illustrative orbit around its own world. **Ground** visits that world and switching back returns to the spacecraft.
+- **Search** — **Go to** changes subject. **Focus** tracks a target. **Zoom to** gives a close-up. **Explore** opens a program.
+- **Satellite tracking** — In 3rd person, go to Earth or another world, search for one of its spacecraft and choose **Focus**. The globe turns to follow the satellite. Drag or zoom to release it. **Settings → Panels & overlays → Satellite orbit lines** hides or shows the path without interrupting tracking. Lines are on by default. Earth paths use the orbital catalogue. Other worlds use the simulator’s illustrative science orbits.
 - **Earth** — drag to centre a region, zoom to 2 m altitude, then look around. Nearby terrain is approximate.
 - **Ground** — search by place name on Earth, choose a landing site or enter coordinates. Press Enter to use the first match, or select a result and click **Set location**. Mars defaults to [Pathfinder’s landing site](https://mars.nasa.gov/internal_resources/815/#page=3), the Moon to [Apollo 11’s Tranquility Base](https://nssdc.gsfc.nasa.gov/planetary/lunar/lunar_sites.html). **Teleport to Location** on Earth also tracks the ISS.
-- **Ground track** — cyan ring = horizon, green wedge = camera bearing. Communication links are estimates.
-- **Settings** — right-hand drawer for scroll zoom speed (objects default to 100%, planets to 25%), labels, interface scale, clouds, FPS, profiler and animated flights (50 ms–10 s, default 2 s). Drag floating panel headings to move, lower-right corners to resize.
+- **Ground track** — The cyan ring shows the horizon and the green wedge shows the camera bearing. Select the amber square on the map or globe, or the caption below, for ground station details. In the 3D view, cyan dashes travel toward the station and amber dashes return to the satellite. An arrow indicates a station off-screen or beyond the horizon. The animation illustrates data flow. Select the diamond to learn about the estimated relay.
+- **Settings** — right-hand drawer for scroll zoom speed (objects default to 100%, planets to 25%), labels, interface scale, clouds, aurora, FPS, profiler and animated flights (50 ms–10 s, default 2 s). Drag floating panel headings to move, lower-right corners to resize.
+- **Settings → Camera & zoom → Bloom amount** — Adjust the glow around rocket exhaust, the Sun and other bright highlights from 0% (off) to 250%. The default is 100%.
+- **Settings → Atmosphere → Aurora borealis** — Watch the northern lights from orbit or face north in Ground view at 64° N, 19° E on 21 December 2026 around 23:00 UTC. The simulated curtains follow the playback clock and are independent of live space weather. For a clearer view, turn off the cloud layers.
 
 ## Controls
+
+Open **Keybindings** with the keyboard icon beside **Settings**. Search by action or key, select a shortcut and press the new combination. Use × to clear it or **Restore defaults** to reset all shortcuts. Changes are saved in this browser. The table below shows the defaults.
 
 **‹ / ›** — undo or redo camera, target, playback, mission, panel and settings changes. **Settings → History limit** saves the limit (1–200 actions, default 30). Reloading clears history.
 
@@ -118,13 +128,15 @@ The simulation joins an interpolated ascent, a 200 km parking orbit, a Keplerian
 - **Planets and moons** — Astronomy Engine and approximate Kepler orbits from [JPL mean elements](https://ssd.jpl.nasa.gov/sats/elem/). Default radius of 2 km when [JPL physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) omit it. Landscapes and atmospheres are illustrative.
 - **Earth** — [NASA GIBS](https://www.earthdata.nasa.gov/data/tools/gibs) imagery, VIIRS night lights and bundled offline maps. Roads and lamps simulated.
 - **Weather** — [Matt Eason’s Live Cloud Maps](https://github.com/matteason/live-cloud-maps) within ±3 h of now, otherwise bundled coverage. [NOAA GFS analysis](https://registry.opendata.aws/noaa-gfs-bdp-pds/) winds drive three cloud layers and shadows. Time travel reuses loaded weather.
+- **Lightning** — Deep cloud cover and wind determine where simulated storms appear. The model targets [44 flashes per second worldwide, roughly 90% over land](https://svs.gsfc.nasa.gov/hyperwall/index/data/events/2012/2012-ams/lightning.txt.html), with [different average rates for land and ocean storms](https://ntrs.nasa.gov/api/citations/20110016037/downloads/20110016037.pdf). About 22% reach the surface, within the [National Weather Service estimate](https://www.weather.gov/media/ctp/Spotter%20Newsletters/Spring2021.pdf#page=6). Watch for forked bolts below nearby clouds in Ground view and illuminated cloud tops from orbit. **Settings → Atmosphere → Lightning flashes** controls both effects. Reduced motion switches them off by default.
 
 ## Assets and credits
 
 - **Planet textures** — [Solar System Scope](https://www.solarsystemscope.com/textures/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+- **Moon textures** — NASA Visualization Technology Applications and Development (VTAD) surface maps from [Io](https://science.nasa.gov/resource/io-3d-model/), [Europa](https://science.nasa.gov/resource/europa-3d-model/), [Ganymede](https://science.nasa.gov/resource/ganymede-3d-model/), [Callisto](https://science.nasa.gov/resource/callisto-3d-model/), [Enceladus](https://science.nasa.gov/resource/enceladus-3d-model/), [Tethys](https://science.nasa.gov/resource/tethys-3d-model/), [Dione](https://science.nasa.gov/resource/dione-3d-model/), [Rhea](https://science.nasa.gov/resource/rhea-3d-model/), [Titan](https://science.nasa.gov/resource/titan-3d-model/) and [Iapetus](https://science.nasa.gov/resource/iapetus-3d-model/). [Mimas](https://science.nasa.gov/resource/mimas-global-map-june-2017/) uses Cassini mosaic PIA17214 from NASA/JPL-Caltech/Space Science Institute. SolSim uses 512-pixel WebP previews and loads the original-resolution maps as JPEGs on approach.
 - **Earth close-ups** — Go to a city and zoom in during daylight. Settings → Earth imagery prioritises USGS (contiguous US) and GSI (Japan) where available. Optional MapTiler fallback uses your quota. Use an origin-restricted browser key, saved in local storage until cleared.
 - **Cape Canaveral** — Bundled [USGS and USDA NAIP Plus aerial imagery](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer) covers the launch area at about 4.4 m/pixel. LC-39A and SLC-40 have nested 1.1 m and 0.27 m/pixel textures. These figures describe the texture grid. Survey detail varies and the imagery shows modern facilities, including during historical replays. Wider launch views use [Sentinel-2A true colour](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/R/NM/2023/4/S2A_17RNM_20230418_0_L2A/TCI.tif), 18 April 2023, about 10 m/pixel. Contains modified Copernicus Sentinel data (2023), reprojected to WGS 84 and compressed as WebP.
-- **Spacecraft** — [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) and [model credits](public/spacecraft/credits.md). Dedicated, shared or representative models with a generic fallback. Scale and attitude illustrative.
+- **Spacecraft** — [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources), [ESA Science Satellite Fleet](https://scifleet.esa.int/) and [model credits](public/spacecraft/credits.md). All nine planetary and lunar orbiters have dedicated models. Scale and attitude are illustrative.
 - **Apollo** — [NASA 3D Resources collection](https://science.nasa.gov/3d-resources/) models adapted for animation. [Saturn V](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Saturn%20V), [Eagle](https://science.nasa.gov/3d-resources/apollo-lunar-module/), [suited crew](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Astronaut) and the Apollo section of [Apollo–Soyuz](https://science.nasa.gov/3d-resources/apollo-soyuz/) as Columbia.
 
 ## Development

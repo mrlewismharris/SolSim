@@ -12,8 +12,11 @@ const highlights = new T.WebGLRenderTarget(1, 1, {
 const glare = new T.WebGLRenderTarget(1, 1, { depthBuffer: false });
 const size = new T.Vector2();
 const source = { value: null };
+const amount = document.getElementById("bloomAmount");
 const uniforms = {
   source,
+  strength: { value: 1 },
+  flamePower: { value: 0 },
   lights: { value: highlights.texture },
   glare: { value: glare.texture },
   stepUV: { value: new T.Vector2() },
@@ -73,17 +76,25 @@ const composite = pass(
   `
   varying vec2 st;
   uniform sampler2D glare, source;
+  uniform float strength;
   void main(){
     vec3 c=texture2D(source,st).rgb;
-    float headroom=1.-.84*smoothstep(.78,1.,max(c.r,c.b));
-    gl_FragColor=vec4(texture2D(glare,st).rgb*headroom,1.);
+    // A bright blue sky still has room for warm scattered light.
+    float gain=1.-.82*smoothstep(.78,1.,max(c.r,min(c.g,c.b)));
+    vec3 glow=texture2D(glare,st).rgb*gain*strength;
+    // Roll off each channel near white to keep the plume visible at high gain.
+    vec3 room=max(1.-c,vec3(.001));
+    gl_FragColor=vec4(room*(1.-exp(-glow/room)),1.);
   }
 `,
   true,
 );
 
 export function renderBloom(renderer, camera, solar, sun) {
-  resolveEmitter(camera, sun, uniforms.emitter.value);
+  // Drain this frame's engine samples even with the effect switched off.
+  uniforms.flamePower.value = resolveEmitter(camera, sun, uniforms.emitter.value);
+  uniforms.strength.value = amount.valueAsNumber / 100;
+  if (!uniforms.strength.value) return;
   const { x, y } = renderer.getDrawingBufferSize(size);
   if (!x || !y) return;
   if (source.value?.image.width !== x || source.value.image.height !== y) {

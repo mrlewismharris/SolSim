@@ -20,12 +20,17 @@ const loader = new T.TextureLoader(),
   sphere = new T.SphereGeometry(1, 128, 80);
 const textures = new Map(),
   models = new Map();
+const mappedMoons = new Set([
+  "Io", "Europa", "Ganymede", "Callisto",
+  "Mimas", "Enceladus", "Tethys", "Dione", "Rhea", "Titan", "Iapetus",
+]);
 const highResolution = new Set([
+  ...mappedMoons,
   "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Sun", "Moon",
 ]);
 let detail;
 
-// Keep the 2K map visible through loading and on failure. Only the current
+// Keep the preview visible through loading and on failure. Only the current
 // subject owns a large texture, even when a flight is interrupted.
 export function updatePlanetDetail(name, projectedRadius) {
   if (detail && name !== detail.mesh.name) {
@@ -35,7 +40,8 @@ export function updatePlanetDetail(name, projectedRadius) {
     detail.texture?.image.close();
     detail = null;
   }
-  if (detail || !highResolution.has(name) || 2 * Math.PI * projectedRadius < 2048) return;
+  const previewWidth = mappedMoons.has(name) ? 512 : 2048;
+  if (detail || !highResolution.has(name) || 2 * Math.PI * projectedRadius < previewWidth) return;
   const mesh = models.get(name);
   if (!mesh?.visible) return;
   detail = { mesh, base: mesh.material.map, controller: new AbortController() };
@@ -68,16 +74,10 @@ async function loadDetail(request) {
   }
 }
 const colors = {
-  Io: 0xffcf65,
-  Europa: 0xffe2bf,
-  Titan: 0xffac44,
   Triton: 0xffcece,
-  Enceladus: 0xeeffff,
   Pluto: 0xe7b89d,
-  Ganymede: 0xbda58b,
-  Callisto: 0x998579,
 };
-function texture(path) {
+export function texture(path) {
   if (!textures.has(path)) {
     const map = loader.load(path);
     map.colorSpace = T.SRGBColorSpace;
@@ -120,19 +120,19 @@ function surface(name) {
       0.12,
       1,
     );
-    if (name === "Io") hues.push(albedo, albedo ** 2, albedo ** 3);
-    else if (name === "Europa" && Math.abs(sample(6)) < 0.03)
-      hues.push(0.5, 0.32, 0.21);
-    else hues.push(albedo, albedo, albedo);
+    hues.push(albedo, albedo, albedo);
   }
   terrain.setAttribute("color", new T.Float32BufferAttribute(hues, 3));
   terrain.computeVertexNormals();
   return terrain;
 }
+function usesGeneratedSurface(name) {
+  return (moons[name] && !mappedMoons.has(name)) || name === "Pluto";
+}
 function model(name, sky) {
   if (models.has(name)) return models.get(name);
   if (orbiterByName.has(name)) {
-    const mesh = orbiterModel(name);
+    const mesh = orbiterModel(orbiterByName.get(name));
     mesh.name = name;
     models.set(name, mesh);
     scene.add(mesh);
@@ -141,7 +141,7 @@ function model(name, sky) {
   const map =
     name === "Earth"
       ? sky.dayMap.value.clone()
-      : moons[name] || name === "Pluto"
+      : usesGeneratedSurface(name)
         ? null
         : name === "Moon"
           ? texture("/2k_moon.jpg")
@@ -220,29 +220,61 @@ function model(name, sky) {
 
 // JPL mean elements. Distances are km, epoch and period are in days from J2000.
 // Solve Kepler's equation in the satellite's reference plane, then rotate to EQJ.
-function moonOffset(row, days, axis) {
-  const [, , epoch, a, e, w, m, i, node, period, frame, ra, dec] = row;
-  const mean = m * rad + tau * (((days - epoch) / period) % 1);
-  let E = mean;
-  for (let k = 0; k < 8; k++)
-    E -= (E - e * Math.sin(E) - mean) / (1 - e * Math.cos(E));
-  const v = new V(
-    a * (Math.cos(E) - e),
-    0,
-    -a * Math.sqrt(1 - e * e) * Math.sin(E),
-  )
-    .applyAxisAngle(Y, w * rad)
-    .applyAxisAngle(X, i * rad)
-    .applyAxisAngle(Y, node * rad);
+function orbitalVector(row, days, anomaly, velocity) {
+  const [, , epoch, a, e, w, m, i, node, period] = row;
+  const mean = T.MathUtils.euclideanModulo(m * rad + tau * (((days - epoch) / period) % 1), tau);
+  // Starting at pi prevents Newton steps from overshooting near Juno's periapsis.
+  let E = anomaly ?? (e > 0.8 ? Math.PI : mean);
+  if (anomaly == null)
+    for (let k = 0; k < 14; k++) {
+      const delta = (E - e * Math.sin(E) - mean) / (1 - e * Math.cos(E));
+      E -= delta;
+      if (Math.abs(delta) < 1e-12) break;
+    }
+  const b = a * Math.sqrt(1 - e * e);
+  function orient(v) {
+    return v.applyAxisAngle(Y, w * rad)
+      .applyAxisAngle(X, i * rad)
+      .applyAxisAngle(Y, node * rad);
+  }
+  if (velocity) {
+    const rate = tau / (period * 86400 * (1 - e * Math.cos(E)));
+    orient(velocity.set(-a * Math.sin(E), 0, -b * Math.cos(E)).multiplyScalar(rate));
+  }
+  return orient(new V(a * (Math.cos(E) - e), 0, -b * Math.sin(E)));
+}
+function moonOffset(row, days, axis, anomaly) {
+  const v = orbitalVector(row, days, anomaly);
+  const [, , , , , , , , , , frame, ra, dec] = row;
   if (frame === "ecliptic") return v.applyAxisAngle(X, 23.43928 * rad);
   const pole =
     frame === "Laplace"
       ? new V().setFromSphericalCoords(1, (90 - dec) * rad, (90 + ra) * rad)
       : axis;
+  return toEquatorial(v, pole);
+}
+function toEquatorial(v, pole) {
   const east = new V().crossVectors(Y, pole).normalize();
   return v.applyMatrix4(
     new T.Matrix4().makeBasis(east, pole, east.clone().cross(pole)),
   );
+}
+// The readout, both ground tracks and the camera share the same orbit.
+// Longitude is measured from the rotating parent's prime meridian.
+export function orbiterState(date, craft) {
+  const bodyRadius = radius(craft.parent);
+  const row = orbitalElements(craft, bodyRadius);
+  const velocity = new V();
+  const position = orbitalVector(row, +date / 86400000 - 10957.5, null, velocity);
+  const distance = position.length();
+  const angle = RotationAxis(craft.parent, date).spin * rad;
+  const lon = Math.atan2(-position.z, position.x) - angle;
+  const geo = {
+    latitude: Math.asin(T.MathUtils.clamp(position.y / distance, -1, 1)),
+    longitude: T.MathUtils.euclideanModulo(lon + Math.PI, tau) - Math.PI,
+    height: distance - bodyRadius,
+  };
+  return { pos: { position, velocity, bodyRadius }, geo, period: row[9] * 86400000 };
 }
 const positions = {},
   axes = {},
@@ -274,7 +306,7 @@ function radius(name) {
 }
 
 // Keep the observer and targeting vectors in the same Earth-fixed frame as stars.
-export function solarFrame(date, rotation, sidereal, view, camera, sky) {
+export function solarFrame(date, rotation, sidereal, view, camera, sky, pos) {
   const selection = document.getElementById("object").selectedOptions[0];
   const landmark = selection?.surfaceSite;
   const extra = landmark?.world ?? selection?.value;
@@ -282,11 +314,9 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
     craft = orbiterByName.get(name),
     parent = craft?.parent ?? moons[name]?.[0] ?? name;
   update(date, parent, extra);
-  if (craft) {
-    const elements = orbitalElements(craft, radius(parent));
-    positions[name] = moonOffset(elements, +date / 86400000 - 10957.5, axes[parent])
-      .add(positions[parent]);
-  }
+  const onboard = craft && view.mode !== "third";
+  const radial = craft && toEquatorial(pos.position.clone(), axes[parent]);
+  if (craft) positions[name] = radial.clone().add(positions[parent]);
   function fixed(v) {
     const p = RotateVector(rotation, { x: v.x, y: -v.z, z: v.y });
     return new V(p.x, p.z, -p.y).applyAxisAngle(Y, -sidereal);
@@ -307,16 +337,14 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
       ? surfaceFrame(view, orientation(name), radius(name))
       : null;
   const up = craft
-    ? fixed(positions[name].clone().sub(positions[parent])).normalize()
+    ? fixed(radial).normalize()
     : site?.up ?? fixed(axes[name]);
   const towardSun = fixed(
     positions.Sun.clone().sub(positions[name]),
   ).normalize();
-  const north =
-    site?.north ??
-    (name === "Sun" ? X.clone() : towardSun.clone())
-      .projectOnPlane(up)
-      .normalize();
+  const reference = onboard ? fixed(toEquatorial(pos.velocity.clone(), axes[parent]))
+    : name === "Sun" ? X.clone() : towardSun;
+  const north = site?.north ?? reference.projectOnPlane(up).normalize();
   const side = site?.side ?? north.clone().cross(up);
   const pitch = view.pitch - (site ? 85 * (view.departure?.remaining ?? 0) : 0);
   const look = north
@@ -325,18 +353,53 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
     .addScaledVector(side, Math.sin(view.yaw * rad))
     .multiplyScalar(Math.cos(pitch * rad))
     .addScaledVector(up, Math.sin(pitch * rad));
-  const range =
+  // The long antenna booms on Mars Express and Cassini extend well
+  // beyond the spacecraft bus and would dominate a full-bounds fit.
+  const framing = craft ? ({ mex: 1.5, cassini: 2.35 }[craft.asset] ?? 2.8)
+    : name === "Saturn" ? 7.6 : 3.55;
+  const range = view.orbitRange ??
     radius(name) *
-    (name === "Saturn" ? 7.6 : 3.55) *
+    framing *
     Math.max(1, 1 / camera.aspect);
   const offset =
     site?.offset ??
     (view.mode === "third" ? look.clone() : north.clone()).multiplyScalar(
       range,
     );
+  if (onboard) offset.set(0, 0, 0);
   if (view.body) {
     const center = fixed(positions[name]);
-    if (view.orbitSite) {
+    const pair = view.pair;
+    if (pair?.orbit) {
+      const orbit = pair.orbit;
+      orbit.radius = radius(name);
+      if (orbit.craft) {
+        const row = orbitalElements(orbit.craft, orbit.radius);
+        orbit.position = fixed(moonOffset(row, +date / 86400000 - 10957.5, axes[name]));
+        // Project the orbital axes once. Uniform eccentric anomaly resolves
+        // even the tight periapsis of Juno without solving Kepler per vertex.
+        const e = row[4];
+        const major = fixed(moonOffset(row, 0, axes[name], 0)).divideScalar(1 - e);
+        const minor = fixed(moonOffset(row, 0, axes[name], Math.PI / 2)).addScaledVector(major, e);
+        orbit.normal = major.clone().cross(minor).normalize();
+        orbit.path = () => Array.from({ length: 256 }, (_, i) => {
+          const angle = i * tau / 256;
+          return major.clone().multiplyScalar(Math.cos(angle) - e).addScaledVector(minor, Math.sin(angle));
+        });
+      }
+      pair.from ??= offset.clone().normalize();
+      pair.startRange ??= range;
+      // Look slightly across the orbital plane so the arc has a visible
+      // curve. Keep the satellite on the near side even at high apoapsis.
+      const fit = Math.max(orbit.radius * (name === "Saturn" ? 7.6 : 3.55),
+        orbit.position.length() * 2.55) * Math.max(1, 1 / camera.aspect);
+      const direction = orbit.position.clone().normalize().addScaledVector(orbit.normal, -.46).normalize();
+      const arc = new T.Quaternion().setFromUnitVectors(pair.from, direction);
+      offset.copy(pair.from).applyQuaternion(new T.Quaternion().slerp(arc, pair.progress));
+      offset.multiplyScalar(T.MathUtils.lerp(pair.startRange, fit, pair.progress));
+      orbit.eye = offset;
+      if (name !== "Earth") view.orbitRange = offset.length();
+    } else if (view.orbitSite && !craft) {
       const [, lat, lon] = view.orbitSite;
       offset.setFromSphericalCoords(range, (90 - lat) * rad, (90 + lon) * rad)
         .applyQuaternion(orientation(name));
@@ -356,14 +419,23 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
     if (view.orbitSite || view.pair)
       orbitAngles(view, offset.clone().normalize(), up, north, side);
     sky.eye.value.copy(center).add(offset);
-    camera.up.copy(up);
-    camera.lookAt(
-      view.mode === "third" ? offset.clone().normalize().negate() : look,
-    );
+    if (onboard && view.mode === "bird") {
+      camera.up.copy(north);
+      camera.lookAt(up.clone().negate());
+      camera.rotateZ(view.yaw * rad);
+    } else {
+      if (onboard && view.mode === "horizon") {
+        const ratio = radius(parent) / radial.length();
+        look.multiplyScalar(ratio).addScaledVector(up, -Math.sqrt(1 - ratio * ratio));
+      }
+      camera.up.copy(up);
+      camera.lookAt(view.mode === "third" ? offset.clone().normalize().negate() : look);
+    }
   } else offset.copy(sky.eye.value);
   for (const mesh of models.values()) mesh.visible = false;
   const bodies = {};
   for (const key of Object.keys(positions)) {
+    if (onboard && key === name) continue;
     if (orbiterByName.has(key) && key !== name) continue;
     if (!view.body && key !== extra) continue;
     if (moons[key] && moons[key][0] !== parent && key !== extra) continue;
@@ -390,7 +462,7 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
     const mesh = model(key, sky);
     if (
       key === name &&
-      (moons[key] || key === "Pluto") &&
+      usesGeneratedSurface(key) &&
       mesh.geometry === sphere
     ) {
       mesh.geometry = surface(key);
@@ -421,6 +493,12 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
     if (key === "Earth") mesh.quaternion.identity();
     else mesh.quaternion.copy(orientation(key));
     if (key === name) bodies[key].orientation = mesh.quaternion;
+    if (craft && key === parent) {
+      bodies[key].orientation = mesh.quaternion;
+      // The inset needs the original, north-up map even when the 3D view
+      // has switched to a flipped high-resolution bitmap.
+      bodies[key].image = (detail?.mesh === mesh ? detail.base : mesh.material.map)?.image;
+    }
   }
   if (!view.body) {
     sky.extraBody = bodies[extra];
@@ -431,7 +509,7 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky) {
   sky.sun.value.copy(bodies.Sun.dir);
   sky.moon.value.copy(bodies.Moon.dir);
   sky.moonRadius.value = bodies.Moon.radius;
-  return { up, north, side };
+  return { up, north, side, orbiter: craft && !onboard ? models.get(name) : null };
 }
 export function renderSolar(renderer, camera) {
   renderer.render(scene, camera);
