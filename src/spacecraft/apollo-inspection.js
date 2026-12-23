@@ -102,6 +102,17 @@ const cards = {
     "Inflatable bags helped right the command module after splashdown. The flotation collar steadied it during recovery.",
     "Apollo 11",
   ],
+  vab: [
+    "Vehicle Assembly Building",
+    "Kennedy Space Center",
+    "Crews assembled Saturn V on its mobile launcher in a high bay. The crawler carried the complete stack through the inverted-T door on 20 May 1969.",
+  ],
+  control: [
+    "Launch Control Center",
+    "Kennedy Space Center",
+    "The launch team monitored the Saturn V and directed the countdown from the firing rooms beside the Vehicle Assembly Building.",
+    "Launch Control Center",
+  ],
   mobile: [
     "Mobile launcher",
     "Launch platform and umbilical tower",

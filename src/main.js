@@ -10,8 +10,10 @@ import { findPlaces, setupSubjects, showSubject, satelliteById } from "./ui/subj
 import { apollo11 } from "./spacecraft/apollo-events.mjs";
 import { griffin1, events as griffinEvents } from "./spacecraft/griffin-events.mjs";
 import { griffinOrbit } from "./spacecraft/griffin-orbit.js";
+import { lunarReadout } from "./ui/lunar-telemetry.mjs";
 import { apolloOrbit } from "./spacecraft/apollo-orbit.js";
 import { moonPosition } from "./rendering/scene.js";
+import { createApolloGlobe } from "./ui/apollo-globe.js";
 import { createTrackGlobe } from "./ui/track-globe.js";
 import { drawRelay } from "./ui/relay.mjs";
 import {
@@ -548,7 +550,11 @@ function site(lat, lon, name) {
   if (view.mode === "ground") showSubject(view.site);
   $("place").close();
 }
+let followColumbia = false;
 function selectOrbit(item) {
+  followColumbia = false;
+  document.querySelector("#map h1 span").textContent =
+    item.mission === apollo11 ? "Mission track" : "Ground track";
   view.returnEarth = false;
   const mission = item.mission ?? (item.id === starlink62.id ? starlink62 : null);
   document.body.classList.toggle("lunarMission", !!item.mission);
@@ -742,6 +748,7 @@ function cameraSnapshot() {
   const x = anchorX, y = anchorY;
   const mission = !$("mission").hidden;
   const booster = $("followBooster").checked;
+  const columbia = followColumbia;
   return () => {
     releaseArrows();
     stopTracking();
@@ -759,6 +766,7 @@ function cameraSnapshot() {
     showZoom();
     target();
     $("followBooster").checked = booster;
+    followColumbia = columbia;
     toggleMission(mission);
   };
 }
@@ -920,6 +928,15 @@ const ctx = $("flatTrack").getContext("2d");
 const coast = new Path2D();
 const continents = feature(land, land.objects.land).features[0];
 const drawGlobe = createTrackGlobe($("trackGlobe"), continents);
+const drawApolloGlobe = createApolloGlobe($("apolloTrack"), drawGlobe.earth);
+for (const button of $("apolloTrack").querySelectorAll("button"))
+  button.onclick = () => {
+    const next = button.value === "Columbia";
+    if (next === followColumbia) return;
+    rememberView();
+    followColumbia = next;
+    lastUpdate = -Infinity;
+  };
 for (const polygon of continents.geometry.coordinates) {
   for (const ring of polygon) {
     ring.forEach(([lon, lat], i) =>
@@ -943,6 +960,7 @@ baseContext.fill(coast, "evenodd");
 let trackCache;
 function trackSamples(date, currentGeo) {
   const booster = $("followBooster").checked;
+  const columbia = followColumbia;
   const step = 30000;
   const anchor = Math.floor(+date / step) * step;
   if (
@@ -978,7 +996,7 @@ function targetOrbit(date) {
 }
 function orbit(date, elements = viewerElements, item = view.subject) {
   if (item?.id === griffin1.id) return griffinOrbit(date, moonPosition(date));
-  if (item?.id === apollo11.id) return apolloOrbit(date, moonPosition(date));
+  if (item?.id === apollo11.id) return apolloOrbit(date, moonPosition(date), item === view.subject && followColumbia);
   if (item?.id === starlink62.id) {
     const launch = missionOrbit(
       starlink62,
@@ -1099,8 +1117,19 @@ const stats = ["Altitude", "Velocity", "Latitude", "Longitude"].map((label) => {
   const value = document.createTextNode("");
   const unit = document.createElement("span");
   el.lastChild.append(value, " ", unit);
-  return { value, unit };
+  return { el, label, value, unit };
 });
+const lunarStats = document.createElement("dl");
+lunarStats.id = "lunarStats";
+lunarStats.hidden = true;
+const lunarFields = ["Lunar Altitude", "Lat", "Lon"].map((text) => {
+  const label = document.createElement("dt");
+  label.textContent = text;
+  const field = document.createElement("dd");
+  lunarStats.append(label, field);
+  return field;
+});
+stats[0].el.append(lunarStats);
 function updateText(element, text) {
   if (element.textContent !== text) element.textContent = text;
 }
@@ -1129,8 +1158,12 @@ function frame(now) {
   if (!live && rate) updateTimeStatus(+date);
   guide.frame(date, view.subject?.id === starlink62.id ? starlink62 : view.subject?.mission, live);
   const state = orbit(date);
-  if (state.pos.mission === apollo11)
-    state.pos.flight.cameraId = updateBroadcast(state.pos.flight.t);
+  if (state.pos.mission === apollo11) {
+    const flight = state.pos.flight;
+    flight.cameraId = updateBroadcast(flight.t);
+    if (!flight.eagle) followColumbia = false;
+    if ($("apolloTrack").hidden !== state.pos.absent) $("apolloTrack").hidden = state.pos.absent;
+  }
   if (!$("mission").hidden) updateMission(date, state.pos.flight);
   geo = state.geo;
   const el = render(date, state.pos, geo, rate, targetOrbit(date), profile);
@@ -1142,18 +1175,31 @@ function frame(now) {
     const hideWarning = !!state.pos.flight || Math.abs(+date - epoch) < 3 * 86400000;
     if ($("warning").hidden !== hideWarning) $("warning").hidden = hideWarning;
     const v = state.pos.velocity;
-    const location = state.pos.flight?.lunarGeo ?? geo;
+    const lunar = lunarReadout(state.pos.flight);
+    const hideLunar = !lunar;
+    if (lunarStats.hidden !== hideLunar) {
+      lunarStats.hidden = hideLunar;
+      for (const { el, label } of stats) {
+        const reference = label === "Velocity" ? "Lunar" : "Earth";
+        updateText(el.firstChild, lunar ? reference + " " + label.toLowerCase() : label);
+      }
+    }
+    if (lunar) {
+      updateText(lunarFields[0], lunar.altitude);
+      updateText(lunarFields[1], lunar.latitude);
+      updateText(lunarFields[2], lunar.longitude);
+    }
     const values = [
-      (state.pos.flight?.altitude ?? geo.height).toFixed(1),
+      (lunar ? geo.height : state.pos.flight?.altitude ?? geo.height).toFixed(1),
       (state.pos.flight?.speed ?? Math.hypot(v.x, v.y, v.z)).toFixed(2),
-      Math.abs(location.latitude * deg).toFixed(2) + "°",
-      Math.abs(location.longitude * deg).toFixed(2) + "°",
+      Math.abs(geo.latitude * deg).toFixed(2) + "°",
+      Math.abs(geo.longitude * deg).toFixed(2) + "°",
     ];
     const units = [
       "km",
       "km/s",
-      location.latitude >= 0 ? "N" : "S",
-      location.longitude >= 0 ? "E" : "W",
+      geo.latitude >= 0 ? "N" : "S",
+      geo.longitude >= 0 ? "E" : "W",
     ];
     stats.forEach(({ value, unit }, i) => {
       updateText(value, values[i]);
@@ -1165,7 +1211,10 @@ function frame(now) {
         (el < 0 ? "Below horizon" : "Elevation") + " · " + el.toFixed(2) + "°",
       );
   }
-  if (!state.pos.lunarMission && $("map").offsetWidth) {
+  if (state.pos.mission === apollo11 && !state.pos.absent && $("map").offsetWidth) {
+    profile?.phase("Mission track");
+    drawApolloGlobe(state.pos.flight, now);
+  } else if (!state.pos.lunarMission && $("map").offsetWidth) {
     profile?.phase("Ground track");
     map(date, geo);
   }

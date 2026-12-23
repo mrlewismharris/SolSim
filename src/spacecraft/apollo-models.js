@@ -1,11 +1,13 @@
+import { thirdStageHardware } from "./apollo-sivb.js";
 import { apolloFinishes } from "./apollo-finishes.js";
-import { flameFlare } from "../rendering/emitters.js";
 import { updateModelShadow } from "../rendering/model-shadows.js";
 import { mobileLauncher } from "./apollo-launcher.js";
 import { apolloExhaust, launchNoise } from "./apollo-exhaust.js";
+import { lunarDust } from "./apollo-dust.js";
 import { launchIce } from "./apollo-ice.js";
 import { stackCentre, padDeparture } from "./apollo-launch.mjs";
 import { apolloPart } from "./apollo-inspection.js";
+import { tranquilityFloor } from "./tranquility.js";
 import { regolith } from "./lunar-regolith.js";
 import { recoveryOcean } from "./ocean";
 import { createSplashdown } from "./apollo-splash";
@@ -88,28 +90,6 @@ function section(parent, source, min, max, scale, offset, frost) {
   });
   parent.add(model);
 }
-function plume(parent, length, radius) {
-  const g = group(parent);
-  for (let i = 0; i < 3; i++) {
-    const l = length * (1 - i * 0.29);
-    const cone = mesh(
-      g,
-      new T.CylinderGeometry(radius * (1 - i * 0.24), 0.01, l, 24),
-      0xffffff,
-      0,
-      -l / 2,
-    );
-    if (i === 0) flameFlare(cone, l * 0.32, 0.48);
-    cone.material = new T.MeshBasicMaterial({
-      color: [0xff6020, 0xffc47a, 0xfff9da][i],
-      transparent: true,
-      opacity: [0.36, 0.72, 1][i],
-      depthWrite: false,
-      blending: T.AdditiveBlending,
-    });
-  }
-  return g;
-}
 function create(renderer, camera) {
   const scene = new T.Scene(),
     world = group(scene),
@@ -135,13 +115,9 @@ function create(renderer, camera) {
       section(part, model, cuts[i], cuts[i + 1], 8.53, 1.2, ice.frost),
     );
   });
-  const exhaust = apolloExhaust(first, second, third, turbulence);
-  for (const [stage, y, r] of [
-    [second, 42.5, 4.9],
-    [third, 73.3, 3.2],
-  ])
-    cylinder(stage, r, 0.23, y, dark);
-  const launcher = mobileLauncher(world);
+  cylinder(second, 4.9, 0.23, 42.5, dark);
+  thirdStageHardware(third, finishes.alloy);
+  const launcher = mobileLauncher(world, camera);
   const lm = group(vehicle),
     lower = group(lm),
     upper = group(lm);
@@ -154,7 +130,6 @@ function create(renderer, camera) {
   // Docking tunnel bridges the hatch and Columbia’s probe.
   const tunnel = cylinder(upper, 0.48, 0.94, 3.05, steel);
   tunnel.material = finishes.alloy;
-  const engine = plume(lm, 6, 0.84);
   const csm = group(vehicle),
     service = group(csm),
     capsule = group(csm);
@@ -186,14 +161,20 @@ function create(renderer, camera) {
     });
   });
   cylinder(capsule, 1.94, 0.12, -3.1, 0x392923);
-  const sps = plume(service, 9, 1.25);
-  sps.position.y = -11;
+  const exhaust = apolloExhaust(
+    { first, second, third, sm: service, lower, upper, capsule },
+    turbulence,
+  );
   const sea = recoveryOcean(false);
   world.add(sea);
   const splashdown = createSplashdown(world);
   const surface = group(world);
   const terrain = group(surface);
-  let terrainReady = false;
+  const underEngine = group(world);
+  const dust = lunarDust(underEngine, turbulence);
+  let rocks;
+  const siteMatrix = new T.Matrix4();
+  const north = new T.Vector3();
   light.castShadow = true;
   // Prefilter the shared reflection probe before drawing Apollo. Doing
   // this inside the first draw inherits the sky pass's texture units.
@@ -318,19 +299,6 @@ function create(renderer, camera) {
       );
     }
   }
-  const heat = mesh(
-    world,
-    new T.SphereGeometry(2.2, 32, 16),
-    0xff6611,
-    0,
-    -0.8,
-  );
-  heat.material = new T.MeshBasicMaterial({
-    color: 0xff5925,
-    transparent: true,
-    blending: T.AdditiveBlending,
-    depthWrite: false,
-  });
   // Include the procedural hardware (docking tunnel, stage caps, canopies
   // and recovery gear) but keep exhaust and transparent effects out.
   world.traverse((part) => {
@@ -393,22 +361,13 @@ function create(renderer, camera) {
     ice.update(state);
     exhaust(state, site, camera, sun);
     lm.visible = between(e.detach, e.jettison + 45);
-    lower.visible = t < e.ascent + 16;
-    lower.position.y = t < e.ascent ? 0 : -altitude * 1000;
+    // Leave the launch platform at Tranquility Base after staging.
+    const base = t < e.ascent ? lm : surface;
+    if (lower.parent !== base) base.add(lower);
+    lower.position.y = t < e.ascent ? 0 : 3.5;
     const followEagle =
       smooth(t, e.undock, e.undock + 15) - smooth(t, e.redock, e.redock + 15);
-    lm.position.y = -3.5 * (1 - followEagle) - 2 * Math.max(0, t - e.jettison);
-    engine.visible =
-      between(e.doi, e.doiEnd) ||
-      between(e.pdi, e.shutdown) ||
-      between(e.ascent, e.insert) ||
-      between(e.csi, e.csiEnd) ||
-      between(e.cdh, e.cdhEnd) ||
-      between(e.tpi, e.tpiEnd) ||
-      between(e.tpf, e.tpfEnd);
-    engine.position.y = t < e.ascent ? -3 : -0.55;
-    // Stop the plume at the lunar surface.
-    engine.scale.y = Math.min(1, (altitude * 1000 + 0.5) / 6);
+    lm.position.set(0, -3.5 * (1 - followEagle) - 2 * Math.max(0, t - e.jettison), 0);
     csm.visible = t >= e.detach;
     glint.visible = false;
     csm.rotation.z =
@@ -427,30 +386,51 @@ function create(renderer, camera) {
       0,
     );
     if (state.columbia) {
-      const { offset, rotation } = state.columbia;
+      const { rotation } = state.columbia;
+      const { offset } = state.eagle ?? state.columbia;
       const eye = camera.position.clone().applyQuaternion(orientation.clone().invert());
-      csm.visible = !moonBlocksColumbia(eye, offset, altitude);
+      const other = state.eagle ? lm : csm;
+      other.visible = !moonBlocksColumbia(eye, offset, altitude);
+      if (state.eagle) {
+        vehicle.rotation.z -= rotation;
+        vehicle.position.set(0, 0, 0).addScaledVector(csm.position, -1).applyQuaternion(vehicle.quaternion);
+      }
       // Undo Eagle's pitch before applying Columbia's own orbital attitude.
-      csm.position.add(offset.clone().applyQuaternion(vehicle.quaternion.clone().invert()));
-      csm.rotation.z = pi / 2 + rotation - vehicle.rotation.z;
+      other.position.add(offset.clone().applyQuaternion(vehicle.quaternion.clone().invert()));
+      csm.rotation.z = pi / 2 + (state.eagle ? 0 : rotation) - vehicle.rotation.z;
       const metresPerPixel = 2 * eye.distanceTo(offset) /
         (renderer.getDrawingBufferSize(viewport).y * camera.projectionMatrix.elements[5]);
-      glint.visible = metresPerPixel > 2;
+      glint.visible = !state.eagle && metresPerPixel > 2;
       glint.scale.setScalar(2 * metresPerPixel);
       glint.material.opacity = 0.8 * smooth(metresPerPixel, 2, 6);
     }
     service.visible = t < e.sm + 30;
     service.position.y = -1.2 * Math.max(0, t - e.sm);
-    sps.visible = [
-      [e.evade, e.evadeEnd],
-      [e.mcc, e.mccEnd],
-      [e.loi, e.loiEnd],
-      [e.circ, e.circEnd],
-      [e.tei, e.teiEnd],
-      [e.homeTrim, e.homeEnd],
-    ].some(([a, b]) => between(a, b));
-    surface.visible = between(e.touch - 80, e.ascent + 15);
-    terrain.visible = between(e.touch - 55, e.ascent + 15);
+    const landing = state.landingSite;
+    const range = landing ? landing.offset.length() : Infinity;
+    // Both the mesh edge and the camera fade end before the site is culled.
+    // Build on approach, while the orbital layer still covers the whole view.
+    if (!rocks && range < 14000)
+      rocks = regolith(terrain, {
+        seed: 19690720,
+        clearRadius: 6.4,
+        floor: tranquilityFloor,
+      });
+    surface.visible = range < 8500;
+    if (surface.visible) {
+      surface.position.copy(landing.offset);
+      north.crossVectors(landing.west, landing.up);
+      surface.quaternion.setFromRotationMatrix(
+        siteMatrix.makeBasis(landing.west, landing.up, north),
+      );
+      // Keep stones in close-ups until even the largest is subpixel.
+      // Beyond the mesh fade the globe already carries the smaller detail.
+      const pixels = renderer.getDrawingBufferSize(viewport).y;
+      const focalLength = 0.5 * pixels * camera.projectionMatrix.elements[5];
+      rocks.visible = range < Math.min(3800, 120 + 1.4 * focalLength);
+    }
+    underEngine.visible = surface.visible;
+    underEngine.position.y = -3.5 - altitude * 1000;
     // Fit self-shadowing to the launcher, the stack or the much smaller
     // spacecraft. Keep the original landing-site coverage during EVA.
     const span =
@@ -458,25 +438,12 @@ function create(renderer, camera) {
         ? 100
         : t < e.split + 15
           ? 62
-          : terrain.visible
+          : surface.visible
             ? 23
             : t >= e.drogue
               ? 65
               : 42;
-    if (terrain.visible && !terrainReady) {
-      // Tranquility Base has a flatter horizon and an open work area
-      // for Eagle's feet, the two astronauts and their experiments.
-      regolith(terrain, { seed: 19690720, clearRadius: 6.4, relief: 0.46 });
-      terrainReady = true;
-    }
-    // Keep the landing site fixed during Eagle's final horizontal drift.
-    terrain.position.set(
-      (state.landingMotion?.along ?? 0) * 1000,
-      0,
-      (state.landingMotion?.across ?? 0) * 1000,
-    );
     shadow.material.opacity = 0.58 * smooth(t, e.touch - 12, e.touch);
-    surface.position.y = -3.5 - altitude * 1000;
     crew.forEach((person, i) => {
       const first = i ? e.secondStep : e.step,
         last = i ? e.inside : e.inside2;
@@ -499,8 +466,7 @@ function create(renderer, camera) {
     flag.scale.x = Math.max(0.01, smooth(t, e.flag - 12, e.flag));
     instrument.visible = t >= e.seismic;
     reflector.visible = t >= e.laser;
-    heat.visible = between(e.entry, e.drogue);
-    heat.material.opacity = 0.64 * Math.sin(pi * smooth(t, e.entry, e.drogue));
+    dust(t, altitude * 1000);
     chutes.visible = between(e.drogue, e.splash + 6);
     const deployed = 0.15 * smooth(t, e.drogue, e.drogue + 4) +
       0.85 * smooth(t, e.mains, e.mains + 7);

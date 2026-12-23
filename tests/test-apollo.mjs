@@ -238,7 +238,27 @@ try {
     ) {
       await page.screenshot({ path: "screenshots/apollo-" + key + ".png" });
     }
-    if (key === "flag") assert.match(await page.innerText("#stats"), /23.47/);
+    await page.waitForSelector("#apolloTrack canvas", { state: "visible" });
+    if (key === "flag") {
+      await page.waitForFunction(() => {
+        const readout = document.querySelector("#lunarStats");
+        return !readout.hidden && readout.innerText.includes("23.47314° E");
+      });
+      assert.match(await page.innerText("#lunarStats"), /0\.0 m/);
+      assert.match(await page.innerText("#lunarStats"), /0\.67416° N/);
+      assert.match(await page.innerText("#stats"), /Earth altitude/);
+      await page.waitForFunction(() => document.querySelector("#apolloTrack").innerText.includes("Parkes"));
+      await page.click('#apolloTrack button[value="Columbia"]');
+      await page.waitForFunction(() =>
+        document.querySelector("#flightStage").innerText.includes("Columbia") &&
+        document.querySelector("#lunarStats").innerText.includes("km") &&
+        document.querySelector('#apolloTrack button[value="Columbia"]').getAttribute("aria-pressed") === "true"
+      );
+      await page.click('#apolloTrack button[value="Eagle"]');
+      await page.waitForFunction(() => document.querySelector("#lunarStats").innerText.includes("0.0 m"));
+    }
+    if (key === "entry")
+      await page.waitForSelector("#lunarStats", { state: "hidden" });
   }
   await page.selectOption("#phaseJump", "flag");
   await page.selectOption("#missionRate", "-10");

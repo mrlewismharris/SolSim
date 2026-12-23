@@ -118,7 +118,7 @@ export function createTrackGlobe(canvas, land) {
     paintRelay(ctx, marker(satellite), marker(terminal), Math.min(4, 1.5 / scale));
   }
 
-  return (geo, samples, relay) => {
+  const draw = (geo, samples, relay) => {
     const point = coordinates(geo);
     rotate(...point);
     ctx.clearRect(0, 0, size, size);
@@ -142,4 +142,11 @@ export function createTrackGlobe(canvas, land) {
       ctx.fill();
     }
   };
+  // The Apollo inset shares the same shaded, clipped Earth at several scales.
+  draw.earth = (context, x, y, r, geo) => {
+    rotate(...coordinates(geo));
+    const half = mid * r / radius;
+    context.drawImage(surface, x - half, y - half, 2 * half, 2 * half);
+  };
+  return draw;
 }

@@ -4,6 +4,7 @@ import exhaustShader from "../shaders/apollo-exhaust.glsl?raw";
 import smokeShader from "../shaders/apollo-smoke.glsl?raw";
 import { events as e } from "./apollo-events.mjs";
 import { bells, trenchDepth } from "./apollo-launch.mjs";
+import { spacecraftBurns } from "./apollo-burns.js";
 import { frostLines, tankRadius } from "./apollo-ice.js";
 
 const smooth = T.MathUtils.smoothstep;
@@ -40,12 +41,16 @@ void main(){
   gl_Position = projectionMatrix*view;
 }`;
 
-export function apolloExhaust(first, second, third, turbulence) {
+export function apolloExhaust(mounts, turbulence) {
+  const { first } = mounts;
+  // Keep late-mission shader time precise. All noise advection repeats at 32 s.
+  const clock = { value: 0 };
+  const down = new T.Vector3(0, -1, 0);
   const seconds = { value: 0 };
   const volume = new T.CylinderGeometry(1, 1, 1, 32);
-  function jet(parent, x, y, z, radius, index, hydrogen) {
+  function jet(parent, x, y, z, radius, index, profile, direction) {
     const u = {
-      seconds,
+      seconds: profile ? clock : seconds,
       turbulence,
       nozzle: { value: radius },
       seed: { value: index * 7.53 },
@@ -53,12 +58,17 @@ export function apolloExhaust(first, second, third, turbulence) {
       reach: { value: 0 },
       extent: { value: 0 },
       power: { value: 0 },
-      hydrogen: { value: hydrogen ? 1 : 0 },
     };
+    if (profile?.fringe) {
+      u.fringe = { value: profile.fringe };
+      u.brightness = { value: profile.brightness };
+    }
     const mesh = new T.Mesh(
       volume,
       new T.ShaderMaterial({
         uniforms: u,
+        defines: profile?.plasma ? { PLASMA: 1 } : profile ? { VACUUM: 1 } : {},
+        blending: profile ? T.AdditiveBlending : T.NormalBlending,
         transparent: true,
         depthWrite: false,
         vertexShader: jetVertex,
@@ -66,29 +76,44 @@ export function apolloExhaust(first, second, third, turbulence) {
       }),
     );
     mesh.position.set(x, y, z);
-    flameFlare(mesh, -radius * 3, hydrogen ? 0.48 : 1, u.power);
+    if (direction) mesh.quaternion.setFromUnitVectors(down, direction);
+    const shine = { value: 0 };
+    if (!profile || profile.flare)
+      flameFlare(
+        mesh,
+        -radius * (profile ? 1.35 : 3),
+        profile?.flare ?? 1,
+        shine,
+      );
     mesh.frustumCulled = false; // the vertex shader expands the unit cylinder
     parent.add(mesh);
     const axis = new T.Vector3(-z, 0, x).normalize();
     return (power, length, expansion, limit = Infinity, cant = 0) => {
-      mesh.visible = power > 0.001;
+      mesh.visible = power > 0.001 && limit > 0.001;
       if (!mesh.visible) return;
-      if (index) mesh.quaternion.setFromAxisAngle(axis, cant);
+      if (!profile && index) mesh.quaternion.setFromAxisAngle(axis, cant);
       u.power.value = power;
       u.spread.value = expansion;
       u.reach.value = length * (0.24 + 0.76 * power);
       u.extent.value = Math.min(limit, u.reach.value);
+      shine.value = power * Math.min(1, u.extent.value / (radius * 1.5));
     };
   }
 
-  const f1 = bells.map(([x, z], i) => jet(first, x, 0.1, z, 1.88, i, false));
-  const j2 = bells.map(([x, z], i) =>
-    jet(second, x * 0.64, 42.4, z * 0.64, 1.01, i, true),
-  );
-  const upper = jet(third, 0, 73.2, 0, 1.04, 0, true);
+  const f1 = bells.map(([x, z], i) => jet(first, x, 0.1, z, 1.88, i));
   const glow = new T.PointLight(0xff832c, 0, 52, 2);
-  glow.position.y = -4;
-  first.add(glow);
+  function illuminate(parent, y, color, intensity, range) {
+    if (glow.parent !== parent) parent.add(glow);
+    glow.position.y = y;
+    glow.color.setHex(color);
+    glow.distance = range;
+    glow.intensity =
+      intensity *
+      (1 +
+        0.09 * Math.sin(39 * seconds.value) +
+        0.06 * Math.sin(23 * seconds.value));
+  }
+  const burns = spacecraftBurns(mounts, jet, illuminate);
   const clouds = launchClouds(turbulence, first);
   return (state, site, camera, sun) => {
     const { t, altitude } = state;
@@ -109,26 +134,20 @@ export function apolloExhaust(first, second, third, turbulence) {
         height + 13,
         0.021 + 0.15 * vacuum,
       );
-      const stop = i ? e.seco : e.centre2;
-      j2[i](
-        smooth(t, e.second, e.second + 0.55) *
-          (1 - smooth(t, stop - 0.35, stop)),
-        38,
-        0.32,
-      );
     }
-    const start = t < e.tli ? e.third : e.tli;
-    const stop = t < e.tli ? e.parkCut : e.tliEnd;
-    upper(
-      smooth(t, start, start + 0.6) * (1 - smooth(t, stop - 0.3, stop)),
-      30,
-      0.36,
-    );
-    glow.intensity =
-      610 *
-      smooth(t, e.ignite, e.ignite + 2) *
-      (1 - smooth(t, e.meco - 0.3, e.meco)) *
-      (1 + 0.09 * Math.sin(39 * t) + 0.06 * Math.sin(23 * t));
+    clock.value = t % 32;
+    glow.intensity = 0;
+    if (t <= e.meco)
+      illuminate(
+        first,
+        -4,
+        0xff832c,
+        610 *
+          smooth(t, e.ignite, e.ignite + 2) *
+          (1 - smooth(t, e.meco - 0.3, e.meco)),
+        52,
+      );
+    burns(t, height);
     clouds(t, site, camera, sun, height);
   };
 }

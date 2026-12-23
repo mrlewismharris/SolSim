@@ -4,6 +4,8 @@ import { events as e } from "./apollo-events.mjs";
 // https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html
 // Times relative to GET 102:45:00. Feet and ft/s match the callouts.
 // Altitude is rounded and some readings lag their actual crossing times.
+export const landingLatitude = (0.67416 * Math.PI) / 180;
+export const landingLongitude = (23.47314 * Math.PI) / 180;
 const foot = 0.0003048;
 const epoch = 102 * 3600 + 45 * 60;
 const end = e.touch - epoch;
@@ -75,7 +77,7 @@ const right = remaining([
 forward.unshift(
   [
     e.pdi - epoch,
-    (0.36 * 1737.4 * Math.cos((0.67416 * Math.PI) / 180)) / foot,
+    (0.36 * 1737.4 * Math.cos(landingLatitude)) / foot,
     1.67 / foot,
   ],
   [-163, 15500, 395],

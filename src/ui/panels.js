@@ -182,7 +182,7 @@ for (const [name, selector, initial] of options) {
     if (selector === "#labels" && !(selector in saved)) value = planetLabels;
     input.checked =
       selector === "#map" && !(selector in saved)
-        ? ui.clientWidth > 980 && ui.clientHeight > 680
+        ? document.body.classList.contains("apollo") || (ui.clientWidth > 980 && ui.clientHeight > 680)
         : value;
     for (const el of elements) {
       if (["#labels", "#traffic", "#fps", "#profiler"].includes(selector))
@@ -197,8 +197,11 @@ for (const [name, selector, initial] of options) {
       if (!(selector in saved)) $("map").classList.remove("suppressed");
     }
   };
-  if (selector === "#map")
-    new ResizeObserver(() => apply(saved[selector] ?? initial)).observe(ui);
+  if (selector === "#map") {
+    const update = () => apply(saved[selector] ?? initial);
+    new ResizeObserver(update).observe(ui);
+    new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
   input.onchange = () => {
     saved[selector] = input.checked;
     apply(input.checked);

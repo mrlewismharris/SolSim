@@ -1,4 +1,5 @@
 import * as T from "three";
+import { upperStageFinish } from "./apollo-sivb.js";
 import {
   blanketNormals,
   reflectionProbe,
@@ -190,14 +191,18 @@ export function apolloFinishes() {
     alloy,
     saturn(model) {
       const map = saturnPaint();
-      const paint = finish(0xeeeeec, 0.09, 0.56, {
+      const surface = upperStageFinish(map.image);
+      const paint = finish(0xeeeeec, 1, 1, {
         map,
+        roughnessMap: surface,
+        metalnessMap: surface,
         bumpMap: map,
-        bumpScale: 0.002,
+        bumpScale: 0.009,
       });
-      const black = finish(0x1c2027, 0.12, 0.49, {
+      const black = finish(0x1c2027, 0.12, 0.875, {
+        roughnessMap: surface,
         bumpMap: map,
-        bumpScale: 0.002,
+        bumpScale: 0.009,
       });
       const bell = finish(0x625857, 0.74, 0.42);
       model.traverse((o) => {

@@ -10,11 +10,10 @@ uniform sampler2D currentMap, previousMap, currentWater, previousWater;
 uniform bool currentHasMask, previousHasMask;
 uniform sampler2D dayMap,nightMap,clouds,moonMap,waterMap;
 uniform vec3 eye,sun,moon,lunarEye,lunarFace,lunarPole;
-uniform bool ground,clearSky;
+uniform bool ground,clearSky,nearMoon;
 uniform float earthHeight;
 uniform float launchSky;
-uniform bool coastalLaunch,capeReady,pacific;
-uniform vec4 pressView; // fixed horizontal axis and Apollo mission seconds
+uniform bool coastalLaunch,capeReady,pacific,pressForeground;
 uniform sampler2D surfaceDetail;
 uniform float moonRadius;
 uniform sampler2D sunMap;
@@ -42,22 +41,6 @@ vec3 sky(vec3 ray){
    color+=(disk*vec3(1.18,1.09,.94)+vec3(.12,.075,.025))*(.58+.57*z)*(1.-smoothstep(.00465-aa,.00465+aa,s));
  }
  return color;
-}
-// Surface-anchored patches of changing wave roughness. Fade before the
-// wavelength drops below the pixel footprint to avoid glittering in motion.
-float hash(vec2 p){
- vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
- q+=dot(q,q.yzx+33.33);
- return fract((q.x+q.y)*q.z);
-}
-float waves(vec2 p){
- float weight=1.-smoothstep(.35,1.35,length(fwidth(p)));
- if(weight<=0.)return 0.;
- vec2 i=floor(p), f=fract(p);
- f=f*f*(3.-2.*f);
- float value=mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
-                 mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
- return (value-.5)*weight;
 }
 // A rough water surface reflects the solar disc across a distribution of wave slopes.
 vec3 reflection(vec3 ray, vec3 n, float roughness, float ripple){
@@ -385,58 +368,6 @@ vec3 groundDelta(vec3 displacement){
  return vec3(lon,-lat,-merc)/(2.*pi);
 }
 
-// Press-site view across the turn basin. At this grazing angle a single
-// pixel can span tens of metres of the satellite image. Project onto an
-// approximate far bank first, then intersect the water in front of it.
-vec4 pressBasin(vec3 ray, vec3 up){
- vec3 right=pressView.xyz;
- float scale=1300./max(.01,dot(ray,cross(up,right)));
- float x=dot(ray,right)*scale;
- float eyeM=earthHeight*1000.;
- float y=eyeM+dot(ray,up)*scale;
- float aa=max(.03,fwidth(y)*.65);
- float ridge=9.6+.85*waves(vec2(x*.055,5.))+.57*waves(vec2(x*.31,8.))
-             +.3*waves(vec2(x*1.3,3.));
- if(y>ridge+aa)return vec4(0.);
- float t=pressView.w;
- float day=smoothstep(-.12,.24,dot(up,sun));
- float spit=1.-smoothstep(-40.,-13.,x);
- float shore=.9-1.5*spit+.35*waves(vec2(x*.08,7.))+.16*waves(vec2(x*.56,4.));
- float height=y-shore;
- vec2 bank=vec2(x,y);
- float brush=.56*waves(bank*vec2(.09,.55))+.35*waves(bank*vec2(.46,.97))+.23*waves(bank*1.74);
- vec3 scrub=mix(vec3(.095,.105,.14),vec3(.32,.29,.215),clamp(.5+brush*1.7,0.,1.));
- // A second lower line of shrubs in front of the hazier far shore.
- float thicket=3.6+1.6*waves(vec2(.076*x,4.))+brush*1.5;
- scrub*=.78+.22*smoothstep(thicket-.35,thicket+.35,height);
- scrub+=.04*waves(bank*3.);
- scrub=mix(scrub,vec3(.065,.085,.089),1.-smoothstep(.0,1.3,height+brush));
- scrub=mix(scrub,vec3(.38,.51,.61),.08+.31*smoothstep(2.,9.,y+brush*5.));
-
- vec2 p=vec2(x,1300.)*(eyeM/max(1.,eyeM-y));
- // Wind lanes move more slowly than the short cross ripples. The waves
- // helper filters each scale against the projected pixel footprint.
- float lane=waves(p*vec2(.022,.012)+vec2(.018,-.007)*t);
- float chop=waves(p*vec2(.091,.045)+vec2(-.06,.02)*t);
- float ripples=waves(p*vec2(.38,.15)+vec2(-.2,.12)*t);
- vec2 slope=vec2(x,height+lane*.48);
- float fine=waves(slope*vec2(.74,1.6)+vec2(.26,.65)*t)
-           +.52*waves(slope*vec2(1.5,3.1)-vec2(.18,.87)*t);
- float sky=exp(min(0.,height)*.085);
- vec3 water=mix(vec3(.235,.196,.275),vec3(.31,.525,.73),sky);
- water+=vec3(.055,.069,.083)*(lane+chop*.73+ripples*.6+fine*.54);
- float reflectionDepth=max(0.,-height+fine*.65+ripples*.36);
- water=mix(water,scrub,.64*exp(-reflectionDepth*1.45));
- vec3 color=mix(water,scrub,smoothstep(-aa,aa,height));
- // Two narrow pilings off the bank and their broken reflections.
- float reflectionMix=smoothstep(0.,.6,-y);
- float post=abs(abs(x+.36*reflectionMix*(fine+ripples))-.74);
- float mask=1.-smoothstep(.12-aa,.12+aa,post);
- mask*=smoothstep(-4.,-.3,y)*(1.-smoothstep(6.6-aa,6.6+aa,y));
- color=mix(color,vec3(.05,.06,.08),mask*(.86-.3*reflectionMix));
- return vec4(color*mix(vec3(.05,.07,.11),vec3(1.),day),1.-smoothstep(ridge-aa,ridge+aa,y));
-}
-
 vec3 planet(vec3 ray, float h, float b){
  // Rationalized near root retains metre precision down to the surface.
  float range=earthHeight>0.?earthHeight*(12742.+earthHeight)/(-b+sqrt(h)):-b-sqrt(h);
@@ -517,7 +448,7 @@ void main(){
   float b=dot(lunarEye,ray);
   float c=(length(lunarEye)-1737.4)*(length(lunarEye)+1737.4);
   float h=b*b-c;
-  if(b<0. && h>=0.){
+  if(!nearMoon && b<0. && h>=0.){
    float d=c/(-b+sqrt(h));
    vec3 n=normalize(lunarEye+ray*d);
    vec3 east=normalize(cross(lunarPole,lunarFace));
@@ -535,11 +466,9 @@ void main(){
  }
  if(clearSky){gl_FragColor=vec4(color,opacity);return;}
  vec3 up=normalize(eye);
- vec4 basin=vec4(0.);
- if(dot(pressView.xyz,pressView.xyz)>.5){
-  basin=pressBasin(ray,up);
-  if(basin.a>=1.){gl_FragColor=basin;return;}
- }
+ // At the 12 m press station, rays this far below horizontal hit the
+ // opaque part of the bank or water. Skip the terrain and cloud sampling.
+ if(pressForeground && dot(ray,up)<-.004) discard;
  vec4 background=vec4(color,opacity);
  float panorama=ground?1.:launchSky;
  vec4 localSky=vec4(0.);
@@ -672,6 +601,6 @@ void main(){
    }
   }
  }
- gl_FragColor=mix(mix(vec4(color,opacity),localSky,panorama),vec4(basin.rgb,1.),basin.a);
+ gl_FragColor=mix(vec4(color,opacity),localSky,panorama);
 }
 

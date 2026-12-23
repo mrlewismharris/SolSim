@@ -7,6 +7,7 @@ import { solarFrame, renderSolar, updatePlanetDetail } from "./solar.js";
 import { fleet } from "../spacecraft/fleet.js";
 import { streetTexture } from "../earth/city-lights.js";
 import { drawGriffin } from "../spacecraft/griffin-models.js";
+import { lunarGlobe } from "./lunar-globe.js";
 import { drawApollo } from "../spacecraft/apollo-models.js";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -30,6 +31,8 @@ import { updateModelShadow } from "./model-shadows.js";
 import { renderBloom } from "./bloom.js";
 import { solarClearance, visibleSun } from "./sunlight.js";
 import frag from "../shaders/earth.glsl?raw";
+import surfaceNoise from "../shaders/surface-noise.glsl?raw";
+import basinShader from "../shaders/press-basin.glsl?raw";
 import { cloudUniforms, updateClouds } from "../earth/clouds.js";
 
 const V = T.Vector3,
@@ -73,6 +76,7 @@ const uniforms = {
   moonMap: texture("2k_moon"),
   sunMap: texture("planets/sun", ".webp"),
   lunarEye: { value: new V() },
+  nearMoon: { value: false },
   lunarFace: { value: new V() },
   lunarPole: { value: new V() },
   moonRadius: { value: 0.00455 },
@@ -87,10 +91,11 @@ const uniforms = {
   groundOrigin: { value: new V() },
   launchSky: { value: 0 },
   pacific: { value: false },
-  pressView: { value: new T.Vector4(0, 0, 0, 0) },
+  pressForeground: { value: false },
   coastalLaunch: { value: false },
   capeReady: { value: false },
 };
+const lunarSurface = lunarGlobe(uniforms);
 const background = new T.Mesh(
   new T.PlaneGeometry(2, 2),
   new T.ShaderMaterial({
@@ -100,13 +105,36 @@ const background = new T.Mesh(
     // Composite the Earth, sky glow and lunar disc over the star points.
     transparent: true,
     premultipliedAlpha: true,
-    fragmentShader: frag,
+    fragmentShader: surfaceNoise + frag,
     vertexShader:
       "varying vec2 screen;void main(){screen=position.xy;gl_Position=vec4(screen,1.,1.);}",
   }),
 );
 background.frustumCulled = false;
 bg.add(background);
+// The turn basin is between the press camera and LC-39A. The launch pass
+// clears Earth depth, so composite this foreground after the launch pass.
+const basin = new T.Mesh(
+  background.geometry,
+  new T.ShaderMaterial({
+    uniforms: {
+      inv: uniforms.inv,
+      cam: uniforms.cam,
+      eye: uniforms.eye,
+      sun: uniforms.sun,
+      earthHeight: uniforms.earthHeight,
+      pressRight: { value: pressRight },
+      seconds: { value: 0 },
+    },
+    vertexShader: background.material.vertexShader,
+    fragmentShader: surfaceNoise + basinShader,
+    transparent: true,
+    premultipliedAlpha: true,
+    depthTest: false,
+    depthWrite: false,
+  }),
+);
+basin.frustumCulled = false;
 const group = new T.Group();
 const sunlight = new T.DirectionalLight();
 const earthshine = new T.HemisphereLight(0xadcfff, 0x404b5d, 0);
@@ -386,9 +414,6 @@ export function render(date, pos, geo, rate, remote, profile) {
   const shot = mode === "third" && flight?.cameraId && !isTracking()
     ? broadcastFrame(flight.cameraId, flight, camera.aspect)
     : null;
-  if (shot && flight.cameraId === "press")
-    uniforms.pressView.value.set(pressRight.x, pressRight.y, pressRight.z, flight.t);
-  else uniforms.pressView.value.set(0, 0, 0, 0);
   // Use the station's solar direction before ground mode changes the
   // observer for the sky and lens flare.
   if (group.visible && !trackingRemote && !lunarMission)
@@ -466,7 +491,7 @@ export function render(date, pos, geo, rate, remote, profile) {
       const surface =
         T.MathUtils.smoothstep(t, e.touch - 180, e.touch - 90) -
         (flight.surface ? 0 : T.MathUtils.smoothstep(t, e.ascent, e.ascent + 40));
-      if (surface > 0) look.applyAxisAngle(side, -surface * 13 * rad);
+      if (surface > 0 && !flight.eagle) look.applyAxisAngle(side, -surface * 13 * rad);
       const chute = flight.chute;
       if (chute > 0) look.applyAxisAngle(side, -chute * 12 * rad);
       const minHeight =
@@ -684,7 +709,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   if (launch && group.visible) {
     camera.near = Math.max(0.18, distance - 16000);
     camera.far = distance + 16000;
-    if (flight.columbia) camera.far += flight.columbia.offset.length();
+    if (flight.columbia) camera.far += (flight.eagle ?? flight.columbia).offset.length();
     if (lunarMission) camera.near = 0.08;
     // Resolve the closely spaced F-1 cooling rings and fairing panels.
     // Deck cameras aim well away from the stack centre, so use the actual
@@ -774,6 +799,9 @@ export function render(date, pos, geo, rate, remote, profile) {
     (!station?.visible || highResolution) &&
     !ground && !solar && !trackingRemote && !lunarMission && !launch && !uniforms.extraBody;
   background.material.depthTest = spacecraftFirst;
+  uniforms.nearMoon.value = lunarSurface.prepare(lunarMission && pos.flight.local);
+  uniforms.pressForeground.value = !!shot && flight.cameraId === "press" &&
+    group.visible && lunarMission && !flight.surface && !uniforms.clearSky.value;
   profile?.phase("Clear", true);
   renderer.clear();
   const skyOccluded = !solar && !ground && !lunarMission && !uniforms.clearSky.value &&
@@ -824,6 +852,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   }
   profile?.phase("Earth & clouds", true);
   renderer.render(bg, camera);
+  if (uniforms.nearMoon.value) lunarSurface.draw(renderer, camera);
   if (!spacecraftFirst) profile?.phase(launch ? "Launch" : "Spacecraft", true);
   if ((ground || trackingRemote) && group.visible) {
     // Keep the shadow projection close to the origin at telescope zoom.
@@ -840,6 +869,10 @@ export function render(date, pos, geo, rate, remote, profile) {
       const apollo = drawApollo(renderer, camera, flight, group.quaternion, sun);
       orbitModel = apollo.vehicle;
       inspectionRoot = apollo.world;
+      if (uniforms.pressForeground.value) {
+        basin.material.uniforms.seconds.value = flight.t;
+        renderer.render(basin, camera);
+      }
     }
   } else if (group.visible && launch) {
     if (launchMission !== vehicle.mission) {

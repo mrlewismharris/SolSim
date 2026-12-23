@@ -1,4 +1,6 @@
 import * as T from "three";
+import { assemblyBuilding } from "./apollo-vab.js";
+import { deckHardware, serviceArms, umbilicalTower } from "./apollo-tower.js";
 import { apolloPart } from "./apollo-inspection.js";
 import {
   crawlerHeight,
@@ -6,7 +8,15 @@ import {
   stackCentre,
   trenchDepth,
 } from "./apollo-launch.mjs";
-import { bake, plate, rod, texture, v } from "./griffin-hardware.js";
+import {
+  bake,
+  part,
+  plate,
+  rod,
+  texture,
+  v,
+  wire,
+} from "./griffin-hardware.js";
 
 // One tile covers a 4 m bay. Mottling, runoff and fasteners are baked once.
 function cladding(color, concrete = false) {
@@ -85,7 +95,7 @@ function contactShadow(parent, width, length, depth) {
   return shadow;
 }
 
-export function mobileLauncher(parent) {
+export function mobileLauncher(parent, camera) {
   const mobile = new T.Group(),
     frame = new T.Group(),
     crawler = new T.Group(),
@@ -100,12 +110,44 @@ export function mobileLauncher(parent) {
   const deck = cladding("#747a7b"),
     siding = cladding("#969da0"),
     concrete = cladding("#a79f90", true),
-    red = cladding("#b5452c"),
-    oxide = paint(0x96321f),
+    red = paint(0xcd4527),
+    oxide = paint(0x922d1c),
     steel = paint(0xa9b3b9, 0.48),
     dark = paint(0x313942),
     ivory = paint(0xede7d9),
     yellow = paint(0xf1b947);
+
+  // The white cryogenic tanks mark opposite corners of the north
+  // perimeter in long shots. Keep these out of the central shadow bounds.
+  const tanks = [];
+  for (const [x, z] of [
+    [-440, -266],
+    [382, -312],
+  ]) {
+    const tank = new T.Group();
+    tanks.push(tank);
+    const y = -trenchDepth;
+    panel(tank, x, y + 0.3, z, 42, 0.6, 37, concrete);
+    part(tank, new T.SphereGeometry(10.4, 24, 16), ivory, x, y + 13.5, z);
+    rod(tank, v(x, y + 23, z), v(x, y + 25, z), 2.1, steel);
+    for (let i = 0; i < 10; i++) {
+      const angle = (i * Math.PI) / 5;
+      const foot = v(x + 7.7 * Math.cos(angle), y, z + 7.7 * Math.sin(angle));
+      rod(tank, foot, foot.clone().add(v(0, 8, 0)), 0.47, steel);
+    }
+    panel(tank, x - 15, y + 3, z + 7, 7, 5, 16, siding);
+    wire(
+      tank,
+      [
+        [x, y + 25, z],
+        [x + 8, y + 23, z],
+        [x + 12, y + 17, z],
+        [x + 12, y + 1, z],
+      ],
+      0.36,
+      steel,
+    );
+  }
 
   // Mobile launcher base and blast shield. The four slab sections leave
   // a 45 ft square path through both decks down to the flame trench.
@@ -123,6 +165,16 @@ export function mobileLauncher(parent) {
     panel(frame, x, -4, z, w, 7.2, d, siding);
     panel(frame, x, -0.2, z, w, 0.4, d, deck);
   }
+  const trench = 8.84; // half the 58 ft clear width
+  const profile = [
+    [0, -11.1],
+    [1.2, -11.7],
+    [3, -14.6],
+    [5, -19.1],
+    [7.5, -21.9],
+    [11, -23.1],
+    [14, -23.3],
+  ];
   for (const s of [-1, 1]) {
     plate(frame, 0, -3.8, s * opening, 13.8, 7.8, 0.22, dark);
     plate(frame, s * opening, -3.8, 0, 0.22, 7.8, 13.8, dark);
@@ -145,7 +197,7 @@ export function mobileLauncher(parent) {
       for (let i = 0; i < 5; i++)
         plate(frame, x, -6.3 + 0.33 * i, s * 20.65, 2.7, 0.13, 0.18, steel);
     }
-    // Perimeter walkway, feed lines, equipment enclosures and hold-downs.
+    // Perimeter walkway, feed lines and equipment enclosures.
     plate(frame, -5.5, 0.02, s * 18.8, 46, 0.04, 0.15, yellow);
     plate(frame, -5.5 + s * 23, 0.02, 0, 0.15, 0.04, 37.6, yellow);
     for (let i = 0; i < 4; i++) {
@@ -169,14 +221,23 @@ export function mobileLauncher(parent) {
       plate(frame, -25 + i * 8, 0.75, s * 15.4, 4.3, 1.5, 2.5, steel);
       plate(frame, -25 + i * 8, 1.55, s * 15.4, 4.5, 0.17, 2.7, ivory);
     }
-    panel(frame, 11, 1.1, s * 8.7, 2.6, 2.2, 3.2, siding);
-    rod(frame, v(11, 1.9, s * 8.7), v(7.2, 2.3, s * 4), 0.36, ivory);
-    for (const t of [-1, 1]) {
-      const x = s * 5.8,
-        z = t * 5.8;
-      plate(frame, x, 0.42, z, 2.8, 0.84, 2.8, dark);
-      rod(frame, v(x, 0.8, z), v(s * 4.2, 3.6, t * 4.2), 0.9, oxide, 0.51);
-      rod(frame, v(x, 0.8, z), v(s * 7.6, 0.6, t * 7.6), 0.53, steel);
+    // Steel cable trays feed the mast bases along the sides of the well.
+    for (let i = 0; i < 3; i++) {
+      const z = s * (8.1 + 0.38 * i);
+      rod(frame, v(-14, 0.32, z), v(7.5, 0.32, z), 0.15, steel);
+      wire(
+        frame,
+        [
+          [7.5, 0.32, z],
+          [8.1, 0.33, z],
+          [8.6, 0.42, z + 0.5 * s],
+          [8.6, 0.5, z + 1.9 * s],
+        ],
+        0.15,
+        steel,
+      );
+      for (const x of [-11, -4, 3, 7])
+        rod(frame, v(x, 0.32, z), v(x + 0.15, 0.32, z), 0.2, dark);
     }
 
     // The pad remains behind during rollout. Six pedestals straddle
@@ -186,48 +247,101 @@ export function mobileLauncher(parent) {
     const depth = trenchDepth - 14.3;
     const bank = panel(
       pad,
-      s * 29.5,
+      (s * (49.5 + trench)) / 2,
       -14.3 - depth / 2,
       0,
-      39,
+      49.5 - trench,
       depth,
-      82,
+      119,
       concrete,
     );
     const { position } = bank.geometry.attributes;
     for (let i = 0; i < position.count; i++) {
-      if (position.getY(i) < 0 && position.getX(i) * s > 0)
-        position.setX(i, position.getX(i) + s * 16);
+      if (position.getY(i) >= 0) continue;
+      if (position.getX(i) * s > 0) position.setX(i, position.getX(i) + s * 25);
+      position.setZ(i, (position.getZ(i) * 68.6) / 59.5);
     }
     bank.geometry.computeVertexNormals();
-    plate(pad, s * 10, -19.3, 0, 0.6, 10, 82, dark);
-    plate(pad, s * 10.6, -14.25, 0, 0.2, 0.1, 82, yellow);
-    // Drainage grates, service road and pipe racks along the apron.
-    plate(pad, s * 36, -14.26, 0, 7.5, 0.08, 82, dark);
-    for (const x of [32.5, 39.5])
-      plate(pad, s * x, -14.19, 0, 0.16, 0.06, 82, ivory);
-    for (let z = -38; z < 41; z += 6) {
-      plate(pad, s * 36, -14.2, z, 0.16, 0.06, 2.6, yellow);
-      plate(pad, s * 12, -14.26, z, 0.86, 0.1, 5.6, dark);
+    panel(pad, s * (trench + 0.29), -19.31, 0, 0.64, 9.98, 119, deck);
+    plate(pad, s * 9.64, -14.23, 0, 0.18, 0.14, 119, yellow);
+    plate(pad, s * 7.9, -23.62, -16, 0.36, 0.34, 105.2, steel);
+    // A rolling, refractory-faced flame deflector splits the exhaust
+    // north and south. Fit both skirts to the rails at the trench floor.
+    for (let i = 1; i < profile.length; i++) {
+      const [z, y] = profile[i - 1],
+        [end, bottom] = profile[i];
+      panel(
+        pad,
+        0,
+        (y + bottom) / 2,
+        (s * (z + end)) / 2,
+        17.3,
+        0.62,
+        Math.hypot(end - z, bottom - y) + 0.1,
+        dark,
+      ).rotation.x = s * Math.atan2(y - bottom, end - z);
+    }
+    // Pipe galleries and feed risers on both sides of the trench.
+    for (const t of [-1, 1]) {
+      const z = t * 42,
+        gallery = t < 0 ? 26 : 32;
+      panel(pad, s * gallery, -13.1, z, 12.4, 2.4, 7, siding);
+      plate(pad, s * gallery, -11.8, z, 12.9, 0.24, 7.5, ivory);
+      for (let i = 0; i < 4; i++) {
+        const x = s * (gallery - 4.5 + i * 2.65),
+          r = i ? 0.22 : 0.46;
+        const feedX = s * (11.1 + 2.1 * i);
+        wire(
+          pad,
+          [
+            [x, -13.45, z],
+            [x, -13.45, t * 30],
+            [x, -13.45, t * 25],
+            [feedX, -13.45, t * 22.5],
+            [feedX, -12.5, t * 22],
+            [feedX, -6.4, t * 22],
+            [feedX, -5.7, t * 21.5],
+            [feedX, -5.7, t * 20],
+          ],
+          r,
+          i ? steel : ivory,
+        );
+        plate(pad, x, -12.85, z + 3.53, 1.9, 1.38, 0.16, dark);
+      }
+      for (let j = 0; j < 3; j++)
+        plate(
+          pad,
+          s * (gallery - 0.5),
+          -13.95,
+          t * (24 + j * 5),
+          11,
+          0.7,
+          0.5,
+          steel,
+        );
+    }
+    for (let z = -56; z <= 56; z += 7) {
+      plate(pad, s * 11, -14.25, z, 0.86, 0.13, 6.6, dark);
       plate(pad, s * 44, -13.8, z, 5, 1, 0.5, steel);
     }
     for (let i = 0; i < 3; i++) {
       const x = s * (42.5 + i * 1.5);
-      rod(pad, v(x, -12.8, -41), v(x, -12.8, 41), 0.49, i ? steel : ivory);
-    }
-    for (const z of [-31, 31]) {
-      panel(pad, s * 25, -12.9, z, 8.4, 2.8, 6, siding);
-      plate(pad, s * 25, -11.4, z, 8.8, 0.24, 6.4, ivory);
-      for (let i = 0; i < 3; i++)
+      for (const t of [-1, 1]) {
+        rod(pad, v(x, -12.8, 0), v(x, -12.8, t * 56), 0.47, i ? steel : ivory);
         rod(
           pad,
-          v(s * (22 + i * 2.5), -13.7, z),
-          v(s * (22 + i * 2.5), -13.7, 0),
-          0.35,
-          steel,
+          v(x, -12.8, t * 56),
+          v(x, -23.5, t * 73),
+          0.47,
+          i ? steel : ivory,
         );
+      }
     }
-    panel(pad, 0, -18.5, s * 6, 19.5, 0.8, 16.3, deck).rotation.x = s * 0.74;
+    for (const z of [-9, 9]) {
+      const x = -5.5 + s * 16;
+      plate(pad, x, -13.84, z, 3, 0.92, 3, dark);
+      rod(pad, v(x, -13.4, z), v(x, -7.6, z), 0.92, steel, 0.67);
+    }
     for (const z of [-16, 0, 16]) {
       const x = -5.5 + s * 19;
       plate(pad, x, -13.9, z, 5, 0.8, 5, dark);
@@ -248,90 +362,57 @@ export function mobileLauncher(parent) {
       plate(crawler, x, -8.3, z, 9, 1.4, 13, steel);
     }
   }
-  plate(pad, 0, 0.25 - trenchDepth, 0, 20, 0.5, 82, dark);
+  plate(pad, 0, 0.25 - trenchDepth, 0, trench * 2, 0.5, 137.2, dark);
+  // The trench rises to meet the southern crawlerway. Its north end
+  // stays open to grade. Both lanes descend the 5% ramp to the perimeter.
+  panel(pad, 0, -19, 52.6, trench * 2, 0.5, 33.4, deck).rotation.x =
+    -Math.atan2(9.45, 32);
+  const ramp = panel(pad, 0, -19.275, 168.6, 50, 9.95, 200, concrete);
+  const vertices = ramp.geometry.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    if (vertices.getZ(i) > 0 && vertices.getY(i) > 0) vertices.setY(i, -4.91);
+    else if (vertices.getY(i) < 0 && vertices.getZ(i) < 0)
+      vertices.setX(i, vertices.getX(i) * 1.8);
+  }
+  ramp.geometry.computeVertexNormals();
+  for (const x of [-16, 16]) {
+    panel(pad, x, -19.16, 168.6, 13, 0.12, 200.24, deck).rotation.x =
+      Math.atan2(9.885, 200);
+    panel(pad, Math.sign(x) * 16.92, -19.29, 64.05, 16.16, 9.93, 9.1, concrete);
+    panel(pad, x, -14.21, 44.55, 13, 0.15, 48.1, deck);
+  }
+  // Recessed west-side equipment rooms and air intake beneath the apron.
+  panel(pad, -63.2, -21.35, 0, 19.5, 5.8, 42, concrete);
+  panel(pad, -63.2, -18.42, 0, 20.5, 0.3, 43, ivory);
+  for (let z = -16; z <= 16; z += 8) {
+    plate(pad, -73, -21.3, z, 0.4, 3.6, 6, dark);
+    for (let j = 0; j < 6; j++)
+      plate(pad, -73.3, -22.7 + j * 0.55, z, 0.42, 0.18, 6, steel);
+  }
   plate(crawler, -5.5, -9.3, 0, 36, 3.3, 30, siding);
   bake(crawler);
   bake(pad);
-  contactShadow(pad, 130, 82, trenchDepth);
+  for (const tank of tanks) pad.add(bake(tank));
+  contactShadow(pad, 149, 137, trenchDepth);
   contactShadow(crawler, 41, 40, crawlerHeight).position.x = -5.5;
 
-  // Open tower, elevator shaft, vertical umbilicals and hammerhead crane.
-  panel(frame, -17, 58, 0, 3.5, 116, 3.5, siding);
-  for (let i = 0; i < 17; i++) {
-    const y = i * 6.8;
-    plate(frame, -15, y + 0.2, 0, 10.4, 0.4, 10.4, oxide);
-    for (const s of [-1, 1]) {
-      for (const t of [-1, 1])
-        panel(frame, -15 + s * 4.5, y + 3.4, t * 4.5, 0.62, 6.8, 0.62, red);
-      const a = i % 2 ? 4.5 : -4.5;
-      rod(
-        frame,
-        v(-15 + a, y, s * 4.5),
-        v(-15 - a, y + 6.8, s * 4.5),
-        0.21,
-        oxide,
-      );
-      rod(
-        frame,
-        v(-15 + s * 4.5, y, a),
-        v(-15 + s * 4.5, y + 6.8, -a),
-        0.21,
-        oxide,
-      );
-      plate(frame, -15, y + 1.4, s * 5, 10, 0.1, 0.1, ivory);
-      for (let x = -20; x <= -10; x += 2)
-        plate(frame, x, y + 0.9, s * 5, 0.09, 1, 0.09, ivory);
-    }
-  }
-  for (let i = 0; i < 6; i++) {
-    const z = i - 2.5;
-    rod(
-      frame,
-      v(-12.5, 0, z),
-      v(-12.5, 116, z),
-      i % 2 ? 0.21 : 0.38,
-      i < 3 ? steel : ivory,
-    );
-  }
-  panel(frame, -15, 116, 0, 11, 1, 11, red);
-  plate(frame, -15, 118, 0, 4, 3, 4, ivory);
-  plate(frame, -19, 120, 0, 26, 1.1, 1.5, oxide);
-  rod(frame, v(-15, 120, 0), v(-15, 128, 0), 0.2, ivory, 0.08);
+  const finishes = { red, oxide, steel, dark, ivory, siding, concrete, deck };
+  umbilicalTower(frame, finishes);
+  const updateArms = serviceArms(mobile, frame, finishes);
+  const updateDeck = deckHardware(mobile, frame, finishes);
+  const updateBuildings = assemblyBuilding(parent, finishes, camera);
   bake(frame);
 
-  // Separate pivots keep each truss and its lines together on retraction.
-  const retraction = [0, -16.5, 0, 0, 0, -30, 0, -1800, -2580];
-  const arms = [13, 38, 46, 63, 72, 78, 87, 94, 99].map((y, i) => {
-    const arm = new T.Group();
-    mobile.add(arm);
-    arm.position.set(-10.4, y, 0);
-    const length = i < 5 ? 5.2 : i < 7 ? 6.8 : 8.4;
-    plate(arm, length / 2, 0, 0, length, 0.34, 2.2, oxide);
-    for (const z of [-1, 1]) {
-      plate(arm, length / 2, 1.4, z, length, 0.18, 0.18, oxide);
-      rod(arm, v(0, 0.5, z), v(length, 0.5, z), 0.15, steel);
-      for (let j = 0; j < 4; j++)
-        rod(
-          arm,
-          v((j * length) / 4, (j % 2) * 1.4, z),
-          v(((j + 1) * length) / 4, (1 - (j % 2)) * 1.4, z),
-          0.11,
-          oxide,
-        );
-    }
-    if (i === 8) plate(arm, length - 1.5, 1.4, 0, 3, 2.8, 3, ivory);
-    return bake(arm);
-  });
-  return ({ t, altitude, crawl, padOffset }) => {
+  return (state) => {
+    const { t, altitude, crawl, padOffset } = state;
+    updateBuildings(state);
     mobile.visible = t < padDeparture;
     mobile.position.set(0, -stackCentre - altitude * 1000, 0);
     if (padOffset) mobile.position.add(padOffset);
     crawler.visible = crawl < 1;
     pad.visible = !crawler.visible;
-    arms.forEach((arm, i) => {
-      const start = retraction[i];
-      arm.rotation.y = 1.52 * T.MathUtils.smoothstep(t, start, start + 2);
-    });
+    updateArms(t, crawl);
+    updateDeck(t);
     return mobile;
   };
 }

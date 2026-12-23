@@ -1,4 +1,5 @@
 import * as T from "three";
+import { lunarRelief,basePeriod } from "./lunar-relief.js";
 const { smoothstep, lerp, clamp } = T.MathUtils;
 
 // Pack the tangent-space slopes and reflectance into a single mip chain.
@@ -73,10 +74,11 @@ function soilMap(random) {
   return texture;
 }
 
-function dustMaterial(map) {
+function dustMaterial(map, blend) {
   const material = new T.MeshLambertMaterial({
     vertexColors: true,
     normalMap: map,
+    transparent: blend,
   });
   // UV spacing in metres. Rotate layers and their gradients together.
   // Keeping the UVs on the terrain makes the grain stable while zooming.
@@ -91,6 +93,7 @@ function dustMaterial(map) {
       vec3 s1 = texture2D(normalMap,turn*p/2.33+.23).rga;
       vec3 s2 = texture2D(normalMap,p/.463+.61).rga;
       vec3 s3 = texture2D(normalMap,turn*p/.096).rga;
+      vec2 impactSlope = vec2(0.);
       vec2 slope = s0.xy + 1.15*s2.xy - 1.075 +
                    (s1.xy + .85*s3.xy - .925)*turn;
       float albedo = dot(vec4(s0.b,s1.b,s2.b,s3.b)-.565,vec4(.68,.95,1.1,.94));
@@ -100,9 +103,42 @@ function dustMaterial(map) {
       .replace(
         "#include <normal_fragment_maps>",
         `
-      normal = normalize(tbn * vec3(slope * mix(.245,.075,smoothstep(3.,22.,length(vViewPosition))),1.));
+      normal = normalize(tbn * vec3(impactSlope + slope * mix(.245,.075,smoothstep(3.,22.,length(vViewPosition))),1.));
     `,
       );
+    if (blend) {
+      shader.uniforms.impactMap = { value: lunarRelief().texture };
+      shader.uniforms.impactPeriod = { value: basePeriod };
+      shader.fragmentShader = `
+        uniform sampler2D impactMap;
+        uniform float impactPeriod;
+      ` + shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        vec2 q = (p - 120.) * vec2(1.,-1.) / impactPeriod;
+        vec3 region = texture2D(impactMap,q*64.+vec2(.31,.58)).rgb;
+        vec3 field = texture2D(impactMap,q*512.+vec2(.76,.19)).rgb;
+        vec3 small = texture2D(impactMap,q*4096.+vec2(.16,.43)).rgb;
+        float metres = length(p-120.);
+        vec3 pits = .52 * (region-.502)*smoothstep(300.,1100.,metres)
+                  + .69 * (field-.502)*smoothstep(75.,220.,metres)
+                  + .78 * (small-.502)*smoothstep(20.,90.,metres);
+        diffuseColor.rgb *= clamp(1. + 1.1*pits.b,.43,1.42);
+        impactSlope = vec2(.8,-.8)*pits.rg;
+        `,
+      );
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `
+          // Keep the footprint inside the mesh boundary from every angle.
+          float siteDistance = length((vNormalMapUv - .5) * 240.);
+          diffuseColor.a *= (1. - smoothstep(1550., 4050., siteDistance))
+                          * (1. - smoothstep(1050., 3800., length(vViewPosition)));
+          if (diffuseColor.a < .001) discard;
+          #include <opaque_fragment>
+        `,
+      );
+    }
   };
   return material;
 }
@@ -257,6 +293,38 @@ export function regolith(parent, site) {
   let seed = site.seed;
   const random = () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const { floor, stride, step } = site.floor
+    ? site.floor(random)
+    : roverFloor(random, site);
+  const points = floor.attributes.position;
+  const map = soilMap(random);
+  const ground = new T.Mesh(floor, dustMaterial(map, !!site.floor));
+  // Draw the blended ground before contact shadows, dust and engine gas.
+  if (site.floor) ground.renderOrder = -2;
+  ground.receiveShadow = true;
+  ground.userData.receiverOnly = true;
+  ground.userData.pickSurface = true;
+  parent.add(ground);
+  // PlaneGeometry splits each cell between its lower left and upper right
+  // corners. Use those same triangles for the embedded base of each stone.
+  function heightAt(x, z) {
+    const u = x / step + (stride - 1) / 2,
+      w = z / step + (stride - 1) / 2;
+    const j = Math.floor(u) + stride * Math.floor(w),
+      a = u % 1,
+      b = w % 1;
+    const y = (k) => points.getY(j + k);
+    return a + b < 1
+      ? y(0) * (1 - a - b) + y(1) * a + y(stride) * b
+      : y(stride + 1) * (a + b - 1) + y(1) * (1 - b) + y(stride) * (1 - a);
+  }
+  const rocks = new T.Group();
+  parent.add(rocks);
+  scatter(rocks, random, heightAt, map, site);
+  return rocks;
+}
+
+function roverFloor(random, site) {
   const segments = 256,
     stride = segments + 1,
     step = 240 / segments;
@@ -274,11 +342,10 @@ export function regolith(parent, site) {
     const x = points.getX(i),
       z = points.getZ(i),
       radius = Math.hypot(x, z);
-    const apron = site.roverRoutes
-      ? smoothstep(radius, 3, 12) *
-        smoothstep(Math.abs(x), 2, 5) *
-        smoothstep(Math.abs(z), 1.3, 4)
-      : smoothstep(radius, site.clearRadius + 1.5, site.clearRadius + 10);
+    const apron =
+      smoothstep(radius, 3, 12) *
+      smoothstep(Math.abs(x), 2, 5) *
+      smoothstep(Math.abs(z), 1.3, 4);
     const ridge = smoothstep(radius, 48, 112);
     let h =
       0.25 * Math.sin(x * 0.33) + 0.38 * Math.cos(z * 0.21) + random() * 0.18;
@@ -318,23 +385,5 @@ export function regolith(parent, site) {
   }
   floor.computeVertexNormals();
   floor.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-  const map = soilMap(random);
-  const ground = new T.Mesh(floor, dustMaterial(map));
-  ground.receiveShadow = true;
-  ground.userData.receiverOnly = true;
-  parent.add(ground);
-  // PlaneGeometry splits each cell between its lower left and upper right
-  // corners. Use those same triangles for the embedded base of each stone.
-  function heightAt(x, z) {
-    const u = (x + 120) / step,
-      w = (z + 120) / step;
-    const j = Math.floor(u) + stride * Math.floor(w),
-      a = u % 1,
-      b = w % 1;
-    const y = (k) => points.getY(j + k);
-    return a + b < 1
-      ? y(0) * (1 - a - b) + y(1) * a + y(stride) * b
-      : y(stride + 1) * (a + b - 1) + y(1) * (1 - b) + y(stride) * (1 - a);
-  }
-  scatter(parent, random, heightAt, map, site);
+  return { floor, stride, step };
 }

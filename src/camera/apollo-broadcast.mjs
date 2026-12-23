@@ -28,7 +28,7 @@ function station(label, x, z, height) {
 export const broadcastStations = {
   press: station("Press site", -3350, 3450, 12),
   overhead: station("Tower overhead", -9, 7, trenchDepth + 47),
-  deck: station("Engine deck", 16, 1, trenchDepth + 3.8),
+  deck: station("Engine deck", 18, 6.35, trenchDepth + 1.8),
   pad: station("Pad perimeter", -465, -580, 9),
   tower: station("Tower 027", -9, 6, trenchDepth + 56),
   cape: station("Cape tracker", 1800, 6200, 12),
@@ -88,12 +88,13 @@ export function broadcastFrame(id, { t, point, up }, aspect) {
         .addScaledVector(vertical, 4);
       span = 39;
     } else if (id === "deck") {
+      // Look past the near fin to the service mast and outboard F-1 in camera 005.
       const [x, z] = bells[2];
       aim
         .addScaledVector(east, x)
-        .addScaledVector(south, z + 1.5)
-        .addScaledVector(vertical, 2.5);
-      span = 12;
+        .addScaledVector(south, z + 1.9)
+        .addScaledVector(vertical, 5.72);
+      span = 9.55;
     } else {
       aim.addScaledVector(vertical, 52);
       span = 19;

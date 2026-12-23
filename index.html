@@ -278,7 +278,7 @@
         </button>
       </section>
       <div id="map" class="glass">
-        <h1><i data-lucide="globe-2"></i>Ground track</h1>
+        <h1><i data-lucide="globe-2"></i><span>Ground track</span></h1>
         <div id="trackViews">
           <canvas id="flatTrack" width="660" height="330" aria-label="Ground track and camera bearing"></canvas>
           <canvas id="trackGlobe" width="360" height="360" aria-label="Earth and orbital ground track centred on the satellite"></canvas>
@@ -288,6 +288,18 @@
           title="Estimated ISS link via the nearest visible TDRS region (diamond) to a ground terminal (square). Z covers the Indian Ocean. Actual NASA assignments may differ."
         ></div>
         <label id="followLabel"><input type="checkbox" id="followISS" />Centre ISS</label>
+        <div id="apolloTrack">
+          <div class="trackHeading">
+            <output></output>
+            <div class="trackKey" aria-label="Solid past track, dashed projected course"><span>Flown</span><span>Ahead</span></div>
+            <button hidden value="Eagle" title="Follow Eagle in the viewer">Eagle</button>
+            <button hidden value="Columbia" title="Follow Columbia in the viewer">Columbia</button>
+          </div>
+          <canvas width="900" height="474" role="img" aria-label="Apollo 11 mission track"></canvas>
+          <div class="radioRoute"></div>
+          <div class="radioDetail"></div>
+          <div class="tvRoute" hidden></div>
+        </div>
       </div>
       <section id="guide" class="glass" hidden aria-label="Guided mission">
         <div class="guideRow">

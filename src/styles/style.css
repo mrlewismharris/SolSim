@@ -274,6 +274,50 @@ h1 {
   font-size: 14px;
   color: #c6d7e8;
 }
+#lunarStats:not([hidden]) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 3px 9px;
+  margin: 8px 0 0;
+  padding-left: 9px;
+  border-left: 2px solid var(--cyan);
+  font-size: 11px;
+  color: #dbe7f4;
+}
+#lunarStats dt:first-child {
+  grid-column: 1 / -1;
+  color: var(--cyan);
+  font-weight: 600;
+}
+#lunarStats dd {
+  font: 500 12px/1.3 var(--mono);
+  margin: 0;
+}
+#lunarStats dd:first-of-type {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  color: white;
+}
+#stats:has(#lunarStats:not([hidden])) .stat {
+  margin-top: 14px;
+}
+@container (max-width: 720px), (max-height: 680px) {
+  #stats:has(#lunarStats:not([hidden])) {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 15px;
+  }
+  #stats:has(#lunarStats:not([hidden])) .stat:first-child {
+    grid-row: span 3;
+  }
+  #stats:has(#lunarStats:not([hidden])) .stat {
+    margin-top: 7px;
+  }
+  #lunarStats dd {
+    font-size: 10px;
+  }
+}
 #warning {
   color: #ffd490;
   font-size: 12px;

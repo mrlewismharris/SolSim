@@ -1,7 +1,7 @@
 import { Vector3 as V, MathUtils as M, Quaternion } from "three";
 import { apollo11, events as e } from "./apollo-events.mjs";
-import { launchHeight, pad39A, padDeparture, stackCentre } from "./apollo-launch.mjs";
-import { descent } from "./apollo-descent.mjs";
+import { launchHeight, pad39A, padDeparture, rolloutStart, stackCentre } from "./apollo-launch.mjs";
+import { descent, landingLatitude, landingLongitude } from "./apollo-descent.mjs";
 import { columbiaOrbit, eagleOrbit } from "./apollo-columbia.mjs";
 import { sample } from "./missions.js";
 const rad = Math.PI / 180,
@@ -93,16 +93,26 @@ const ascentTrack = [
   [e.park, 32.65, -52.7],
   [730, 32.65, -50.64],
 ];
-export function apolloOrbit(date, moon) {
+export function parkingOrbit(time) {
+  const a = ((time - e.park) * tau) / (88.18 * 60);
+  const start = normal(32.65, -52.7),
+    east = Y.clone().cross(start).normalize();
+  return start
+    .multiplyScalar(Math.cos(a))
+    .addScaledVector(east, Math.sin(a))
+    .applyAxisAngle(Y, (-(time - e.park) * tau) / 86164);
+}
+
+export function apolloOrbit(date, moon, followColumbia = false) {
   const t = (+date - apollo11.start) / 1000;
   const face = moon.clone().normalize().negate(),
     east = Y.clone().cross(face).normalize(),
     pole = face.clone().cross(east);
   const landing = face
     .clone()
-    .applyAxisAngle(pole, 23.47314 * rad)
-    .multiplyScalar(Math.cos(0.67416 * rad))
-    .addScaledVector(pole, Math.sin(0.67416 * rad));
+    .applyAxisAngle(pole, landingLongitude)
+    .multiplyScalar(Math.cos(landingLatitude))
+    .addScaledVector(pole, Math.sin(landingLatitude));
   const local = t >= e.balance && t < e.teiEnd + 40000;
   const table = local ? lunar : t < e.balance ? outbound : inbound;
   let altitude = sample(table, t, 1),
@@ -121,23 +131,14 @@ export function apolloOrbit(date, moon) {
   if (landingMotion) ({ altitude, speed } = landingMotion);
   let point, up, forward, padOffset, columbia;
   const crawl = phase(t, e.pad, e.arrive);
-  const earthOrbit = (time) => {
-    const a = ((time - e.park) * tau) / (88.18 * 60);
-    const start = normal(32.65, -52.7),
-      east = Y.clone().cross(start).normalize();
-    return start
-      .multiplyScalar(Math.cos(a))
-      .addScaledVector(east, Math.sin(a))
-      .applyAxisAngle(Y, (-(time - e.park) * tau) / 86164);
-  };
   if (t < e.park) {
     const lat = sample(ascentTrack, t, 1),
       lon = sample(ascentTrack, t, 2);
     // East out of the VAB, then northeast along the pad 39A branch.
     const bend = phase(crawl, 0.4, 1);
     up = normal(
-      M.lerp(28.5856, lat, bend),
-      M.lerp(-80.6508, -80.628, phase(crawl, 0, 0.4)) + bend * (lon + 80.628),
+      M.lerp(rolloutStart[0], lat, bend),
+      M.lerp(rolloutStart[1], -80.628, phase(crawl, 0, 0.4)) + bend * (lon + 80.628),
     );
     // Telemetry measures climb above the deck. Keep the full stack
     // offset until the launch site has left the local scene.
@@ -155,14 +156,14 @@ export function apolloOrbit(date, moon) {
     }
     if (t >= e.pad && t < e.arrive) speed = 5.63 / (e.arrive - e.pad);
   } else if (t < e.injection) {
-    up = earthOrbit(t);
-    forward = earthOrbit(t + 1)
+    up = parkingOrbit(t);
+    forward = parkingOrbit(t + 1)
       .projectOnPlane(up)
       .normalize();
     point = up.clone().multiplyScalar(6371 + altitude);
   } else if (t < e.balance) {
     const dt = t - e.injection;
-    const departure = earthOrbit(e.injection).applyAxisAngle(
+    const departure = parkingOrbit(e.injection).applyAxisAngle(
       Y,
       (-dt * tau) / 86164,
     );
@@ -189,7 +190,7 @@ export function apolloOrbit(date, moon) {
     if (t >= e.undock && t <= e.redock) {
       columbia = columbiaOrbit(t);
       if (landingMotion) {
-        angle = landingMotion.along / (1737.4 * Math.cos(0.67416 * rad));
+        angle = landingMotion.along / (1737.4 * Math.cos(landingLatitude));
       } else {
         ({ angle, altitude } = eagleOrbit(t, columbia, altitude));
       }
@@ -201,14 +202,14 @@ export function apolloOrbit(date, moon) {
     }
     if (t < e.loi) {
       const u = phase(t, e.balance, e.loi);
-      const target = approach(e.loi) + 23.47314 * rad;
+      const target = approach(e.loi) + landingLongitude;
       angle =
         approach(e.loi) +
         (tau * Math.ceil(target / tau) - target) * (1 - u ** 18);
       altitude += (moon.length() - 6371 - 320000 - 1737.4 - 63800) * (1 - u);
     }
     if (t > e.teiEnd) {
-      const a = departure(e.teiEnd) + 23.47314 * rad;
+      const a = departure(e.teiEnd) + landingLongitude;
       const u = phase(t, e.teiEnd, e.teiEnd + 40000);
       angle =
         departure(e.teiEnd) -
@@ -252,10 +253,41 @@ export function apolloOrbit(date, moon) {
     point = up.clone().multiplyScalar(6371 + altitude + 0.001);
   }
   forward ??= Y.clone().cross(up).normalize();
+  // Re-anchor the camera, sky and telemetry together. Preserve the other
+  // vehicle in the new flight frame so switching targets never moves it.
+  let eagle;
+  const lunarCoordinates = (v) => ({
+    latitude: Math.asin(v.dot(pole)),
+    longitude: Math.atan2(v.dot(east), v.dot(face)),
+  });
+  if (columbia) {
+    const radial = columbia.point.clone().sub(moon).normalize();
+    columbia.lunarGeo = lunarCoordinates(radial);
+    if (followColumbia && t < e.redock) {
+      eagle = { point, altitude, lunarGeo: lunarCoordinates(up) };
+      point = columbia.point;
+      up = radial;
+      forward = up.clone().cross(pole).normalize();
+      altitude = columbia.altitude;
+      speed = (1737.4 + altitude) * (columbia.angle - columbiaOrbit(t + 1).angle);
+    }
+  }
   const right = forward.clone().cross(up).normalize();
   if (columbia) {
-    const delta = columbia.point.clone().sub(point).multiplyScalar(1000);
-    columbia.offset = new V(delta.dot(forward), delta.dot(up), delta.dot(right));
+    const delta = (eagle ?? columbia).point.clone().sub(point).multiplyScalar(1000);
+    (eagle ?? columbia).offset = new V(delta.dot(forward), delta.dot(up), delta.dot(right));
+  }
+  // Express the surveyed site in the moving flight frame, including the
+  // curvature and the change in local vertical during approach and ascent.
+  let landingSite;
+  if (local && !eagle && t >= e.pdi && t < e.insert) {
+    const delta = landing.clone().multiplyScalar(1737.4)
+      .addScaledVector(up, -1737.4 - altitude - .0035).multiplyScalar(1000);
+    const project = (v) => new V(v.dot(forward), v.dot(up), v.dot(right));
+    const west = landing.clone().cross(pole).normalize();
+    landingSite = {
+      offset: project(delta), up: project(landing), west: project(west),
+    };
   }
   if (padOffset)
     padOffset.set(
@@ -268,12 +300,7 @@ export function apolloOrbit(date, moon) {
     longitude: Math.atan2(-point.z, point.x),
     height: point.length() - 6371,
   };
-  const lunarGeo = local
-    ? {
-        latitude: Math.asin(up.dot(pole)),
-        longitude: Math.atan2(up.dot(east), up.dot(face)),
-      }
-    : null;
+  const lunarGeo = local ? lunarCoordinates(up) : null;
   const chute =
     M.smoothstep(t, e.mains - 12, e.mains + 7) -
     M.smoothstep(t, e.splash, e.splash + 8);
@@ -282,7 +309,7 @@ export function apolloOrbit(date, moon) {
   const plumeView = M.smoothstep(t, 1, 16) * stack;
   // Keep both vehicles framed during close formation. Resume following
   // Eagle alone as the separation grows beyond the local scene.
-  const gap = columbia?.offset.length() ?? 0;
+  const gap = (eagle ?? columbia)?.offset.length() ?? 0;
   const formation = Math.min(50, gap * 2.7) * (1 - M.smoothstep(gap, 35, 250));
   const range =
     121 + formation +
@@ -309,7 +336,7 @@ export function apolloOrbit(date, moon) {
           : t < e.undock
             ? "Columbia + Eagle"
             : t < e.redock
-              ? "Eagle"
+              ? eagle ? "Columbia" : "Eagle"
               : t < e.jettison
                 ? "Docked"
                 : "Columbia";
@@ -324,6 +351,7 @@ export function apolloOrbit(date, moon) {
         t,
         e,
         point,
+        moon,
         up,
         right,
         forward,
@@ -336,7 +364,9 @@ export function apolloOrbit(date, moon) {
         crawl,
         padOffset,
         lunarGeo,
-        landingMotion,
+        landingMotion: eagle ? null : landingMotion,
+        eagle,
+        landingSite,
         columbia,
         chute,
       },

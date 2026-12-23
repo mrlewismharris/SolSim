@@ -6,7 +6,7 @@ export const halfFovTangent = Math.tan(MathUtils.degToRad(23));
 export function intersectModel(ray, model) {
   const meshes = [];
   model?.traverseVisible((o) => {
-    if (o.isMesh && !o.material.transparent) meshes.push(o);
+    if (o.isMesh && (!o.material.transparent || o.userData.pickSurface)) meshes.push(o);
   });
   return ray.intersectObjects(meshes, false).find(({ object, point }) => {
     // Apollo clips shared stage meshes in the fragment shader.
