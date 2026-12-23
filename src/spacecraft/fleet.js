@@ -60,7 +60,7 @@ export function fleet(group, shadow) {
     if (!item) return;
     const { asset, design, label } = satelliteModel(item);
     if (!asset && !design) return;
-    function show(model) {
+    function show(model, description = label) {
       if (request !== generation) {
         dispose(model);
         return;
@@ -77,12 +77,12 @@ export function fleet(group, shadow) {
       group.add(active);
       fallback.visible = false;
       shadow.needsUpdate = true;
-      item.modelLabel = label;
+      item.modelLabel = description;
       if (!asTarget)
         document.getElementById("subjectNote").textContent =
-          item.type + " · " + label;
+          item.type + " · " + description;
     }
-    if (design) {
+    if (!asset && design) {
       show(constellation(design));
       return;
     }
@@ -91,10 +91,25 @@ export function fleet(group, shadow) {
         item.type + " · Loading model…";
     loader
       .loadAsync("/spacecraft/" + asset + ".glb")
-      .then(({ scene }) => show(scene))
+      .then(({ scene }) => {
+        // The shared V2 Mini file omits the additional Direct to Cell array.
+        if (design === "cell") {
+          const antenna = new T.Mesh(
+            new T.BoxGeometry(2.42, 1.45, .1),
+            new T.MeshStandardMaterial({ color: 0xaab7c7, roughness: .54, metalness: .28 }),
+          );
+          antenna.position.set(0, .85, .61);
+          scene.add(antenna);
+        }
+        show(scene);
+      })
       .catch((error) => {
         if (request !== generation) return;
         console.warn("Using generic spacecraft for " + item.name, error);
+        if (design) {
+          show(constellation(design), "Simplified model · Download unavailable");
+          return;
+        }
         item.modelLabel = "Generic spacecraft · Model unavailable";
         if (!asTarget)
           document.getElementById("subjectNote").textContent =

@@ -6,6 +6,7 @@ const day = 86400,
 const touch = 14 * day;
 const injection = 4870;
 const loi = injection + 4 * day;
+export const padHeight = 17; // Estimated nozzle elevation over local grade, metres.
 export const griffin1 = {
   id: "griffin1",
   title: "Griffin-1",
@@ -16,6 +17,7 @@ export const griffin1 = {
   motion: "Predicted",
   notes: {
     lift: "Three cores fire 27 Merlin engines. Stage timings are estimates.",
+    fairing: "The fairing halves fall away. Griffin stays attached to the upper stage through parking orbit and the burn towards the Moon.",
     approach: "Altitude and velocity now use the Moon as the reference body.",
     loi: "A retrograde burn captures Griffin into an elliptical lunar orbit.",
     polar:

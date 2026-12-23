@@ -256,6 +256,23 @@ try {
       );
       await page.click('#apolloTrack button[value="Eagle"]');
       await page.waitForFunction(() => document.querySelector("#lunarStats").innerText.includes("0.0 m"));
+      const focus = name => page.getByRole("button", { name: "Focus " + name, exact: true });
+      await focus("Columbia").click();
+      await page.waitForSelector('#aimPoint.obscured[data-craft="Columbia · Behind Moon"]');
+      await page.locator("#missionScrub").fill(String(pass));
+      await page.waitForSelector('#aimPoint.satelliteTarget[data-craft="Columbia"]');
+      const marker = await page.locator("#aimPoint").boundingBox();
+      assert.ok(marker.y > 0 && marker.y < page.viewportSize().height / 2);
+      await focus("Eagle").click();
+      await page.waitForSelector('#aimPoint.satelliteTarget[data-craft="Eagle"]');
+      assert.equal(await page.getAttribute('#apolloTrack button[value="Columbia"]', "aria-pressed"), "true");
+      await focus("Eagle").click();
+      assert.ok(await page.isHidden("#aimPoint"));
+      await focus("Columbia").click();
+    }
+    if (key === "redock") {
+      await page.waitForSelector('#apolloTrack [data-focus]', { state: "hidden" });
+      assert.ok(await page.isHidden("#aimPoint"));
     }
     if (key === "entry")
       await page.waitForSelector("#lunarStats", { state: "hidden" });

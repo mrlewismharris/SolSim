@@ -43,6 +43,9 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
 
   add("Camera", "plus", "Zoom in", "Shift+.", e => zoom(true, e.repeat));
   add("Camera", "minus", "Zoom out", "Shift+,", e => zoom(false, e.repeat));
+  add("Camera", "zoomInAlt", "Zoom in (alternate)", "Control+ArrowUp", e => zoom(true, e.repeat));
+  add("Camera", "zoomOutAlt", "Zoom out (alternate)", "Control+ArrowDown", e => zoom(false, e.repeat));
+  add("Camera", "smoothCamera", "Smooth camera", "C");
   for (const pan of [false, true]) {
     for (const direction of ["Left", "Right", "Up", "Down"]) {
       const arrow = "Arrow" + direction;
@@ -70,6 +73,9 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
     full: "Toggle fullscreen", undo: "Undo", redo: "Redo" });
   controls("Sky", { track: "Focus selected object", goto: "Zoom to selected object",
     clearEarth: "See through Earth", patterns: "Constellations" });
+  add("Sky", "starlinkLinks", "Estimated Starlink links", "", () => {
+    if (!$("starlinkOption").hidden) $("starlinkLinks").click();
+  });
   for (const id of ["findSubject", "findTarget"]) {
     add("Sky", id, id === "findSubject" ? "Find viewing object" : "Find camera target", "", () => {
       if ($("skyPanel").hidden) $("skyBtn").click();
@@ -94,6 +100,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
     eventForward: "Next guided event", guideClose: "End guided mission", exitReplay: "Hide timeline" }, true);
 
   for (const input of document.querySelectorAll('#viewMenu input[type="checkbox"]')) {
+    if (input.id === "smoothCamera") continue;
     const name = input.closest("label").textContent.trim().replace(/\s+/g, " ");
     add(input.dataset.panel ? "Panels and overlays" : "Visual settings",
       input.id || "panel:" + input.dataset.panel, name, input.id === "fpsToggle" ? "F" : "", undefined, input);
@@ -115,7 +122,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
         else target.removeAttribute("aria-keyshortcuts");
       }
     }
-    for (const [selector, id] of [["#viewMenu h2 kbd", "viewBtn"], [".uiShortcut kbd", "interface"], ["#globalBox kbd", "globalSearch"]]) {
+    for (const [selector, id] of [["#viewMenu h2 kbd", "viewBtn"], [".uiShortcut kbd", "interface"], ["#globalBox kbd", "globalSearch"], ["#smoothKey", "smoothCamera"]]) {
       const kbd = document.querySelector(selector);
       kbd.textContent = display(bindings.get(id));
       kbd.hidden = !kbd.textContent || (id === "globalSearch" && kbd.textContent.length > 3);
@@ -163,7 +170,9 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
   for (const action of actions) {
     const { id, group, label, initial } = action;
     const key = saved?.[id];
-    bindings.set(id, typeof key === "string" ? key : initial);
+    // A newly introduced default must not displace a saved shortcut.
+    const taken = initial && actions.some(a => saved?.[a.id] === initial);
+    bindings.set(id, typeof key === "string" ? key : taken ? "" : initial);
     const button = document.createElement("button"), clear = document.createElement("button");
     button.dataset.action = id;
     button.onclick = () => {
@@ -260,7 +269,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
     if (e.target.closest("input,select,#globalBox,#matches,#subjectMatches") &&
         (e.key.startsWith("Arrow") || e.key === " ")) return;
     e.preventDefault();
-    if (e.repeat && !["plus", "minus", "faster", "slower"].includes(action.id)) return;
+    if (e.repeat && !["plus", "minus", "zoomInAlt", "zoomOutAlt", "faster", "slower"].includes(action.id)) return;
     if (action.group === "Interface" && action.id !== "interface") document.body.classList.remove("ui-hidden");
     action.run(e);
   });

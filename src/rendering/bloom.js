@@ -90,9 +90,9 @@ const composite = pass(
   true,
 );
 
-export function renderBloom(renderer, camera, solar, sun) {
+export function renderBloom(renderer, camera, solar) {
   // Drain this frame's engine samples even with the effect switched off.
-  uniforms.flamePower.value = resolveEmitter(camera, sun, uniforms.emitter.value);
+  uniforms.flamePower.value = resolveEmitter(uniforms.emitter.value);
   uniforms.strength.value = amount.valueAsNumber / 100;
   if (!uniforms.strength.value) return;
   const { x, y } = renderer.getDrawingBufferSize(size);

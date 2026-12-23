@@ -2,7 +2,7 @@ import { clock } from "../src/spacecraft/missions.js";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
-import { Vector3 } from "three";
+import { PerspectiveCamera, Quaternion, Vector3 } from "three";
 import {
   GeoVector,
   Rotation_EQJ_EQD,
@@ -11,6 +11,8 @@ import {
 } from "astronomy-engine";
 import { griffin1, events as e } from "../src/spacecraft/griffin-events.mjs";
 import { griffinOrbit } from "../src/spacecraft/griffin-orbit.js";
+import { drawGriffin } from "../src/spacecraft/griffin-models.js";
+import { griffinAvailable, griffinCamera, griffinCameras, griffinFrame } from "../src/camera/griffin-broadcast.mjs";
 
 function at(t) {
   const d = new Date(griffin1.start + t * 1000);
@@ -21,6 +23,34 @@ function at(t) {
   return griffinOrbit(d, moon).pos.flight;
 }
 assert.equal(Object.keys(e).length, griffin1.events.length);
+const pad = at(e.pad);
+assert(pad.point.distanceTo(at(0).point) < 1e-8, "stationary countdown");
+for (const t of [0, 10, 35]) {
+  const flight = at(t);
+  const base = flight.point.clone().addScaledVector(flight.stack.pad, .001);
+  assert(base.distanceTo(pad.point.clone().addScaledVector(pad.stack.pad, .001)) < 1e-8);
+}
+for (const [t, id] of [
+  [e.pad, "press"], [-30, "banana"], [-5, "engines"], [0, "perimeter"],
+  [12, "beach"], [56, "patrick"], [e.sideSep, "boosters"], [e.split, "upper"],
+  [230, "core"], [e.ses + 1, "upper"], [e.fairing, "payload"], [e.park, "upper"], [1200, ""],
+  [e.tli, "upper"], [e.detach, "payload"], [e.detach + 6, "griffin"],
+  [e.detach + 25, ""], [e.sideSep, "boosters"],
+]) {
+  assert.equal(griffinCamera("auto", t), id, "broadcast at " + t);
+  const flight = at(t);
+  for (const [key, camera] of Object.entries(griffinCameras)) {
+    if (!griffinAvailable(t, key)) {
+      assert.equal(griffinCamera(key, t), "");
+      continue;
+    }
+    const shot = griffinFrame(key, flight, .55);
+    assert(shot.range > 0 && Number.isFinite(shot.tangent) && shot.tangent > 0);
+    assert(shot.target.clone().sub(shot.position).normalize().cross(shot.up).length() > .001);
+    assert(flight.point.clone().addScaledVector(shot.position, .001).distanceTo(shot.eye) < 1e-8);
+    if (camera.eye) assert(shot.eye.equals(camera.eye));
+  }
+}
 for (const [i, [key, t]] of griffin1.events.entries()) {
   if (i) assert(t > griffin1.events[i - 1][1], key);
   const state = at(t);
@@ -54,6 +84,69 @@ assert(at(e.cube + 30).surface.cube.y > 0);
 assert(at(e.end).surface.flip.z > 30);
 assert(at(e.end).surface.cube.x > 7);
 assert.deepEqual(at(e.touch).surface, at(e.pad).surface);
+// Check the actual scene transforms without a GPU. Stub only texture paint,
+// GPU capability checks and draws, and revisit release after free flight.
+{
+  const paint = {
+    fillRect() {}, fillText() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {},
+    createRadialGradient: () => ({ addColorStop() {} }),
+  };
+  globalThis.document = { createElement: () => ({ getContext: () => paint }) };
+  globalThis.matchMedia = () => ({ matches: false });
+  const renderer = {
+    capabilities: { maxTextureSize: 2048 }, compile() {}, render() {},
+  };
+  const camera = new PerspectiveCamera();
+  const axis = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.7);
+  const sun = new Vector3(0, 1, 0);
+  camera.position.set(0, 0, 350);
+  camera.updateMatrixWorld();
+  function padAt(t) {
+    const scene = drawGriffin(renderer, camera, at(t), axis, sun);
+    const pad = scene.getObjectByName("LC-39A · Falcon Heavy");
+    const fire = scene.getObjectByName("Merlin exhaust");
+    const clouds = [];
+    pad.traverseVisible(mesh => {
+      const geometry = mesh.geometry;
+      if (!geometry?.attributes.centre) return;
+      const { centre, parameters } = geometry.attributes;
+      for (let i = 0; i < geometry.instanceCount; i++)
+        clouds.push([centre.getX(i), centre.getY(i), centre.getZ(i), centre.getW(i), parameters.getY(i)]);
+    });
+    return { clouds, power: fire.intensity, tilt: pad.getObjectByName("Transporter erector").rotation.z };
+  }
+  const cold = padAt(-30);
+  assert(cold.clouds.length && cold.power === 0, "cold vents before ignition");
+  const lift = padAt(2);
+  assert(lift.power > 0 && lift.tilt > cold.tilt, "hot plume and retracting strongback");
+  for (const direction of [-1, 1])
+    assert(lift.clouds.some(p => direction*p[2] > 75 && p[1] < 25), "steam clears both trench exits");
+  const trail = padAt(20);
+  assert(trail.clouds.length && trail.power === 0, "steam lingers after the light fades");
+  assert.deepEqual(padAt(2), lift, "replay clock restores the entire smoke field");
+  assert.equal(padAt(e.maxq).power, 0, "jumping away extinguishes the launch light");
+  function separation(t) {
+    const scene = drawGriffin(renderer, camera, at(t), axis, sun);
+    scene.updateMatrixWorld();
+    const mount = scene.getObjectByName("Griffin payload adapter");
+    const lander = scene.getObjectByName("Griffin-1");
+    assert.equal(lander.visible, t >= e.fairing);
+    if (t < e.detach) assert.equal(lander.parent, mount);
+    const relative = mount.matrixWorld.clone().invert().multiply(lander.matrixWorld);
+    if (t <= e.detach) {
+      const rotation = new Quaternion().setFromRotationMatrix(relative);
+      assert.ok(rotation.angleTo(new Quaternion()) < 1e-6, "aligned at " + t);
+    }
+    return new Vector3().setFromMatrixPosition(relative);
+  }
+  for (const t of [e.fairing - 1, e.fairing, e.fairing + 3, e.park, e.tli, e.cutoff,
+    e.detach - .01, e.detach]) assert.ok(separation(t).length() < 1e-6, "seated at " + t);
+  assert.ok(separation(e.detach + 2).distanceTo(new Vector3(0, 1.7, 0)) < 1e-6);
+  separation(e.acquire + 120);
+  assert.ok(separation(e.fairing + 3).length() < 1e-6, "rewind restores the attachment");
+  delete globalThis.document;
+  delete globalThis.matchMedia;
+}
 console.log("Validated", griffin1.events.length, "events");
 const server = await preview({
   preview: { host: "127.0.0.1", port: 0, open: false },
@@ -89,6 +182,23 @@ try {
   await page.click("#playReplay");
   assert.equal(await page.inputValue("#subject"), "griffin1");
   assert.equal(await page.innerText("#motionType"), "PREDICTED");
+  const auto = page.getByRole("checkbox", { name: "Auto-switch to estimated broadcast cameras", exact: true });
+  const camera = page.locator("#broadcastCamera");
+  assert.equal(await camera.locator("optgroup").count(), 2);
+  await auto.check();
+  for (const [key, expected] of [
+    ["lift", "perimeter"], ["sideSep", "boosters"], ["split", "upper"],
+    ["fairing", "payload"], ["detach", "payload"], ["mcc", ""], ["lift", "perimeter"],
+  ]) {
+    await page.selectOption("#phaseJump", key);
+    await page.waitForFunction(id => document.querySelector("#broadcastCamera").value === id, expected);
+    assert(await auto.isChecked());
+  }
+  assert(await camera.locator('option[value="core"]').isDisabled());
+  await camera.selectOption("banana");
+  await page.waitForFunction(() => !document.querySelector("#autoBroadcast").checked);
+  assert.equal(await camera.inputValue(), "banana");
+  await camera.selectOption("");
   assert.equal(
     await page.locator("#events [data-source=Predicted]").count(),
     griffin1.events.length,
@@ -96,6 +206,9 @@ try {
   for (const key of [
     "lift",
     "sideSep",
+    "fairing",
+    "park",
+    "tli",
     "detach",
     "mcc",
     "loi",
@@ -119,6 +232,8 @@ try {
     console.log(key, await page.innerText("#flightData"));
   }
   for (const [name, time] of [
+    ["fairing-open", e.fairing + 3],
+    ["separated", e.detach + 5],
     ["egress", e.flip + 7],
     ["lowering", e.cube + 30],
     ["mapping", e.lidar + 70],
@@ -158,6 +273,8 @@ try {
   await page.click('#missionList button[value="apollo11"]');
   await page.click("#standardLaunch");
   assert.equal(await page.innerText("#motionType"), "RECONSTRUCTED");
+  assert.equal(await page.innerText("#broadcastLabel"), "Auto-Switch Broadcast Cameras");
+  assert.equal(await camera.locator("optgroup").count(), 0);
   assert.equal(
     await page.locator("[data-event=lift] small").getAttribute("data-source"),
     "Recorded",

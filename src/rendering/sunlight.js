@@ -14,3 +14,16 @@ export function visibleSun(clearance, radius = 0.00465) {
   if (t >= 1) return 1;
   return (Math.acos(-t) + t * Math.sqrt(1 - t * t)) / Math.PI;
 }
+
+// At Earth the two discs are similar in size, so a straight limb would
+// leave half the glare even in a total solar eclipse. Split their overlap
+// at the common chord and subtract the two circular segments.
+export function uneclipsedSun(separation, moonRadius, sunRadius = 0.00465) {
+  if (separation >= moonRadius + sunRadius) return 1;
+  if (separation <= Math.abs(moonRadius - sunRadius))
+    return Math.max(0, 1 - (moonRadius / sunRadius) ** 2);
+  const chord = (separation ** 2 + sunRadius ** 2 - moonRadius ** 2) / (2 * separation);
+  const crescent = visibleSun(chord, sunRadius)
+    - visibleSun(chord - separation, moonRadius) * (moonRadius / sunRadius) ** 2;
+  return Math.min(1, Math.max(0, crescent));
+}

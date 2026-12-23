@@ -145,9 +145,28 @@ animate.onchange = duration.onchange = () => {
   showDuration();
   persist();
 };
+const smoothCamera = $("smoothCamera");
+function loadSmoothing() {
+  smoothCamera.checked = saved.smoothCamera === true;
+  $("cameraSmoothness").disabled = !smoothCamera.checked;
+}
+loadSmoothing();
+let cameraStatusTimer;
+smoothCamera.onchange = () => {
+  saved.smoothCamera = smoothCamera.checked;
+  loadSmoothing();
+  persist();
+  const status = $("cameraStatus");
+  clearTimeout(cameraStatusTimer);
+  status.hidden = !menu.hidden;
+  if (menu.hidden) {
+    status.textContent = smoothCamera.checked ? "Smooth camera on" : "Smooth camera off";
+    cameraStatusTimer = setTimeout(() => { status.hidden = true; }, 1400);
+  }
+};
 const resetWindows = setupWindows();
-const resets = [loadSize, loadAtmosphereSettings, loadFollow, loadFlights];
-for (const id of ["scrollSpeed", "planetScrollSpeed", "bloomAmount"]) {
+const resets = [loadSize, loadAtmosphereSettings, loadFollow, loadFlights, loadSmoothing];
+for (const id of ["scrollSpeed", "planetScrollSpeed", "bloomAmount", "cameraSmoothness"]) {
   const control = $(id);
   const output = menu.querySelector(`output[for="${id}"]`);
   const preview = () => {

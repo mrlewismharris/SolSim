@@ -1,5 +1,6 @@
 import { Vector3, Matrix4, Quaternion, MathUtils } from "three";
 import { gstime } from "satellite.js";
+import { payloads, separation } from "./starlink.js";
 // Seconds from liftoff. The launch clock is published to the minute.
 // https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/
 // https://spacex.com.pl/files/2023-04/starlink-group-6-2-press-kit.pdf
@@ -14,7 +15,7 @@ export const starlink62 = {
   lat: 28.5619,
   lon: -80.5774,
   heading: 124,
-  count: 21,
+  count: payloads.length,
   events: [
     ["pad", -3600, "On launch pad"],
     ["countdown", -5, "Countdown"],
@@ -34,7 +35,10 @@ export const starlink62 = {
     ["cutoff", 3266, "Final cutoff"],
     ["deploy", 3913, "Payload release"],
     ["arrays", 3943, "Solar arrays · est."],
-    ["end", 3983, "Satellite in orbit"],
+    ["end", 3983, "21 satellites in orbit"],
+    ["train", 5713, "Train · 30 min later"],
+    ["raising", 25513, "Orbit raising · 6 h"],
+    ["catalogue", 90313, "Catalogue orbits · 24 h"],
   ],
   // Cinematic interpolation keys: elapsed seconds, altitude (km), downrange
   // speed (km/s), pitch from vertical (degrees). Not recovered telemetry.
@@ -175,12 +179,23 @@ export function missionOrbit(m, date, theta, followBooster = false) {
   };
 }
 
-// Align the propagated orbital frame with deployment, then ease out the
-// correction over a day. Today's elements cannot reconstruct launch-day phase.
-export function handoff(m, date, elementSet, propagated, theta, atDate) {
-  const end = m.start + times(m).end * 1000;
-  const weight = 1 - MathUtils.smoothstep(+date - end, 0, 86400000);
-  if (!weight) return propagated;
+// Reconstruct the first day in inertial coordinates. Rotate orbital frames
+// rather than interpolating along chords that could intersect Earth.
+export const deployTime = starlink62.start + times(starlink62).deploy * 1000;
+export const replayLimit = starlink62.start + times(starlink62).catalogue * 1000;
+const duration = (replayLimit - deployTime) / 1000;
+const axis = new Vector3(0, 0, 1);
+const releaseAngle = gstime(new Date(deployTime));
+const injection = missionOrbit(starlink62, new Date(deployTime), releaseAngle);
+const r0 = 6371 + injection.geo.height;
+const n0 = Math.sqrt(398600.44 / r0 ** 3);
+export function payloadOrbit(payload, date, elements, propagate, booster = false) {
+  const age = (+date - deployTime) / 1000;
+  if (age >= duration && !payload.replayOnly) return propagate(date, elements);
+  const theta = gstime(date);
+  const launch = missionOrbit(starlink62, date, theta, booster);
+  if (launch) launch.pos.flight.payload = payload;
+  if (age < 0) return launch;
   function frame({ geo, pos }, angle) {
     const lon = geo.longitude + angle,
       lat = geo.latitude;
@@ -197,31 +212,42 @@ export function handoff(m, date, elementSet, propagated, theta, atDate) {
       new Matrix4().makeBasis(up, along, up.clone().cross(along)),
     );
   }
-  if (!elementSet.alignment) {
-    const d = new Date(end),
-      a = gstime(d);
-    const finish = missionOrbit(m, d, a);
-    const projected = atDate(d, elementSet);
-    elementSet.alignment = {
-      rotation: frame(finish, a).multiply(frame(projected, a).invert()),
-      height: finish.geo.height - projected.geo.height,
-    };
+  const seconds = Math.min(age, duration);
+  const blend = MathUtils.smoothstep(seconds, 0, duration);
+  const n1 = payload.replayOnly ? n0 : elements.sat.no / 60;
+  function coast(t) {
+    // Integral of a smoothstep between injection and final mean motion.
+    const u = t / duration;
+    const phase = t * (n0 + (n1 - n0) * u * u * (1 - u / 2));
+    return frame(injection, releaseAngle).multiply(new Quaternion().setFromAxisAngle(axis, phase));
   }
-  const { rotation, height } = elementSet.alignment;
-  const q = new Quaternion()
-    .slerp(rotation, weight)
-    .multiply(frame(propagated, theta));
-  const up = new Vector3(1, 0, 0).applyQuaternion(q);
-  const lon = Math.atan2(up.y, up.x) - theta;
-  const velocity = new Vector3()
-    .copy(propagated.pos.velocity)
-    .applyQuaternion(new Quaternion().slerp(rotation, weight));
-  return {
-    geo: {
-      latitude: Math.asin(up.z),
-      longitude: Math.atan2(Math.sin(lon), Math.cos(lon)),
-      height: propagated.geo.height + weight * height,
-    },
-    pos: { velocity },
-  };
+  const q = coast(seconds);
+  let radius = r0;
+  if (!payload.replayOnly) {
+    if (!elements.alignment) {
+      const finish = new Date(replayLimit);
+      const target = propagate(finish, elements);
+      elements.alignment = frame(target, gstime(finish)).multiply(coast(duration).invert());
+    }
+    q.premultiply(new Quaternion().slerp(elements.alignment, blend));
+    const target = propagate(date, elements);
+    radius += (6371 + target.geo.height - r0) * blend;
+    q.slerp(frame(target, theta), MathUtils.smoothstep(seconds, duration - 600, duration));
+  }
+  const [along, radial, cross] = separation(payload.index, seconds);
+  const fade = (payload.replayOnly ? 1 : 1 - blend) / 1000;
+  // Bound transverse motion as the train spreads along its orbit.
+  const wave = seconds ? Math.sin(n0 * seconds) / (n0 * seconds) : 1;
+  const p = new Vector3(radius + radial * fade * wave, along * fade, -cross * fade * wave)
+    .applyQuaternion(q);
+  const longitude = Math.atan2(p.y, p.x) - theta;
+  const height = p.length() - 6371;
+  const velocity = new Vector3(0, Math.sqrt(398600.44 / radius), 0).applyQuaternion(q);
+  const pos = launch?.pos ?? { absent: age >= duration };
+  pos.velocity = velocity;
+  if (launch) {
+    pos.flight.altitude = height;
+    pos.flight.speed = velocity.length();
+  }
+  return { geo: { latitude: Math.asin(p.z / p.length()), longitude: Math.atan2(Math.sin(longitude), Math.cos(longitude)), height }, pos };
 }

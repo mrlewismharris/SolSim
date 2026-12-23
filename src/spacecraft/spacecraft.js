@@ -127,10 +127,10 @@ export function constellation(key) {
           0.08,
           0,
           s,
-          v1 ? 8 : 13,
+          v1 ? 8 : 13.7,
           d * 0.98,
           v1 ? 8 : 12,
-          v1 ? 1.12 : 0.12,
+          v1 ? 1.12 : 0,
         );
     }
     if (key === "cell") box(0, -0.24, d * 0.68, w * 0.9, 0.1, d * 0.42, white);

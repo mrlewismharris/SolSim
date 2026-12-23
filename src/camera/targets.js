@@ -6,12 +6,14 @@ import { sites, localTargets } from "../rendering/surface.js";
 import { planets } from "../rendering/planets.js";
 import { orbiterByName } from "../spacecraft/orbiters.js";
 import { earthZoom, flightDuration, orbitAngles, pairOrbit } from "./view-flight.js";
+import { moonBlocksColumbia } from "../spacecraft/apollo-columbia.mjs";
 
 const $ = (id) => document.getElementById(id);
 const select = $("object");
 let custom, activeView;
 let observerId;
 export function selectedSatellite(view) {
+  if (view.pair?.apollo) return;
   if (select.value === "ISS" && (view.satellite || view.body))
     return { id: "25544", name: "ISS" };
   return select.selectedOptions[0]?.satellite;
@@ -127,7 +129,18 @@ let flight = null,
   zoomChanged,
   previousHint;
 export function isTracking() {
-  return focused;
+  return focused || !!activeView?.pair?.apollo;
+}
+export function focusApollo(name) {
+  const view = activeView;
+  previousHint = $("hint").textContent;
+  $("hint").textContent = "Tracking " + name + " · Drag or zoom to release";
+  view.departure = null;
+  view.orbitPivot = null;
+  view.turn = 0;
+  view.pair = { apollo: name, start: lastOrientation.clone(), z: view.zoom,
+    offset: view.offset.clone(), time: performance.now(), duration: flightDuration() };
+  document.querySelector('#apolloTrack [data-focus="' + name + '"]').setAttribute("aria-pressed", "true");
 }
 export function focusedReceiver() {
   if (focused && select.value === "picked" && custom?.type === "Ground receiver")
@@ -168,6 +181,12 @@ function open(value) {
   if (value) $("timePanel").hidden = true;
 }
 export function stopTracking() {
+  if (activeView?.pair?.apollo) {
+    $("hint").textContent = previousHint;
+    delete $("aimPoint").dataset.craft;
+    $("aimPoint").classList.remove("obscured");
+    document.querySelector('#apolloTrack [data-focus="' + activeView.pair.apollo + '"]').setAttribute("aria-pressed", "false");
+  }
   const orbit = activeView?.pair?.orbit;
   if (activeView) activeView.pair = null;
   if (orbit?.eye && activeView.body === "Earth") {
@@ -224,6 +243,7 @@ export function setupTargets(view, change, sync, saveView) {
   };
   function aim(animate) {
     remember();
+    if (view.pair?.apollo) stopTracking();
     selection = selected();
     const start = lastOrientation.clone(),
       z = view.zoom,
@@ -285,11 +305,25 @@ const smooth = (t, a, b) => T.MathUtils.smoothstep(t, a, b);
 function logZoom(a, b, t) {
   return a * Math.pow(b / a, t);
 }
-function framePair(camera, view, sky, vertical, north, side, size) {
+function framePair(camera, view, sky, vertical, north, side, size, companion) {
   const pair = view.pair;
   pair.target = target.clone();
   if (!view.body) {
     pairOrbit(pair, camera.position, target, vertical, north);
+    if (companion) {
+      // Eagle can be on the surface while Columbia passes overhead.
+      const height = camera.position.dot(vertical);
+      const floor = 1 - companion.altitude * 1000;
+      if (height < floor) {
+        const radius = camera.position.length();
+        camera.position.projectOnPlane(vertical);
+        if (camera.position.lengthSq() < 1e-8) camera.position.copy(north);
+        camera.position.setLength(Math.sqrt(radius * radius - floor * floor))
+          .addScaledVector(vertical, floor);
+      }
+      target.copy(pair.position).sub(camera.position).normalize();
+      size = 6 / camera.position.distanceTo(pair.position);
+    }
     orbitAngles(view, camera.position.clone().normalize(), vertical, north, side);
     camera.up.copy(vertical);
     camera.lookAt(0, 0, 0);
@@ -313,14 +347,38 @@ function framePair(camera, view, sky, vertical, north, side, size) {
 
   const radius = view.body
     ? sky.bodies[view.body].radius * (view.body === "Saturn" ? 2.4 : 1)
-    : 60 / camera.position.length();
+    : (companion ? 7 : 60) / camera.position.length();
   const extent = Math.asin(Math.min(1, Math.max(radius, size)));
   const half = subject.angleTo(target) / 2;
-  const fit = (view.body ? 0.74 : 0.86) * Math.tan(23 * Math.PI / 180) /
+  const fit = (companion ? .64 : view.body ? 0.74 : 0.86) * Math.tan(23 * Math.PI / 180) /
     Math.max(Math.tan(Math.min(1.5, half + extent)), Math.tan(extent) / camera.aspect);
   const progress = pair.z > 2 ? smooth(pair.progress, 0, 0.55) : pair.progress;
   zoomChanged(logZoom(pair.z, Math.min(1, fit), progress));
   if (pair.progress === 1) flight = null;
+}
+export function frameApollo(camera, view, state, orientation) {
+  const pair = view.pair;
+  const { offset } = state.eagle ?? state.columbia;
+  pair.position = offset.clone().applyQuaternion(orientation);
+  target.copy(pair.position).normalize();
+  if (!target.lengthSq()) target.copy(state.forward);
+  framePair(camera, view, null, state.up, state.forward, state.right, 0, state);
+  pair.blocked = moonBlocksColumbia(
+    camera.position.clone().applyQuaternion(orientation.clone().invert()), offset, state.altitude);
+  lastOrientation.copy(camera.quaternion);
+}
+
+// Project after the mission panel's view offset has been applied.
+export function markApollo(camera, pair) {
+  const marker = $("aimPoint");
+  marker.hidden = pair.progress < 1 || pair.position.length() < 120;
+  if (marker.hidden) return;
+  const screen = pair.position.clone().project(camera);
+  marker.style.left = (50 + screen.x * 50) + "%";
+  marker.style.top = (50 - screen.y * 50) + "%";
+  marker.classList.toggle("obscured", pair.blocked);
+  marker.classList.toggle("satelliteTarget", !pair.blocked && pair.position.length() > 800);
+  marker.dataset.craft = pair.apollo + (pair.blocked ? " · Behind Moon" : "");
 }
 // Average unit directions so patterns crossing zero right ascension stay
 // together. Fit the outermost star regardless of how the sky is rotated.
@@ -347,6 +405,10 @@ export function pointCamera(
   sky,
   remote,
 ) {
+  if (view.pair?.apollo) {
+    sky.clearSky.value = false;
+    return;
+  }
   const picked = select.value === "picked" ? custom : null;
   const name = remote?.item.name ?? picked?.name ?? select.value;
   const planet = sky.bodies

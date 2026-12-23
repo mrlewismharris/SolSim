@@ -47,7 +47,8 @@ try {
         () => document.querySelector("#factor").value !== "2 m",
       );
       await slider.press("Home");
-      assert.match(await p.innerText("#factor"), /^5\d{5} km$/);
+      // Home stops at the 0.4× globe limit before solar system view.
+      assert.equal(await p.innerText("#factor"), "414720 km");
       await p.click("#reset");
       assert.equal(await p.innerText("#factor"), "10617 km");
     }
@@ -62,6 +63,7 @@ try {
   );
   for (const name of [
     "Hubble Space Telescope",
+    "HERMES-1",
     "Kennedy Space Center",
     "London",
   ]) {
@@ -69,7 +71,12 @@ try {
     await p.locator("#subjectMatches button").first().click();
     console.log(await p.innerText("#subject option:checked"));
     await p.waitForTimeout(400);
-    if (name.startsWith("Hubble"))
+    if (name === "HERMES-1") {
+      assert.ok(await p.locator("body.satellite").count());
+      await p.waitForFunction(() =>
+        document.querySelector("#subjectNote").textContent.includes("HERMES Pathfinder · Family model"),
+      );
+    } else if (name.startsWith("Hubble"))
       assert.ok(await p.locator("body.satellite").count());
     else {
       assert.equal(await p.inputValue("#subject"), "Earth");

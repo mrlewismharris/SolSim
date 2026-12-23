@@ -1,8 +1,10 @@
 import { recoveryOcean, moveDeck } from "./ocean.js";
 import { flameFlare } from "../rendering/emitters.js";
 import { updateModelShadow } from "../rendering/model-shadows.js";
+import { padLights } from "./pad-lights.js";
 import * as T from "three";
-import { constellation } from "./spacecraft.js";
+import { miniModel } from "./starlink-model.js";
+import { separation } from "./starlink.js";
 
 const white = 0xe9ecea,
   black = 0x1a2029,
@@ -219,6 +221,18 @@ function smoke() {
     );
   return g;
 }
+// Unlit sprites otherwise stay daylight white at night. Trap the engine
+// light in the fresh plume, cooling it as it spreads away from the trench.
+const mist = new T.Color(0x474b54), reflected = new T.Color(0xffbd72);
+export function lightVapor(particle, index, age, night, burn) {
+  const { material } = particle;
+  material.color.setHex(index % 3 ? 0xe6e5df : 0xb3ada6);
+  if (night > 0) {
+    material.color.lerp(mist, night).multiplyScalar(1 - night * (index % 5) * .08);
+    material.color.lerp(reflected, night * burn * (1 - smooth(age, .25, 6)) * .9);
+    material.opacity *= 1 - .65 * night;
+  }
+}
 export { group, mesh, box, tube, strut, tower, platform, plume, burn, rocket, smoke };
 function rocket(m) {
   const root = new T.Group(),
@@ -231,9 +245,12 @@ function rocket(m) {
     stack = [];
   // Origin at the separation joint. Lower and upper stages use metres.
   tube(booster, -23.5, 34, 1.83, 0xd1d0c9);
-  tube(booster, -3.25, 6.5, 1.83, black);
+  // The vacuum nozzle nests inside this open interstage until separation.
+  mesh(booster, new T.CylinderGeometry(1.83, 1.83, 6.5, 48, 1, true), black, 0, -3.25, 0);
+  mesh(booster, new T.CylinderGeometry(1.85, 1.85, .1, 48, 1, true), steel, 0, -.3, 0);
+  mesh(booster, new T.RingGeometry(1.75, 1.83, 48), steel, 0, 0, 0).rotation.x = Math.PI / 2;
   tube(booster, -41, 1.1, 1.82, black, 1.83);
-  for (const y of [-40, -38, -33, -26, -16, -8, -6.5, -0.3])
+  for (const y of [-40, -38, -33, -26, -16, -8, -6.5])
     tube(booster, y, 0.1, 1.85, steel);
   for (const x of [-1, 1])
     box(booster, x * 1.83, -23, 0, 0.13, 34, 0.21, steel);
@@ -260,9 +277,15 @@ function rocket(m) {
       box(fin, 0, j * 0.27, 0, 0.13, 0.045, 1.45, steel);
     }
   }
-  tube(upper, -1.45, 2.85, 1.44, steel, 0.55);
-  for (let i = 0; i < 11; i++)
-    tube(upper, -2.82 + i * 0.21, 0.055, 1.45 - i * 0.066, black);
+  // Aft and reverse cameras see the inside of the bell as well as its ribs.
+  mesh(upper, new T.CylinderGeometry(.55, 1.44, 2.85, 48, 1, true), steel, 0, -1.45, 0);
+  mesh(upper, new T.CylinderGeometry(.53, 1.42, 2.85, 48, 1, true), black, 0, -1.45, 0);
+  tube(upper, -.045, .08, .57, 0x08090c);
+  mesh(upper, new T.RingGeometry(1.41, 1.46, 48), white, 0, -2.875, 0).rotation.x = Math.PI / 2;
+  for (let i = 0; i < 11; i++) {
+    const rib = new T.TorusGeometry(1.43 - i * .066, .024, 6, 48);
+    mesh(upper, rib, black, 0, -2.82 + i * .21, 0).rotation.x = Math.PI / 2;
+  }
   const vacuum = plume(upper, 0, -2.9, 0, 1.42);
   tube(upper, 7, 14, 1.83, white);
   tube(upper, 13.8, 0.42, 1.9, black);
@@ -297,32 +320,34 @@ function rocket(m) {
       [0.5, 13.75],
       [0, 13.98],
     ].map((p) => new T.Vector2(...p));
-    mesh(
-      half,
-      new T.LatheGeometry(profile, 40, s === 1 ? 0 : Math.PI, Math.PI),
-      white,
-      0,
-      0,
-      0,
-    );
-  }
-  for (let i = 0; i < m.count; i++) {
-    const sat = group(upper, 0, 14.9 + i * 0.35, 0);
-    stack.push(sat);
-    if (i === m.count - 1) {
-      const selected = constellation("mini");
-      selected.scale.setScalar(0.86);
-      sat.add(selected);
-    } else {
-      box(sat, 0, 0, 0, 2.35, 0.24, 3.53, metalColor(i));
-      box(sat, 0, 0.14, 0, 2.32, 0.045, 3.51, 0x1b3358);
+    // Give the exposed lining its own inward normals. On a single two-sided
+    // sheet the shadow bias pointed out of the shell and stippled the inside.
+    const lining = profile.map(({ x, y }) =>
+      new T.Vector2(Math.max(0, x - .06), y - .06 * smooth(y, 8.1, 13.98)),
+    ).reverse();
+    const start = s === 1 ? 0 : Math.PI;
+    for (const [points, color] of [[profile, white], [lining, 0xbeb9ac]]) {
+      const face = mesh(half, new T.LatheGeometry(points, 40, start, Math.PI), color, 0, 0, 0);
+      face.material = face.material.clone();
+      face.material.side = T.FrontSide;
     }
+    const edge = new T.ShapeGeometry(new T.Shape([...profile, ...lining]));
+    for (const side of [-1, 1])
+      mesh(half, edge, steel, 0, 0, 0).rotation.y = side * Math.PI / 2;
+    const lip = new T.RingGeometry(1.78, 1.84, 40, 1, start, Math.PI);
+    mesh(half, lip, steel, 0, 0, 0).rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
+  }
+  const prototype = miniModel();
+  for (let i = 0; i < m.count; i++) {
+    const sat = group(upper);
+    const model = prototype.clone();
+    model.scale.setScalar(0.86);
+    sat.add(model);
+    stack.push(sat);
   }
   return { root, booster, upper, engines, legs, fins, shells, vacuum, stack };
 }
-function metalColor(i) {
-  return i % 2 ? 0x948466 : 0xc2b89d;
-}
+
 
 export function createFalcon(m) {
   const scene = new T.Scene(),
@@ -347,6 +372,7 @@ export function createFalcon(m) {
     part.material = siteMaterials.get(source);
   });
   const sun = new T.DirectionalLight(0xfff3df, 3.1);
+  const illuminate = padLights(pad, craft.root, strongback);
   const fill = new T.HemisphereLight(0xd5e6ff, 0xd5b99d, 1.35);
   const engineGlow = new T.PointLight(0xff7722, 0, 55);
   craft.booster.add(engineGlow);
@@ -360,8 +386,7 @@ export function createFalcon(m) {
       o.receiveShadow = true;
     }
   });
-  const selected = craft.stack.at(-1);
-  const wings = selected.children[0].children.filter((o) => o.isGroup);
+  const wings = craft.stack.map(sat => sat.children[0].children.filter(o => o.isGroup));
   return function draw(renderer, camera, state, orientation, light) {
     const { t, e, altitude, km, pitch, booster } = state;
     const phase = t - e.split,
@@ -369,9 +394,11 @@ export function createFalcon(m) {
     const landing = booster && t >= e.entryEnd;
     scene.quaternion.copy(orientation);
     sun.position.copy(light).applyQuaternion(orientation.clone().invert());
-    const day = smooth(sun.position.y, -0.4, 0.25);
+    pad.visible = !booster && altitude < 4;
+    const night = illuminate(renderer, t, sun.position.y, altitude);
+    const day = smooth(sun.position.y, -0.4, 0.25) * (1 - night);
     sun.position.multiplyScalar(180);
-    fill.intensity = 1.25 + 0.25 * day;
+    fill.intensity = 1.25 + 0.25 * day - 1.21 * night;
     sun.intensity = day * 3.5;
     craft.root.position.set(0, 0, 0);
     craft.root.rotation.set(0, 0, -pitch * rad);
@@ -418,18 +445,24 @@ export function createFalcon(m) {
       g.rotation.z = -sign * age * 0.39;
       g.position.set(sign * age * 2.4, 14 - age * age * 0.45, 0);
     });
+    const selected = craft.stack[state.payload.index];
+    const settle = smooth(release, 10, 68);
     craft.stack.forEach((g, i) => {
-      const a = (release * i) / (m.count - 1);
-      g.position.set(
-        Math.sin(i * 12) * release * 0.11,
-        14.9 + i * 0.35 + release * 0.48 + a * 0.55,
-        Math.cos(i * 5) * release * 0.13,
-      );
-      g.rotation.set(a * 0.013, a * 0.018, Math.sin(i * 5) * release * 0.009);
+      const [along, radial, cross] = separation(i, release);
+      g.position.set(-radial, 18.4 + release * 1.2 + along, cross);
+      const offset = state.offsets?.get(i);
+      if (offset) {
+        const [x, y, z] = separation(state.payload.index, release);
+        g.position.lerp(v(-y - offset.y, 18.4 + release * 1.2 + x + offset.x,
+          z + offset.z), smooth(release, 5, 65));
+      }
+      // The launcher lies along +X at deployment. Settle into the same
+      // attitude as the orbit model before the camera hands over.
+      const tumble = Math.sin(release * 0.06) * (1 - settle);
+      g.rotation.set(Math.sin(i * 7) * tumble * .28, Math.cos(i) * tumble * .19, settle * Math.PI / 2);
+      for (const wing of wings[i])
+        wing.scale.x = .001 + .999 * smooth(t, e.arrays + (i % 7), e.end - 5);
     });
-    for (const wing of wings)
-      wing.scale.x = 0.001 + 0.999 * smooth(t, e.arrays, e.end - 4);
-    pad.visible = !booster && altitude < 4;
     if (pad.visible) {
       const opacity = 1 - smooth(altitude, 1.5, 4);
       for (const mat of siteMaterials.values()) mat.opacity = opacity;
@@ -464,6 +497,7 @@ export function createFalcon(m) {
     if (vapor.visible) {
       const age = landing ? t - e.touch + 5 : t + 3;
       vapor.position.copy(landing ? ship.position : pad.position);
+      const glow = ascent * (1 - smooth(altitude, 0, .12));
       vapor.children.forEach((p, i) => {
         const a = age - i * 0.042,
           angle = i * 2.4;
@@ -477,6 +511,7 @@ export function createFalcon(m) {
         );
         p.scale.setScalar(width);
         p.material.opacity = (landing ? 0.4 : 0.86) * (1 - smooth(a, 5, 15));
+        lightVapor(p, i, a, night, glow);
       });
     }
     const focus = v(0, -7 + 16 * smooth(t, e.split, e.split + 12), 0);
@@ -488,5 +523,6 @@ export function createFalcon(m) {
     local.position.copy(focus).negate();
     updateModelShadow(renderer, sun, local, 77, t);
     renderer.render(scene, camera);
+    return scene;
   };
 }

@@ -5,9 +5,12 @@ import {
   RotateVector,
   SiderealTime,
 } from "astronomy-engine";
-import { griffin1, events as e } from "./griffin-events.mjs";
+import { griffin1, events as e, padHeight } from "./griffin-events.mjs";
 import { surfaceState } from "./griffin-surface.js";
+import { pad39A } from "./apollo-launch.mjs";
 import { sample } from "./missions.js";
+
+export const griffinMount = 15.9; // foot plane above the separation joint, metres
 
 const Y = new V(0, 1, 0),
   rad = Math.PI / 180,
@@ -19,8 +22,8 @@ const smooth = M.smoothstep;
 const epochAngle = SiderealTime(new Date(griffin1.start)) * 15 * rad;
 const pad = new V().setFromSphericalCoords(
   1,
-  (90 - 28.6084) * rad,
-  (90 - 80.6041) * rad,
+  (90 - pad39A[0]) * rad,
+  (90 + pad39A[1]) * rad,
 );
 const course = Y.clone()
   .cross(pad)
@@ -76,11 +79,18 @@ function outbound(t, rotation) {
   }
   const orient = (v) =>
     v.applyAxisAngle(normal, angle).applyAxisAngle(Y, rotation);
-  const up = orient(pad.clone()),
-    forward = orient(course.clone());
+  // The stack is Earth-fixed until pitch-over. Blend into the inertial
+  // ascent track without sweeping the vehicle west across the pad first.
+  const up = orient(pad.clone());
+  const forward = orient(course.clone());
+  if (t < 52) {
+    const fixed = 1 - smooth(t, e.pitch, 52);
+    up.lerp(pad, fixed).normalize();
+    forward.lerp(course, fixed).projectOnPlane(up).normalize();
+  }
   const point = up
     .clone()
-    .multiplyScalar(earth + altitude + 0.043 * (1 - smooth(t, 0, e.park)));
+    .multiplyScalar(earth + altitude + (padHeight + 36) * .001 * (1 - smooth(t, 0, e.park)));
   return { point, up, forward, altitude };
 }
 
@@ -271,11 +281,24 @@ export function griffinOrbit(date, moon) {
     state.speed =
       t <= 0
         ? 0
-        : outbound(t + 0.05, -0.05 * rotationRate).point.distanceTo(
-            outbound(t - 0.05, 0.05 * rotationRate).point,
+        : outbound(t + 0.05, epochAngle - sidereal - 0.05 * rotationRate).point.distanceTo(
+            outbound(t - 0.05, epochAngle - sidereal + 0.05 * rotationRate).point,
           ) * 10;
   }
   const surface = surfaceState(t);
+  // Share the model's moving origin with the fixed and vehicle cameras.
+  // Distances along the launcher are metres from the core separation joint.
+  const separation = M.clamp(t - e.detach, 0, 70);
+  const age = M.clamp(t - e.split, 0, 18);
+  const center = M.lerp(-7 + 16 * smooth(t, e.split, e.split + 18),
+    griffinMount + surface.focus.y, smooth(t, e.detach, e.detach + 22));
+  const stack = {
+    joint: -center - separation * .85,
+    feet: griffinMount - center,
+    core: -age * 1.7 - 1.4 * Math.max(0, age - (e.ses - e.split)) ** 2,
+    tilt: age * .016,
+    pad: t < 50 ? pad.clone().multiplyScalar(earth).sub(point).multiplyScalar(1000) : null,
+  };
   const range =
     156 -
     92 * smooth(t, e.split, e.split + 18) -
@@ -299,6 +322,7 @@ export function griffinOrbit(date, moon) {
   const flight = {
     ...state,
     surface,
+    stack,
     t,
     e,
     range,

@@ -89,11 +89,25 @@ body.mission-open #guide {
 #guide iframe {
   min-height: 200px;
 }
-#guideCaption {
+#guideCaption,
+#eventExplanation {
   color: #c2d4e3;
   font-size: 12px;
   line-height: 1.5;
   margin: 6px 0 0;
+}
+#guideOptions {
+  justify-content: space-between;
+  margin: 11px 0;
+}
+#guideOptions label {
+  color: #e1edf7;
+  font-size: 12px;
+  gap: 4px;
+}
+#eventHint {
+  font-size: 11px;
+  color: #a1b9cc;
 }
 #guideCredit,
 #guide label,
@@ -123,7 +137,6 @@ body.mission-open #guide {
   gap: 6px;
   font-size: 12px;
   color: #99b1c7;
-  margin: 11px 0;
 }
 #guideVoice.speaking {
   color: #75edbe;
@@ -138,7 +151,9 @@ body.mission-open #guide {
   color: #b5f3ff;
 }
 #guide #guidePrev,
-#guide #guideNext {
+#guide #guideNext,
+#guide #eventBack,
+#guide #eventForward {
   font-size: 20px;
 }
 @container (max-width: 735px) {

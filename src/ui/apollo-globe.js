@@ -342,6 +342,7 @@ export function createApolloGlobe(panel, earth) {
     set(status, mode);
     for (const button of buttons) {
       if (button.hidden !== !other) button.hidden = !other;
+      if (button.dataset.focus) continue;
       const selected = String(button.value === primary.name);
       if (button.getAttribute("aria-pressed") !== selected)
         button.setAttribute("aria-pressed", selected);

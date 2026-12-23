@@ -19,24 +19,13 @@ export function flameFlare(mesh, y, gain, power) {
   };
 }
 
-export function resolveEmitter(camera, sun, emitter) {
+export function resolveEmitter(emitter) {
   const flamePower = peak;
   emitter.set(0, 0, 0);
   if (centre.z > 0) {
     emitter.set(centre.x / centre.z, centre.y / centre.z, peak);
     centre.set(0, 0, 0);
     peak = 0;
-  } else if (sun) {
-    point.copy(sun.dir).transformDirection(camera.matrixWorldInverse);
-    if (point.z < 0) {
-      point.applyMatrix4(camera.projectionMatrix);
-      const radius = sun.radius * camera.projectionMatrix.elements[5];
-      emitter.set(
-        point.x,
-        point.y,
-        1 - T.MathUtils.smoothstep(radius, 0.06, 0.45),
-      );
-    }
   }
   return flamePower;
 }

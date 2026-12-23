@@ -6,6 +6,7 @@ import { departure, flightDuration } from "../camera/view-flight.js";
 import { lockPick, targetResult } from "../camera/targets.js";
 import { stars } from "../../data/sky-data.json";
 import { missions, starlink62 } from "../spacecraft/missions.js";
+import { payloads, payloadFor } from "../spacecraft/starlink.js";
 import { setupMissionBrowser } from "./mission-browser.js";
 import { sites } from "../rendering/surface.js";
 import moons from "../../data/moons.json";
@@ -27,7 +28,7 @@ const categories = {
   Planets: ["Planet", "Dwarf planet"],
   Moons: ["Moon"],
   Stars: ["Star", "Sun"],
-  Satellites: ["Earth satellite", "Orbiter"],
+  Satellites: ["Earth satellite", "Orbiter", "Replay only"],
   Constellations: ["Constellation"],
   Missions: ["Mission", "Launch group"],
   Programs: ["Program"],
@@ -187,6 +188,12 @@ function catalogue() {
         entry(item, body === "Pluto" ? "Dwarf planet" : "Planet", "planet"),
       );
   }
+  for (const payload of payloads.filter(p => p.replayOnly)) {
+    const row = entry({ ...payload, mission: starlink62 }, "Replay only", "sat", payload.type);
+    rows.push(row);
+    starlink.push(row);
+    launches.get("2023-056")?.push(row);
+  }
   const batches = Array.from(launches)
     .sort(([a], [b]) => b.localeCompare(a))
     .map(([code, members]) =>
@@ -197,7 +204,8 @@ function catalogue() {
           info:
             "Earth satellites sharing launch designator " +
             code +
-            ". Positions use the current orbital catalogue.",
+            (code === "2023-056" ? ". Starlink 6-2 includes 18 catalogue satellites and three replay-only payloads." :
+              ". Positions use the current orbital catalogue."),
         },
         "Launch group",
         "mission",
@@ -279,7 +287,7 @@ export function setupGlobalSearch(view, choose, launchMission, leaveSystem) {
     if (item.constellation) showCulture(item.constellation.culture);
     if (item.mission) {
       if (action === "Go to")
-        return launchMission(item.mission);
+        return launchMission(item.mission, false, payloadFor(item));
       item = satelliteById(item.mission.id);
     }
     if (action === "Go to") {
@@ -331,7 +339,7 @@ export function setupGlobalSearch(view, choose, launchMission, leaveSystem) {
       (item.parent === view.body || (view.body === "Earth" && (item.tle || item.name === "ISS")));
     let actions = ["Go to", "Focus", "Zoom to"];
     if (item.members) actions = ["Explore"];
-    else if (self || (item.mission && item.mission !== starlink62)) actions = ["Go to"];
+    else if (self || item.replayOnly || (item.mission && item.mission !== starlink62)) actions = ["Go to"];
     else if (item.parent) actions = localSatellite ? ["Go to", "Focus"] : ["Go to"];
     for (const action of actions) {
       const button = node("button", action);
@@ -356,6 +364,12 @@ export function setupGlobalSearch(view, choose, launchMission, leaveSystem) {
             : "Target " + item.mission.name + " at simulation time";
 
       box.append(button);
+    }
+    if (item.tle && payloadFor(item)) {
+      const replay = node("button", "Replay launch");
+      replay.setAttribute("aria-label", "Replay launch of " + item.name);
+      replay.onclick = () => act({ ...item, mission: starlink62 }, "Go to");
+      box.append(replay);
     }
     return box;
   }

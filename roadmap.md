@@ -225,8 +225,8 @@ The **1,667 rows** below cover all **15,750 Earth-orbit records** in the [bundle
 - **Reading the list** — ISS and planetary orbiters come first, then detailed models, representative designs, large catalogue families and individual entries. Each block is alphabetical. A number after · is a NORAD ID. × gives the number of spacecraft in a group. A date range spans its earliest and latest launches.
 - **Grouping** — Repeated designs and bulk series share rows. Generic series use the catalogue name prefix. Unnamed objects from the same launch share its international designator. Counts cover the bundled members only unless marked otherwise.
 - **Dead/retired** — ✓ marks a nonoperational or deorbited spacecraft, or a fully retired group. A blank means at least one spacecraft remains in service, including partial, standby, spare and extended service under [CelesTrak’s status definitions](https://celestrak.org/satcat/status.php). Four groups have retired members, with one each in Planet Dove (Flock), Starlink V2 Mini (other launches) and JILIN, and two in Starlink V1. Orbiting body gives the simulated or historical host, even after a mission ended.
-- **Launch mission added** — ✓ marks a playable launch. [Starlink 6-2](src/spacecraft/missions.js) carries 21 satellites. The replay follows STARLINK-30107, 17 more are in the snapshot, and three are included only in the replay count. The ISS model does not imply an assembly launch replay.
-- **High quality model** — ✓ marks the detailed ISS or a [dedicated NASA or ESA model](public/spacecraft/credits.md). ✓ shared marks a detailed model reused for related spacecraft. Blank cells cover generic and illustrative models. **†** means a [model assignment](src/spacecraft/satellite-models.js) exists without a bundled orbit record. Replay vehicles and spent stages are covered by the mission table.
+- **Launch mission added** — ✓ marks a playable launch. [Starlink 6-2](src/spacecraft/missions.js) lets you follow any of its [21 payloads](data/starlink62.json). Eighteen transition to catalogue orbits and three have replay-only paths. The ISS model does not imply an assembly launch replay.
+- **High quality model** — ✓ marks a [dedicated model](public/spacecraft/credits.md). ✓ shared marks detailed designs reused across a family. BeiDou coverage includes 28 MEO and three IGSO spacecraft in the third generation. Illustrative entries use approximate geometry and blank cells use generic models. **†** means a [model assignment](src/spacecraft/satellite-models.js) exists without a bundled orbit record. Replay vehicles and spent stages are covered by the mission table.
 
 | Name | Launch date | Dead/retired | Launch mission added | Orbiting body | High quality model |
 | --- | --- | :---: | :---: | --- | :---: |
@@ -294,21 +294,21 @@ The **1,667 rows** below cover all **15,750 Earth-orbit records** in the [bundle
 | THEMIS D · 30797 | 2007-02-17 |  |  | Earth | ✓ |
 | THEMIS E · 30798 | 2007-02-17 |  |  | Earth | ✓ |
 | Transiting Exoplanet Survey Satellite (TESS) † · 43435 | 2018-04-18 |  |  | Earth | ✓ |
-| Amazon Leo (Kuiper) × 391 | 2025-04-28 to 2026-07-02 |  |  | Earth |  |
-| GPS (NAVSTAR) × 40 | 1997-07-23 to 2026-04-21 |  |  | Earth |  |
-| Iridium NEXT × 80 | 2017-01-14 to 2023-05-20 |  |  | Earth |  |
-| Lemur-2 × 89 | 2017-07-14 to 2026-07-07 |  |  | Earth |  |
-| OneWeb × 651 | 2019-02-27 to 2024-10-20 |  |  | Earth |  |
-| Planet Dove (Flock) × 89 | 2023-11-11 to 2025-11-28 |  |  | Earth |  |
-| Starlink 6-2 · other bundled payloads × 17 | 2023-04-19 |  | ✓ | Earth |  |
-| Starlink 6-2 · replay only (30096, 30090, 30097) × 3 | 2023-04-19 | ✓ | ✓ | Earth |  |
-| Starlink Direct to Cell × 636 | 2024-01-03 to 2025-06-13 |  |  | Earth |  |
-| Starlink V1 series × 3,044 | 2019-11-11 to 2023-07-16 |  |  | Earth |  |
-| Starlink V2 Mini · other launches × 6,837 | 2023-05-19 to 2026-07-11 |  |  | Earth |  |
-| STARLINK-30107 · Starlink 6-2 · 56287 | 2023-04-19 |  | ✓ | Earth |  |
-| Tiangong · CSS (MENGTIAN) · 54216 | 2022-10-31 |  |  | Earth |  |
-| Tiangong · CSS (TIANHE) · 48274 | 2021-04-29 |  |  | Earth |  |
-| Tiangong · CSS (WENTIAN) · 53239 | 2022-07-24 |  |  | Earth |  |
+| Amazon Leo (Kuiper) × 391 | 2025-04-28 to 2026-07-02 |  |  | Earth | ✓ shared |
+| GPS (NAVSTAR) × 40 | 1997-07-23 to 2026-04-21 |  |  | Earth | ✓ shared · IIR, IIF, III |
+| Iridium NEXT × 80 | 2017-01-14 to 2023-05-20 |  |  | Earth | ✓ shared |
+| Lemur-2 × 89 | 2017-07-14 to 2026-07-07 |  |  | Earth | Illustrative 3U |
+| OneWeb × 651 | 2019-02-27 to 2024-10-20 |  |  | Earth | ✓ shared |
+| Planet Dove (Flock) × 89 | 2023-11-11 to 2025-11-28 |  |  | Earth | Illustrative 3U |
+| Starlink 6-2 · other bundled payloads × 17 | 2023-04-19 |  | ✓ | Earth | ✓ shared |
+| Starlink 6-2 · replay only (30096, 30090, 30097) × 3 | 2023-04-19 | ✓ | ✓ | Earth | ✓ shared |
+| Starlink Direct to Cell × 636 | 2024-01-03 to 2025-06-13 |  |  | Earth | ✓ shared · V2 Mini |
+| Starlink V1 series × 3,044 | 2019-11-11 to 2023-07-16 |  |  | Earth | ✓ shared |
+| Starlink V2 Mini · other launches × 6,837 | 2023-05-19 to 2026-07-11 |  |  | Earth | ✓ shared |
+| STARLINK-30107 · Starlink 6-2 · 56287 | 2023-04-19 |  | ✓ | Earth | ✓ shared |
+| Tiangong · CSS (MENGTIAN) · 54216 | 2022-10-31 |  |  | Earth | ✓ |
+| Tiangong · CSS (TIANHE) · 48274 | 2021-04-29 |  |  | Earth | ✓ |
+| Tiangong · CSS (WENTIAN) · 53239 | 2022-07-24 |  |  | Earth | ✓ |
 | 2021-091 · objects by launch ID × 2 | 2021-10-14 |  |  | Earth |  |
 | 2022-023 · objects by launch ID × 6 | 2022-03-05 |  |  | Earth |  |
 | 2023-003 · objects by launch ID × 2 | 2023-01-09 |  |  | Earth |  |
@@ -349,19 +349,19 @@ The **1,667 rows** below cover all **15,750 Earth-orbit records** in the [bundle
 | 2026-106 · objects by launch ID × 5 | 2026-05-15 |  |  | Earth |  |
 | 2026-134 · objects by launch ID × 8 | 2026-06-15 |  |  | Earth |  |
 | AAC series × 6 | 2023-01-03 to 2023-11-11 |  |  | Earth |  |
-| AEHF series × 6 | 2010-08-14 to 2020-03-26 |  |  | Earth |  |
+| AEHF series × 6 | 2010-08-14 to 2020-03-26 |  |  | Earth | ✓ shared |
 | AEROCUBE series × 10 | 2014-06-19 to 2025-03-15 |  |  | Earth |  |
-| AETHER series × 11 | 2023-11-11 to 2026-01-11 |  |  | Earth |  |
-| APRIZESAT series × 10 | 2004-06-29 to 2014-06-19 |  |  | Earth |  |
+| AETHER series × 11 | 2023-11-11 to 2026-01-11 |  |  | Earth | ✓ shared · 2 variants |
+| APRIZESAT series × 10 | 2004-06-29 to 2014-06-19 |  |  | Earth | ✓ shared |
 | APSTAR series × 6 | 2012-03-31 to 2023-01-12 |  |  | Earth |  |
 | ASIASAT series × 6 | 2003-04-12 to 2017-09-28 |  |  | Earth |  |
 | ASTRA series × 11 | 2006-04-20 to 2024-06-20 |  |  | Earth |  |
 | BANDWAGON series × 13 | 2024-12-21 to 2025-11-02 |  |  | Earth |  |
-| BEIDOU series × 39 | 2010-01-16 to 2024-09-19 |  |  | Earth |  |
+| BEIDOU series × 39 | 2010-01-16 to 2024-09-19 |  |  | Earth | ✓ shared · 31 of 39 |
 | BRO series × 16 | 2022-01-13 to 2026-07-07 |  |  | Earth |  |
-| CAPELLA series × 9 | 2023-08-23 to 2026-03-30 |  |  | Earth |  |
-| CARTOSAT series × 7 | 2008-04-28 to 2019-11-27 |  |  | Earth |  |
-| CENTISPACE series × 33 | 2018-09-29 to 2026-06-17 |  |  | Earth |  |
+| CAPELLA series × 9 | 2023-08-23 to 2026-03-30 |  |  | Earth | ✓ shared |
+| CARTOSAT series × 7 | 2008-04-28 to 2019-11-27 |  |  | Earth | ✓ shared · 2 variants |
+| CENTISPACE series × 33 | 2018-09-29 to 2026-06-17 |  |  | Earth | Illustrative · 2 variants |
 | CHECKMATE series × 9 | 2023-04-02 to 2023-09-02 |  |  | Earth |  |
 | CHUANGXIN series × 11 | 2003-10-21 to 2023-12-05 |  |  | Earth |  |
 | CONNECTA series × 17 | 2023-01-03 to 2026-01-11 |  |  | Earth |  |
@@ -370,39 +370,39 @@ The **1,667 rows** below cover all **15,750 Earth-orbit records** in the [bundle
 | ECHOSTAR series × 11 | 2006-02-15 to 2026-03-10 |  |  | Earth |  |
 | EUTELSAT series × 28 | 2005-12-29 to 2024-03-30 |  |  | Earth |  |
 | EXPRESS series × 12 | 2009-02-11 to 2021-12-13 |  |  | Earth |  |
-| FENGYUN series × 13 | 2008-05-27 to 2025-12-26 |  |  | Earth |  |
-| FORMOSAT series × 9 | 2017-08-24 to 2025-11-28 |  |  | Earth |  |
-| FOSSASAT series × 8 | 2025-01-14 to 2026-07-07 |  |  | Earth |  |
-| GALAXY series × 15 | 2002-06-15 to 2023-08-03 |  |  | Earth |  |
-| Galileo (GSAT) series × 32 | 2011-10-21 to 2025-12-17 |  |  | Earth |  |
-| GAOFEN series × 36 | 2013-04-26 to 2025-10-26 |  |  | Earth |  |
-| GEESAT series × 63 | 2022-06-02 to 2025-09-24 |  |  | Earth |  |
-| GEOSCAN series × 6 | 2025-07-25 |  |  | Earth |  |
-| GHGSAT series × 9 | 2021-01-24 to 2025-06-23 |  |  | Earth |  |
-| GLOBALSTAR series × 28 | 2007-05-29 to 2022-06-19 |  |  | Earth |  |
-| GLONASS (COSMOS) series × 25 | 2007-10-26 to 2025-09-13 |  |  | Earth |  |
-| GONETS series × 23 | 2012-07-28 to 2022-10-22 |  |  | Earth |  |
-| GRUS series × 13 | 2018-12-27 to 2026-07-07 |  |  | Earth |  |
-| GSAT series × 17 | 2011-05-20 to 2024-11-18 |  |  | Earth |  |
-| HAIYANG series × 10 | 2007-04-11 to 2026-07-01 |  |  | Earth |  |
-| HAWK series × 39 | 2018-12-03 to 2026-03-30 |  |  | Earth |  |
-| HEAD series × 6 | 2017-11-14 to 2023-08-14 |  |  | Earth |  |
-| HERMES series × 6 | 2025-03-15 |  |  | Earth |  |
-| HULIANWANG series × 198 | 2023-07-09 to 2026-06-17 |  |  | Earth |  |
-| ICEYE series × 52 | 2018-12-03 to 2026-07-07 |  |  | Earth |  |
-| INMARSAT series × 13 | 1996-04-03 to 2021-12-22 |  |  | Earth |  |
-| INTELSAT series × 26 | 2001-08-30 to 2023-04-07 |  |  | Earth |  |
-| ION series × 19 | 2021-01-24 to 2026-07-07 |  |  | Earth |  |
-| IRIDE series × 31 | 2025-01-14 to 2026-05-03 |  |  | Earth |  |
-| IRNSS series × 7 | 2013-07-01 to 2018-04-11 |  |  | Earth |  |
-| JCSAT series × 9 | 2006-04-12 to 2020-02-18 |  |  | Earth |  |
-| JILIN series × 41 | 2015-10-07 to 2026-04-14 |  |  | Earth |  |
-| KINEIS series × 25 | 2024-06-20 to 2025-03-18 |  |  | Earth |  |
-| KOREASAT series × 6 | 2006-08-22 to 2024-11-11 |  |  | Earth |  |
-| LEGION series × 6 | 2024-05-02 to 2025-02-04 |  |  | Earth |  |
-| NINGXIA series × 10 | 2019-11-13 to 2021-07-09 |  |  | Earth |  |
-| NUSAT series × 18 | 2022-04-01 to 2026-03-30 |  |  | Earth |  |
-| O3B series × 30 | 2013-06-25 to 2025-07-22 |  |  | Earth |  |
+| FENGYUN series × 13 | 2008-05-27 to 2025-12-26 |  |  | Earth | ✓ shared · 6 variants |
+| FORMOSAT series × 9 | 2017-08-24 to 2025-11-28 |  |  | Earth | ✓ shared · 2 of 9, 7 illustrative |
+| FOSSASAT series × 8 | 2025-01-14 to 2026-07-07 |  |  | Earth | ✓ shared · 3U |
+| GALAXY series × 15 | 2002-06-15 to 2023-08-03 |  |  | Earth | Illustrative · 5 platforms |
+| Galileo (GSAT) series × 32 | 2011-10-21 to 2025-12-17 |  |  | Earth | ✓ shared · 2 variants |
+| GAOFEN series × 36 | 2013-04-26 to 2025-10-26 |  |  | Earth | ✓ shared · 2 of 36, 34 illustrative |
+| GEESAT series × 63 | 2022-06-02 to 2025-09-24 |  |  | Earth | ✓ shared |
+| GEOSCAN series × 6 | 2025-07-25 |  |  | Earth | ✓ shared · 3U |
+| GHGSAT series × 9 | 2021-01-24 to 2025-06-23 |  |  | Earth | ✓ shared · 2 variants |
+| GLOBALSTAR series × 28 | 2007-05-29 to 2022-06-19 |  |  | Earth | ✓ shared · 2 variants |
+| GLONASS (COSMOS) series × 25 | 2007-10-26 to 2025-09-13 |  |  | Earth | ✓ shared · 3 variants |
+| GONETS series × 23 | 2012-07-28 to 2022-10-22 |  |  | Earth | ✓ shared |
+| GRUS series × 13 | 2018-12-27 to 2026-07-07 |  |  | Earth | ✓ shared · 2 variants |
+| GSAT series × 17 | 2011-05-20 to 2024-11-18 |  |  | Earth | ✓ GSAT-6, 16 illustrative |
+| HAIYANG series × 10 | 2007-04-11 to 2026-07-01 |  |  | Earth | ✓ shared · 6 variants |
+| HAWK series × 39 | 2018-12-03 to 2026-03-30 |  |  | Earth | ✓ shared · 2 variants |
+| HEAD series × 6 | 2017-11-14 to 2023-08-14 |  |  | Earth | ✓ HEAD-1, 5 illustrative |
+| HERMES series × 6 | 2025-03-15 |  |  | Earth | ✓ shared |
+| HULIANWANG series × 198 | 2023-07-09 to 2026-06-17 |  |  | Earth | Illustrative · 177 of 198 |
+| ICEYE series × 52 | 2018-12-03 to 2026-07-07 |  |  | Earth | ✓ shared |
+| INMARSAT series × 13 | 1996-04-03 to 2021-12-22 |  |  | Earth | ✓ shared · 5 variants |
+| INTELSAT series × 26 | 2001-08-30 to 2023-04-07 |  |  | Earth | ✓ 35e, 37e and 40e · 23 illustrative |
+| ION series × 19 | 2021-01-24 to 2026-07-07 |  |  | Earth | ✓ shared |
+| IRIDE series × 31 | 2025-01-14 to 2026-05-03 |  |  | Earth | ✓ shared · 2 variants |
+| IRNSS series × 7 | 2013-07-01 to 2018-04-11 |  |  | Earth | ✓ shared |
+| JCSAT series × 9 | 2006-04-12 to 2020-02-18 |  |  | Earth | ✓ 17 and 18 · 7 illustrative |
+| JILIN series × 41 | 2015-10-07 to 2026-04-14 |  |  | Earth | ✓ shared · 29 of 41, 12 illustrative |
+| KINEIS series × 25 | 2024-06-20 to 2025-03-18 |  |  | Earth | ✓ shared |
+| KOREASAT series × 6 | 2006-08-22 to 2024-11-11 |  |  | Earth | Illustrative · 4 platforms |
+| LEGION series × 6 | 2024-05-02 to 2025-02-04 |  |  | Earth | ✓ shared |
+| NINGXIA series × 10 | 2019-11-13 to 2021-07-09 |  |  | Earth | ✓ shared |
+| NUSAT series × 18 | 2022-04-01 to 2026-03-30 |  |  | Earth | ✓ shared |
+| O3B series × 30 | 2013-06-25 to 2025-07-22 |  |  | Earth | ✓ shared · 2 variants |
 | ORBCOMM series × 14 | 1997-12-23 to 2015-12-22 |  |  | Earth |  |
 | PELICAN series × 9 | 2023-11-11 to 2026-07-07 |  |  | Earth |  |
 | PIESAT series × 12 | 2023-03-30 to 2024-12-16 |  |  | Earth |  |
@@ -846,7 +846,7 @@ The **1,667 rows** below cover all **15,750 Earth-orbit records** in the [bundle
 | FOREST-3 · 62682 | 2025-01-14 |  |  | Earth |  |
 | FORGESTAR-1 · 64546 | 2025-06-23 |  |  | Earth |  |
 | FORTE · 24920 | 1997-08-29 |  |  | Earth |  |
-| FOSSASA-2E23 · 66788 | 2025-11-28 |  |  | Earth |  |
+| FOSSASA-2E23 · 66788 | 2025-11-28 |  |  | Earth | ✓ shared · FOSSASat 3U |
 | FOURIER · 65298 | 2025-08-23 |  |  | Earth |  |
 | FOX-1A (AO-85) · 40967 | 2015-10-08 |  |  | Earth |  |
 | FOX-1CLIFF (AO-95) · 43770 | 2018-12-03 |  |  | Earth |  |

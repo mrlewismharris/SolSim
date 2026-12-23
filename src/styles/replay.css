@@ -35,6 +35,18 @@ body.mission-open:not(.apollo) #map,
 body.mission-open #traffic {
   visibility: hidden;
 }
+body.mission-open:not(.lunarMission):not(.ui-hidden) #map {
+  visibility: visible;
+}
+body.mission-open:not(.lunarMission) #map:not(.placed) {
+  bottom: calc(var(--pad) + 184px);
+}
+@container (max-height: 820px) {
+  body.mission-open:not(.lunarMission) #map:not(.placed) {
+    width: 280px;
+    bottom: calc(var(--pad) + 190px);
+  }
+}
 #mission {
   z-index: 2;
 }
@@ -53,7 +65,7 @@ body.apollo #map:has(#apolloTrack[hidden]) {
 }
 #broadcastControls,
 #broadcastControls label,
-.apollo #mission .estimate {
+.lunarMission #mission .estimate {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -79,14 +91,14 @@ body.apollo #map:has(#apolloTrack[hidden]) {
   opacity: 0.6;
   cursor: default;
 }
-.apollo #flightNote {
+.lunarMission #flightNote {
   margin-left: auto;
 }
-body.mission-open.apollo footer {
+body.mission-open.lunarMission footer {
   bottom: calc(var(--pad) + 184px);
 }
-@container (max-width: 700px) {
-  body.lunarMission #flightNote {
+@container (max-width: 1150px) {
+  body.lunarMission:not(.apollo) #flightNote {
     display: none;
   }
 }
@@ -226,7 +238,7 @@ body.mission-open.apollo footer {
   }
 }
 @container (max-width: 1240px) {
-  .apollo #flightData {
+  .lunarMission #flightData {
     display: none;
   }
 }
@@ -236,7 +248,7 @@ body.mission-open.apollo footer {
   }
 }
 @container (max-width: 900px) {
-  .apollo #missionTop {
+  .lunarMission #missionTop {
     display: grid;
     grid-template-columns: 1fr auto auto;
     gap: 6px;
@@ -248,17 +260,17 @@ body.mission-open.apollo footer {
     grid-row: 2;
     justify-self: start;
   }
-  .apollo #missionTools {
+  .lunarMission #missionTools {
     grid-row: 2;
     grid-column: 2 / 4;
     gap: 6px;
   }
-  body.mission-open.apollo footer {
+  body.mission-open.lunarMission footer {
     bottom: 237px;
   }
 }
-@container (max-width: 615px) {
-  .apollo #mission .estimate {
+@container (max-width: 710px) {
+  .lunarMission #mission .estimate {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 7px;
@@ -271,18 +283,22 @@ body.mission-open.apollo footer {
     grid-column: 1 / -1;
     justify-content: center;
   }
-  .apollo :is(#phaseJump, #broadcastCamera) {
+  .lunarMission :is(#phaseJump, #broadcastCamera) {
     min-width: 0;
+    width: 100%;
   }
-  body.mission-open.apollo footer {
+  body.mission-open.lunarMission footer {
     bottom: 258px;
+  }
+  #broadcastControls label {
+    white-space: normal;
   }
 }
 @container (max-width: 410px) {
-  .apollo #missionTools {
+  .lunarMission #missionTools {
     gap: 3px;
   }
-  .apollo #missionTools :is(button, select) {
+  .lunarMission #missionTools :is(button, select) {
     min-width: 25px;
     padding: 0 4px;
   }
@@ -373,18 +389,52 @@ body.apollo #apolloTrack {
   height: 24px;
   gap: 5px;
 }
+#apolloTrack .trackHeading:has(button:not([hidden])) {
+  position: static;
+  justify-content: center;
+  gap: 8px;
+  margin: 5px 0 2px;
+}
+.trackHeading [role="group"] {
+  display: flex;
+  gap: 1px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.trackHeading [role="group"]:has(button[hidden]) { display: none; }
 .trackHeading button {
   padding: 4px 7px;
   font: inherit;
   background: #1a3146;
-  border-radius: 5px;
+  border-radius: 0;
   pointer-events: auto;
   color: #d3b0ff;
 }
+.trackHeading button[data-focus] { color: #d2e4f4; }
+.trackHeading button:hover { background: #25516b; }
+#aimPoint[data-craft]::after {
+  content: attr(data-craft);
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: #dffaff;
+  background: #061321dc;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 11px;
+}
+#aimPoint.obscured { border-style: dashed; border-color: #ffbd85; }
+#aimPoint.obscured::after { color: #ffbd85; }
 .trackHeading button[aria-pressed="true"] {
   color: var(--cyan);
   background: #0b3446;
   box-shadow: inset 0 0 0 1px #55e0ff55;
+}
+.trackHeading button[data-focus][aria-pressed="true"] {
+  background: var(--cyan);
+  color: #082237;
 }
 .trackHeading output {
   color: var(--cyan);
@@ -490,3 +540,20 @@ body.apollo #apolloTrack {
   body.apollo #apolloTrack .radioRoute { font-size: 10px; }
   body.apollo #apolloTrack button { padding: 3px; }
 }
+#starlinkWeb {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.systemView #starlinkWeb { display: none; }
+#starlinkPayload {
+  color: var(--cyan);
+  font-size: 11px;
+  background: #0d283c;
+  padding: 4px;
+  margin-right: 8px;
+  max-width: 100%;
+}
+#starlinkOption { color: var(--cyan); }

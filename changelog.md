@@ -4,7 +4,43 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-23 · Solar system view, satellite tracking and custom keybindings
+## 2026-12-23 · Starlink deployment, 120 satellite models and mission cameras
+
+### Major changes
+
+- **Added** a payload selector and launch replay access for all 21 Starlink 6-2 satellites.
+- **Added** estimated optical links to nearby Starlinks, with satellite names, distances and off-screen bearings.
+- **Added** 30 Earth satellite models covering 11,998 bundled records, including GPS generations, Tiangong modules, communications fleets and weather satellites.
+- **Added** 30 more models covering 226 satellites from FORMOSAT through GRUS-1. Marked 16 designs as illustrative in the viewer and recorded partial family coverage on the roadmap.
+- **Added** 30 models for 349 more satellites through ICEYE, including original FOSSASat 3U, Geoscan 3U, GHGSat-C12/C13, GLONASS-K2 and HERMES Pathfinder designs.
+- **Added** 30 models for 213 satellites from Inmarsat through O3b, including original Inmarsat-5, GX5, Intelsat Epic, Intelsat 40e, JCSAT-17 and JCSAT-18 designs. Matched another 28 satellites to existing platforms.
+- **Added** optional smooth camera movement for dragging, rotating, panning and zooming, with a saved smoothness slider under Camera & zoom.
+- **Added** six ground and five onboard Griffin-1 cameras with estimated broadcast cuts for launch, staging, fairing release and lander separation.
+- **Added** a Falcon Heavy version of LC-39A with a raised launch mount, service tower, retracting transporter, water tower, tank yards, pipework, crane and integration hangar.
+- **Added** cold vents, rolling flame-trench steam and moving exhaust light and shadows for Griffin-1.
+- **Added** Focus buttons beside Eagle and Columbia in Apollo 11’s Mission track. The camera frames both spacecraft, marks distant companions and indicates when the Moon blocks the view.
+- **Modified** deployment to unfold individual solar arrays, separate the train and blend 18 paths into catalogue orbits. Three replay-only paths end after one simulated day.
+
+### Minor changes
+
+- **Added** ground track markers, guided timeline stops and checks for orbital continuity, rewind and link visibility.
+- **Added** spacecraft model credits, material maps and checks for generation-specific model selection.
+- **Added** a Sky search check for HERMES-1 and references for the five original models.
+- **Added** rebindable C to toggle camera smoothing and Ctrl + Up / Down to zoom. Existing shortcut assignments take priority over new defaults.
+- **Added** a Guided mission button to Griffin-1’s timeline and a Highlights checkbox to the Griffin-1 and Starlink guides. Each guide remembers its own playback choice during the session.
+- **Added** night launch floodlights, pulsing tower beacons, service lamps and vehicle connection lights. Falcon exhaust now lights up nearby smoke during night launches.
+- **Added** checks for camera switching, lunar visibility, distant illumination, plume dispersal and rewind.
+- **Added** repository instructions to review and update the changelog before every commit.
+- **Modified** Apollo and Falcon launch effects to share smoke rendering and turbulence generation.
+- **Modified** Griffin-1 to hold its position at LC-39A during countdown and keep the pad fixed during ascent. Opened the Falcon interstage and engine bell for close separation views.
+- **Modified** the Earth zoom check to match the existing 0.4× globe limit.
+- **Modified** Sky to list one example per satellite design and a separate group for Starlink 6-2 payloads.
+- **Modified** the README and satellite roadmap to document the launch group and replay limitations.
+- **Modified** solar flares to follow the visible portion of the Sun across mission and planet views. Fixed the inactive satellite model blocking glare during launch and added checks for fairing release and eclipses.
+- **Modified** Griffin-1 to stay aligned with its upper-stage adapter from fairing release through trans-lunar injection. The lander now starts independent flight at Griffin separation.
+- **Modified** Falcon fairing halves with a separate inner lining and rim to prevent speckled shadows during release.
+
+## 2026-12-23 · Solar system view, satellite tracking and custom keybindings · [`aa839e9`](https://github.com/mrlewismharris/solsim/commit/aa839e976a181aadd688234a119fff32270abb05)
 
 ### Major changes
 

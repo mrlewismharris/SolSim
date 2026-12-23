@@ -10,6 +10,7 @@
   <body>
     <canvas id="space" aria-label="3D orbital simulation"></canvas>
     <canvas id="orbitTrajectory" hidden aria-hidden="true"></canvas>
+    <canvas id="starlinkWeb" hidden aria-hidden="true"></canvas>
     <div id="stationLink" hidden aria-hidden="true">
       <span class="downlink"></span>
       <span class="uplink"></span>
@@ -41,6 +42,12 @@
       <label>History limit <input id="historyLimit" type="number" min="1" max="200" value="30" /></label>
       <div id="viewOptions">
         <h3>Camera &amp; zoom</h3>
+        <label title="Ease manual camera movement and zoom in and out">
+          Smooth camera <kbd id="smoothKey" aria-hidden="true">C</kbd>
+          <input id="smoothCamera" type="checkbox" />
+        </label>
+        <label for="cameraSmoothness">Smoothness <output for="cameraSmoothness">50%</output></label>
+        <input id="cameraSmoothness" type="range" min="0" max="100" step="5" value="50" />
         <label for="scrollSpeed">Object scroll speed <output id="scrollValue" for="scrollSpeed">100%</output></label>
         <input id="scrollSpeed" type="range" min="10" max="200" step="5" value="100" />
         <label for="planetScrollSpeed">Planetary scroll speed <output id="planetScrollValue" for="planetScrollSpeed">25%</output></label>
@@ -248,6 +255,9 @@
           placeholder="Find a place, satellite or body…" autocomplete="off" />
         <div id="subjectMatches" hidden></div>
         <small id="subjectNote" role="status"></small>
+        <label id="starlinkOption" hidden title="Illustrative optical links to up to three nearby Starlinks in line of sight. Actual routing is unknown.">
+          <input id="starlinkLinks" type="checkbox" /> Starlink links · estimated
+        </label>
         <label for="object">Camera target</label>
         <input
           id="findTarget"
@@ -290,6 +300,7 @@
         <label><input type="checkbox" id="systemLines" checked /> Orbit trajectory lines</label>
         <small>Distances compressed · Sizes enlarged</small>
       </section>
+      <div id="cameraStatus" class="glass" role="status" hidden></div>
       <section class="glass" id="zoom">
         <button id="plus" title="Zoom in (Shift + .)" aria-keyshortcuts="Shift+."><i data-lucide="plus"></i></button>
         <input
@@ -329,8 +340,14 @@
           <div class="trackHeading">
             <output></output>
             <div class="trackKey" aria-label="Solid past track, dashed projected course"><span>Flown</span><span>Ahead</span></div>
-            <button hidden value="Eagle" title="Follow Eagle in the viewer">Eagle</button>
-            <button hidden value="Columbia" title="Follow Columbia in the viewer">Columbia</button>
+            <div role="group" aria-label="Eagle">
+              <button hidden value="Eagle" title="Follow Eagle in the viewer">Eagle</button>
+              <button hidden data-focus="Eagle" aria-pressed="false" aria-label="Focus Eagle" title="Keep Columbia in view and focus on Eagle">Focus</button>
+            </div>
+            <div role="group" aria-label="Columbia">
+              <button hidden value="Columbia" title="Follow Columbia in the viewer">Columbia</button>
+              <button hidden data-focus="Columbia" aria-pressed="false" aria-label="Focus Columbia" title="Keep Eagle in view and focus on Columbia">Focus</button>
+            </div>
           </div>
           <canvas width="900" height="474" role="img" aria-label="Apollo 11 mission track"></canvas>
           <div class="radioRoute"></div>
@@ -344,14 +361,7 @@
           <button id="guideSound" title="Mute guide audio" aria-label="Mute guide audio"><i data-lucide="volume-2"></i><i data-lucide="volume-x"></i></button>
           <button id="guideClose" title="End guided mission" aria-label="End guided mission"><i data-lucide="x"></i></button>
         </div>
-        <div id="eventGuide" hidden>
-          <p id="eventExplanation"></p>
-          <div class="guideRow">
-            <button id="eventBack" aria-label="Previous guided event">‹</button>
-            <select id="guidedEvents" aria-label="Guided event"></select>
-            <button id="eventForward" aria-label="Next guided event">›</button>
-          </div>
-        </div>
+        <p id="eventExplanation" hidden></p>
         <div id="apolloGuide">
         <div id="guideStory" hidden>
           <video id="guideFilm" muted playsinline hidden></video>
@@ -363,15 +373,21 @@
           <button id="guideWatch" hidden>Watch Jay Foster &middot; NASA on YouTube</button>
           <a href="https://www.youtube.com/watch?v=EBnZZw3Ko7c" target="_blank" rel="noopener" id="guideLink" hidden>Open interview on YouTube &#8599;</a>
         </div>
-        <div class="guideRow">
-          <div id="guideVoice" title="Approximate speaker from the mission transcripts"><i data-lucide="mic"></i><span></span></div>
-          <label title="Automatically skip gaps between chapters at 1x"><input id="guideHighlights" type="checkbox" checked/> Highlights</label>
         </div>
-        <div class="guideRow">
+        <div class="guideRow" id="guideOptions">
+          <div id="guideVoice" title="Approximate speaker from the mission transcripts"><i data-lucide="mic"></i><span></span></div>
+          <label title="Skip gaps between guided events at 1× speed"><input id="guideHighlights" type="checkbox" checked/> Highlights</label>
+          <small id="eventHint" hidden>Skip gaps at 1×</small>
+        </div>
+        <div class="guideRow" id="eventGuide" hidden>
+          <button id="eventBack" aria-label="Previous guided event">‹</button>
+          <select id="guidedEvents" aria-label="Guided event"></select>
+          <button id="eventForward" aria-label="Next guided event">›</button>
+        </div>
+        <div class="guideRow" id="apolloNavigation">
           <button id="guidePrev" aria-label="Previous guide chapter">&#8249;</button>
           <select id="guideChapters" aria-label="Play guide chapter"></select>
           <button id="guideNext" aria-label="Next guide chapter">&#8250;</button>
-        </div>
         </div>
       </section>
       <section id="mission" class="glass" hidden aria-label="Mission timeline">
@@ -397,11 +413,10 @@
         <div class="estimate">
           <select id="phaseJump" aria-label="Jump to mission phase" hidden></select>
           <div id="broadcastControls" hidden>
-            <select id="broadcastCamera" aria-label="Launch camera" title="Select a ground camera from arrival at Pad 39A through first stage separation">
-              <option value="">Third person</option>
-            </select>
-            <label title="Follow the NASA launch footage from Pad 39A through first stage separation"><input type="checkbox" id="autoBroadcast"/> Auto-Switch Broadcast Cameras</label>
+            <select id="broadcastCamera" aria-label="Launch camera"></select>
+            <label><input type="checkbox" id="autoBroadcast"/> <span id="broadcastLabel"></span></label>
           </div>
+          <select id="starlinkPayload" aria-label="Follow Starlink payload" hidden></select>
           <label><input type="checkbox" id="followBooster"/> Follow booster recovery</label>
           <span id="flightNote">· Estimated flight path and event times</span>
         </div>

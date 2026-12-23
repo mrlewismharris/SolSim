@@ -2,12 +2,15 @@ import { setupKeybindings, shortcutTitle } from "./ui/keybindings.js";
 import { record } from "./ui/history.js";
 import { beginFrame } from "./ui/profiler.js";
 import { beginOrbit, departure, dragGlobe, zoomGlobe } from "./camera/view-flight.js";
+import { cameraMotion, response } from "./camera/smoothing.js";
 import { setupGlobalSearch } from "./ui/global-search.js";
-import { starlink62, missionOrbit, times, handoff } from "./spacecraft/missions.js";
+import { starlink62, payloadOrbit, deployTime, replayLimit, times } from "./spacecraft/missions.js";
+import { payloadFor, payloads, isStarlink } from "./spacecraft/starlink.js";
+import { nearbyStarlinks } from "./spacecraft/starlink-links.js";
 import { missionGuide } from "./ui/mission-guide.js";
 import { broadcastControls, replayControls } from "./ui/replay.js";
 import { sites, defaultSite } from "./rendering/surface.js";
-import { findPlaces, setupSubjects, showSubject, satelliteById } from "./ui/subjects.js";
+import { findPlaces, setupSubjects, showSubject, satelliteById, satelliteCatalogue } from "./ui/subjects.js";
 import { apollo11 } from "./spacecraft/apollo-events.mjs";
 import { griffin1, events as griffinEvents } from "./spacecraft/griffin-events.mjs";
 import { griffinOrbit } from "./spacecraft/griffin-orbit.js";
@@ -57,6 +60,7 @@ import {
   selectedSatellite,
   satelliteTargets,
   setupTargets,
+  focusApollo,
   isTracking,
   stopTracking,
   cancelFlight,
@@ -146,6 +150,12 @@ refresh();
 setInterval(refresh, 900000);
 
 const modes = document.querySelectorAll("nav button");
+const motion = cameraMotion(applyMovement);
+const arrows = new Map();
+const smoothToggle = $("smoothCamera"), smoothAmount = $("cameraSmoothness");
+function smoothness() {
+  return smoothToggle.checked ? smoothAmount.valueAsNumber / 100 : 0;
+}
 let targetZoom = 1,
   anchorX = 0,
   anchorY = 0,
@@ -157,6 +167,7 @@ function defaultSystem() {
   return { yaw: .28, pitch: .69, zoom: 1, target: 1, x: 0, y: 0 };
 }
 function setSystem(state) {
+  motion.clear();
   view.system = state;
   document.body.classList.toggle("systemView", !!state);
   $("systemLabels").hidden = $("systemPanel").hidden = !state;
@@ -200,6 +211,7 @@ const maxZoom = () =>
   ["ground", "free"].includes(view.mode) ? 100000 :
     !view.navigatingEarth && !view.pair?.orbit && view.body === "Earth" ? 32768 : 48;
 function change(mode) {
+  motion.clear();
   if (view.system) setSystem(null);
   stopTracking();
   if (mode === "ground" && view.subject?.parent) {
@@ -266,8 +278,11 @@ function showZoom() {
   const z = view.system?.zoom ?? view.zoom;
   const low = view.system ? systemMin : floorZoom();
   const high = view.system ? systemMax : maxZoom();
-  const p =
-    (100 * Math.log(z / low)) / Math.log(high / low);
+  // While dragging the slider, keep its thumb under the pointer even
+  // though the camera and its zoom readout are still catching up.
+  const thumb = smoothness() && document.activeElement === $("fov")
+    ? view.system?.target ?? targetZoom : z;
+  const p = Math.max(0, (100 * Math.log(thumb / low)) / Math.log(high / low));
   $("fov").value = p;
   $("fov").style.setProperty("--fill", p + "%");
   if (view.system) {
@@ -291,7 +306,7 @@ function globeOrbit() {
   return view.mode === "third" && view.body && !view.subject?.parent;
 }
 function spacecraftOrbit() {
-  return view.mode === "third" && !globeOrbit() && view.subject?.id !== starlink62.id;
+  return view.mode === "third" && !globeOrbit() && !payloadFor(view.subject);
 }
 function requestZoom(value, x = 0, y = 0, group) {
   if (view.system) {
@@ -348,7 +363,7 @@ function applyZoom(next) {
   view.zoom = next;
   showZoom();
 }
-function animateZoom(now) {
+function animateZoom(now, dt, strength) {
   if (!view.system && view.orbitSite && view.departure) {
     const { start, duration } = view.departure;
     const t = Math.min(1, (now - start) / duration);
@@ -356,13 +371,11 @@ function animateZoom(now) {
     targetZoom = view.zoom = siteZoom ** (u * u * (3 - 2 * u));
     showZoom();
   }
-  const dt = Math.min(40, now - lastFrame);
-  lastFrame = now;
   const target = view.system?.target ?? targetZoom;
   const zoom = view.system?.zoom ?? view.zoom;
   if (target === zoom) return;
   const remaining = Math.log(target / zoom);
-  const step = remaining * (1 - Math.exp(-dt / 72));
+  const step = remaining * response(strength ? dt : Math.min(40, dt), 72 + 220 * strength);
   applyZoom(
     Math.abs(remaining) < 0.0005 ? target : zoom * Math.exp(step),
   );
@@ -371,7 +384,8 @@ $("fov").oninput = (e) => {
   const low = view.system ? systemMin : floorZoom();
   const high = view.system ? systemMax : maxZoom();
   requestZoom(low * (high / low) ** (e.target.value / 100), 0, 0, sliderGroup);
-  applyZoom(view.system?.target ?? targetZoom);
+  if (smoothness()) showZoom();
+  else applyZoom(view.system?.target ?? targetZoom);
 };
 function stepZoom(inward, group) {
   const target = view.system?.target ?? targetZoom;
@@ -387,7 +401,8 @@ $("reset").onclick = () => {
 };
 change("third");
 setupTargets(view, change, (zoom) => {
-  targetZoom = Math.min(maxZoom(), Math.max(minZoom, zoom));
+  // A surface observer needs a wider lens to include an overhead pass.
+  targetZoom = Math.min(maxZoom(), Math.max(view.pair?.apollo ? .12 : minZoom, zoom));
   if (view.zoom === targetZoom) return;
   view.zoom = targetZoom;
   showZoom();
@@ -397,8 +412,24 @@ function toggleMission(show) {
   $("launchSelected").setAttribute("aria-expanded", String(show));
   document.body.classList.toggle("mission-open", show);
 }
-function launchMission(mission, guided = false) {
-  const item = mission === starlink62 ? satelliteById(mission.id) :
+const payloadPicker = $("starlinkPayload");
+for (const payload of payloads) {
+  payloadPicker.add(new Option(payload.name + (payload.replayOnly ? " · replay only" : ""), payload.id));
+}
+function selectedPayload(payload) {
+  return payload.replayOnly ? payload : satelliteById(payload.id);
+}
+payloadPicker.onchange = () => {
+  const payload = payloadFor({ id: payloadPicker.value });
+  rememberView();
+  stopTracking();
+  selectOrbit(selectedPayload(payload));
+  showSubject(view.subject);
+  if (payload.replayOnly && current() >= replayLimit)
+    setTime(starlink62.start + times(starlink62).deploy * 1000, 0);
+};
+function launchMission(mission, guided = false, payload = payloadFor(starlink62)) {
+  const item = mission === starlink62 ? selectedPayload(payload) :
     { id: mission.id, name: mission.title, mission };
   if (!item) return;
   if (!$("guide").hidden) $("guideClose").click();
@@ -496,6 +527,17 @@ canvas.onpointermove = (e) => {
 function moveCamera(dx, dy, middle, pan, x, y) {
   if (!dx && (!dy || middle)) return;
   rememberView(drag ?? arrowGroup);
+  const smooth = smoothness();
+  if (!view.system) {
+    view.broadcast = "";
+    view.departure = null;
+    if (isTracking()) stopTracking();
+    if (!smooth && view.mode === "third") targetZoom = view.zoom;
+  }
+  if (smooth) motion.queue(dx, dy, middle, pan, x, y);
+  else applyMovement(dx, dy, middle, pan, x, y);
+}
+function applyMovement(dx, dy, middle, pan, x = innerWidth / 2, y = innerHeight / 2) {
   if (view.system) {
     const s = view.system;
     if (pan) {
@@ -507,10 +549,6 @@ function moveCamera(dx, dy, middle, pan, x, y) {
     }
     return;
   }
-  view.broadcast = "";
-  view.departure = null;
-  if (isTracking()) stopTracking();
-  if (view.mode === "third") targetZoom = view.zoom;
   if (view.navigatingEarth && !middle && !pan) {
     const h = view.altitude;
     if (h < 0.1) {
@@ -564,7 +602,6 @@ function moveCamera(dx, dy, middle, pan, x, y) {
 }
 
 // Integrate held arrows on the render clock, including while time is paused.
-const arrows = new Map();
 let lastArrowFrame = 0;
 function steer(seconds) {
   const panKeys = [...arrows.values()].some(key => key.pan);
@@ -581,15 +618,19 @@ function steer(seconds) {
     if (dx) moveCamera(dx, 0, true, false);
     if (dy) moveCamera(0, dy, false, true);
   } else {
-    moveCamera(-dx, dy, false, false, innerWidth / 2, innerHeight / 2);
+    moveCamera(-dx, dy, false, false);
   }
 }
 function releaseArrows() {
   arrows.clear();
   arrowGroup = null;
 }
-window.addEventListener("blur", releaseArrows);
-document.addEventListener("visibilitychange", releaseArrows);
+function cancelMotion() {
+  releaseArrows();
+  motion.clear();
+}
+window.addEventListener("blur", cancelMotion);
+document.addEventListener("visibilitychange", cancelMotion);
 document.addEventListener("focusin", releaseArrows);
 document.addEventListener("keyup", (e) => {
   for (const [direction, key] of arrows) {
@@ -606,7 +647,7 @@ $("about").addEventListener("close", () => clearTimeout(infoTimer));
 async function orbitInfo() {
   clearTimeout(infoTimer);
   const request = ++infoRequest;
-  $("orbitInfo").hidden = !!view.body || !!view.subject?.mission;
+  $("orbitInfo").hidden = !!view.body || !!view.subject?.mission || !!view.subject?.replayOnly;
   if ($("orbitInfo").hidden) return;
   const id = view.subject?.id || "25544";
   $("orbitName").textContent = (view.satellite || "ISS") + " · NORAD " + id;
@@ -685,6 +726,7 @@ function site(lat, lon, name) {
 }
 let followColumbia = false;
 function selectOrbit(item) {
+  motion.clear();
   if (view.system) setSystem(null);
   view.station = null;
   $("stationKey").hidden = true;
@@ -696,10 +738,14 @@ function selectOrbit(item) {
     (item.parent || "Earth") + " and orbital ground track centred on the satellite");
   view.returnEarth = false;
   view.returnOrbiter = null;
-  const mission = item.mission ?? (item.id === starlink62.id ? starlink62 : null);
+  const payload = payloadFor(item);
+  const mission = item.mission ?? (payload ? starlink62 : null);
+  $("starlinkOption").hidden = !isStarlink(item);
+  if (payload) payloadPicker.value = item.id;
   document.body.classList.toggle("lunarMission", !!item.mission);
   document.body.classList.toggle("apollo", item.mission === apollo11);
   if (mission) updateMission = controlsFor(mission);
+  if (payload) $("missionSite").textContent = mission.site + " · 21 payloads";
   $("launchSelected").hidden = !mission;
   if (!mission) toggleMission(false);
   view.body = item.body;
@@ -708,7 +754,7 @@ function selectOrbit(item) {
   if (item.parent) {
     $("source").textContent = $("epoch").textContent = item.type;
     if ($("about").open) orbitInfo();
-  } else load(item.tle || issData);
+  } else if (!item.replayOnly) load(item.tle || issData);
   document.body.classList.toggle("solar", !!view.body && !item.parent);
   document.body.classList.toggle("satellite", !!view.satellite);
   $("followLabel").lastChild.textContent = view.satellite
@@ -897,6 +943,7 @@ function cameraSnapshot() {
   const mission = !$("mission").hidden;
   const booster = $("followBooster").checked;
   const columbia = followColumbia;
+  const companion = view.pair?.apollo;
   return () => {
     releaseArrows();
     stopTracking();
@@ -915,6 +962,7 @@ function cameraSnapshot() {
     target();
     $("followBooster").checked = booster;
     followColumbia = columbia;
+    if (companion) focusApollo(companion);
     toggleMission(mission);
     if (system) {
       previousHint = $("hint").textContent;
@@ -1035,6 +1083,7 @@ $("quickPlayback").onclick = $("pause").onclick = () =>
 $("rate").onchange = (e) => setTime(current(), +e.target.value);
 
 const guide = missionGuide(current, setTime, () => rate);
+$("guideStart").onclick = () => guide.start(view.subject.mission);
 const updateBroadcast = broadcastControls(view, (mode) => {
   rememberView();
   change("third");
@@ -1057,10 +1106,15 @@ const updateTrackDetails = setupTrackDetails(ctx.canvas, $("trackGlobe"), $("rel
 const drawApolloGlobe = createApolloGlobe($("apolloTrack"), drawGlobe.earth);
 for (const button of $("apolloTrack").querySelectorAll("button"))
   button.onclick = () => {
-    const next = button.value === "Columbia";
-    if (next === followColumbia) return;
+    const focus = button.dataset.focus;
+    const next = focus ? focus === "Eagle" : button.value === "Columbia";
+    if (!focus && next === followColumbia && !view.pair?.apollo) return;
     rememberView();
+    const release = focus && view.pair?.apollo === focus;
+    if ((focus && view.mode !== "third") || (view.pair?.apollo && (!focus || release))) change("third");
+    else if (focus) stopTracking();
     followColumbia = next;
+    if (focus && !release) focusApollo(focus);
     lastUpdate = -Infinity;
   };
 for (const polygon of continents.geometry.coordinates) {
@@ -1125,30 +1179,16 @@ function targetOrbit(date) {
   return {
     item, ...orbit(date, elements, item),
     period: (2 * Math.PI / elements.sat.no) * 60000,
-    sample: (time) => propagatedOrbit(time, elements).geo,
+    sample: (time) => orbit(time, elements, item).geo,
   };
 }
 function orbit(date, elements = viewerElements, item = view.subject) {
   if (item?.parent) return orbiterState(date, item);
   if (item?.id === griffin1.id) return griffinOrbit(date, moonPosition(date));
   if (item?.id === apollo11.id) return apolloOrbit(date, moonPosition(date), item === view.subject && followColumbia);
-  if (item?.id === starlink62.id) {
-    const launch = missionOrbit(
-      starlink62,
-      date,
-      gstime(date),
-      item === view.subject && $("followBooster").checked,
-    );
-    if (launch) return launch;
-    return handoff(
-      starlink62,
-      date,
-      elements,
-      propagatedOrbit(date, elements),
-      gstime(date),
-      propagatedOrbit,
-    );
-  }
+  const payload = payloadFor(item);
+  if (payload) return payloadOrbit(payload, date, elements, propagatedOrbit,
+    item === view.subject && $("followBooster").checked);
   return propagatedOrbit(date, elements);
 }
 function propagatedOrbit(date, { sat, ballistic, epoch }) {
@@ -1166,8 +1206,35 @@ function propagatedOrbit(date, { sat, ballistic, epoch }) {
   if (!pos?.position) pos = propagate(ballistic, new Date(epoch));
   return { pos, geo: eciToGeodetic(pos.position, gstime(date)) };
 }
+// Reuse each member's SGP4 state across frames. A catalogue refresh
+// invalidates the cache by replacing the TLE string.
+const memberElements = new Map();
+function memberOrbit(item, date) {
+  let elements = memberElements.get(item.id);
+  if (item.tle && elements?.tle !== item.tle) {
+    elements = elementsFor(item.tle);
+    memberElements.set(item.id, elements);
+  }
+  return orbit(date, elements, item);
+}
+function starlinkFrame(date, state) {
+  const item = view.subject;
+  if (!isStarlink(item) || state.pos.absent) return;
+  const batch = payloadFor(item);
+  if (batch && +date < deployTime) return;
+  if (batch && (+date < replayLimit || !$("mission").hidden)) {
+    state.train = payloads.filter(p => p.id !== item.id && (!p.replayOnly || +date < replayLimit))
+      .map(p => ({ item: p, geo: memberOrbit(selectedPayload(p), date).geo }));
+    state.pos.train = state.train;
+    state.pos.trainAge = (+date - deployTime) / 1000;
+  }
+  if ($("starlinkLinks").checked && !view.system) {
+    state.pos.links = nearbyStarlinks(item, date, state.geo, satelliteCatalogue(), memberOrbit,
+      +date < replayLimit ? state.train : null);
+  }
+}
 let lastTrack;
-function map(date, { geo: currentGeo, pos, period }) {
+function map(date, { geo: currentGeo, pos, period, train }) {
   const samples = trackSamples(date, currentGeo, period);
   const { camera, sky } = pickFrame();
   const parent = view.subject?.parent;
@@ -1228,6 +1295,13 @@ function map(date, { geo: currentGeo, pos, period }) {
     ctx.stroke(paths[0]);
     ctx.setLineDash([9 / zoom, 7 / zoom]);
     ctx.stroke(paths[1]);
+    ctx.fillStyle = "#ffc267";
+    for (const { geo } of train ?? []) {
+      ctx.beginPath();
+      ctx.arc(330 + geo.longitude * 330 / Math.PI, 165 - geo.latitude * 330 / Math.PI,
+        4 / zoom, 0, 2 * Math.PI);
+      ctx.fill();
+    }
     ctx.restore();
   }
   const flat = relayVisible
@@ -1286,11 +1360,16 @@ const formatDate = new Intl.DateTimeFormat("en-GB", {
 });
 function frame(now) {
   const profile = beginFrame(now);
+  const dt = Math.max(0, Math.min(100, now - lastFrame));
+  lastFrame = now;
   if (arrows.size) {
     steer(Math.max(0, Math.min(0.05, (now - lastArrowFrame) / 1000)));
     lastArrowFrame = now;
   }
-  animateZoom(now);
+  const strength = smoothness();
+  if (!strength || (!view.system && (isTracking() || view.lock || view.broadcast))) motion.clear();
+  else motion.advance(dt, strength);
+  animateZoom(now, dt, strength);
   const date = new Date(current());
   // Keep the final surface view when accelerated playback reaches the goal.
   if (view.subject?.mission === griffin1 && rate > 0 && !live) {
@@ -1309,15 +1388,20 @@ function frame(now) {
     requestAnimationFrame(frame);
     return;
   }
-  guide.frame(date, view.subject?.id === starlink62.id ? starlink62 : view.subject?.mission, live);
+  guide.frame(date, payloadFor(view.subject) ? starlink62 : view.subject?.mission, live);
   const state = orbit(date);
+  starlinkFrame(date, state);
+  if (state.pos.lunarMission) {
+    const flight = state.pos.flight;
+    flight.cameraId = updateBroadcast(flight.t, state.pos.mission === griffin1);
+  }
   if (state.pos.mission === apollo11) {
     const flight = state.pos.flight;
-    flight.cameraId = updateBroadcast(flight.t);
     if (!flight.eagle) followColumbia = false;
+    if (view.pair?.apollo && (!flight.columbia || flight.t >= flight.e.redock)) change("third");
     if ($("apolloTrack").hidden !== state.pos.absent) $("apolloTrack").hidden = state.pos.absent;
   }
-  if (!$("mission").hidden) updateMission(date, state.pos.flight);
+  if (!$("mission").hidden) updateMission(date, state.pos.flight, state);
   geo = state.geo;
   const el = render(date, state.pos, geo, rate, targetOrbit(date), profile);
   profile?.phase("Telemetry");
@@ -1325,9 +1409,11 @@ function frame(now) {
     lastUpdate = now;
     updateText($("clock"), date.toISOString().slice(11, 19));
     updateText($("date"), formatDate.format(date));
-    const hideWarning = !view.subject?.parent &&
+    const hideWarning = !view.subject?.parent && !view.subject?.replayOnly &&
       (!!state.pos.flight || Math.abs(+date - epoch) < 3 * 86400000);
-    updateText($("warning"), view.subject?.parent ? "Illustrative orbit" : "Extrapolated orbit");
+    updateText($("warning"), view.subject?.replayOnly
+      ? (+date >= replayLimit ? "Replay ended · select a mission event" : "Replay only · estimated orbit")
+      : view.subject?.parent ? "Illustrative orbit" : "Extrapolated orbit");
     if ($("warning").hidden !== hideWarning) $("warning").hidden = hideWarning;
     const v = state.pos.velocity;
     const lunar = lunarReadout(state.pos.flight);

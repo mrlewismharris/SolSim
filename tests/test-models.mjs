@@ -19,6 +19,70 @@ for (let i = 0; i < rows.length; i += 3) {
   samples[key] = item;
 }
 console.log(counts);
+assert.equal(counts["gps-iir"], 18);
+assert.equal(counts["gps-iif"], 12);
+assert.equal(counts["gps-iii"], 10);
+assert.equal(counts["starlink-v2mini"], 7491);
+assert.equal(counts["beidou-3-meo"] + counts["beidou-3-igso"], 31);
+assert.equal(satelliteModel({ id: "43683", name: "BEIDOU-3 G1" }).asset, undefined);
+assert.equal(counts["galileo-iov"], 3);
+assert.equal(counts["galileo-foc"], 29);
+assert.equal(counts["globalstar-1"], 3);
+assert.equal(counts["globalstar-2"], 25);
+assert.equal(counts["glonass-m"] + counts["glonass-k"], 23);
+assert.equal(counts.geesat, 63);
+assert.equal(counts["ghgsat-c"], 7);
+assert.equal(counts["gonets-m"], 23);
+assert.equal(counts["grus-1"], 5);
+assert.equal(satelliteModel({ id: "43461", name: "GAOFEN-5 01" }).asset, "gaofen-5");
+assert.equal(satelliteModel({ id: "54640", name: "GAOFEN-5 01A" }).asset, "gaofen-5-01a");
+assert.match(satelliteModel({ id: "44622" }).label, /Illustrative/);
+assert.match(satelliteModel({ id: "43484" }).label, /Family/);
+assert.match(satelliteModel({ id: "58017" }).label, /Illustrative/);
+assert.equal(counts["fossasat-2e"], 9);
+assert.equal(counts["geoscan-3u"], 6);
+assert.equal(counts["hermes-3u"], 6);
+assert.equal(counts["ghgsat-c12"], 2);
+assert.equal(counts["glonass-k2"], 2);
+assert.equal(counts["grus-3"], 8);
+assert.equal(counts["hawkeye360-block1"], 3);
+assert.equal(counts["hawkeye360-defiant"], 36);
+assert.equal(counts.iceye, 52);
+assert.equal(counts["guowang-cast"], 99);
+assert.equal(counts["guowang-secm"], 51);
+assert.equal(counts["guowang-galaxy"], 27);
+assert.equal(satelliteModel({ id: "38779", name: "GSAT-10" }).asset, "bus-i-3k");
+assert.equal(satelliteModel({ id: "40880", name: "GSAT-6" }).asset, "gsat-6");
+assert.equal(satelliteModel({ id: "54026" }).asset, "bus-geostar-2");
+assert.equal(satelliteModel({ id: "54243" }).asset, "bus-ssl1300");
+assert.match(satelliteModel({ id: "69580" }).label, /Illustrative/);
+assert.equal(counts["inmarsat-5"], 4);
+assert.equal(counts["ion-scv"], 19);
+assert.equal(counts["iride-eaglet"], 16);
+assert.equal(counts["iride-hawk"], 15);
+assert.equal(counts["jilin1-shipin"], 6);
+assert.equal(counts["jilin1-guangpu"], 2);
+assert.equal(counts["jilin1-gf03"], 10);
+assert.equal(counts.kineis, 25);
+assert.equal(counts["satellogic-newsat"], 18);
+assert.equal(counts.o3b, 20);
+assert.equal(counts["o3b-mpower"], 10);
+for (const [id, asset] of [
+  ["44801", "inmarsat-gx5"],
+  ["42950", "intelsat-epic"],
+  ["56174", "intelsat-40e"],
+  ["45245", "jcsat-17"],
+  ["44868", "jcsat-18"],
+  ["44777", "jilin1-gf02"],
+  ["29349", "bus-spacebus-4000c"],
+  ["42984", "bus-spacebus-4000b"],
+]) assert.equal(satelliteModel({ id }).asset, asset, id);
+assert.doesNotMatch(satelliteModel({ id: "26900" }).label, /Galaxy/i);
+for (const name of [
+  "HULIANWANG JISHU SHIYAN*", "GHGSAT-C14", "GRUS-4A", "IONOSFERA-M 1",
+  "IRIDE-MS2-HEO-16", "IRNSS-2A", "O3B FM21", "JILIN-1 GAOFEN 2Z",
+])
+  assert.equal(satelliteModel({ name }).asset, undefined, name);
 for (const id of ["25994", "28485", "33401", "43435"]) {
   const item = { id, name: id };
   samples[satelliteModel(item).asset] = item;
@@ -78,11 +142,12 @@ try {
     assert.equal(choice.id, id);
     assert.equal(await p.inputValue("#subject"), id);
     assert.equal(await option.textContent(), model.title + " · " + choice.name);
-    assert.ok(!seen.has(model.design));
-    seen.add(model.design);
-    samples[model.design] = choice;
+    assert.ok(!seen.has(model.title));
+    seen.add(model.title);
+    samples[model.asset] = choice;
   }
-  assert.equal(seen.size, 10);
+  assert.equal(seen.size, 118);
+  assert.equal(await p.locator('#subject optgroup[label*="Launch payloads"] option').count(), 18);
   let hubbleLoads = 0;
   await p.route("**/spacecraft/hubble.glb", async (route) => {
     hubbleLoads++;
@@ -99,7 +164,8 @@ try {
       antialias: true,
       preserveDrawingBuffer: true,
     });
-    renderer.setSize(960, 720);
+    const height = Math.ceil(Object.keys(samples).length / 6) * 120;
+    renderer.setSize(960, height);
     renderer.autoClear = false;
     document.body.append(renderer.domElement);
     const scene = new T.Scene(),
@@ -121,7 +187,7 @@ try {
       console.log(i, key);
       renderer.setViewport(
         (i % 6) * 160,
-        600 - Math.floor(i / 6) * 120,
+        height - 120 - Math.floor(i / 6) * 120,
         160,
         120,
       );
@@ -142,7 +208,11 @@ try {
     )
       throw Error("Failed download did not use fallback");
     update({ id: "20580", name: "Hubble" });
-    update(samples.mini);
+    const mini = { ...samples["starlink-v2mini"], modelLabel: null };
+    update(mini);
+    for (let i = 0; i < 100 && !mini.modelLabel; i++)
+      await new Promise((r) => setTimeout(r, 15));
+    if (!mini.modelLabel?.includes("Family model")) throw Error("Missing Starlink GLB");
     const current = group.children[1];
     await new Promise((r) => setTimeout(r, 500));
     if (group.children.length !== 2 || current !== group.children[1])
@@ -150,6 +220,7 @@ try {
     return image;
   }, samples);
   mkdirSync("screenshots", { recursive: true });
+  await p.setViewportSize({ width: 960, height: Math.ceil(Object.keys(samples).length / 6) * 120 });
   await p.evaluate(
     (src) => (document.body.innerHTML = '<img src="' + src + '">'),
     result,

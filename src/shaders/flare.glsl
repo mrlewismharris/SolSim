@@ -20,7 +20,8 @@ void main(){
  float d=length(delta);
  float angle=atan(delta.y,delta.x);
  float light=strength;
- if(masked)light*=textureLod(obstruction,vec2(.5),5.).r;
+ // Normalize the disc's area in the 32x32 visibility mask.
+ if(masked)light*=min(1.,textureLod(obstruction,vec2(.5),5.).r*1.27324);
  vec3 tint=mix(vec3(1.,.91,.74),vec3(1.,.42,.12),warmth);
  float r=max(0.,d-radius);
  float glow=.17*exp(-r*2.6)+.52*exp(-r*12.)+1.3*exp(-r*58.);

@@ -1,14 +1,23 @@
 import * as T from "three";
 import fragmentShader from "../shaders/flare.glsl?raw";
+import { solarClearance, uneclipsedSun, visibleSun } from "./sunlight.js";
 
-// A small camera looking along the solar axis measures how much of the disc
-// the station covers. Its final mip level averages the visible light on the GPU.
-const solarCamera = new T.PerspectiveCamera(0.533, 1);
+// Average the unobstructed part of the disc on the GPU. A circular mask keeps
+// the corners of the square render target from shining around an obstruction.
+const solarRadius = 0.00465;
+const solarCamera = new T.PerspectiveCamera();
 const target = new T.WebGLRenderTarget(32, 32, {
   generateMipmaps: true,
   minFilter: T.LinearMipmapLinearFilter,
 });
 const black = new T.MeshBasicMaterial({ color: 0, side: T.DoubleSide });
+const disc = new T.Mesh(new T.CircleGeometry(1, 64), new T.ShaderMaterial({
+  vertexShader: "void main(){gl_Position=vec4(position.xy,0.,1.);}",
+  fragmentShader: "void main(){gl_FragColor=vec4(1.);}",
+  depthTest: false,
+  depthWrite: false,
+}));
+disc.frustumCulled = false;
 const uniforms = {
   source: { value: new T.Vector2() },
   aspect: { value: 1 },
@@ -37,8 +46,7 @@ const east = new T.Vector3();
 const north = new T.Vector3();
 const clear = new T.Color();
 
-function horizon(eye, up, sun, ground) {
-  if (!ground) return -Math.sqrt(1 - (6371 / eye.length()) ** 2);
+function horizon(up, sun) {
   // Match the silhouette of the ground shader.
   east.set(0, 1, 0).cross(up);
   east.z += 0.000001;
@@ -58,7 +66,57 @@ function horizon(eye, up, sun, ground) {
   );
 }
 
-export function renderFlare(renderer, camera, scene, station, sky) {
+const skipped = [];
+function silhouette(renderer, scene, bodies) {
+  const material = scene.overrideMaterial;
+  try {
+    // Overriding transparent effects with black would turn entire smoke
+    // sprites and exhaust cones solid and sample firing engines twice.
+    scene.traverseVisible(part => {
+      const body = bodies?.[part.name];
+      if (part.material?.depthWrite === false || part.isSprite || part.isPoints ||
+          (body && body.distance >= bodies.Sun.distance)) {
+        skipped.push(part);
+        part.visible = false;
+      }
+    });
+    scene.overrideMaterial = black;
+    renderer.render(scene, solarCamera);
+  } finally {
+    for (const part of skipped) part.visible = true;
+    skipped.length = 0;
+    scene.overrideMaterial = material;
+  }
+}
+
+function maskSun(renderer, camera, sun, angle, scene, planetary) {
+  solarCamera.position.copy(camera.position);
+  solarCamera.up.copy(camera.up);
+  solarCamera.lookAt(dir.copy(camera.position).add(sun));
+  solarCamera.near = camera.near;
+  solarCamera.far = camera.far;
+  solarCamera.fov = 2 * T.MathUtils.radToDeg(angle);
+  solarCamera.updateProjectionMatrix();
+  const previous = renderer.getRenderTarget();
+  const alpha = renderer.getClearAlpha();
+  renderer.getClearColor(clear);
+  const shadows = renderer.shadowMap.enabled;
+  try {
+    renderer.shadowMap.enabled = false;
+    renderer.setRenderTarget(target);
+    renderer.setClearColor(0);
+    renderer.clear();
+    renderer.render(disc, solarCamera);
+    silhouette(renderer, scene, planetary?.bodies);
+    if (planetary?.orbiter) silhouette(renderer, planetary.orbiter);
+  } finally {
+    renderer.shadowMap.enabled = shadows;
+    renderer.setRenderTarget(previous);
+    renderer.setClearColor(clear, alpha);
+  }
+}
+
+export function renderFlare(renderer, camera, sky, scene, planetary) {
   const {
     eye: { value: eye },
     sun: { value: sun },
@@ -75,45 +133,41 @@ export function renderFlare(renderer, camera, scene, station, sky) {
   source.y -= camera.projectionMatrix.elements[9];
   const edge = Math.max(Math.abs(source.x) / camera.aspect, Math.abs(source.y));
   if (edge > 1.12) return;
-  const up = dir.copy(eye).normalize();
-  const altitude = sky.clearSky.value
-    ? 1
-    : up.dot(sun) - horizon(eye, up, sun, ground);
-  const visible =
-    T.MathUtils.smoothstep(altitude, -0.00465, 0.00465) *
-    T.MathUtils.smoothstep(sun.distanceTo(moon), 0, 0.0092);
+  let altitude = 1, visible = 1, angle = solarRadius;
+  if (planetary) {
+    // Planet meshes cast their own silhouettes. Scale glare by apparent
+    // size so a distant, subpixel Sun still produces a faint highlight.
+    angle = Math.asin(Math.min(1, planetary.bodies.Sun.radius));
+    visible = Math.min(1, Math.sqrt(angle / solarRadius));
+    if (ground && !sky.clearSky.value) {
+      altitude = sky.surfaceUp.dot(sun);
+      visible *= T.MathUtils.smoothstep(altitude, -angle, 0.07);
+    }
+  } else {
+    // Earth and the Moon are drawn in the sky shader, outside the scene.
+    const up = dir.copy(eye).normalize();
+    if (!sky.clearSky.value) {
+      altitude = ground
+        ? up.dot(sun) - horizon(up, sun)
+        : solarClearance(Math.max(0, eye.length() - 6371), up.dot(sun));
+    }
+    const lunarRange = sky.lunarEye.value.length();
+    const moonRadius = lunarRange ? 1737.4 / lunarRange : sky.moonRadius.value;
+    visible = visibleSun(altitude, angle) *
+      uneclipsedSun(sun.angleTo(moon), Math.asin(Math.min(1, moonRadius)), angle);
+  }
   if (!visible) return;
-  const radius = 0.00465 * focal;
+  const radius = angle * focal;
   uniforms.aspect.value = camera.aspect;
   uniforms.radius.value = radius;
   uniforms.warmth.value =
     1 - T.MathUtils.smoothstep(altitude, 0, ground ? 0.27 : 0.065);
   uniforms.strength.value =
     visible *
-    (1 - T.MathUtils.smoothstep(edge, 0.94, 1.12)) *
+    (1 - T.MathUtils.smoothstep(edge, 1, 1.12)) *
     (1 - T.MathUtils.smoothstep(radius, 0.24, 1.3));
   if (!uniforms.strength.value) return;
-  uniforms.masked.value = station.visible;
-  if (station.visible) {
-    solarCamera.position.copy(camera.position);
-    solarCamera.lookAt(dir.copy(camera.position).add(sun));
-    solarCamera.near = camera.near;
-    solarCamera.far = camera.far;
-    solarCamera.updateProjectionMatrix();
-    renderer.getClearColor(clear);
-    renderer.setRenderTarget(target);
-    renderer.setClearColor(0xffffff);
-    renderer.clear();
-    scene.overrideMaterial = black;
-    // This is only a silhouette pass. Don't allocate a second shadow map
-    // for the inactive fleet while a mission owns the model shadow target.
-    const shadows = renderer.shadowMap.enabled;
-    renderer.shadowMap.enabled = false;
-    renderer.render(scene, solarCamera);
-    renderer.shadowMap.enabled = shadows;
-    scene.overrideMaterial = null;
-    renderer.setRenderTarget(null);
-    renderer.setClearColor(clear);
-  }
+  uniforms.masked.value = !!scene;
+  if (scene) maskSun(renderer, camera, sun, angle, scene, planetary);
   renderer.render(overlay, camera);
 }

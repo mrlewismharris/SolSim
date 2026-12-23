@@ -513,4 +513,5 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky, pos) {
 }
 export function renderSolar(renderer, camera) {
   renderer.render(scene, camera);
+  return scene;
 }

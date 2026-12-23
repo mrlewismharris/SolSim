@@ -2,6 +2,7 @@ import { thirdStageHardware } from "./apollo-sivb.js";
 import { apolloFinishes } from "./apollo-finishes.js";
 import { updateModelShadow } from "../rendering/model-shadows.js";
 import { mobileLauncher } from "./apollo-launcher.js";
+import { padLights } from "./pad-lights.js";
 import { apolloExhaust, launchNoise } from "./apollo-exhaust.js";
 import { lunarDust } from "./apollo-dust.js";
 import { launchIce } from "./apollo-ice.js";
@@ -95,7 +96,9 @@ function create(renderer, camera) {
     world = group(scene),
     vehicle = group(world);
   const light = new T.DirectionalLight(0xfff6e7, 3.3);
-  scene.add(light, new T.HemisphereLight(0xe9f4ff, 0x99918d, 1.18));
+  const fill = new T.HemisphereLight(0xe9f4ff, 0x99918d, 1.18);
+  scene.add(light, fill);
+  let illuminate;
   const finishes = apolloFinishes();
   const stages = Array.from({ length: 5 }, () => group(vehicle));
   const [first, second, third, fairing, tower] = stages;
@@ -349,6 +352,10 @@ function create(renderer, camera) {
     if (t >= e.sm && t < e.sm + 45)
       vehicle.rotation.z = -pi / 2 - (pi / 2) * smooth(t, e.sm, e.sm + 45);
     const site = launcher(state);
+    illuminate ??= padLights(site, vehicle, site, true);
+    const night = illuminate(renderer, t, state.crawl < 1 ? 1 : state.up.dot(sun), altitude);
+    light.intensity = 3.3 * (1 - night);
+    fill.intensity = 1.18 - 1.14 * night;
     first.visible = t < e.split + 15;
     first.position.y = -0.7 * Math.max(0, t - e.split) ** 2;
     second.visible = t < e.split2 + 20;
@@ -478,7 +485,7 @@ function create(renderer, camera) {
     updateModelShadow(renderer, light, world, span, t);
     renderer.clearDepth();
     renderer.render(scene, camera);
-    return { vehicle, world };
+    return { vehicle, world, scene };
   };
 }
 const tau = 2 * pi;

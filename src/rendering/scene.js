@@ -1,5 +1,6 @@
 import { alignOrbit, earthAltitude, earthTilt, halfFovTangent, updateApproach } from "../camera/view-flight.js";
 import { broadcastFrame, pressRight } from "../camera/apollo-broadcast.mjs";
+import { griffinFrame } from "../camera/griffin-broadcast.mjs";
 import moons from "../../data/moons.json";
 import { createFalcon } from "../spacecraft/falcon.js";
 import { renderSurface } from "./surface.js";
@@ -21,7 +22,7 @@ import {
 } from "astronomy-engine";
 import { updatePlanets, renderPlanets } from "./planets.js";
 import { drawPatterns } from "./patterns.js";
-import { focusedReceiver, isTracking, pointCamera } from "../camera/targets.js";
+import { focusedReceiver, isTracking, pointCamera, frameApollo, markApollo } from "../camera/targets.js";
 import { renderStars, updateStarFrame } from "./stars.js";
 import { drawLabels } from "../ui/labels.js";
 import { approachBody } from "../camera/view-flight.js";
@@ -32,6 +33,9 @@ import { updateModelShadow } from "./model-shadows.js";
 import { renderBloom } from "./bloom.js";
 import { drawTrajectory, earthTrajectory } from "./trajectory.js";
 import { drawStationLink } from "./station-link.js";
+import { drawStarlinkWeb } from "./starlink-web.js";
+import { earthPoint } from "../spacecraft/starlink-links.js";
+import { miniScale, updateTrain } from "../spacecraft/starlink-model.js";
 import { createSystemView } from "./system-view.js";
 import { solarClearance, visibleSun } from "./sunlight.js";
 import frag from "../shaders/earth.glsl?raw";
@@ -146,6 +150,8 @@ const basin = new T.Mesh(
 );
 basin.frustumCulled = false;
 const group = new T.Group();
+const train = new T.Group();
+scene.add(train);
 const sunlight = new T.DirectionalLight();
 const earthshine = new T.HemisphereLight(0xadcfff, 0x404b5d, 0);
 scene.add(group, sunlight, earthshine);
@@ -427,7 +433,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   group.position.set(0, 0, 0);
   const trackingRemote = !!remote && isTracking() && !view.pair;
   const spacecraft = trackingRemote ? remote.item : view.subject;
-  group.userData.satellite = spacecraft?.tle ? spacecraft : null;
+  group.userData.satellite = spacecraft?.tle || spacecraft?.replayOnly ? spacecraft : null;
   updateFleet(group.userData.satellite, station, trackingRemote);
   group.visible = mode === "third" || ground;
   group.quaternion.setFromRotationMatrix(
@@ -436,13 +442,31 @@ export function render(date, pos, geo, rate, remote, profile) {
   const vehicle = trackingRemote ? remote.pos : pos;
   const flight = vehicle.flight;
   const launch = flight && !vehicle.absent;
+  const peers = !trackingRemote && mode === "third" && !view.body && pos.train;
+  updateTrain(train, !launch && peers, point, group.quaternion);
+  if (flight?.payload && peers) {
+    const inverse = group.quaternion.clone().invert();
+    flight.offsets = new Map(peers.map(({ item, geo }) => [
+      item.index, earthPoint(geo).sub(point).applyQuaternion(inverse).multiplyScalar(1000),
+    ]));
+  }
   const shot = mode === "third" && flight?.cameraId && !isTracking()
-    ? broadcastFrame(flight.cameraId, flight, camera.aspect)
+    ? (flight.surface ? griffinFrame : broadcastFrame)(flight.cameraId, flight, camera.aspect)
     : null;
   // Use the station's solar direction before ground mode changes the
   // observer for the sky and lens flare.
   if (group.visible && !trackingRemote && !lunarMission)
     lightStation(up, sun, geo.height);
+  // Keep the replay's fill light through separation, then fade into
+  // the normal eclipse lighting over the first few minutes of free flight.
+  if (pos.links?.length || peers) {
+    earthshine.intensity = Math.max(earthshine.intensity, .48);
+  }
+  if (train.visible) {
+    const fill = 1 - T.MathUtils.smoothstep(pos.trainAge, 70, 240);
+    earthshine.intensity = T.MathUtils.lerp(earthshine.intensity, 1.25, fill);
+    earthshine.position.lerp(Y, fill);
+  }
   let elevation;
   uniforms.bodies = null;
   const remoteUp = remote && new V().setFromSphericalCoords(
@@ -542,6 +566,10 @@ export function render(date, pos, geo, rate, remote, profile) {
         : 156 -
           95 * T.MathUtils.smoothstep(t, e.split + 2, e.split + 19) -
           21 * T.MathUtils.smoothstep(t, e.deploy + 12, e.deploy + 60);
+      // Match the normalised fleet model's apparent size at handover.
+      range = T.MathUtils.lerp(range, 156 * .86 / miniScale *
+        Math.max(1, 1.48 / camera.aspect) / Math.max(1, 1.15 / camera.aspect),
+        T.MathUtils.smoothstep(t, e.end - 15, e.end));
       look
         .addScaledVector(
           up,
@@ -568,10 +596,11 @@ export function render(date, pos, geo, rate, remote, profile) {
       const clearance = (point.length() - 6371) * 1000 + camera.position.dot(up);
       if (clearance < 2) camera.position.addScaledVector(up, 2 - clearance);
     }
-    if (launch || approach)
-      uniforms.eye.value.addScaledVector(camera.position, 0.001);
     camera.lookAt(0, 0, 0);
     camera.rotateZ(0.095);
+    if (view.pair?.apollo) frameApollo(camera, view, flight, group.quaternion);
+    if (launch || approach)
+      uniforms.eye.value.addScaledVector(camera.position, 0.001);
   } else if (ground) {
     const height = approach?.remaining ?? 0;
     const site = vertical.clone().multiplyScalar(6371.002 + 450 * height ** 4);
@@ -739,6 +768,10 @@ export function render(date, pos, geo, rate, remote, profile) {
   const distance = camera.position.distanceTo(group.position);
   camera.near = view.body ? 1 : Math.max(0.1, distance - 80);
   camera.far = view.body ? 2000000 : distance + 80;
+  if (train.visible) {
+    camera.near = .2;
+    camera.far = distance + 15000 * miniScale;
+  }
   if (launch && group.visible) {
     camera.near = Math.max(0.18, distance - 16000);
     camera.far = distance + 16000;
@@ -747,7 +780,11 @@ export function render(date, pos, geo, rate, remote, profile) {
     // Resolve the closely spaced F-1 cooling rings and fairing panels.
     // Deck cameras aim well away from the stack centre, so use the actual
     // focus distance and retain the surrounding launcher in the frustum.
-    if (lunarMission && !flight.surface && flight.t < flight.e.split + 15) {
+    if (shot && flight.surface) {
+      // Telephoto ground views need depth precision at long range. An
+      // onboard lens can be just centimetres from the vehicle skin.
+      camera.near = shot.ground ? Math.max(distance * .1, distance - 1200) : .04;
+    } else if (lunarMission && !flight.surface && flight.t < flight.e.split + 15) {
       const focus = shot?.range ?? distance;
       camera.near = Math.max(0.08, focus * 0.1, focus - 1000);
     }
@@ -757,7 +794,9 @@ export function render(date, pos, geo, rate, remote, profile) {
   replayLift = 0;
   if (launch && mode === "third" && document.body.classList.contains("mission-open")) {
     replayLift = 0.1;
-    if (shot) replayLift = 0.115;
+    if (flight.payload) replayLift *= 1 - T.MathUtils.smoothstep(flight.t, flight.e.end - 15, flight.e.end);
+    if (view.pair?.apollo) replayLift = .09;
+    else if (shot) replayLift = 0.115;
     else if (lunarMission)
       replayLift = 0.123 + 0.08 * (flight.plumeView ?? 0) - 0.245 * flight.chute;
   }
@@ -770,10 +809,13 @@ export function render(date, pos, geo, rate, remote, profile) {
     1,
   );
   camera.updateMatrixWorld();
+  if (view.pair?.apollo) markApollo(camera, view.pair);
   drawTrajectory(camera, view.pair);
   const receiver = !view.body && !pos.flight && !trackingRemote &&
     (view.station ?? focusedReceiver());
   drawStationLink(camera, mode, point, eye, receiver);
+  drawStarlinkWeb(camera, point, !trackingRemote && !ground && !view.body ? pos.links : null,
+    mode !== "third", launch ? 1 : miniScale);
   profile?.phase("Labels");
   const uiHidden = document.body.classList.contains("ui-hidden");
   const earthOrbit = view.body === "Earth";
@@ -838,8 +880,8 @@ export function render(date, pos, geo, rate, remote, profile) {
     !ground && !solar && !trackingRemote && !lunarMission && !launch && !uniforms.extraBody;
   background.material.depthTest = spacecraftFirst;
   uniforms.nearMoon.value = lunarSurface.prepare(lunarMission && pos.flight.local);
-  uniforms.pressForeground.value = !!shot && flight.cameraId === "press" &&
-    group.visible && lunarMission && !flight.surface && !uniforms.clearSky.value;
+  uniforms.pressForeground.value = !!shot && (flight.cameraId === "press" || !!shot.shoreRight) &&
+    group.visible && lunarMission && !uniforms.clearSky.value;
   profile?.phase("Clear", true);
   renderer.clear();
   const skyOccluded = !solar && !ground && !lunarMission && !uniforms.clearSky.value &&
@@ -851,13 +893,17 @@ export function render(date, pos, geo, rate, remote, profile) {
     renderStars(renderer, camera, zoom);
     if (solar) {
       profile?.phase("Solar system", true);
-      renderSolar(renderer, camera);
+      const planets = renderSolar(renderer, camera);
       drawDetailedOrbiter(renderer, camera, solarOrbiter);
       if (earthOrbit) {
         profile?.phase("Earth & clouds", true);
         renderer.render(bg, camera);
+      } else if (view.body !== "Sun") {
         profile?.phase("Lens flare", true);
-        renderFlare(renderer, camera, scene, group, uniforms);
+        renderFlare(renderer, camera, uniforms, planets, {
+          bodies: uniforms.bodies,
+          orbiter: solarOrbiter?.userData.detail?.scene,
+        });
       }
       if (ground && !uniforms.clearSky.value) {
         profile?.phase("Surface", true);
@@ -874,8 +920,12 @@ export function render(date, pos, geo, rate, remote, profile) {
         camera.updateMatrixWorld();
         drawFleet();
       }
+      if (earthOrbit) {
+        profile?.phase("Lens flare", true);
+        renderFlare(renderer, camera, uniforms, group.visible ? scene : null);
+      }
       profile?.phase("Bloom", true);
-      renderBloom(renderer, camera, view.body === "Sun", !earthOrbit && uniforms.bodies?.Sun);
+      renderBloom(renderer, camera, view.body === "Sun");
       return;
     }
     profile?.phase("Planets", true);
@@ -900,28 +950,33 @@ export function render(date, pos, geo, rate, remote, profile) {
     camera.updateMatrixWorld();
   }
   orbitModel = inspectionRoot = group;
+  // A mission replaces the fleet for this frame. Only the scene we drew
+  // can eclipse the Sun, including detached stages and fairing halves.
+  let foreground = group.visible || train.visible ? scene : null;
   if (group.visible && lunarMission) {
     if (flight.surface) {
-      drawGriffin(renderer, camera, flight, group.quaternion, sun);
+      foreground = drawGriffin(renderer, camera, flight, group.quaternion, sun);
       orbitModel = inspectionRoot = null;
     } else {
       const apollo = drawApollo(renderer, camera, flight, group.quaternion, sun);
+      foreground = apollo.scene;
       orbitModel = apollo.vehicle;
       inspectionRoot = apollo.world;
-      if (uniforms.pressForeground.value) {
-        basin.material.uniforms.seconds.value = flight.t;
-        renderer.render(basin, camera);
-      }
+    }
+    if (uniforms.pressForeground.value) {
+      basin.material.uniforms.pressRight.value = shot.shoreRight || pressRight;
+      basin.material.uniforms.seconds.value = flight.t;
+      renderer.render(basin, camera);
     }
   } else if (group.visible && launch) {
     if (launchMission !== vehicle.mission) {
       launchMission = vehicle.mission;
       launchDraw = createFalcon(launchMission);
     }
-    launchDraw(renderer, camera, flight, group.quaternion, sun);
+    foreground = launchDraw(renderer, camera, flight, group.quaternion, sun);
   } else if (group.visible && !spacecraftFirst) drawFleet();
   profile?.phase("Lens flare", true);
-  renderFlare(renderer, camera, scene, group, uniforms);
+  renderFlare(renderer, camera, uniforms, foreground);
   profile?.phase("Bloom", true);
   renderBloom(renderer, camera, false);
   return elevation;

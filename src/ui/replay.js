@@ -4,18 +4,51 @@ import {
   broadcastCamera,
   broadcastStations,
 } from "../camera/apollo-broadcast.mjs";
+import { griffinAvailable, griffinCamera, griffinCameras } from "../camera/griffin-broadcast.mjs";
 import "../styles/replay.css";
 const $ = (id) => document.getElementById(id);
+function cameraOptions(griffin) {
+  const select = $("broadcastCamera");
+  select.replaceChildren(new Option("Third person", ""));
+  const label = $("broadcastLabel");
+  label.textContent = griffin ? "Auto-switch to estimated broadcast cameras" : "Auto-Switch Broadcast Cameras";
+  label.parentElement.title = griffin
+    ? "Follow estimated ground and onboard shots through Griffin separation"
+    : "Follow the NASA launch footage from Pad 39A through first stage separation";
+  select.title = griffin
+    ? "Select an estimated camera. Available angles change with the flight phase."
+    : "Select a ground camera from arrival at Pad 39A through first stage separation";
+  if (!griffin) {
+    for (const [id, station] of Object.entries(broadcastStations))
+      select.add(new Option(station.label, id));
+    return;
+  }
+  const ground = document.createElement("optgroup"), onboard = document.createElement("optgroup");
+  ground.label = "Ground · estimated";
+  onboard.label = "Onboard · estimated";
+  for (const [id, camera] of Object.entries(griffinCameras)) {
+    const option = new Option(camera.label, id);
+    option.title = clock(camera.start) + " – " + clock(camera.end);
+    (camera.eye ? ground : onboard).append(option);
+  }
+  select.append(ground, onboard);
+}
+
 export function broadcastControls(view, choose) {
   const select = $("broadcastCamera");
   const auto = $("autoBroadcast");
-  for (const [id, station] of Object.entries(broadcastStations))
-    select.add(new Option(station.label, id));
   select.onchange = () => choose(select.value);
   auto.onchange = () => choose(auto.checked ? "auto" : "");
-  return (t) => {
-    const id = broadcastCamera(view.broadcast, t);
-    const disabled = !broadcastAvailable(t);
+  return (t, griffin) => {
+    const id = (griffin ? griffinCamera : broadcastCamera)(view.broadcast, t);
+    const disabled = !(griffin ? griffinAvailable : broadcastAvailable)(t);
+    if (griffin) {
+      for (const option of select.options) {
+        if (!option.value) continue;
+        const available = griffinAvailable(t, option.value);
+        if (option.disabled === available) option.disabled = !available;
+      }
+    }
     auto.checked = view.broadcast === "auto";
     if (select.disabled !== disabled) select.disabled = disabled;
     if (select.value !== id) select.value = id;
@@ -33,6 +66,7 @@ export function replayControls(m, exit, current, setTime, rate) {
   $("motionType").title =
     m.motion + " trajectory · Event labels describe timing separately";
   $("followBooster").parentElement.hidden = lunar;
+  $("starlinkPayload").hidden = lunar;
   $("flightNote").textContent = griffin
     ? "Scenario only · 6 Jan 2027 UTC · Near Mons Mouton · Times, site and rover paths estimated"
     : apollo
@@ -45,8 +79,9 @@ export function replayControls(m, exit, current, setTime, rate) {
     setTime(m.start + Math.round(t * 1000), speed);
   const phases = $("phaseJump");
   phases.hidden = !lunar;
-  $("guideStart").hidden = !apollo;
-  $("broadcastControls").hidden = !apollo;
+  $("guideStart").hidden = !lunar;
+  $("broadcastControls").hidden = !lunar;
+  if (lunar) cameraOptions(griffin);
   phases.replaceChildren(new Option("Jump to phase…", ""));
   if (lunar) {
     for (const key of m.phases ?? [
@@ -136,7 +171,7 @@ export function replayControls(m, exit, current, setTime, rate) {
   scrub.oninput = () => seek(+scrub.value);
   $("missionTitle").textContent = m.vehicle + " · " + m.title;
   $("missionSite").textContent = m.site + " · " + m.name;
-  return function frame(date, state) {
+  return function frame(date, state, orbit) {
     const t = (+date - m.start) / 1000;
     $("playReplay").textContent = rate() ? "Ⅱ" : "▶";
     $("playReplay").title = rate() ? "Pause" : "Play";
@@ -165,8 +200,24 @@ export function replayControls(m, exit, current, setTime, rate) {
       if (+scrub.min !== min) scrub.min = min;
       scrub.setAttribute("aria-valuetext", clock(t));
     }
+    // Keep fine launch scrubbing until the payloads have cleared the rocket.
+    if (!lunar) {
+      const max = t > e.end ? e.catalogue : e.end;
+      if (+scrub.max !== max) scrub.max = max;
+    }
     scrub.value = t;
     $("missionTime").textContent = clock(t);
+    if (!lunar && t > e.end && orbit) {
+      const ended = orbit.pos.absent;
+      $("flightStage").textContent = ended ? "Replay ended" : "In orbit";
+      $("flightHeight").textContent = ended ? "" : orbit.geo.height.toFixed(2) + " km";
+      const { x, y, z } = orbit.pos.velocity;
+      $("flightSpeed").textContent = ended ? "" : Math.round(Math.hypot(x, y, z) * 3600) + " km/h";
+      $("flightNote").textContent = ended ? "Replay-only path ends at 24 h" :
+        t < e.catalogue ? "Estimated paths · gold dots show other payloads" : "18 catalogue orbits · extrapolated";
+      return;
+    }
+    if (!lunar) $("flightNote").textContent = defaultNote;
     if (!state || t < e.pad || (lunar && t > e.end)) {
       $("flightStage").textContent =
         t < e.pad
@@ -186,7 +237,7 @@ export function replayControls(m, exit, current, setTime, rate) {
         : t < e.split
           ? "Falcon 9"
           : t >= e.deploy
-            ? m.name
+            ? state.payload.name
             : "Upper stage";
     if (state.landingMotion && state.altitude < 1) {
       const rover =

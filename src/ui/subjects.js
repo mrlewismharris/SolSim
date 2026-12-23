@@ -1,4 +1,5 @@
 import { satelliteModel } from "../spacecraft/satellite-models.js";
+import { payloads, payloadFor } from "../spacecraft/starlink.js";
 import moons from "../../data/moons.json";
 import { planets } from "../rendering/planets.js";
 import { orbiters } from "../spacecraft/orbiters.js";
@@ -51,6 +52,7 @@ const modelGroups = [
   "Satellites · Dedicated models",
   "Satellites · Shared NASA models",
   "Satellites · Representative models",
+  "Starlink 6-2 · Launch payloads",
 ].map((label) => {
   const group = document.createElement("optgroup");
   group.label = label;
@@ -67,12 +69,17 @@ function updateOptions(updates) {
   listed.clear();
   for (const item of updates.values()) {
     const model = satelliteModel(item);
-    if (model.design) {
+    if (payloadFor(item)) {
+      options[3].push(new Option(item.name, item.id));
+      listed.add(item.id);
+      continue;
+    }
+    if (model.title && !model.dedicated) {
       // Keep the example stable across catalogue reorderings.
-      const current = examples.get(model.design);
+      const current = examples.get(model.title);
       if (!current || item.id < current.value) {
         examples.set(
-          model.design,
+          model.title,
           new Option(model.title + " · " + item.name, item.id),
         );
       }
@@ -141,7 +148,17 @@ place(
 );
 
 let error = "";
-let satellites = new Map();
+function withManifest(items) {
+  for (const payload of payloads) {
+    if (payload.replayOnly) continue;
+    const item = items.get(payload.id) ?? { ...payload, key: normalize(payload.name + " " + payload.type) };
+    item.type = payload.type;
+    items.set(payload.id, item);
+  }
+  return items;
+}
+let satellites = withManifest(new Map());
+export const satelliteCatalogue = () => satellites;
 let unavailable = false;
 async function refreshSatellites() {
   try {
@@ -173,7 +190,7 @@ async function refreshSatellites() {
       updates.set(id, { id, key, name, type, tle: [title, a, b].join("\n") });
     }
     if (!updates.size) throw Error("Empty satellite catalogue");
-    updateOptions(updates);
+    updateOptions(withManifest(updates));
     satellites = updates;
     unavailable = false;
   } catch {
@@ -208,7 +225,7 @@ async function loadCatalogues() {
 
 export function showSubject(item) {
   $("currentSubject")?.remove();
-  if (item.mission || (item.tle && !listed.has(item.id)) || item.lat != null) {
+  if (item.mission || item.replayOnly || (item.tle && !listed.has(item.id)) || item.lat != null) {
     const option = new Option(item.name, item.mission ? item.id : "current");
     option.hidden = !!item.mission;
     option.id = "currentSubject";
@@ -223,7 +240,7 @@ export function showSubject(item) {
   search.value = "";
   results.hidden = true;
   const moon = moons[item.body];
-  $("subjectNote").textContent = item.parent ? item.type : item.tle
+  $("subjectNote").textContent = item.parent || item.replayOnly ? item.type : item.tle
     ? item.type + " · " + (item.modelLabel || satelliteModel(item).label)
     : moon
       ? moon[0] +

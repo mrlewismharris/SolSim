@@ -14,7 +14,7 @@ const details = {
     program: "Starlink",
     image: "/missions/starlink.jpg",
     alt: "Simulated Falcon 9 above Earth at stage separation",
-    description: "Watch Falcon 9 carry 21 Starlink satellites into low Earth orbit. Follow the first stage back to the drone ship or stay with the upper stage through deployment.",
+    description: "Follow Falcon 9 back to the drone ship or watch 21 Starlinks deploy. Choose any payload in Mission control and track the group as their orbits spread apart.",
   },
   griffin1: {
     program: "Astrobotic",

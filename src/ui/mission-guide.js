@@ -14,7 +14,7 @@ const chapterIndex = (t) => chapters.findLastIndex((c) => c.start <= t);
 
 // Text tours use the replay's own event times, including the predicted
 // Griffin timeline. Leave time before each event to see it happen.
-function eventTour(mission, setTime, rate) {
+function eventTour(mission, setTime, rate, highlights) {
   const notes = {
     countdown: "Watch the engines light before liftoff. The rocket starts to turn as it climbs away from the pad.",
     maxq: "The rocket is passing through its highest aerodynamic load. The air thins rapidly as it climbs.",
@@ -25,6 +25,9 @@ function eventTour(mission, setTime, rate) {
     restart: "A short second burn adjusts the orbit before the satellites separate.",
     deploy: "Watch the stack of Starlink satellites separate from the upper stage.",
     arrays: "The satellites unfold their solar arrays to generate power in orbit.",
+    train: "The 21 payloads drift apart. Choose a satellite in Mission control to follow it.",
+    raising: "Watch the gold markers spread across the ground track as the estimated orbits diverge.",
+    catalogue: "The 18 surviving payloads now follow their individual catalogue orbits. The three replay-only paths end here.",
     tli: "The upper stage fires again to stretch the orbit out towards the Moon.",
     detach: "Griffin separates from the upper stage and begins flying independently.",
     ...mission.notes,
@@ -37,7 +40,7 @@ function eventTour(mission, setTime, rate) {
   select.onchange = () => jump(select.selectedIndex);
   $("eventBack").onclick = () => jump(select.selectedIndex - 1);
   $("eventForward").onclick = () => jump(select.selectedIndex + 1);
-  let last, previous;
+  let last, previous, skipping = false;
   return (date) => {
     const t = (+date - mission.start) / 1000;
     const i = Math.max(0, steps.findLastIndex((_, index) => start(index) <= t));
@@ -49,8 +52,13 @@ function eventTour(mission, setTime, rate) {
       $("eventForward").disabled = i === steps.length - 1;
     }
     const stop = steps[i][1] + 20;
-    if (rate() === 1 && previous < stop && t >= stop && t - previous < 3 && i + 1 < steps.length)
+    const enabled = highlights.checked && rate() === 1;
+    // Resume highlights from a gap, but leave manual seeks alone while
+    // playback continues. Never advance the clock during pause or rewind.
+    const crossed = previous < stop && t - previous < 3;
+    if (enabled && t >= stop && (!skipping || crossed) && i + 1 < steps.length)
       jump(i + 1);
+    skipping = enabled;
     previous = t;
   };
 }
@@ -124,6 +132,8 @@ export function missionGuide(current, setTime, rate) {
     narration = track(commentary),
     video = track(film);
   const interview = $("guideInterview");
+  const highlightChoices = new Map();
+  let tour, activeMission;
   let calls,
     muted = false,
     shown,
@@ -158,7 +168,8 @@ export function missionGuide(current, setTime, rate) {
       shown ? chapters.indexOf(shown) - 1 : chapterIndex(elapsed(current())),
     );
   highlights.onchange = () => {
-    if (highlights.checked && !shown)
+    highlightChoices.set(activeMission, highlights.checked);
+    if (!tour && highlights.checked && !shown)
       playChapter((chapterIndex(elapsed(current())) + 1) % chapters.length);
   };
 
@@ -213,12 +224,9 @@ export function missionGuide(current, setTime, rate) {
     }
   };
 
-  let tour, tourMission;
   function close() {
     panel.hidden = true;
-    tour = tourMission = null;
-    $("eventGuide").hidden = true;
-    $("apolloGuide").hidden = $("guideSound").hidden = false;
+    tour = activeMission = null;
     $("guideInclude").checked = false;
     $("guideStart").setAttribute("aria-pressed", "false");
     stopInterview();
@@ -228,10 +236,7 @@ export function missionGuide(current, setTime, rate) {
     previousTime = undefined;
   }
   $("guideClose").onclick = close;
-  $("guideStart").onclick = () => {
-    if (!panel.hidden) return close();
-    panel.hidden = false;
-    $("guideStart").setAttribute("aria-pressed", "true");
+  function startApollo() {
     if (!calls)
       fetch(archive + "radio.json")
         .then((r) => r.json())
@@ -246,7 +251,7 @@ export function missionGuide(current, setTime, rate) {
       playChapter(t < chapters[i].end ? i : i + 1);
     }
     frame(current(), apollo11, false);
-  };
+  }
   $("guideSound").onclick = () => {
     muted = !muted;
     $("guideSound").title = muted ? "Unmute guide audio" : "Mute guide audio";
@@ -294,8 +299,8 @@ export function missionGuide(current, setTime, rate) {
 
   function frame(date, mission, live) {
     if (panel.hidden) return;
-    if (tour) return mission === tourMission && !live ? tour(date) : close();
-    if (mission !== apollo11 || live) return close();
+    if (mission !== activeMission || live) return close();
+    if (tour) return tour(date);
     const t = elapsed(date),
       speed = rate(),
       playing = speed === 1;
@@ -388,11 +393,18 @@ export function missionGuide(current, setTime, rate) {
     }
   }
   function start(mission) {
-    if (mission === apollo11) return $("guideStart").click();
-    tourMission = mission;
-    tour = eventTour(mission, setTime, rate);
-    $("apolloGuide").hidden = $("guideSound").hidden = true;
-    panel.hidden = $("eventGuide").hidden = false;
+    if (!panel.hidden) return close();
+    activeMission = mission;
+    highlights.checked = highlightChoices.get(mission) ?? true;
+    const apollo = mission === apollo11;
+    for (const id of ["apolloGuide", "guideSound", "guideVoice", "apolloNavigation"])
+      $(id).hidden = !apollo;
+    for (const id of ["eventGuide", "eventExplanation", "eventHint"])
+      $(id).hidden = apollo;
+    panel.hidden = false;
+    $("guideStart").setAttribute("aria-pressed", "true");
+    if (apollo) return startApollo();
+    tour = eventTour(mission, setTime, rate, highlights);
     tour(current());
   }
   return { frame, start };

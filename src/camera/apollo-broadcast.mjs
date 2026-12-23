@@ -15,7 +15,7 @@ const deck = vertical.clone().multiplyScalar(6371 + trenchDepth / 1000);
 
 // Approximate station offsets in metres east and south of LC-39A, then
 // height above grade. Project onto the globe, even for the distant tracker.
-function station(label, x, z, height) {
+export function station(label, x, z, height) {
   const up = vertical
     .clone()
     .multiplyScalar(6371000)

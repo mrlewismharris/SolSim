@@ -193,8 +193,13 @@ try {
     .getByRole("button", { name: "Go to Griffin-1", exact: true })
     .click();
   await page.waitForSelector("#guide", { state: "hidden" });
-  assert(await page.isHidden("#guideStart"));
-  assert(await page.isHidden("#broadcastControls"));
+  assert(await page.isVisible("#guideStart"));
+  await page.click("#guideStart");
+  await page.waitForSelector("#guideHighlights");
+  assert(await page.isVisible("#eventGuide"));
+  assert(await page.isHidden("#apolloGuide"));
+  assert(await page.isVisible("#broadcastControls"));
+  assert(await page.getByRole("checkbox", { name: "Auto-switch to estimated broadcast cameras" }).isVisible());
   assert.deepEqual(errors, []);
   console.log(
     "Verified",

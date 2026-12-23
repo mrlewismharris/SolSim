@@ -443,6 +443,15 @@ nav .active {
 .hint svg {
   width: 15px;
 }
+#cameraStatus {
+  position: absolute;
+  pointer-events: none;
+  top: 50%;
+  right: calc(var(--pad) + 60px);
+  transform: translateY(-50%);
+  padding: 9px 14px;
+  font-size: 13px;
+}
 #zoom {
   top: 50%;
   transform: translateY(-50%);
@@ -1603,7 +1612,8 @@ body.ground:has(#traffic:not([hidden])) #observer {
 #inspect > :not(#pickText) {
   flex-shrink: 0;
 }
-#scrollSpeed, #planetScrollSpeed, #viewDuration, #bloomAmount {width:100%;margin:4px 0 10px}
+#smoothKey { margin: 0 auto 0 8px; }
+#scrollSpeed, #planetScrollSpeed, #viewDuration, #bloomAmount, #cameraSmoothness {width:100%;margin:4px 0 10px}
 #durationLabel {color:var(--cyan)}
 #inspect .aim {
   flex-wrap:wrap;

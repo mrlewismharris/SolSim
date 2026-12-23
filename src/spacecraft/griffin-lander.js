@@ -1,5 +1,6 @@
 import * as T from "three";
 import { group } from "./falcon.js";
+import { griffinMount } from "./griffin-orbit.js";
 import {
   plate,
   rod,
@@ -13,6 +14,26 @@ import {
   nameplate,
 } from "./griffin-hardware.js";
 const pi = Math.PI;
+
+// Illustrative payload adapter. Its origin is Griffin's foot plane, above
+// the tapered fairing skirt. The open collar clears the seven engine bells.
+export function griffinAdapter(upper, m) {
+  const mount = group(upper, 0, griffinMount);
+  mount.name = "Griffin payload adapter";
+  const base = 14.65 - mount.position.y; // top of Falcon's forward fitting
+  part(mount, new T.CylinderGeometry(1.12, 1.49, -base, 48, 1, true),
+    m.black, 0, base / 2, 0);
+  for (const [y, radius, finish] of [
+    [base + .04, 1.48, m.alloy], [0, 1.12, m.alloy],
+    [.71, 1.12, m.bronze], [.79, 1.12, m.alloy],
+  ]) ring(mount, 0, y, 0, radius, .045, finish).rotation.x = pi / 2;
+  const at = (angle, y) => v(1.12 * Math.cos(angle), y, 1.12 * Math.sin(angle));
+  for (let i = 0; i < 12; i++) {
+    const a = i * pi / 6;
+    rod(mount, at(a, 0), at(a + (i % 2 ? -1 : 1) * pi / 6, .75), .045, m.alloy);
+  }
+  return bake(mount);
+}
 
 // Deck height and foot plane also anchor both deployment animations.
 export function landerBody(parent, m) {

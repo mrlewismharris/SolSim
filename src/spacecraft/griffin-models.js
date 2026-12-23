@@ -1,18 +1,18 @@
 import * as T from "three";
 import { updateModelShadow } from "../rendering/model-shadows.js";
+import { padLights } from "./pad-lights.js";
+import { falconPad } from "./lc39a.js";
+import { heavyExhaust } from "./falcon-exhaust.js";
 import {
   group,
   box,
   tube,
   rocket,
-  platform,
-  tower,
   plume,
   burn,
-  smoke,
 } from "./falcon.js";
 import { finishes } from "./griffin-hardware.js";
-import { landerBody } from "./griffin-lander.js";
+import { griffinAdapter, landerBody } from "./griffin-lander.js";
 import { rovers } from "./griffin-surface.js";
 
 const pi = Math.PI,
@@ -53,12 +53,8 @@ function create(renderer, camera) {
   const heavy = rocket({ count: 0 });
   const { root, booster } = heavy;
   world.add(root);
-  const pad = platform(false),
-    mast = tower(pad, -4, 0, 58, 2.6),
-    vapor = smoke();
-  world.add(pad, vapor);
-  for (let i = 0; i < 5; i++)
-    box(mast, 1.6, 16 + i * 10, 0, 2.8, 0.43, 2, steel);
+  const { pad, mast, lights } = falconPad();
+  world.add(pad);
   const sides = [-1, 1].map((sign) => {
     const core = booster.clone();
     root.add(core);
@@ -72,10 +68,14 @@ function create(renderer, camera) {
   });
   for (const part of [...heavy.legs, ...heavy.fins]) part.visible = false;
   const materials = finishes();
-  const lander = group(world),
+  const mount = griffinAdapter(heavy.upper, materials);
+  const lander = group(mount),
     updateLander = createLander(lander, materials);
+  lander.name = "Griffin-1";
   const light = new T.DirectionalLight(0xfff8ee, 3.4);
   const fill = new T.HemisphereLight(0xdde7ff, 0xc2b29c, 1.04);
+  const illuminate = padLights(pad, root, mast, false, lights);
+  const exhaust = heavyExhaust(pad, booster);
   scene.add(light, fill);
   light.castShadow = true;
   scene.traverse((o) => {
@@ -86,28 +86,23 @@ function create(renderer, camera) {
   // Otherwise its first use can inherit the sky pass's texture units.
   renderer.compile(lander.getObjectByProperty("material", materials.alloy), camera, scene);
   return (renderer, camera, state, orientation, sun) => {
-    const { e, t, altitude, pitch, surface, local } = state;
+    const { e, t, altitude, pitch, surface, local, stack } = state;
     world.quaternion.copy(orientation);
     light.position.copy(sun).multiplyScalar(200);
     const daylight = state.up.dot(sun);
+    pad.visible = !!stack.pad;
+    const night = illuminate(renderer, t, daylight, altitude);
     const limit = local ? 1737.4 : 6371;
     const horizon = -Math.sqrt(
       Math.max(0, 1 - (limit / (limit + altitude)) ** 2),
     );
     light.intensity = 3.7 * smooth(daylight - horizon, -0.01, 0.01);
-    fill.intensity = local ? 0.81 : 1.45;
+    fill.intensity = local ? 0.81 : 1.45 - 1.41 * night;
     const span = t < e.split ? 84 : t < e.detach ? 40 : surface.range * 1.1;
-    const separation = Math.max(0, t - e.detach);
-    const raise = 16 * smooth(t, e.split, e.split + 18);
-    const center = T.MathUtils.lerp(
-      -7 + raise,
-      16.28,
-      smooth(t, e.detach, e.detach + 22),
-    );
-    root.visible = separation < 70;
+    root.visible = t < e.detach + 70;
     root.rotation.z = (-pitch * pi) / 180;
     root.position
-      .set(0, -center - separation * 0.85, 0)
+      .set(0, stack.joint, 0)
       .applyQuaternion(root.quaternion);
     if (root.visible) {
       const cut = (start, end) =>
@@ -120,9 +115,9 @@ function create(renderer, camera) {
         core.rotation.x = sign * dt * 0.035;
         for (const g of engines) burn(g, t, length * cut(e.ignite, e.sideCut));
       }
-      const age = Math.max(0, t - e.split);
-      booster.visible = age < 18;
-      booster.position.y = -age * 1.7 - 1.4 * Math.max(0, t - e.ses) ** 2;
+      booster.visible = t < e.split + 18;
+      booster.position.y = stack.core;
+      booster.rotation.z = stack.tilt;
       for (const g of heavy.engines) burn(g, t, length * cut(e.ignite, e.meco));
       burn(heavy.vacuum, t, 36 * (cut(e.ses, e.park) + cut(e.tli, e.cutoff)));
       for (const { half, side } of heavy.shells) {
@@ -132,29 +127,19 @@ function create(renderer, camera) {
         half.rotation.z = -side * dt * 0.33;
       }
     }
-    pad.visible = t < 50;
-    pad.position.set(
-      -0.018 * Math.max(0, t - 12) ** 2,
-      -43.1 - center - altitude * 1000,
-      0,
-    );
+    if (stack.pad) pad.position.copy(stack.pad).applyQuaternion(orientation.clone().invert());
     mast.rotation.z = 0.03 + 0.18 * smooth(t, -3, 6);
-    vapor.visible = t > -3 && t < 22;
-    if (vapor.visible) {
-      vapor.position.copy(pad.position);
-      vapor.children.forEach((p, i) => {
-        const a = t + 3 - i * 0.042;
-        p.visible = a > 0;
-        p.position.set(
-          Math.sin(i * 2.4) * a * ((i % 6) + 4),
-          2 + a * ((i % 5) + 0.4),
-          Math.cos(i * 2.4) * a * ((i % 5) + 4),
-        );
-        p.scale.setScalar(Math.max(0.01, 2 + a * (5 + (i % 4))));
-        p.material.opacity = 0.85 * (1 - smooth(a, 4, 15));
-      });
+    exhaust(camera, sun, t, altitude, night);
+    // Fairing release only exposes the payload. Keep the launcher's exact
+    // pitch and position until separation, including after a backwards seek.
+    mount.visible = lander.visible = t >= e.fairing || state.cameraId === "payload";
+    const attached = t < e.detach;
+    const parent = attached ? mount : world;
+    if (lander.parent !== parent) parent.add(lander);
+    if (attached) {
+      lander.position.set(0, 0, 0);
+      lander.quaternion.identity();
     }
-    lander.visible = t >= e.fairing;
     if (lander.visible) {
       // The reflection probe follows the local horizon, even as the
       // spacecraft rolls. Reduce indirect light in eclipse and deep space.
@@ -163,31 +148,32 @@ function create(renderer, camera) {
         mat.envMapRotation.setFromQuaternion(orientation);
         mat.envMapIntensity = reflection * (mat === materials.cells ? 0.38 : 1);
       }
-      // Orient thrust along the trajectory for departure, then retrograde
-      // for capture and braking. Straighten for terminal descent.
-      const turn = smooth(t, e.acquire, e.acquire + 90);
-      // Roll the panel normal towards the Sun between acquisition and capture.
-      const localSun = sun
-        .clone()
-        .applyQuaternion(orientation.clone().invert());
-      const solarRoll = Math.atan2(localSun.x, localSun.z);
-      const brake = smooth(t, e.loi - 150, e.loi - 10);
-      lander.rotation.order = "ZYX";
-      lander.rotation.y = solarRoll * turn * (1 - brake);
-      lander.rotation.z =
-        (pi / 2) * (-1 + turn + brake - smooth(t, e.pdi, e.vertical));
-      lander.position.copy(surface.focus).negate();
-      lander.position.y += 16.28 - center;
-      lander.position.applyQuaternion(lander.quaternion);
+      if (!attached) {
+        // Start at the mount while the spent stage recedes. Roll towards
+        // the Sun after acquisition, then turn retrograde for capture.
+        const turn = smooth(t, e.acquire, e.acquire + 90);
+        const localSun = sun.clone().applyQuaternion(orientation.clone().invert());
+        const solarRoll = Math.atan2(localSun.x, localSun.z);
+        const brake = smooth(t, e.loi - 150, e.loi - 10);
+        lander.rotation.set(
+          0, solarRoll * turn * (1 - brake),
+          root.rotation.z * (1 - turn) + (pi / 2) * (brake - smooth(t, e.pdi, e.vertical)),
+          "ZYX",
+        );
+        lander.position
+          .set(-surface.focus.x, stack.feet, -surface.focus.z)
+          .applyQuaternion(lander.quaternion);
+      }
       updateLander(state);
     }
     updateModelShadow(renderer, light, world, span, t);
     renderer.render(scene, camera);
+    return scene;
   };
 }
 
 let draw;
 export function drawGriffin(...args) {
   draw ??= create(...args);
-  draw(...args);
+  return draw(...args);
 }

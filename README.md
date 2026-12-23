@@ -56,11 +56,15 @@ Open **Keybindings** with the keyboard icon beside **Settings**. Search by actio
 
 **‹ / ›** — undo or redo camera, target, playback, mission, panel and settings changes. **Settings → History limit** saves the limit (1–200 actions, default 30). Reloading clears history.
 
+Press **C** to toggle **Smooth camera**. Under **Settings → Camera & zoom**, raise **Smoothness** for a longer glide when rotating, panning or zooming. Lower it for a quicker response. Smoothing starts off, remembers your preference and works while playback is paused. **Animate camera flights** controls automatic transitions separately.
+
 | Input | Action |
 |---|---|
 | `/` · Enter | Search · go to first result |
 | Click · double-click | Inspect · zoom in 2× |
 | Shift + `,` · Shift + `.` | Zoom out · zoom in |
+| Ctrl + ↑ · Ctrl + ↓ | Zoom in · zoom out |
+| C | Toggle smooth camera |
 | Scroll · middle drag | Zoom toward cursor · rotate |
 | Left drag · arrows | Orbit, look around or navigate Earth |
 | Arrows in Bird’s Eye / Horizon | ← → rotate · ↑ ↓ pan |
@@ -89,12 +93,33 @@ Launch dates use UTC. The Griffin-1 date is a scenario assumption. **Full missio
 Open **Search → Explore Missions** and choose **Standard Launch** or **Launch Guided Mission**. **Mission control** toggles the timeline. Standard launches start at T−5 s. Click events or scrub to seek, hover for UTC, reverse to retrace the flight.
 
 - **Apollo 11** · 16 July 1969, 13:32 UTC. **Jump to phase** for rollout, launch, lunar landing, EVA, ascent, docking and splashdown. Camera follows Eagle after undocking.
+  - Between undocking and redocking, select **Eagle** or **Columbia** in Mission track to follow that spacecraft. Choose **Focus** beside the other craft to frame both. A dashed marker shows its direction when the Moon blocks the view. Click the active **Focus** again, drag or zoom to release.
   - Timing — [NASA SP-4029, Apollo by the Numbers](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf#page=115), [NASA’s rollout record](https://www.flickr.com/photos/nasacommons/47100795144/) and [Apollo Flight Journal](https://apollojournals.org/afj/ap11fj/27day9-entry.html).
   - Descent — [Apollo Lunar Surface Journal](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html) altitude and velocity callouts. Intermediate lateral drift estimated.
-- **Starlink 6-2** · [19 April 2023](https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/), 14:31 UTC. Falcon 9 carrying STARLINK-30107 appears on the pad one hour before launch. Select **Follow booster recovery** for landing or **Return to live** for the current orbit.
-  - Timing — [published mission schedule](https://spacex.com.pl/files/2023-04/starlink-group-6-2-press-kit.pdf#page=2). Estimated trajectory blends into the catalogue orbit over 24 hours after deployment.
+- **Starlink 6-2** · [19 April 2023](https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/), 14:31 UTC. Falcon 9 carries [21 satellites](https://planet4589.org/space/con/star/sg82/). Search for a payload and choose **Replay launch**, or switch satellites in **Mission control** without restarting. Select **Follow booster recovery** for landing.
+  - The [published mission schedule](https://spacex.com.pl/files/2023-04/starlink-group-6-2-press-kit.pdf#page=2) guides release timing. Gold dots on the ground track mark the other payloads. Jump to 30 minutes, 6 hours or 24 hours after release to see the group spread out.
+  - Separation and orbit raising are illustrative. Over one simulated day, 18 paths blend into orbits extrapolated from individual catalogue elements. STARLINK-30096, 30090 and 30097 have no bundled elements. Their estimated paths end at 24 hours, independent of their actual retirement dates.
+  - While viewing a Starlink, enable **Sky → Starlink links · estimated**. The lines show up to three nearby candidates in line of sight, with arrows indicating bearings to distant or off-screen neighbours. The first day uses the launch group. Later views use the wider catalogue. SpaceX describes [optical intersatellite links](https://starlink.com/technology), but actual routing and link activation times are unknown.
 
 - **Griffin-1** · Search for Griffin-1 or CubeRover. **Jump to phase** takes you to the launch, lunar approach, powered descent, either rover deployment and individual surface activities. Use 1× for deployment and accelerated time for the cruise. The camera follows the active rover and shows its ground distance from Griffin and speed.
+  - In **Mission control**, tick **Auto-switch to estimated broadcast cameras** beside **Jump to phase**. Choose a ground or onboard view from the camera menu to take manual control. Unavailable views are greyed out. The [camera schedule](#griffin-1-camera-schedule) follows mission time, including when you rewind.
+  - Open **Mission control → Guided mission** or choose **Launch Guided Mission** in Explore Missions. **Highlights** is above the event selector. Leave it checked to skip gaps at 1×, or uncheck it for continuous playback. Each guide remembers its own choice until you reload.
+
+### Griffin-1 camera schedule
+
+The Falcon Heavy scene uses an estimated modern layout of LC-39A. [NASA’s description of the launch complex](https://www.nasa.gov/wp-content/uploads/2015/10/commercial_crew_press_kit_2.pdf#page=28) informed the integration hangar, rail approach, transporter erector and flame trench. The night launch uses [NROL-97](https://www.spacex.com/launches/nrol97) as a visual reference. Cold vapour drifts from the stack before ignition, then steam rolls from both trench exits as the exhaust lights the pad. The simulation estimates the wind, smoke and lighting.
+
+The camera positions and cuts are estimates for the simulation. Ground views draw on [Kennedy’s press site](https://asd.gsfc.nasa.gov/archive/sm3b/launch-info/kennedy-part1.html), [Banana Creek](https://www.kennedyspacecenter.com/launches-and-events/see-a-launch/launch-viewing-locations/), [beach tracking sites southeast of Pad 39A](https://netspublic.grc.nasa.gov/main/FINAL%20_EA_Shoreline_Aug%2017_2015.pdf#page=91) and [optical tracking at Patrick Space Force Base](https://www.nasa.gov/wp-content/uploads/static/saa/domestic/35281_KCA-4559-33%20Rev%20Basic.pdf#page=1). The two close pad views simulate unmanned cameras.
+
+| Phase | Automatic cuts in seconds from liftoff |
+| --- | --- |
+| Countdown | Press site from T−3600, Banana Creek at −60, pad perimeter at −18, engines at −6, perimeter at −0.5 |
+| Ascent | Cape beach at +7, Banana Creek at +25, Patrick at +48, onboard looking aft at +68, beach at +84, Patrick at +116 |
+| Booster and core separation | Side boosters at +148, Patrick at +166, upper stage looking aft at +217, departing core looking forward at +228.5, upper stage at +232.6 |
+| Fairing release and burns | Payload bay at +248.5 to +258, upper stage at +509 to +520 and +4771 to +4784 |
+| Griffin separation | Payload bay at +5075, Griffin looking back at +5085 through +5105 |
+
+Between scheduled shots and after the last cut, the camera returns to third person.
 
 ### Apollo 11 guided mission
 
@@ -136,7 +161,7 @@ The simulation joins an interpolated ascent, a 200 km parking orbit, a Keplerian
 - **Moon textures** — NASA Visualization Technology Applications and Development (VTAD) surface maps from [Io](https://science.nasa.gov/resource/io-3d-model/), [Europa](https://science.nasa.gov/resource/europa-3d-model/), [Ganymede](https://science.nasa.gov/resource/ganymede-3d-model/), [Callisto](https://science.nasa.gov/resource/callisto-3d-model/), [Enceladus](https://science.nasa.gov/resource/enceladus-3d-model/), [Tethys](https://science.nasa.gov/resource/tethys-3d-model/), [Dione](https://science.nasa.gov/resource/dione-3d-model/), [Rhea](https://science.nasa.gov/resource/rhea-3d-model/), [Titan](https://science.nasa.gov/resource/titan-3d-model/) and [Iapetus](https://science.nasa.gov/resource/iapetus-3d-model/). [Mimas](https://science.nasa.gov/resource/mimas-global-map-june-2017/) uses Cassini mosaic PIA17214 from NASA/JPL-Caltech/Space Science Institute. SolSim uses 512-pixel WebP previews and loads the original-resolution maps as JPEGs on approach.
 - **Earth close-ups** — Go to a city and zoom in during daylight. Settings → Earth imagery prioritises USGS (contiguous US) and GSI (Japan) where available. Optional MapTiler fallback uses your quota. Use an origin-restricted browser key, saved in local storage until cleared.
 - **Cape Canaveral** — Bundled [USGS and USDA NAIP Plus aerial imagery](https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer) covers the launch area at about 4.4 m/pixel. LC-39A and SLC-40 have nested 1.1 m and 0.27 m/pixel textures. These figures describe the texture grid. Survey detail varies and the imagery shows modern facilities, including during historical replays. Wider launch views use [Sentinel-2A true colour](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/17/R/NM/2023/4/S2A_17RNM_20230418_0_L2A/TCI.tif), 18 April 2023, about 10 m/pixel. Contains modified Copernicus Sentinel data (2023), reprojected to WGS 84 and compressed as WebP.
-- **Spacecraft** — [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources), [ESA Science Satellite Fleet](https://scifleet.esa.int/) and [model credits](public/spacecraft/credits.md). All nine planetary and lunar orbiters have dedicated models. Scale and attitude are illustrative.
+- **Spacecraft** — [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources), [ESA Science Satellite Fleet](https://scifleet.esa.int/) and [Space Radar](https://models.spaceradar.ai/). All nine planetary and lunar orbiters have dedicated models. Earth satellite families share designs by generation. See [model credits and limitations](public/spacecraft/credits.md). Scale and attitude are illustrative.
 - **Apollo** — [NASA 3D Resources collection](https://science.nasa.gov/3d-resources/) models adapted for animation. [Saturn V](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Saturn%20V), [Eagle](https://science.nasa.gov/3d-resources/apollo-lunar-module/), [suited crew](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Astronaut) and the Apollo section of [Apollo–Soyuz](https://science.nasa.gov/3d-resources/apollo-soyuz/) as Columbia.
 
 ## Development
