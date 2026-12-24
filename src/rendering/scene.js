@@ -1,6 +1,7 @@
 import { alignOrbit, earthAltitude, earthTilt, halfFovTangent, updateApproach } from "../camera/view-flight.js";
 import { broadcastFrame, pressRight } from "../camera/apollo-broadcast.mjs";
 import { griffinFrame } from "../camera/griffin-broadcast.mjs";
+import { launchRumble } from "../camera/launch-rumble.mjs";
 import moons from "../../data/moons.json";
 import { createFalcon } from "../spacecraft/falcon.js";
 import { renderSurface } from "./surface.js";
@@ -30,7 +31,7 @@ import { gstime } from "satellite.js";
 import { detail, updateTiles } from "../earth/tiles.js";
 import { renderFlare } from "./flare.js";
 import { updateModelShadow } from "./model-shadows.js";
-import { renderBloom } from "./bloom.js";
+import { renderEffects } from "./bloom.js";
 import { drawTrajectory, earthTrajectory } from "./trajectory.js";
 import { drawStationLink } from "./station-link.js";
 import { drawStarlinkWeb } from "./starlink-web.js";
@@ -53,6 +54,7 @@ const renderer = new T.WebGLRenderer({
   antialias: true,
   alpha: false,
 });
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 renderer.autoClear = false;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFShadowMap;
@@ -196,13 +198,13 @@ function lightStation(up, sun, altitudeKm) {
 }
 const updateFleet = fleet(group, shadow);
 let station;
-const loading = document.querySelector("#loading");
 const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 const multisampled =
   renderer.getContext().getParameter(renderer.getContext().SAMPLES) > 1;
-new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
-  "/station.glb",
-  ({ scene: model }) => {
+export const stationReady = new GLTFLoader()
+  .setMeshoptDecoder(MeshoptDecoder)
+  .loadAsync("/station.glb")
+  .then(({ scene: model }) => {
     model.traverse((o) => {
       if (!o.isMesh) return;
       o.castShadow = o.receiveShadow = true;
@@ -229,14 +231,10 @@ new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
     shadow.needsUpdate = true;
     station = model;
     group.add(model);
-    loading.remove();
-  },
-  undefined,
-  () => {
-    loading.remove();
-    console.warn("Station unavailable, using generic spacecraft.");
-  },
-);
+  })
+  .catch((error) => {
+    console.warn("Station unavailable, using generic spacecraft.", error);
+  });
 let highResolution;
 function resize() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -266,9 +264,16 @@ export function moonPosition(date) {
     .applyAxisAngle(Y, -SiderealTime(date) * 15 * rad);
 }
 let launchDraw, launchMission;
-let orbitModel, inspectionRoot, solarOrbiter, replayLift = 0;
+let orbitModel, inspectionRoot, solarOrbiter, replayLift = 0, replayShift = 0;
+const missionPanel = document.getElementById("mission");
+let panelWidth = 0;
+new ResizeObserver(() => {
+  const rect = missionPanel.getBoundingClientRect();
+  panelWidth = rect.width;
+  document.body.style.setProperty("--mission-height", rect.height + "px");
+}).observe(missionPanel);
 export function pickFrame() {
-  return { camera, group, sky: uniforms, orbitModel, solarOrbiter, inspectionRoot, replayLift };
+  return { camera, group, sky: uniforms, orbitModel, solarOrbiter, inspectionRoot, replayLift, replayShift };
 }
 export const view = {
   get navigatingEarth() {
@@ -337,9 +342,10 @@ function earthFillsFrame(eye) {
 }
 
 let systemView;
-export function renderSystem(date, state, lines) {
+export function renderSystem(date, state, lines, profile) {
   systemView ??= createSystemView(uniforms.dayMap.value);
   systemView(renderer,date,state,lines);
+  renderEffects(renderer, camera, { profile, system: true });
 }
 export function render(date, pos, geo, rate, remote, profile) {
   if (view.pair) {
@@ -792,7 +798,10 @@ export function render(date, pos, geo, rate, remote, profile) {
   // Shift the frustum, keeping the station, sky and Earth on the same
   // projection without rotating the camera out of its selected mode.
   replayLift = 0;
-  if (launch && mode === "third" && document.body.classList.contains("mission-open")) {
+  const dock = document.body.classList.contains("ui-hidden") ? null : document.body.dataset.missionDock;
+  const dockSide = dock === "left" ? 1 : dock === "right" ? -1 : 0;
+  replayShift = dockSide * panelWidth / (2 * innerHeight);
+  if (launch && mode === "third" && dock === "bottom") {
     replayLift = 0.1;
     if (flight.payload) replayLift *= 1 - T.MathUtils.smoothstep(flight.t, flight.e.end - 15, flight.e.end);
     if (view.pair?.apollo) replayLift = .09;
@@ -800,11 +809,14 @@ export function render(date, pos, geo, rate, remote, profile) {
     else if (lunarMission)
       replayLift = 0.123 + 0.08 * (flight.plumeView ?? 0) - 0.245 * flight.chute;
   }
+  const shake = launch && group.visible && (shot?.ground || ground) && !reduceMotion.matches
+    ? launchRumble(flight.t, flight.e.ignite, distance)
+    : null;
   camera.setViewOffset(
     camera.aspect,
     1,
-    -view.offset.x / 2,
-    view.offset.y / 2 + replayLift,
+    -view.offset.x / 2 - replayShift + (shake?.x ?? 0),
+    view.offset.y / 2 + replayLift + (shake?.y ?? 0),
     camera.aspect,
     1,
   );
@@ -924,12 +936,11 @@ export function render(date, pos, geo, rate, remote, profile) {
         profile?.phase("Lens flare", true);
         renderFlare(renderer, camera, uniforms, group.visible ? scene : null);
       }
-      profile?.phase("Bloom", true);
-      renderBloom(renderer, camera, view.body === "Sun");
+      renderEffects(renderer, camera, { profile, solar: view.body === "Sun" });
       return;
     }
     profile?.phase("Planets", true);
-    renderPlanets(renderer, camera);
+    renderPlanets(renderer, camera, uniforms);
     if (uniforms.extraBody && !uniforms.siteTarget) {
       profile?.phase("Solar system", true);
       renderSolar(renderer, camera);
@@ -977,7 +988,6 @@ export function render(date, pos, geo, rate, remote, profile) {
   } else if (group.visible && !spacecraftFirst) drawFleet();
   profile?.phase("Lens flare", true);
   renderFlare(renderer, camera, uniforms, foreground);
-  profile?.phase("Bloom", true);
-  renderBloom(renderer, camera, false);
+  renderEffects(renderer, camera, { profile });
   return elevation;
 }

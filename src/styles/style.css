@@ -70,7 +70,8 @@ body {
 #space:active {
   cursor: grabbing;
 }
-body.ui-hidden > :not(#space) {
+body.ui-hidden > :not(#space, #loading),
+#loading ~ #ui {
   visibility: hidden;
 }
 body.ui-hidden #space {
@@ -93,8 +94,7 @@ body.ui-hidden #space {
 header,
 section,
 footer,
-#map,
-#loading {
+#map {
   position: absolute;
 }
 header,
@@ -579,10 +579,59 @@ body.systemView footer { pointer-events: none; }
   min-width: 0;
 }
 #loading {
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-shadow: 0 1px 4px black;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  background: radial-gradient(ellipse 520px 440px at 50% calc(50% - 44px), #0a1e31, #02060e);
+  color: #a3bcd2;
+  font-size: 13px;
+  letter-spacing: .09em;
+}
+#loading strong {
+  color: #f7fbff;
+  font-size: 30px;
+  font-weight: 550;
+  letter-spacing: -.035em;
+}
+.loadingEclipse {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  transform: rotate(-40deg);
+  background: conic-gradient(#fff, #8eeaff 9%, #277eac 22%, #14334d 40% 60%, #277eac 78%, #8eeaff 91%, #fff);
+  box-shadow: 0 -4px 16px #53cfff55, 0 -10px 44px #208ef332;
+}
+.loadingEclipse::before {
+  content: "";
+  position: absolute;
+  inset: 2px 1px 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 0, #12334b, #030b17 44%, #020811);
+}
+.loadingEclipse::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 4px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 6px 2px #d7faff, 0 0 18px 5px #51dfffaa, 0 0 36px 10px #439fff55;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loadingEclipse {
+    animation: loadingEclipse 4s linear infinite;
+  }
+}
+@keyframes loadingEclipse {
+  to { transform: rotate(320deg); }
 }
 .panel {
   padding: 20px;

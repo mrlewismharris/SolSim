@@ -66,7 +66,16 @@ const eagleLateral = [
 ];
 
 export function spacecraftBurns(mounts, jet, glow) {
-  const { second, third, sm, lower, upper, capsule } = mounts;
+  const { first, second, third, sm, lower, upper, capsule } = mounts;
+  // While the discarded stage is in the jet, move the light down the
+  // luminous column. Fall back to the bell light once the gap opens up.
+  function hydrogenGlow(stage, trailing, y, power, reach) {
+    const gap = -trailing.position.y;
+    const plume = trailing.visible ? 1 - smooth(gap, 52, 85) : 0;
+    const spread = Math.min(1, gap / 28) * plume;
+    glow(stage, y - 12 * spread, 0x98caff, power * (1 + 48 * spread * spread),
+      reach + 80 * plume);
+  }
   const cluster = bells.map(([x, z], i) =>
     jet(second, x * 0.64, 42.4, z * 0.64, 1.01, i, hydrogen),
   );
@@ -160,8 +169,8 @@ export function spacecraftBurns(mounts, jet, glow) {
     // Reuse the launch light. A hot bell lights nearby metal even when
     // the core is occluded by the spacecraft from the viewer's angle.
     if (heat) glow(capsule, -3.54, 0xff5623, heat * 16, 6);
-    else if (bankPower) glow(second, 41, 0x98caff, bankPower * 18, 14);
-    else if (single) glow(third, j2Exit - 0.82, 0x98caff, single * 30, 9);
+    else if (bankPower) hydrogenGlow(second, first, 41, bankPower * 18, 14);
+    else if (single) hydrogenGlow(third, second, j2Exit - 0.82, single * 30, 9);
     else if (main) glow(sm, -11.86, 0xffb484, main * 32, 9);
     else if (down)
       glow(lower, -3.08 - Math.min(0.5, height + 0.22), 0xffb881, down * 11, 5);

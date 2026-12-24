@@ -25,8 +25,8 @@ body:not(.apollo) #ui:has(#launchSelected:not([hidden])) #map:not(.placed) {
     display: none;
   }
 }
-body.mission-open footer {
-  bottom: calc(var(--pad) + 168px);
+body[data-mission-dock="bottom"] footer {
+  bottom: calc(var(--pad) + var(--mission-height, 168px) / var(--scale, 1));
 }
 body.mission-open footer .hint {
   display: none;
@@ -38,11 +38,11 @@ body.mission-open #traffic {
 body.mission-open:not(.lunarMission):not(.ui-hidden) #map {
   visibility: visible;
 }
-body.mission-open:not(.lunarMission) #map:not(.placed) {
+body[data-mission-dock="bottom"]:not(.lunarMission) #map:not(.placed) {
   bottom: calc(var(--pad) + 184px);
 }
 @container (max-height: 820px) {
-  body.mission-open:not(.lunarMission) #map:not(.placed) {
+  body[data-mission-dock="bottom"]:not(.lunarMission) #map:not(.placed) {
     width: 280px;
     bottom: calc(var(--pad) + 190px);
   }
@@ -94,9 +94,6 @@ body.apollo #map:has(#apolloTrack[hidden]) {
 .lunarMission #flightNote {
   margin-left: auto;
 }
-body.mission-open.lunarMission footer {
-  bottom: calc(var(--pad) + 184px);
-}
 @container (max-width: 1150px) {
   body.lunarMission:not(.apollo) #flightNote {
     display: none;
@@ -107,14 +104,18 @@ body.mission-open.lunarMission footer {
 }
 #mission {
   position: absolute;
-  bottom: var(--pad);
-  left: var(--pad);
-  right: var(--pad);
+  inset: auto 0 0;
+  border-radius: 0;
+  max-height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
   padding: 13px 16px;
   background: #06111ef2;
-  border: 1px solid #a9d6ff40;
+  border: 0 solid #a9d6ff40;
+  border-top-width: 1px;
   box-shadow: 0 6px 40px #0005;
 }
+#missionDockTools,
 #missionTop,
 #missionTools,
 #flightData {
@@ -124,6 +125,7 @@ body.mission-open.lunarMission footer {
 }
 #missionTop {
   justify-content: space-between;
+  flex-wrap: wrap;
 }
 #motionType,
 #events small {
@@ -160,6 +162,7 @@ body.mission-open.lunarMission footer {
 }
 #missionTools button,
 #missionRate,
+#missionDock,
 #exitReplay {
   height: 31px;
   min-width: 31px;
@@ -265,9 +268,6 @@ body.mission-open.lunarMission footer {
     grid-column: 2 / 4;
     gap: 6px;
   }
-  body.mission-open.lunarMission footer {
-    bottom: 237px;
-  }
 }
 @container (max-width: 710px) {
   .lunarMission #mission .estimate {
@@ -287,12 +287,13 @@ body.mission-open.lunarMission footer {
     min-width: 0;
     width: 100%;
   }
-  body.mission-open.lunarMission footer {
-    bottom: 258px;
-  }
   #broadcastControls label {
     white-space: normal;
   }
+}
+@container (max-width: 550px) {
+  .lunarMission #missionTop { display: flex; }
+  #missionDockTools { order: -1; }
 }
 @container (max-width: 410px) {
   .lunarMission #missionTools {
@@ -304,14 +305,8 @@ body.mission-open.lunarMission footer {
   }
 }
 @container (max-width: 735px) {
-  .apollo #mission {
-    bottom: 23px;
-  }
   #mission {
     padding: 9px;
-    left: 8px;
-    right: 8px;
-    bottom: 8px;
   }
   #missionTop {
     flex-wrap: wrap;
@@ -331,9 +326,6 @@ body.mission-open.lunarMission footer {
   }
   #missionTime {
     font-size: 14px;
-  }
-  body.mission-open footer {
-    bottom: 200px;
   }
 }
 @container (min-width: 736px) {
@@ -358,7 +350,7 @@ body.apollo #ui #map:not(.placed) {
   width: clamp(275px, 23cqw, 330px);
   bottom: calc(var(--pad) + 60px);
 }
-body.apollo.mission-open #ui #map:not(.placed) {
+body.apollo[data-mission-dock="bottom"] #ui #map:not(.placed) {
   bottom: calc(var(--pad) + 242px);
 }
 body.apollo #apolloTrack {
@@ -439,25 +431,8 @@ body.apollo #apolloTrack {
 .trackHeading output {
   color: var(--cyan);
 }
-.trackHeading:has(button:not([hidden])) :is(output,.trackKey) {
+.trackHeading:has(button:not([hidden])) output {
   display: none;
-}
-.trackKey {
-  display: flex;
-  gap: 6px;
-  color: #b6c9d9;
-  font-size: 10px;
-}
-.trackKey span::before {
-  content: "";
-  display: inline-block;
-  width: 12px;
-  vertical-align: middle;
-  margin-right: 3px;
-  border-top: 2px solid var(--cyan);
-}
-.trackKey span + span::before {
-  border-top-style: dashed;
 }
 #apolloTrack .radioRoute, #apolloTrack .radioDetail, #apolloTrack .tvRoute {
   text-align: center;
@@ -509,14 +484,14 @@ body.apollo #apolloTrack {
   body.apollo #apolloTrack button { font-size: 10px; }
 }
 @container (max-width: 900px) {
-  body.apollo.mission-open #ui #map:not(.placed) { bottom: 298px; }
+  body.apollo[data-mission-dock="bottom"] #ui #map:not(.placed) { bottom: 298px; }
 }
 @container (max-width: 820px) {
   body.apollo #ui #map:not(.placed) { bottom: 160px; }
-  body.apollo.mission-open #ui #map:not(.placed) { bottom: 360px; }
+  body.apollo[data-mission-dock="bottom"] #ui #map:not(.placed) { bottom: 360px; }
 }
 @container (max-height: 745px) and (min-width: 760px) {
-  body.mission-open.apollo #ui #map:not(.placed) {
+  body[data-mission-dock="bottom"].apollo #ui #map:not(.placed) {
     top: calc(var(--pad) + 66px);
     left: 286px;
     bottom: auto;
@@ -533,7 +508,7 @@ body.apollo #apolloTrack {
     letter-spacing: 0;
     gap: 3px;
   }
-  body.apollo #map:not(.placed) h1 svg, .trackKey { display: none; }
+  body.apollo #map:not(.placed) h1 svg { display: none; }
   body.apollo #apolloTrack .trackHeading { top: 1px; right: 6px; }
   body.apollo #apolloTrack .tvRoute { font-size: 9px; }
   body.apollo #map:not(.placed) #apolloTrack canvas { max-height: 92px; }
@@ -557,3 +532,122 @@ body.apollo #apolloTrack {
   max-width: 100%;
 }
 #starlinkOption { color: var(--cyan); }
+
+body[data-mission-dock="bottom"] #imageryCredits {
+  bottom: calc(var(--mission-height, 0px) + 2px);
+}
+body[data-mission-dock="left"] #imageryCredits {
+  left: auto;
+  right: 4px;
+}
+#missionDockTools label {
+  display: none;
+}
+#missionDockTools {
+  gap: 6px;
+}
+#missionDock {
+  cursor: pointer;
+}
+#ui {
+  --mission-width: min(344px, 100vw / var(--scale, 1));
+}
+body[data-mission-dock="right"] #mission {
+  left: auto;
+  border-left-width: 1px;
+}
+body[data-mission-dock="left"] #mission {
+  right: auto;
+  border-right-width: 1px;
+}
+@media (min-width: 800px) {
+  body[data-mission-dock="left"] #ui { margin-left: var(--mission-width); }
+  body[data-mission-dock="left"] #mission { left: calc(-1 * var(--mission-width)); }
+  body[data-mission-dock="right"] #ui { margin-right: var(--mission-width); }
+  body[data-mission-dock="right"] #mission { right: calc(-1 * var(--mission-width)); }
+}
+body:is([data-mission-dock="left"], [data-mission-dock="right"]) #mission {
+  top: 0;
+  width: var(--mission-width);
+  border-top: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 12px;
+  z-index: 7;
+
+  #missionTop {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  #missionDockTools {
+    order: -1;
+    label {
+      display: block;
+      margin-right: auto;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cyan);
+    }
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 12px;
+  }
+  #missionTitle { font-size: 16px; }
+  #motionType { display: inline-block; }
+  #missionSite {
+    display: block;
+    margin-top: 4px;
+    color: #b6c9db;
+  }
+  #missionTime {
+    font-size: 24px;
+    text-align: center;
+  }
+  #missionTools {
+    justify-content: center;
+    gap: 7px;
+    order: 0;
+  }
+  #missionRate { flex: 1; }
+  #flightData {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 11px;
+  }
+  #missionScrub { margin: 4px 0; flex: none; }
+  .estimate, #broadcastControls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin: 0;
+  }
+  #broadcastControls label { white-space: normal; }
+  #flightNote { display: block; margin: 0; line-height: 1.4; }
+  :is(#phaseJump, #broadcastCamera, #starlinkPayload) {
+    width: 100%;
+    padding: 6px;
+    font-size: 12px;
+  }
+  #events {
+    flex: 1 0 110px;
+    order: 1;
+    flex-direction: column;
+    overflow: hidden auto;
+    padding: 0 4px 0 0;
+  }
+  #events button {
+    border: 0;
+    border-left: 3px solid #425b72;
+    border-radius: 3px 7px 7px 3px;
+    padding: 9px 12px;
+    white-space: normal;
+  }
+  #events [aria-current="step"] { border-color: var(--cyan); }
+  #events small { float: right; }
+}

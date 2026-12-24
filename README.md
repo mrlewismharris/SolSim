@@ -48,7 +48,9 @@ go run .
 - **Ground track** — The cyan ring shows the horizon and the green wedge shows the camera bearing. Select the amber square on the map or globe, or the caption below, for ground station details. In the 3D view, cyan dashes travel toward the station and amber dashes return to the satellite. An arrow indicates a station off-screen or beyond the horizon. The animation illustrates data flow. Select the diamond to learn about the estimated relay.
 - **Settings** — right-hand drawer for scroll zoom speed (objects default to 100%, planets to 25%), labels, interface scale, clouds, aurora, FPS, profiler and animated flights (50 ms–10 s, default 2 s). Drag floating panel headings to move, lower-right corners to resize.
 - **Settings → Camera & zoom → Bloom amount** — Adjust the glow around rocket exhaust, the Sun and other bright highlights from 0% (off) to 250%. The default is 100%.
-- **Settings → Atmosphere → Aurora borealis** — Watch the northern lights from orbit or face north in Ground view at 64° N, 19° E on 21 December 2026 around 23:00 UTC. The simulated curtains follow the playback clock and are independent of live space weather. For a clearer view, turn off the cloud layers.
+- **Settings → Atmosphere → Planetary auroras** — Watch the northern lights from orbit or face north in Ground view at 64° N, 19° E on 21 December 2026 around 23:00 UTC. The simulated curtains follow the playback clock and are independent of live space weather. For a clearer view, turn off the cloud layers.
+  - Both of Earth's polar regions light up at night. Look for polar ovals on Jupiter and Saturn, strongly tilted ovals on Uranus and Neptune, and patchy nightside glows on Venus and Mars.
+  - The patterns and intensities are illustrative. Enhanced colours make ultraviolet and infrared emissions visible. Mercury's violet patches represent X-ray fluorescence at the surface, so they don't appear in the sky.
 
 ## Controls
 
@@ -102,7 +104,7 @@ Open **Search → Explore Missions** and choose **Standard Launch** or **Launch 
   - While viewing a Starlink, enable **Sky → Starlink links · estimated**. The lines show up to three nearby candidates in line of sight, with arrows indicating bearings to distant or off-screen neighbours. The first day uses the launch group. Later views use the wider catalogue. SpaceX describes [optical intersatellite links](https://starlink.com/technology), but actual routing and link activation times are unknown.
 
 - **Griffin-1** · Search for Griffin-1 or CubeRover. **Jump to phase** takes you to the launch, lunar approach, powered descent, either rover deployment and individual surface activities. Use 1× for deployment and accelerated time for the cruise. The camera follows the active rover and shows its ground distance from Griffin and speed.
-  - In **Mission control**, tick **Auto-switch to estimated broadcast cameras** beside **Jump to phase**. Choose a ground or onboard view from the camera menu to take manual control. Unavailable views are greyed out. The [camera schedule](#griffin-1-camera-schedule) follows mission time, including when you rewind.
+  - In **Mission control**, tick **Auto-Switch Cameras** beside **Jump to phase**. Choose a ground or onboard view from the camera menu to take manual control. Unavailable views are greyed out. The [camera schedule](#griffin-1-camera-schedule) follows mission time, including when you rewind.
   - Open **Mission control → Guided mission** or choose **Launch Guided Mission** in Explore Missions. **Highlights** is above the event selector. Leave it checked to skip gaps at 1×, or uncheck it for continuous playback. Each guide remembers its own choice until you reload.
 
 ### Griffin-1 camera schedule

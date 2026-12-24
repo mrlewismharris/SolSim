@@ -8,6 +8,11 @@
     <link rel="stylesheet" href="/src/styles/style.css" />
   </head>
   <body>
+    <div id="loading" role="status">
+      <span class="loadingEclipse" aria-hidden="true"></span>
+      <strong>SolSim</strong>
+      <span>Loading</span>
+    </div>
     <canvas id="space" aria-label="3D orbital simulation"></canvas>
     <canvas id="orbitTrajectory" hidden aria-hidden="true"></canvas>
     <canvas id="starlinkWeb" hidden aria-hidden="true"></canvas>
@@ -55,6 +60,9 @@
         <label>Animate camera flights<input id="animateView" type="checkbox" checked /></label>
         <label for="viewDuration">Flight duration <output id="durationLabel">2 s</output></label>
         <input id="viewDuration" type="range" min="50" max="10000" step="50" value="2000" />
+        <label title="Fast approximate anti-aliasing smooths jagged edges in the 3D view"
+          >FXAA<input type="checkbox" id="fxaa" checked
+        /></label>
         <label for="bloomAmount">Bloom amount <output for="bloomAmount">100%</output></label>
         <input id="bloomAmount" type="range" min="0" max="250" step="5" value="100" />
         <h3>Panels &amp; overlays</h3>
@@ -63,8 +71,8 @@
         <label title="Brief flashes in storm clouds and occasional cloud-to-ground bolts"
           >Lightning flashes<input type="checkbox" id="lightning" checked
         /></label>
-        <label title="Simulated northern lights, visible at high northern latitudes after dark"
-          >Aurora borealis<input type="checkbox" id="aurora" checked
+        <label title="Simulated auroras on all eight planets. Enhanced colours show ultraviolet and infrared emissions. Mercury’s violet glow represents surface X-rays."
+          >Planetary auroras<input type="checkbox" id="aurora" checked
         /></label>
         <label
           >Cloud shadows<input type="checkbox" id="cloudShadows" checked
@@ -293,7 +301,6 @@
         <div id="stats"></div>
         <span id="warning" hidden>Extrapolated orbit</span>
       </section>
-      <div id="loading">Loading station…</div>
       <section id="systemPanel" class="glass" hidden>
         <h1><i data-lucide="orbit"></i> Solar system</h1>
         <button id="exitSystem" aria-label="Exit solar system view" title="Return to previous view">×</button>
@@ -339,7 +346,6 @@
         <div id="apolloTrack">
           <div class="trackHeading">
             <output></output>
-            <div class="trackKey" aria-label="Solid past track, dashed projected course"><span>Flown</span><span>Ahead</span></div>
             <div role="group" aria-label="Eagle">
               <button hidden value="Eagle" title="Follow Eagle in the viewer">Eagle</button>
               <button hidden data-focus="Eagle" aria-pressed="false" aria-label="Focus Eagle" title="Keep Columbia in view and focus on Eagle">Focus</button>
@@ -349,7 +355,7 @@
               <button hidden data-focus="Columbia" aria-pressed="false" aria-label="Focus Columbia" title="Keep Eagle in view and focus on Columbia">Focus</button>
             </div>
           </div>
-          <canvas width="900" height="474" role="img" aria-label="Apollo 11 mission track"></canvas>
+          <canvas width="900" height="474" role="img" aria-label="Apollo 11 mission track. Solid past track, dashed projected course."></canvas>
           <div class="radioRoute"></div>
           <div class="radioDetail"></div>
           <div class="tvRoute" hidden></div>
@@ -406,7 +412,15 @@
             <select id="missionRate" aria-label="Replay speed"></select>
           </div>
           <div id="flightData"><span id="flightStage"></span><span id="flightHeight"></span><span id="flightSpeed"></span></div>
-          <button id="exitReplay">Hide</button>
+          <div id="missionDockTools">
+            <label for="missionDock">Mission control</label>
+            <select id="missionDock" aria-label="Mission control position" title="Mission control position">
+              <option value="left">Left</option>
+              <option value="bottom">Bottom</option>
+              <option value="right">Right</option>
+            </select>
+            <button id="exitReplay">Hide</button>
+          </div>
         </div>
         <input type="range" id="missionScrub" step="0.1" aria-label="Mission elapsed seconds"/>
         <div id="events"></div>
@@ -414,7 +428,7 @@
           <select id="phaseJump" aria-label="Jump to mission phase" hidden></select>
           <div id="broadcastControls" hidden>
             <select id="broadcastCamera" aria-label="Launch camera"></select>
-            <label><input type="checkbox" id="autoBroadcast"/> <span id="broadcastLabel"></span></label>
+            <label><input type="checkbox" id="autoBroadcast"/> <span id="broadcastLabel">Auto-Switch Cameras</span></label>
           </div>
           <select id="starlinkPayload" aria-label="Follow Starlink payload" hidden></select>
           <label><input type="checkbox" id="followBooster"/> Follow booster recovery</label>

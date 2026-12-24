@@ -1,8 +1,7 @@
 import * as T from "three";
 import { launchClouds as cloudLayers } from "./launch-clouds.js";
 export { launchNoise } from "./launch-clouds.js";
-import { flameFlare } from "../rendering/emitters.js";
-import exhaustShader from "../shaders/apollo-exhaust.glsl?raw";
+import { createJets } from "./engine-jets.js";
 import smokeShader from "../shaders/apollo-smoke.glsl?raw";
 import { events as e } from "./apollo-events.mjs";
 import { bells, trenchDepth } from "./apollo-launch.mjs";
@@ -13,78 +12,11 @@ const smooth = T.MathUtils.smoothstep;
 const random = (i) =>
   T.MathUtils.euclideanModulo(Math.sin(i * 125.61 + 37.78) * 43758.54, 1);
 
-const jetVertex = `
-uniform float nozzle, spread, extent;
-varying vec3 entry, sight;
-void main(){
-  float h = (.5-position.y)*extent;
-  entry = vec3(position.x,h,position.z);
-  entry.xz *= nozzle*1.55 + h*spread;
-  vec4 view = modelViewMatrix * vec4(entry.x,-h,entry.z,1.);
-  sight = transpose(mat3(modelViewMatrix))*view.xyz;
-  sight.y *= -1.;
-  gl_Position = projectionMatrix*view;
-}`;
-
 export function apolloExhaust(mounts, turbulence) {
   const { first } = mounts;
-  // Keep late-mission shader time precise. All noise advection repeats at 32 s.
-  const clock = { value: 0 };
-  const down = new T.Vector3(0, -1, 0);
-  const seconds = { value: 0 };
-  const volume = new T.CylinderGeometry(1, 1, 1, 32);
-  function jet(parent, x, y, z, radius, index, profile, direction) {
-    const u = {
-      seconds: profile ? clock : seconds,
-      turbulence,
-      nozzle: { value: radius },
-      seed: { value: index * 7.53 },
-      spread: { value: 0 },
-      reach: { value: 0 },
-      extent: { value: 0 },
-      power: { value: 0 },
-    };
-    if (profile?.fringe) {
-      u.fringe = { value: profile.fringe };
-      u.brightness = { value: profile.brightness };
-    }
-    const mesh = new T.Mesh(
-      volume,
-      new T.ShaderMaterial({
-        uniforms: u,
-        defines: profile?.plasma ? { PLASMA: 1 } : profile ? { VACUUM: 1 } : {},
-        blending: profile ? T.AdditiveBlending : T.NormalBlending,
-        transparent: true,
-        depthWrite: false,
-        vertexShader: jetVertex,
-        fragmentShader: exhaustShader,
-      }),
-    );
-    mesh.position.set(x, y, z);
-    if (direction) mesh.quaternion.setFromUnitVectors(down, direction);
-    const shine = { value: 0 };
-    if (!profile || profile.flare)
-      flameFlare(
-        mesh,
-        -radius * (profile ? 1.35 : 3),
-        profile?.flare ?? 1,
-        shine,
-      );
-    mesh.frustumCulled = false; // the vertex shader expands the unit cylinder
-    parent.add(mesh);
-    const axis = new T.Vector3(-z, 0, x).normalize();
-    return (power, length, expansion, limit = Infinity, cant = 0) => {
-      mesh.visible = power > 0.001 && limit > 0.001;
-      if (!mesh.visible) return;
-      if (!profile && index) mesh.quaternion.setFromAxisAngle(axis, cant);
-      u.power.value = power;
-      u.spread.value = expansion;
-      u.reach.value = length * (0.24 + 0.76 * power);
-      u.extent.value = Math.min(limit, u.reach.value);
-      shine.value = power * Math.min(1, u.extent.value / (radius * 1.5));
-    };
-  }
-
+  const { jet, heat, setTime } = createJets(turbulence);
+  const shimmer = heat(first, .1, 6.6);
+  let flicker;
   const f1 = bells.map(([x, z], i) => jet(first, x, 0.1, z, 1.88, i));
   const glow = new T.PointLight(0xff832c, 0, 52, 2);
   function illuminate(parent, y, color, intensity, range) {
@@ -92,41 +24,40 @@ export function apolloExhaust(mounts, turbulence) {
     glow.position.y = y;
     glow.color.setHex(color);
     glow.distance = range;
-    glow.intensity =
-      intensity *
-      (1 +
-        0.09 * Math.sin(39 * seconds.value) +
-        0.06 * Math.sin(23 * seconds.value));
+    glow.intensity = intensity * flicker;
   }
   const burns = spacecraftBurns(mounts, jet, illuminate);
   const clouds = launchClouds(turbulence, first);
   return (state, site, camera, sun) => {
     const { t, altitude } = state;
-    seconds.value = t;
+    setTime(t, altitude);
+    flicker = 1 + 0.09 * Math.sin(39 * t) + 0.06 * Math.sin(23 * t);
     const vacuum = smooth(altitude, 0, 36);
     const height = altitude * 1000;
+    let thrust = 0;
     for (let i = 0; i < 5; i++) {
       const ignition = e.ignite + Math.ceil(i / 2) * 0.28;
       const cutoff = i ? e.meco : e.centre;
       const power =
         smooth(t, ignition, ignition + 2.6) *
         (1 - smooth(t, cutoff - 0.24, cutoff));
+      thrust += power;
       // The trench deflects the jets until the rocket clears the pad.
       f1[i](
         power,
         119 + vacuum * 127,
-        0.16 + 0.13 * vacuum,
+        0.18 + 0.22 * vacuum,
         height + 13,
         0.021 + 0.15 * vacuum,
       );
     }
-    clock.value = t % 32;
+    shimmer(thrust / f1.length, height + 13);
     glow.intensity = 0;
     if (t <= e.meco)
       illuminate(
         first,
         -4,
-        0xff832c,
+        0xffc18a,
         610 *
           smooth(t, e.ignite, e.ignite + 2) *
           (1 - smooth(t, e.meco - 0.3, e.meco)),
@@ -224,7 +155,7 @@ function launchClouds(turbulence, first) {
           flow *
           smooth(age, 0, 0.22) *
           (1 - smooth(age, life * 0.44, life)),
-        Math.exp(-age * 0.72) * flow * (1 - smooth(t, 4, 11)),
+        Math.exp(-age * 0.5) * flow * (1 - smooth(t, 4, 11)),
         0.13 + random(i + 31) * 0.62,
       );
     }
@@ -273,7 +204,7 @@ function launchClouds(turbulence, first) {
         const spread = (head ? 0.74 : 0.55) * radius;
         const height =
           -8 + rise * lift + radius * (random(k + 3) - 0.55) * 0.48;
-        const heat = (1 - smooth(t, 3, 12)) * Math.exp(-age * 0.39);
+        const heat = (1 - smooth(t, 5, 16)) * Math.exp(-age * 0.23);
         puff(
           x + 1.25 * age + spread * Math.cos(roll),
           height,

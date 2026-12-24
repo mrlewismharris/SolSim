@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { Group, PerspectiveCamera, Vector3 } from "three";
 import { createServer } from "vite";
-import { events as e } from "../src/spacecraft/apollo-events.mjs";
+import { columbiaPitch, eaglePitch } from "../src/spacecraft/apollo-descent.mjs";
+import { apolloOrbit } from "../src/spacecraft/apollo-orbit.js";
+import { apollo11, events as e } from "../src/spacecraft/apollo-events.mjs";
 
 // Use Vite's real GLSL imports without opening a port or a browser.
 const loader = await createServer({
@@ -61,6 +63,26 @@ check(e.centre + 0.2, "first", 4);
 check(e.second + 1, "second", 5);
 check(e.centre2 + 0.2, "second", 4);
 check(e.third + 1, "third");
+// A plume should reach the open interstage, then leave only the bell light.
+for (const [lower, upper, start] of [
+  [mounts.first, mounts.second, e.second],
+  [mounts.second, mounts.third, e.third],
+]) {
+  lower.position.y = -35;
+  active(start + 6);
+  const light = upper.children.find(o => o.isPointLight);
+  assert.ok(light.intensity > 0 && light.distance > 35 && light.color.b > light.color.r);
+  const intensity = light.intensity;
+  lower.position.y = -90;
+  active(start + 12);
+  assert.ok(light.distance < 35 && light.intensity < intensity);
+  lower.position.y = -35;
+  active(start + 6);
+  assert.equal(light.intensity, intensity);
+  active(start - 0.1);
+  assert.equal(light.intensity, 0);
+  lower.position.y = 0;
+}
 const tli = check(e.tli + 30, "third");
 for (const start of [e.evade, e.mcc, e.loi, e.circ, e.tei])
   check(start + 1, "sm");
@@ -68,7 +90,31 @@ for (const start of [e.rcs, e.sep, e.finalSep, e.homeTrim])
   check(start + 1, "sm", 4);
 assert.ok(check(e.sep + 1, "sm", 4).direction[1] > 0.99);
 check(e.settle + 1, "upper", 4);
-check(e.doi + 4, "lower");
+// Compare the rendered plume with motion measured from adjacent positions.
+const flightAt = (t) =>
+  apolloOrbit(apollo11.start + t * 1000, new Vector3(384400, 0, 0)).pos.flight;
+for (const t of [e.undock, e.undock + 201, e.sep + 1, e.sepEnd, e.undock + 201]) {
+  assert.equal(eaglePitch(t), Math.PI, "Eagle hatch faces the Moon");
+  assert.equal(columbiaPitch(t), 0, "Columbia nose faces Eagle");
+  const offset = flightAt(t).columbia.offset;
+  if (t <= e.sep) assert.ok(Math.hypot(offset.x, offset.z) < .001);
+  if (t > e.undock) assert.ok(offset.y < -12.19);
+}
+const fromColumbia = apolloOrbit(apollo11.start + (e.undock + 201) * 1000,
+  new Vector3(384400, 0, 0), true).pos.flight;
+assert.ok(Math.abs(fromColumbia.eagle.offset.y - 12.192) < .001);
+assert.ok(flightAt(e.sepEnd).columbia.offset.y < -15, "radial burn opens the gap");
+for (const t of [e.doi + 4, e.pdi + 5, e.faceUp, e.approach, e.insert - 10]) {
+  const ascent = t >= e.ascent;
+  const { direction } = check(t, ascent ? "upper" : "lower");
+  const plume = new Vector3(...direction).applyAxisAngle(new Vector3(0, 0, 1), eaglePitch(t));
+  const { forward, up } = flightAt(t);
+  const travel = flightAt(t + 0.1).point.sub(flightAt(t - 0.1).point).projectOnPlane(up);
+  const along = plume.x * forward.dot(travel.normalize());
+  assert.ok(ascent ? along < 0 : along > 0, "plume direction at " + t);
+}
+assert.equal(eaglePitch(e.touch), 0);
+assert.equal(eaglePitch(e.ascent), 0);
 const high = check(e.fixed + 5, "lower");
 assert.ok(check(e.manual + 1, "lower").power < high.power);
 assert.ok(check(e.touch, "lower", 1, 0).extent <= 0.43);

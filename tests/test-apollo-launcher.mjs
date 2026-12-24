@@ -4,6 +4,17 @@ import { apollo11, events } from "../src/spacecraft/apollo-events.mjs";
 import { apolloOrbit } from "../src/spacecraft/apollo-orbit.js";
 import { padDeparture } from "../src/spacecraft/apollo-launch.mjs";
 import { mobileLauncher } from "../src/spacecraft/apollo-launcher.js";
+import { launchRumble } from "../src/camera/launch-rumble.mjs";
+
+const rumble = (t, distance = 20) => launchRumble(t, events.ignite, distance);
+assert.equal(rumble(events.ignite), null);
+assert.equal(rumble(0, 3400), null, "rumble reaches the press site later");
+assert.equal(rumble(0, 42000), null, "remote tracker stays stable");
+assert.equal(rumble(22), null);
+const atLift = rumble(0);
+assert.ok(Math.hypot(atLift.x, atLift.y) < .003);
+assert.notDeepEqual(rumble(.03), atLift);
+assert.deepEqual(rumble(0), atLift, "rumble is a function of replay time");
 
 // Exercise the actual baked geometry without a GPU. Only the canvas paint
 // operations are stubs. Camera positions are in the launcher's local axes.

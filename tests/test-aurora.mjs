@@ -30,7 +30,7 @@ try {
   await p.fill("#lon", "19");
   await p.press("#lon", "Enter");
 
-  const toggle = p.getByLabel("Aurora borealis");
+  const toggle = p.getByLabel("Planetary auroras");
   await p.keyboard.press("s");
   assert.ok(await toggle.isChecked());
   const layers = await p.locator("#cloudLevels input[type=checkbox]").all();
@@ -81,12 +81,35 @@ try {
   await setTime("2026-06-21T11:00:00");
   assert.ok(brighter(await sky(true), await sky(false)) < 100, "daylight");
 
+  await p.click("#location");
+  await p.fill("#lat", "-74");
+  await p.fill("#lon", "19");
+  await p.press("#lon", "Enter");
+  await p.keyboard.press("s");
+  for (const layer of layers) await layer.uncheck();
+  await p.keyboard.press("s");
+  await setTime("2026-06-21T23:00:00");
+  assert.ok(brighter(await sky(true), await sky(false)) > 1000, "visible southern lights");
+
   await p.reload();
   await p.waitForSelector("#loading", { state: "detached" });
   await p.keyboard.press("s");
   assert.equal(await toggle.isChecked(), false);
   await p.click("#restore");
   assert.equal(await toggle.isChecked(), true);
+  await p.keyboard.press("s");
+
+  // Orbit towards Jupiter's north pole and check the same saved switch.
+  await setTime("2026-12-17T13:04:00");
+  await p.keyboard.press("/");
+  await p.fill("#globalSearch", "Jupiter");
+  await p.getByRole("button", { name: "Go to Jupiter", exact: true }).first().click();
+  await p.waitForTimeout(2500);
+  await p.mouse.move(440, 108);
+  await p.mouse.down();
+  await p.mouse.move(440, 478, { steps: 5 });
+  await p.mouse.up();
+  assert.ok(brighter(await sky(true), await sky(false)) > 150, "Jupiter's polar oval");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

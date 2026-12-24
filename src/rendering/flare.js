@@ -67,6 +67,8 @@ function horizon(up, sun) {
 }
 
 const skipped = [];
+const cutMasks = new Map();
+const clipped = [];
 function silhouette(renderer, scene, bodies) {
   const material = scene.overrideMaterial;
   try {
@@ -78,11 +80,27 @@ function silhouette(renderer, scene, bodies) {
           (body && body.distance >= bodies.Sun.distance)) {
         skipped.push(part);
         part.visible = false;
+      } else if (part.userData.stageBounds) {
+        // Saturn V and Eagle share meshes between stages. Reuse the shadow
+        // cut so discarded geometry cannot eclipse the Sun in this pass.
+        const depth = part.customDepthMaterial;
+        const key = depth.customProgramCacheKey();
+        if (!cutMasks.has(key)) {
+          const mask = black.clone();
+          mask.allowOverride = false;
+          mask.onBeforeCompile = depth.onBeforeCompile;
+          mask.customProgramCacheKey = depth.customProgramCacheKey;
+          cutMasks.set(key, mask);
+        }
+        clipped.push([part, part.material]);
+        part.material = cutMasks.get(key);
       }
     });
     scene.overrideMaterial = black;
     renderer.render(scene, solarCamera);
   } finally {
+    for (const [part, original] of clipped) part.material = original;
+    clipped.length = 0;
     for (const part of skipped) part.visible = true;
     skipped.length = 0;
     scene.overrideMaterial = material;

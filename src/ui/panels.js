@@ -164,8 +164,17 @@ smoothCamera.onchange = () => {
     cameraStatusTimer = setTimeout(() => { status.hidden = true; }, 1400);
   }
 };
+const fxaa = $("fxaa");
+function loadFXAA() {
+  fxaa.checked = saved.fxaa ?? fxaa.defaultChecked;
+}
+loadFXAA();
+fxaa.onchange = () => {
+  saved.fxaa = fxaa.checked;
+  persist();
+};
 const resetWindows = setupWindows();
-const resets = [loadSize, loadAtmosphereSettings, loadFollow, loadFlights, loadSmoothing];
+const resets = [loadSize, loadAtmosphereSettings, loadFollow, loadFlights, loadSmoothing, loadFXAA];
 for (const id of ["scrollSpeed", "planetScrollSpeed", "bloomAmount", "cameraSmoothness"]) {
   const control = $(id);
   const output = menu.querySelector(`output[for="${id}"]`);

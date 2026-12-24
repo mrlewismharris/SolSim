@@ -1,5 +1,11 @@
+import { group } from "./griffin-hardware.js";
+import { hardwareDetail } from "./hardware-detail.js";
+import { interstageInterior } from "./interstage.js";
+import { missionLighting } from "../rendering/mission-lighting.js";
 import { recoveryOcean, moveDeck } from "./ocean.js";
-import { flameFlare } from "../rendering/emitters.js";
+import { createJets } from "./engine-jets.js";
+import { falconExhaust } from "./falcon-exhaust.js";
+import { launchNoise } from "./launch-clouds.js";
 import { updateModelShadow } from "../rendering/model-shadows.js";
 import { padLights } from "./pad-lights.js";
 import * as T from "three";
@@ -11,6 +17,7 @@ const white = 0xe9ecea,
   steel = 0x637181,
   orange = 0xf1ae46;
 const rad = Math.PI / 180;
+const vacuumExit = -2.9;
 const deployedAngle = 2.03;
 // Lowest corner of the 40 cm foot pad measured from the stage joint.
 const deckHeight =
@@ -19,12 +26,6 @@ const deckHeight =
   0.2 * (Math.sin(deployedAngle) - Math.cos(deployedAngle));
 const smooth = T.MathUtils.smoothstep;
 const v = (...a) => new T.Vector3(...a);
-function group(parent, x = 0, y = 0, z = 0) {
-  const g = new T.Group();
-  g.position.set(x, y, z);
-  parent.add(g);
-  return g;
-}
 const materials = new Map();
 function mesh(parent, geo, color, x, y, z) {
   if (!materials.has(color))
@@ -159,44 +160,26 @@ function platform(landing) {
   }
   return g;
 }
-// Engine exhaust is rendered in nested translucent shells with axial falloff.
-function plume(parent, x, y, z, r) {
-  const g = group(parent, x, y, z);
-  for (let i = 0; i < 3; i++) {
-    const m = new T.Mesh(
-      new T.CylinderGeometry(
-        r * (0.64 + i * 0.29),
-        r * (1.5 + i * 1.3),
-        1,
-        32,
-        1,
-        true,
-      ),
-      new T.ShaderMaterial({
-        uniforms: { layer: { value: i }, time: { value: 0 } },
-        transparent: true,
-        depthWrite: false,
-        blending: T.AdditiveBlending,
-        vertexShader:
-          "varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-        fragmentShader: `varying vec2 st;uniform float time,layer;
- // Space the pulses farther apart so faster flow stays readable at 30 fps.
- void main(){float t=st.y;float pulse=.85+.15*sin(45.*t+time*52.6+3.*sin(st.x*31.4));
- vec3 flame=mix(vec3(.98,.22,.025),vec3(1.,.95,.7),t*t);
- gl_FragColor=vec4(flame,pow(t,1.3+layer)*pulse*(1.-.39*layer));}`,
-      }),
-    );
-    m.position.y = -0.5;
-    if (i === 0) flameFlare(m, 0.34, r < 0.25 ? 0.35 : 0.73);
-    g.add(m);
-  }
-  return g;
+// Install after cloning the Heavy cores. Each bell needs its own uniforms
+// and flare callback, even when the hardware shares geometry and materials.
+function merlins(parent, jet, heat, mounts, offset = 0) {
+  const shimmer = heat(parent, -42.94, 1.85);
+  const engines = mounts.map(([x, z], i) =>
+    jet(parent, x, -42.94, z, 0.45, offset + i));
+  return (ascent, altitude, clearance, entry = 0, braking = 0) => {
+    shimmer(ascent, clearance);
+    const expansion = smooth(altitude, 0, 48);
+    engines.forEach((fire, i) => {
+      const reentry = i === 0 || i === 2 || i === 6 ? entry : 0;
+      const landing = i === 0 ? braking : 0;
+      const power = ascent + reentry + landing;
+      const length = landing ? 24 : reentry ? 40 : 46 + 50 * expansion;
+      fire(power, length, .125 + .21 * expansion, clearance,
+        i ? .018 + .075 * expansion : 0);
+    });
+  };
 }
-function burn(g, t, length) {
-  g.visible = length > 0.01;
-  g.scale.y = Math.max(0.01, length * (1 + 0.045 * Math.sin(t * 54)));
-  for (const m of g.children) m.material.uniforms.time.value = t;
-}
+
 function smoke() {
   const g = new T.Group();
   const data = new Uint8Array(64 * 64 * 4);
@@ -233,12 +216,12 @@ export function lightVapor(particle, index, age, night, burn) {
     material.opacity *= 1 - .65 * night;
   }
 }
-export { group, mesh, box, tube, strut, tower, platform, plume, burn, rocket, smoke };
+export { group, mesh, box, tube, strut, tower, platform, rocket, smoke };
 function rocket(m) {
   const root = new T.Group(),
     booster = group(root),
     upper = group(root),
-    engines = [],
+    mounts = [],
     legs = [],
     fins = [],
     shells = [],
@@ -259,7 +242,7 @@ function rocket(m) {
       z = i ? 1.17 * Math.sin((i * Math.PI) / 4) : 0;
     tube(booster, -42.2, 1.45, 0.44, black, 0.25, x, z);
     tube(booster, -42.86, 0.1, 0.46, steel, 0.46, x, z);
-    engines.push(plume(booster, x, -42.94, z, 0.45));
+    mounts.push([x, z]);
   }
   for (let i = 0; i < 4; i++) {
     const hinge = group(booster);
@@ -286,7 +269,11 @@ function rocket(m) {
     const rib = new T.TorusGeometry(1.43 - i * .066, .024, 6, 48);
     mesh(upper, rib, black, 0, -2.82 + i * .21, 0).rotation.x = Math.PI / 2;
   }
-  const vacuum = plume(upper, 0, -2.9, 0, 1.42);
+  const turbulence = { value: launchNoise() };
+  const { jet, heat, setTime } = createJets(turbulence);
+  const vacuum = jet(upper, 0, vacuumExit, 0, 1.42, 0, {
+    fringe: [1, .44, .19], brightness: 1.62, flare: .62,
+  });
   tube(upper, 7, 14, 1.83, white);
   tube(upper, 13.8, 0.42, 1.9, black);
   tube(upper, 14.3, 0.7, 1.82, steel, 1.5);
@@ -345,9 +332,37 @@ function rocket(m) {
     sat.add(model);
     stack.push(sat);
   }
-  return { root, booster, upper, engines, legs, fins, shells, vacuum, stack };
+  return { root, booster, upper, legs, fins, shells, vacuum, stack,
+    jet, turbulence, setTime, engines: (core, offset) => merlins(core, jet, heat, mounts, offset) };
 }
 
+// Install after Heavy's capped side boosters have been cloned. Only the
+// centre core has an open interstage facing the vacuum engine.
+export function falconSeparation({ root, booster, upper, vacuum }) {
+  interstageInterior(booster, 0, 1.74, -6.1, 1.74, 0.5);
+  const light = new T.PointLight(0xff7722, 0, 55);
+  light.name = "Falcon engine spill";
+  root.add(light);
+  return (corePower, vacuumPower, length) => {
+    vacuum(vacuumPower, length, .48);
+    if (upper.visible && vacuumPower > 0) {
+      // Follow the luminous part of the jet as the gap opens. Once the
+      // core falls clear, retain just the small light at the bell.
+      const gap = -booster.position.y;
+      const near = booster.visible ? 1 - smooth(gap, 55, 85) : 0;
+      const spread = near * smooth(gap, 0, 30);
+      light.position.set(0, vacuumExit - 1 - 10 * spread, 0);
+      light.color.setHex(0xffc28a);
+      light.distance = 9 + 90 * near;
+      light.intensity = vacuumPower * (24 + 2800 * spread * spread);
+    } else {
+      light.position.set(0, -45, 0).applyQuaternion(booster.quaternion).add(booster.position);
+      light.color.setHex(0xff7722);
+      light.distance = 55;
+      light.intensity = booster.visible ? 650 * corePower : 0;
+    }
+  };
+}
 
 export function createFalcon(m) {
   const scene = new T.Scene(),
@@ -371,16 +386,19 @@ export function createFalcon(m) {
     }
     part.material = siteMaterials.get(source);
   });
-  const sun = new T.DirectionalLight(0xfff3df, 3.1);
+  const sun = new T.DirectionalLight(0xfff3df, 3.5);
   const illuminate = padLights(pad, craft.root, strongback);
   const fill = new T.HemisphereLight(0xd5e6ff, 0xd5b99d, 1.35);
-  const engineGlow = new T.PointLight(0xff7722, 0, 55);
-  craft.booster.add(engineGlow);
-  engineGlow.position.y = -45;
+  const engines = craft.engines(craft.booster);
+  const separationLight = falconSeparation(craft);
+  const exhaust = falconExhaust(pad, craft.booster, craft.turbulence, false);
   local.add(craft.root, pad, ship, vapor);
   scene.add(sun, fill);
+  const lighting = missionLighting(sun, fill);
+  const detail = hardwareDetail(craft.turbulence);
   sun.castShadow = true;
   scene.traverse((o) => {
+    detail(o);
     if (o.isMesh && o.material.isMeshStandardMaterial) {
       o.castShadow = true;
       o.receiveShadow = true;
@@ -396,10 +414,8 @@ export function createFalcon(m) {
     sun.position.copy(light).applyQuaternion(orientation.clone().invert());
     pad.visible = !booster && altitude < 4;
     const night = illuminate(renderer, t, sun.position.y, altitude);
-    const day = smooth(sun.position.y, -0.4, 0.25) * (1 - night);
+    lighting(altitude, false, sun.position.y, night);
     sun.position.multiplyScalar(180);
-    fill.intensity = 1.25 + 0.25 * day - 1.21 * night;
-    sun.intensity = day * 3.5;
     craft.root.position.set(0, 0, 0);
     craft.root.rotation.set(0, 0, -pitch * rad);
     craft.booster.visible = phase < 13 || booster;
@@ -416,24 +432,13 @@ export function createFalcon(m) {
     const braking =
       smooth(t, e.landing, e.landing + 1) *
       (1 - smooth(t, e.touch - 0.5, e.touch));
-    engineGlow.intensity = 650 * (ascent + braking + entry);
-    craft.engines.forEach((g, i) =>
-      burn(
-        g,
-        t,
-        ascent * (24 + altitude * 0.38) +
-          entry * ([0, 2, 6].includes(i) ? 30 : 0) +
-          braking * (i === 0 ? 17 : 0),
-      ),
-    );
-    burn(
-      craft.vacuum,
-      t,
-      38 *
-        (smooth(t, e.ses, e.ses + 0.5) * (1 - smooth(t, e.seco - 0.5, e.seco)) +
-          smooth(t, e.restart, e.restart + 0.25) *
-            (1 - smooth(t, e.cutoff - 0.25, e.cutoff))),
-    );
+    craft.setTime(t, altitude);
+    const clearance = (booster ? deckHeight : 50) - 42.94 + altitude * 1000;
+    engines(ascent, altitude, clearance, entry, braking);
+    const vacuumPower =
+      smooth(t, e.ses, e.ses + 0.5) * (1 - smooth(t, e.seco - 0.5, e.seco)) +
+      smooth(t, e.restart, e.restart + 0.25) * (1 - smooth(t, e.cutoff - 0.25, e.cutoff));
+    separationLight(ascent + braking + entry, vacuumPower, 38);
     const legAngle = deployedAngle * smooth(t, e.touch - 9, e.touch - 1);
     craft.legs.forEach((g) => (g.rotation.z = -legAngle));
     craft.fins.forEach(
@@ -493,24 +498,24 @@ export function createFalcon(m) {
       -deckHeight - base,
       0,
     );
-    vapor.visible = (t >= -3 && t < 22) || (landing && t > e.touch - 5);
+    vapor.visible = landing && t > e.touch - 5;
     if (vapor.visible) {
-      const age = landing ? t - e.touch + 5 : t + 3;
-      vapor.position.copy(landing ? ship.position : pad.position);
-      const glow = ascent * (1 - smooth(altitude, 0, .12));
+      const age = t - e.touch + 5;
+      vapor.position.copy(ship.position);
+      const glow = braking * (1 - smooth(altitude, 0, .12));
       vapor.children.forEach((p, i) => {
         const a = age - i * 0.042,
           angle = i * 2.4;
         p.visible = a > 0;
         const width =
-          (1 + Math.max(0, a) * (5 + (i % 4))) * (landing ? 0.42 : 1.32);
+          (1 + Math.max(0, a) * (5 + (i % 4))) * 0.42;
         p.position.set(
           Math.cos(angle) * a * (2 + (i % 6)),
           2 + a * (0.4 + (i % 5) * 0.56),
           Math.sin(angle) * a * (3 + (i % 4)),
         );
         p.scale.setScalar(width);
-        p.material.opacity = (landing ? 0.4 : 0.86) * (1 - smooth(a, 5, 15));
+        p.material.opacity = 0.4 * (1 - smooth(a, 5, 15));
         lightVapor(p, i, a, night, glow);
       });
     }
@@ -521,6 +526,7 @@ export function createFalcon(m) {
     if (!booster || t < e.touch - 1.5)
       focus.applyQuaternion(craft.root.quaternion);
     local.position.copy(focus).negate();
+    exhaust(camera, light, t, altitude, night, e.ignite);
     updateModelShadow(renderer, sun, local, 77, t);
     renderer.render(scene, camera);
     return scene;

@@ -165,6 +165,12 @@ export function apolloFinishes() {
     panels = skins(),
     foil = blanketNormals();
   const rotation = new T.Euler();
+  const materials = new Set();
+  function track(material) {
+    material.envMapRotation = rotation;
+    materials.add(material);
+    return material;
+  }
   function finish(color, metalness, roughness, extra = {}) {
     const m = new T.MeshStandardMaterial({
       color,
@@ -175,8 +181,7 @@ export function apolloFinishes() {
       envMap: probe,
       ...extra,
     });
-    m.envMapRotation = rotation;
-    return m;
+    return track(m);
   }
   const alloy = finish(0xabb5be, 0.68, 0.36);
   const graphite = finish(0x282931, 0.26, 0.63);
@@ -279,8 +284,10 @@ export function apolloFinishes() {
         });
       } else part.material = name === "apollohorns_blin" ? graphite : alloy;
     },
-    orient(orientation) {
+    track,
+    orient(orientation, reflection) {
       rotation.setFromQuaternion(orientation);
+      for (const material of materials) material.envMapIntensity = reflection;
     },
   };
 }

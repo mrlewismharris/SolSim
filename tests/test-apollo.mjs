@@ -173,7 +173,23 @@ try {
   );
   assert.ok(await page.isHidden("#followBooster"));
   assert.ok(await page.isVisible("#missionTop #guideStart"));
-  const auto = page.getByRole("checkbox", { name: "Auto-Switch Broadcast Cameras" });
+  const track = page.locator("#map");
+  for (const dock of ["left", "right", "bottom", "left"]) {
+    await page.selectOption("#missionDock", dock);
+    const before = await track.boundingBox();
+    const title = await track.locator("h1").boundingBox();
+    const x = Math.round(title.x + 40), y = Math.round(title.y + title.height / 2);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 35, y - 25, { steps: 3 });
+    const moved = await track.boundingBox();
+    await page.mouse.up();
+    assert.ok(Math.abs(moved.x - before.x - 35) < 1, dock + " track drag X");
+    assert.ok(Math.abs(moved.y - before.y + 25) < 1, dock + " track drag Y");
+    assert.ok(Math.abs(moved.width - before.width) < 1, dock + " track width");
+    assert.ok(Math.abs(moved.height - before.height) < 1, dock + " track height");
+  }
+  const auto = page.getByRole("checkbox", { name: "Auto-Switch Cameras" });
   const camera = page.locator("#broadcastCamera");
   assert.ok(!(await auto.isChecked()));
   await auto.check();

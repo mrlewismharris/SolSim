@@ -16,7 +16,7 @@ import { griffin1, events as griffinEvents } from "./spacecraft/griffin-events.m
 import { griffinOrbit } from "./spacecraft/griffin-orbit.js";
 import { lunarReadout } from "./ui/lunar-telemetry.mjs";
 import { apolloOrbit } from "./spacecraft/apollo-orbit.js";
-import { moonPosition } from "./rendering/scene.js";
+import { moonPosition, stationReady } from "./rendering/scene.js";
 import { orbiterState } from "./rendering/solar.js";
 import { createApolloGlobe } from "./ui/apollo-globe.js";
 import { createTrackGlobe } from "./ui/track-globe.js";
@@ -407,7 +407,13 @@ setupTargets(view, change, (zoom) => {
   view.zoom = targetZoom;
   showZoom();
 }, rememberView);
+const missionDock = $("missionDock");
+missionDock.onchange = () => {
+  document.body.dataset.missionDock = missionDock.value;
+};
 function toggleMission(show) {
+  if (show) document.body.dataset.missionDock = missionDock.value;
+  else delete document.body.dataset.missionDock;
   $("mission").hidden = !show;
   $("launchSelected").setAttribute("aria-expanded", String(show));
   document.body.classList.toggle("mission-open", show);
@@ -437,7 +443,10 @@ function launchMission(mission, guided = false, payload = payloadFor(starlink62)
   chooseSubject(item);
   setTime(mission.start + times(mission).countdown * 1000, 1);
   toggleMission(true);
-  if (guided) guide.start(mission);
+  if (guided) {
+    if (mission === apollo11 || mission === griffin1) view.broadcast = "auto";
+    guide.start(mission);
+  }
 }
 $("launchSelected").onclick = () => { rememberView(); toggleMission($("mission").hidden); };
 document.addEventListener("keydown", (e) => {
@@ -484,7 +493,7 @@ canvas.onwheel = canvas.ondblclick = (e) => {
   wheelPressure = 0;
   requestZoom(
     (view.system?.target ?? targetZoom) * (wheel ? Math.exp(-delta * sensitivity) : 2),
-    (2 * (e.clientX - rect.left) - rect.width) / rect.height,
+    (2 * (e.clientX - rect.left) - rect.width) / rect.height - 2 * pickFrame().replayShift,
     1 - (2 * (e.clientY - rect.top)) / rect.height,
     wheel ? wheelGroup : null,
   );
@@ -1383,7 +1392,7 @@ function frame(now) {
   if (view.system) {
     updateText($("clock"), date.toISOString().slice(11, 19));
     updateText($("date"), formatDate.format(date));
-    renderSystem(date, view.system, $("systemLines").checked);
+    renderSystem(date, view.system, $("systemLines").checked, profile);
     profile?.end();
     requestAnimationFrame(frame);
     return;
@@ -1463,3 +1472,5 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+// The queued frame draws the station or its fallback before the UI is revealed.
+stationReady.then(() => requestAnimationFrame(() => $("loading").remove()));

@@ -105,5 +105,5 @@ export function broadcastFrame(id, { t, point, up }, aspect) {
   const range = position.distanceTo(target);
   // Limit wide-angle distortion when the stack passes directly overhead.
   const tangent = Math.min(1.1, span / (2 * range * Math.min(1, aspect / 0.8)));
-  return { position, target, range, tangent, eye: station.eye, up: station.up };
+  return { position, target, range, tangent, eye: station.eye, up: station.up, ground: true };
 }

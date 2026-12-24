@@ -11,7 +11,6 @@ function cameraOptions(griffin) {
   const select = $("broadcastCamera");
   select.replaceChildren(new Option("Third person", ""));
   const label = $("broadcastLabel");
-  label.textContent = griffin ? "Auto-switch to estimated broadcast cameras" : "Auto-Switch Broadcast Cameras";
   label.parentElement.title = griffin
     ? "Follow estimated ground and onboard shots through Griffin separation"
     : "Follow the NASA launch footage from Pad 39A through first stage separation";
@@ -151,8 +150,10 @@ export function replayControls(m, exit, current, setTime, rate) {
     b.onclick = () => jump(m.events.findIndex((row) => row[0] === key));
     list.append(b);
   }
+  const horizontal = () => $("missionDock").value === "bottom";
+  let previousDock;
   list.onwheel = (ev) => {
-    if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) {
+    if (horizontal() && Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) {
       ev.preventDefault();
       list.scrollLeft += ev.deltaY;
     }
@@ -177,7 +178,8 @@ export function replayControls(m, exit, current, setTime, rate) {
     $("playReplay").title = rate() ? "Pause" : "Play";
     $("missionRate").value = $("rate").value;
     const index = m.events.findLastIndex((row) => row[1] <= t);
-    if (index !== last) {
+    if (index !== last || previousDock !== $("missionDock").value) {
+      previousDock = $("missionDock").value;
       last = index;
       if (m.notes)
         $("flightNote").textContent =
@@ -188,7 +190,8 @@ export function replayControls(m, exit, current, setTime, rate) {
       });
       const current = list.children[Math.max(0, index)];
       list.scrollTo({
-        left: current.offsetLeft - list.clientWidth * 0.31,
+        left: horizontal() ? current.offsetLeft - list.clientWidth * 0.31 : 0,
+        top: horizontal() ? 0 : current.offsetTop - list.clientHeight * 0.31,
         behavior: lunar ? "instant" : "smooth",
       });
       $("previousEvent").disabled = index <= 0;

@@ -39,8 +39,8 @@ try {
   await page.waitForFunction(() => !sim.view.departure && sim.pickFrame().camera.position.length() > 0);
   // Aim through the vehicle or planet, then move the Sun off either side.
   // Measure a ring outside the photosphere so a bare disc cannot pass.
-  async function sample(yawOffset, name) {
-    const { x, y } = await page.evaluate(async offset => {
+  async function sample(yawOffset, name, along = 0) {
+    const { x, y } = await page.evaluate(async ([offset, along]) => {
       const { camera, group, sky } = sim.pickFrame();
       const direction = sky.sun.value.clone().negate();
       if (sim.view.body) {
@@ -48,13 +48,15 @@ try {
         sim.view.yaw = 180 + offset;
       } else {
         direction.applyQuaternion(group.quaternion.clone().invert());
+        direction.x += along / camera.position.length();
+        direction.normalize();
         sim.view.pitch = Math.asin(direction.y) * 180 / Math.PI;
         sim.view.yaw = Math.atan2(direction.z, direction.x) * 180 / Math.PI + offset;
       }
       await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
       const p = sky.sun.value.clone().transformDirection(camera.matrixWorldInverse).applyMatrix4(camera.projectionMatrix);
       return { x: Math.round((1 + p.x) * innerWidth / 2), y: Math.round((1 - p.y) * innerHeight / 2) };
-    }, yawOffset);
+    }, [yawOffset, along]);
     const img = PNG.sync.read(await page.screenshot(name ? { path: "screenshots/flare-" + name + ".png" } : {}));
     assert.ok(x > 22 && x < img.width-22 && y > 22 && y < img.height-22);
     let sum = 0, count = 0;
@@ -70,6 +72,24 @@ try {
   assert.ok(Math.min(...clear) > 145, "flare visible on both sides during fairing release");
   assert.ok(Math.max(...clear) - Math.min(...clear) < 30, "consistent brightness");
   assert.ok(await sample(0) < 155, "upper stage blocks the Sun");
+
+  await page.keyboard.press("h");
+  await page.keyboard.press("/");
+  await page.fill("#globalSearch", "Apollo 11");
+  await page.getByRole("button", { name: "Go to Apollo 11", exact: true }).click();
+  await page.click("#playReplay");
+  await page.locator("#missionScrub").fill("1100");
+  await page.keyboard.press("h");
+  await page.waitForFunction(() => {
+    const { orbitModel } = sim.pickFrame();
+    let clipped = false;
+    orbitModel?.traverseVisible(o => { if (o.userData.stageBounds) clipped = true; });
+    return clipped && !sim.view.departure;
+  });
+  // In parking orbit these sightlines cross discarded parts of the source mesh.
+  assert.ok(await sample(0, "apollo-aft", -24) > 145, "clear beyond the S-IVB engine");
+  assert.ok(await sample(0, "apollo-forward", 19) > 145, "clear beyond the capsule");
+  assert.ok(await sample(0) < 155, "remaining Saturn V stage blocks the Sun");
 
   await page.keyboard.press("h");
   await page.keyboard.press("/");

@@ -199,7 +199,7 @@ try {
   assert(await page.isVisible("#eventGuide"));
   assert(await page.isHidden("#apolloGuide"));
   assert(await page.isVisible("#broadcastControls"));
-  assert(await page.getByRole("checkbox", { name: "Auto-switch to estimated broadcast cameras" }).isVisible());
+  assert(await page.getByRole("checkbox", { name: "Auto-Switch Cameras" }).isVisible());
   assert.deepEqual(errors, []);
   console.log(
     "Verified",

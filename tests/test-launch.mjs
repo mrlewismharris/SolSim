@@ -27,6 +27,26 @@ try {
   await p.click("#standardLaunch");
   await p.click("#playReplay");
   await p.check("#followBooster");
+  const dock = p.locator("#missionDock");
+  assert.equal(await dock.inputValue(), "left");
+  for (const position of ["left", "bottom", "right"]) {
+    await dock.selectOption(position);
+    const { x, y, width, height } = await p.locator("#mission").boundingBox();
+    assert.ok(Math.abs(y + height - 840) < 1);
+    if (position === "bottom") {
+      assert.equal(x, 0);
+      assert.ok(Math.abs(width - 1280) < 1);
+    } else {
+      assert.equal(y, 0);
+      assert.ok(Math.abs(position === "left" ? x : x + width - 1280) < 1);
+    }
+    assert.equal(
+      await p.locator("#events").evaluate((el) => getComputedStyle(el).flexDirection),
+      position === "bottom" ? "row" : "column",
+    );
+    assert.ok(await p.isChecked("#followBooster"));
+  }
+  await dock.selectOption("left");
   for (const t of [-3600, -5, 4, 72, 151, 189, 380, 505, 516, 3920, 3983]) {
     await p.locator("#missionScrub").fill(String(t));
     await p.waitForFunction(

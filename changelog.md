@@ -4,7 +4,23 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-24 · Earth satellite catalogue model coverage
+## 2026-12-24 · Planetary auroras, mission controls and launch effects
+
+### Major changes
+
+- **Added** animated auroras across all eight planets, including southern lights on Earth and false-colour surface X-rays on Mercury.
+- **Added** left, bottom and right docking for mission controls, with a full-height left panel by default.
+- **Added** default-on FXAA, close-range hardware detail, exhaust heat distortion and launch vibration for ground cameras.
+- **Modified** Saturn V, Falcon 9 and Falcon Heavy exhaust, smoke, bloom and flares. Improved spacecraft shadows and engine lighting inside separated stages.
+- **Modified** Apollo 11 spacecraft orientation at lunar undocking and during Eagle's braking descent.
+
+### Minor changes
+
+- **Added** an eclipse loading screen, the high-priority Learn roadmap entry and regression tests for mission controls, lighting and auroras.
+- **Modified** guided missions to enable Auto-Switch Cameras by default. Fixed mission tracker dragging and intermittent missing solar flares.
+- **Removed** the Flown and Ahead labels from the mission map.
+
+## 2026-12-24 · Earth satellite catalogue model coverage · [`b7ababf`](https://github.com/mrlewismharris/solsim/commit/b7ababff1c2ea8270232263d792b5c66526d8169)
 
 ### Major changes
 

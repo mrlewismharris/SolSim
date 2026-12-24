@@ -1,6 +1,12 @@
 # SolSim roadmap
 
-[Back to SolSim](README.md) · [Missions](#missions) · [Satellites](#satellites)
+[Back to SolSim](README.md) · [Features](#features) · [Missions](#missions) · [Satellites](#satellites)
+
+## Features
+
+| Feature | Description | Priority |
+| --- | --- | --- |
+| Learn | Add **Learn** to Search. Open a lesson browser like Explore Missions, with an image and a short description for each topic. Initial topics include the aurora borealis (northern lights), constellations and the zodiac, axial precession and basic orbital mechanics. **Start Lesson** opens a guide like the mission guide, with Back and Next buttons, diagrams, illustrations and real photographs. As each step explains a concept, animate the main 3D view to the relevant time, location and camera angle. For example, the aurora lesson could lock the camera above Earth’s North Pole at 10× speed to show how the lights move, then visit other planets to compare their auroras. | High |
 
 ## Missions
 

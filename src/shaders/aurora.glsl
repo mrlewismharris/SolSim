@@ -16,8 +16,8 @@ vec4 auroraFlow(vec3 uvw) {
 
 vec3 auroraSegment(vec3 start, vec3 ray, float span) {
   vec3 end = start + span * ray;
-  // Bound the northern cap and the night side before sampling the volume.
-  if (span <= 0. || max(dot(start,magneticNorth),dot(end,magneticNorth)) < 5580.
+  // Bound the two polar caps and the night side before sampling the volume.
+  if (span <= 0. || max(abs(dot(start,magneticNorth)),abs(dot(end,magneticNorth))) < 5580.
       || min(dot(start,sun),dot(end,sun)) > -260.) return vec3(0.);
 
   vec2 sunPlane = vec2(dot(sun,magneticEast),dot(sun,magneticSide));
@@ -41,6 +41,7 @@ vec3 auroraSegment(vec3 start, vec3 ray, float span) {
     vec2 q = vec2(dot(p,magneticEast),dot(p,magneticSide));
     q *= 1. - (h-110.) * .000228;
     q += 245. * sunPlane;
+    if (dot(p,magneticNorth)<0.) q.x = -q.x;
     float radius = length(q);
     if (abs(radius-2240.) > 760.) continue;
     vec2 tangent = vec2(-q.y,q.x) / radius;
@@ -75,7 +76,7 @@ vec3 auroraSegment(vec3 start, vec3 ray, float span) {
   return radiance * stride;
 }
 
-vec3 northernLights(vec3 ray) {
+vec3 polarLights(vec3 ray) {
   // Integrate only the visible parts of the 90–320 km shell. When the
   // ray clears Earth it can cross both the near and far sides of the oval.
   float b = dot(eye,ray);

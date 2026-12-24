@@ -91,11 +91,13 @@ export function eagleOrbit(t, csm, altitude) {
     const dt = Math.max(0, t - e.sep);
     const elapsed = dt < burn ? (dt * dt) / (2 * burn) : dt - burn / 2;
     const impulse = (2.7 * 0.0003048) / n;
-    const gap = hold + 2 * impulse * (1 - Math.cos(n * elapsed));
+    // Eagle is above Columbia. Only the subsequent separation burn
+    // generates along-track drift, not the 40 ft inspection hold.
+    const gap = 2 * impulse * (1 - Math.cos(n * elapsed));
     const transfer = M.clamp((t - e.doi) / (e.pdi - e.doi), 0, 1);
     // Downrange gain builds as the descent ellipse approaches perilune.
     const gain = transfer - Math.sin(Math.PI * transfer) / Math.PI;
-    const coastHeight = csm.altitude + impulse * Math.sin(n * elapsed);
+    const coastHeight = csm.altitude + hold + impulse * Math.sin(n * elapsed);
     return {
       angle: csm.angle + M.lerp(gap / (radius + csm.altitude), -pdiLead, gain),
       // Ease onto the descent arc over several minutes. Forcing the two

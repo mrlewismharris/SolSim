@@ -1,5 +1,6 @@
 varying vec3 ray;
 uniform float eyeHeight;
+uniform mat3 planetFrame;
 uniform vec3 up,north,east,sun,zenith,rim,soil,params;
 float hash(vec2 p){
  vec3 a=fract(p.xyx*vec3(.1031,.103,.0973));
@@ -28,6 +29,13 @@ void main(){
  float alpha=air*mix(.09,1.,daylight);
  if(air<.2)alpha*=mist;
  if(air>=.99)alpha=max(alpha,.95);
+ if(auroraEnabled && h>0. && aurora.height>0.){
+   float span=sqrt(h*h+aurora.height*(2.+aurora.height))-h;
+   vec3 glow=curtain(planetFrame*up,planetFrame*d,span,planetFrame*sun);
+   float opacity=max(alpha,max(glow.r,max(glow.g,glow.b)));
+   sky=(sky*alpha+glow)/max(.001,opacity);
+   alpha=opacity;
+ }
  vec2 seed=vec2(params.y,-params.y*.31);
  if(clouds){
    vec2 uv=bearing/max(.013,abs(h));

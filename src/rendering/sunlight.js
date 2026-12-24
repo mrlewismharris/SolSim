@@ -1,8 +1,8 @@
-// Angular distance of the Sun's centre above the spherical Earth limb.
-export function solarClearance(altitudeKm, zenithDotSun) {
+// Angular distance of the Sun's centre above the spherical body's limb.
+export function solarClearance(altitudeKm, zenithDotSun, radiusKm = 6371) {
   return (
     Math.asin(Math.min(1, Math.max(-1, zenithDotSun))) +
-    Math.acos(6371 / (6371 + altitudeKm))
+    Math.acos(radiusKm / (radiusKm + altitudeKm))
   );
 }
 

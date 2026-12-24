@@ -1,7 +1,13 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { group } from "./falcon.js";
+
+export function group(parent, x = 0, y = 0, z = 0) {
+  const g = new T.Group();
+  g.position.set(x, y, z);
+  parent.add(g);
+  return g;
+}
 
 export const v = (...a) => new T.Vector3(...a);
 const pi = Math.PI;

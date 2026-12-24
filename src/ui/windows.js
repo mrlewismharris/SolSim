@@ -4,10 +4,14 @@ import { record } from "./history.js";
 // Work in viewport pixels during the gesture, then convert to UI coordinates.
 export function setupWindows() {
   const panels = document.querySelectorAll(
-    "#inspect,#skyPanel,#traffic,#map,#telemetry,#profiler,#guide,#mission,#observer,#timePanel,#systemPanel,#ui > dialog",
+    "#inspect,#skyPanel,#traffic,#map,#telemetry,#profiler,#guide,#observer,#timePanel,#systemPanel,#ui > dialog",
   );
   const ui = document.getElementById("ui");
   const clamp = (value, max) => Math.max(0, Math.min(value, max));
+  // Placed panels are fixed to the viewport. The dock limits their travel
+  // but does not change the origin of their CSS left position.
+  const clampLeft = (left, area, width) =>
+    Math.max(area.left, Math.min(left, area.right - width));
   // Preserve the user's horizontal placement while the drawer takes space.
   const preferredLeft = new WeakMap();
   function placement(panel) {
@@ -26,31 +30,34 @@ export function setupWindows() {
     if (!rect.width) return;
     const scale = panel.currentCSSZoom || rect.width / panel.offsetWidth;
     panel.classList.add("placed");
-    const x = clamp(left, ui.getBoundingClientRect().right - rect.width) / scale;
+    const area = ui.getBoundingClientRect();
+    const x = clampLeft(left, area, rect.width) / scale;
     preferredLeft.set(panel, x);
     panel.style.left = x + "px";
     panel.style.top = clamp(top, innerHeight - rect.height) / scale + "px";
   }
   function constrain() {
-    const right = ui.getBoundingClientRect().right;
+    const area = ui.getBoundingClientRect();
     for (const panel of panels) {
       if (!panel.classList.contains("placed")) continue;
       const rect = panel.getBoundingClientRect();
       if (!rect.width) continue;
       const scale = panel.currentCSSZoom || rect.width / panel.offsetWidth;
-      const maxLeft = Math.max(0, (right - rect.width) / scale);
-      panel.style.left = Math.min(preferredLeft.get(panel), maxLeft) + "px";
+      const left = clampLeft(preferredLeft.get(panel) * scale, area, rect.width);
+      panel.style.left = left / scale + "px";
       if (rect.bottom > innerHeight)
         panel.style.top = Math.max(0, innerHeight - rect.height) / scale + "px";
     }
   }
   const bounds = new ResizeObserver(constrain);
   bounds.observe(ui);
+  // Switching sides moves the UI without changing its width.
+  document.getElementById("missionDock").addEventListener("change", () => requestAnimationFrame(constrain));
   window.addEventListener("resize", constrain);
   for (const panel of panels) {
     panel.classList.add("floatingWindow");
     bounds.observe(panel);
-    const handle = panel.querySelector("h1,h2,#missionTitle,#elevation");
+    const handle = panel.querySelector("h1,h2,#elevation");
     handle.classList.add("windowTitle");
     handle.title = "Drag to move · Resize from the bottom right";
     const snapshot = () => placement(panel);
@@ -81,6 +88,12 @@ export function setupWindows() {
         if (!dx && !dy) return;
         record(snapshot);
         gesture.started = true;
+        if (!resize && panel.id === "map" && !panel.classList.contains("placed")) {
+          // The automatic track layout only applies until the first drag.
+          const scale = panel.currentCSSZoom || rect.width / panel.offsetWidth;
+          panel.style.width = rect.width / scale + "px";
+          panel.style.height = rect.height / scale + "px";
+        }
       }
       if (resize) {
         const scale = panel.currentCSSZoom || rect.width / panel.offsetWidth;
@@ -94,12 +107,6 @@ export function setupWindows() {
         );
         panel.style.width = width / scale + "px";
         panel.style.height = height / scale + "px";
-      } else if (
-        !panel.classList.contains("placed") &&
-        panel.id === "mission"
-      ) {
-        // The timeline normally stretches between two viewport insets.
-        panel.style.width = panel.offsetWidth + "px";
       }
       place(panel, rect.left + (resize ? 0 : dx), rect.top + (resize ? 0 : dy));
     });

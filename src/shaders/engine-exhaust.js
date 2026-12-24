@@ -1,8 +1,48 @@
+export default /* glsl */ `
 // Integrate a moving density field through each expanding exhaust jet.
 // Local coordinates are metres with positive Y pointing downstream.
 uniform highp sampler3D turbulence;
 uniform float seconds, nozzle, spread, reach, extent, seed, power;
+uniform float ambient;
 varying vec3 entry, sight;
+
+#ifdef HEAT
+uniform sampler2D frameCopy;
+uniform mat4 projectionMatrix;
+uniform float strength;
+
+vec4 refraction(vec3 d, float path) {
+  // Estimate the length and centre of the hot part of this sight line.
+  // Feather the boundaries, including the ends when looking up the bells.
+  float column = 0., moment = 0.;
+  for (int i = 0; i < 6; i++) {
+    float s = (float(i) + .5) * path / 6.;
+    vec3 p = entry + s*d;
+    float age = p.y / extent;
+    float r = length(p.xz) / (nozzle*1.55 + p.y*spread);
+    float density = (1.-smoothstep(.55,1.,r)) * smoothstep(0.,.19*nozzle,p.y)
+                  * (1.-smoothstep(.27,1.,age));
+    column += density;
+    moment += s*density;
+  }
+  if (column < .001) discard;
+  vec3 centre = entry + d*(moment/column);
+  float mask = 1. - exp(-column*path/(6.*nozzle));
+  // Large rolling eddies draw finer ripples downstream. Sample in the
+  // moving engine frame, so looking around never drags the pattern along.
+  vec3 q = centre / nozzle;
+  vec3 eddy = textureLod(turbulence, (q*vec3(14.,8.,14.)
+    - vec3(0.,12.,0.)*seconds)/32., 0.).xyz - .5;
+  vec2 fine = textureLod(turbulence, (q*vec3(57.,32.,57.) + 3.*eddy
+    - vec3(0.,26.,0.)*seconds)/32., 0.).xy - .5;
+  vec2 size = vec2(textureSize(frameCopy, 0));
+  float angularSize = nozzle * gl_FragCoord.w * projectionMatrix[1][1];
+  float amplitude = .009 * size.y * smoothstep(.005,.18,angularSize);
+  vec2 shift = (eddy.xy + .57*fine) * amplitude * strength * mask;
+  vec2 uv = clamp(gl_FragCoord.xy + shift, vec2(.5), size-.5)/size;
+  return vec4(texture2D(frameCopy, uv).rgb, mask);
+}
+#endif
 
 #ifdef VACUUM
 uniform vec3 fringe;
@@ -96,12 +136,19 @@ void main() {
   }
   if (distanceInGas <= 0.) discard;
 
-#ifdef VACUUM
+#ifdef HEAT
+  gl_FragColor = refraction(d, distanceInGas);
+#elif defined(VACUUM)
   gl_FragColor = vacuumJet(d, distanceInGas);
 #elif defined(PLASMA)
   gl_FragColor = entryPlasma(d, distanceInGas);
 #else
-  float depth = 0., heat = 0.;
+  // Kerosene boosters. Separate the opaque, incandescent particle core
+  // from the optically thin, luminous gas around it. Approximate the
+  // visible emission of the weakly ionized gas, not an ionization solver.
+  float depth = 0., heat = 0., gas = 0., mixing = 0.;
+  float air = sqrt(ambient);
+  float expansion = power * (1. - air);
   float stepSize = distanceInGas / 12.;
   // Advect both turbulence scales together, independently of burn timing.
   float flowTime = seconds * 2.5;
@@ -115,27 +162,46 @@ void main() {
     // flow so the strands shear and break apart downstream.
     vec3 q = vec3(crossSection*3.6, p.y/nozzle*.072-flow);
     vec4 eddy = textureLod(turbulence, q/32., 0.)-.5;
-    float fine = textureLod(turbulence, (q*2.8+vec3(0.,0.,flowTime*2.))/32., 0.).r-.5;
+    vec4 fine = textureLod(turbulence, (q*2.8+vec3(0.,0.,flowTime*2.))/32., 0.)-.5;
     float agitation = smoothstep(0.,.32,age);
     float radial = length(crossSection+eddy.xy*(.08+.36*agitation));
-    float noise = eddy.z*.75 + fine*.42;
-    float width = .61-.28*age + noise*(.21+.57*agitation);
+    float noise = eddy.z*.75 + fine.r*.42;
+    // Pressure mismatch produces stationary compression cells. Broaden
+    // their spacing and lose contrast as the jet expands into thin air.
+    float cells = cos(p.y/nozzle * mix(1.65,.58,expansion) + eddy.x*.8)
+                * exp(-age*7.) * air;
+    float width = .61-.29*age + noise*(.21+.57*agitation) - .08*cells;
     float concentration = 1.-smoothstep(.05,max(.14,width+.17),radial);
-    float fade = (1.-smoothstep(.14,1.,age))*exp(-age*2.3);
-    float cells = cos(p.y/nozzle*2.4 + eddy.x*2.) * exp(-age*9.);
-    float density = concentration * fade * (1.+noise*2.4+cells*.12);
-    float temp = clamp(1.-age*.63-radial*.83 + noise*.66 + cells*.048,0.,1.);
-    float weight = max(0.,density)*stepSize/radius;
+    float fade = (1.-smoothstep(.14,1.,age))*exp(-age*2.3)
+               * (1.-smoothstep(.78,1.,length(crossSection)));
+    float column = fade * stepSize / radius;
+    float weight = concentration * column * max(0.,1.+noise*2.4+cells*.32);
+    float temp = clamp(1.-age*.63-radial*.83 + noise*.66 + cells*.12,0.,1.);
     depth += weight;
     heat += temp*weight;
+
+    // Shear stretches bright filaments off the nozzle lip. Air entrainment
+    // adds a warm afterburning layer that fades as ambient pressure drops.
+    float rim = radial - (.56 + .15*agitation + .13*eddy.w - .06*cells);
+    float strands = max(0., .38 + eddy.w*2.2 + fine.g*1.9);
+    float layer = column * strands * exp(-abs(rim)*mix(17.,7.,agitation));
+    gas += layer * exp(-age*3.) * (1.+.46*cells);
+    mixing += layer * agitation;
   }
   float hot = heat/max(depth,.0001);
-  float opacity = 1.-exp(-depth*power*4.8);
+  float opacity = 1.-exp(-depth*power*mix(5.,1.35,expansion));
   vec3 flame = mix(vec3(.8,.31,.15),vec3(1.,.63,.25),smoothstep(.12,.6,hot));
   // Incandescent core near the bells, cooling to orange in the shear layer.
   float core = smoothstep(.28,.82,hot)*sqrt(power);
   flame = mix(flame,vec3(1.,1.,.91),core);
   flame.r = min(1.,flame.r + .13*power);
-  gl_FragColor = vec4(flame,opacity);
+  // Premultiplied light lets the translucent edge glow against the sky
+  // without painting an opaque silhouette over the neighbouring jets.
+  vec3 emission = vec3(1.,.72,.49)*gas*.49 + vec3(1.,.34,.08)*mixing*air*.91;
+  emission = 1. - exp(-emission * power * power);
+  // Bound the contribution of overlapping sheets in a cluster.
+  float veil = emission.r * (1.-opacity);
+  gl_FragColor = vec4(flame*opacity + emission*(1.-opacity), opacity + .69*veil);
 #endif
 }
+`;

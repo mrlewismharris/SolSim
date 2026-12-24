@@ -1,4 +1,22 @@
+import { MathUtils } from "three";
 import { events as e } from "./apollo-events.mjs";
+
+// Flight-frame +X is downrange, +Y is radially outward. Slew the docked
+// stack onto the local vertical with Eagle's docking tunnel facing down.
+// Slew times are estimated. At DOI the -Y nozzle points downrange.
+export function eaglePitch(t) {
+  const vertical = MathUtils.smoothstep(t, e.ready, e.undock - 30);
+  const turn = MathUtils.smoothstep(t, e.doi - 180, e.doi - 10);
+  const upright = MathUtils.smoothstep(t, e.pdi, e.touch - 20);
+  const climb = MathUtils.smoothstep(t, e.ascent, e.insert);
+  return (Math.PI / 2) * (3 - vertical - turn - upright - climb);
+}
+
+// Columbia's +Y thruster exhaust points away from the Moon for the
+// radial-down separation burn (Apollo 11 Mission Report, section 4.9).
+export function columbiaPitch(t) {
+  return (Math.PI / 2) * MathUtils.smoothstep(t, e.sepEnd, e.sepEnd + 180);
+}
 
 // NASA Apollo 11 Lunar Surface Journal, "The First Lunar Landing".
 // https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html

@@ -1,5 +1,8 @@
+import { missionLighting } from "../rendering/mission-lighting.js";
+import { interstageInterior } from "./interstage.js";
 import { thirdStageHardware } from "./apollo-sivb.js";
 import { apolloFinishes } from "./apollo-finishes.js";
+import { hardwareDetail } from "./hardware-detail.js";
 import { updateModelShadow } from "../rendering/model-shadows.js";
 import { mobileLauncher } from "./apollo-launcher.js";
 import { padLights } from "./pad-lights.js";
@@ -15,6 +18,7 @@ import { createSplashdown } from "./apollo-splash";
 import { moonBlocksColumbia } from "./apollo-columbia.mjs";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { columbiaPitch, eaglePitch } from "./apollo-descent.mjs";
 import { events as e } from "./apollo-events.mjs";
 const pi = Math.PI,
   smooth = T.MathUtils.smoothstep;
@@ -42,7 +46,7 @@ const steel = 0x939ba4,
 const loader = new GLTFLoader();
 // NASA's Saturn V and Eagle meshes span stage boundaries. Clip in
 // original model coordinates so each stage can move independently.
-function section(parent, source, min, max, scale, offset, frost) {
+function section(parent, source, min, max, scale, offset, finishes, frost) {
   const model = source.clone();
   model.scale.setScalar(scale);
   model.position.set(0, offset, source.name === "saturn" ? -0.742 * scale : 0);
@@ -58,8 +62,7 @@ function section(parent, source, min, max, scale, offset, frost) {
     }
     if (b.min.y >= min && b.max.y < max) return;
     const original = o.material;
-    o.material = original.clone();
-    o.material.envMapRotation = original.envMapRotation;
+    o.material = finishes.track(original.clone());
     o.material.customProgramCacheKey = () => min + "/" + max;
     o.material.onBeforeCompile = (s) => {
       s.vertexShader =
@@ -98,6 +101,7 @@ function create(renderer, camera) {
   const light = new T.DirectionalLight(0xfff6e7, 3.3);
   const fill = new T.HemisphereLight(0xe9f4ff, 0x99918d, 1.18);
   scene.add(light, fill);
+  const lighting = missionLighting(light, fill);
   let illuminate;
   const finishes = apolloFinishes();
   const stages = Array.from({ length: 5 }, () => group(vehicle));
@@ -108,17 +112,21 @@ function create(renderer, camera) {
   apolloPart(fairing, "fairing");
   apolloPart(tower, "tower");
   const turbulence = { value: launchNoise() };
+  const detail = hardwareDetail(turbulence);
   const ice = launchIce(first, turbulence);
   loader.load("/apollo/SaturnV.glb", ({ scene: model }) => {
     model.name = "saturn";
     finishes.saturn(model);
     const cuts = [-1, 4.84, 8.45, 10.2, 11.69, 14];
     light.shadow.needsUpdate = true;
-    stages.forEach((part, i) =>
-      section(part, model, cuts[i], cuts[i + 1], 8.53, 1.2, ice.frost),
-    );
+    stages.forEach((part, i) => {
+      section(part, model, cuts[i], cuts[i + 1], 8.53, 1.2, finishes, ice.frost);
+      part.traverse(detail);
+    });
   });
   cylinder(second, 4.9, 0.23, 42.5, dark);
+  interstageInterior(first, 42.49, 5.04, 38.47, 5.04);
+  interstageInterior(second, 73.28, 3.4, 67.24, 5.02);
   thirdStageHardware(third, finishes.alloy);
   const launcher = mobileLauncher(world, camera);
   const lm = group(vehicle),
@@ -127,8 +135,9 @@ function create(renderer, camera) {
   loader.load("/apollo/ApolloLunarModule.glb", ({ scene: model }) => {
     finishes.eagle(model);
     light.shadow.needsUpdate = true;
-    section(lower, model, -1, 2.22, 1.4, -3.65);
-    section(upper, model, 2.22, 7, 1.4, -3.65);
+    section(lower, model, -1, 2.22, 1.4, -3.65, finishes);
+    section(upper, model, 2.22, 7, 1.4, -3.65, finishes);
+    lm.traverse(detail);
   });
   // Docking tunnel bridges the hatch and Columbia’s probe.
   const tunnel = cylinder(upper, 0.48, 0.94, 3.05, steel);
@@ -157,6 +166,7 @@ function create(renderer, camera) {
       if (bounds.max.x > 0) return;
       const part = o.clone();
       finishes.columbia(part);
+      detail(part);
       part.rotation.z = pi / 2;
       part.scale.setScalar(0.935);
       part.position.set(0.215, 0.393, 0.024);
@@ -305,6 +315,7 @@ function create(renderer, camera) {
   // Include the procedural hardware (docking tunnel, stage caps, canopies
   // and recovery gear) but keep exhaust and transparent effects out.
   world.traverse((part) => {
+    detail(part);
     if (part.isMesh && !part.isInstancedMesh && part.material.isMeshStandardMaterial)
       part.castShadow = part.receiveShadow = true;
   });
@@ -320,7 +331,6 @@ function create(renderer, camera) {
     }
     const between = (a, b) => t >= a && t < b;
     world.quaternion.copy(orientation);
-    finishes.orient(orientation);
     light.position.copy(sun).multiplyScalar(120);
     const lunar = between(e.undock, e.redock),
       returning = t >= e.sm;
@@ -339,9 +349,8 @@ function create(renderer, camera) {
     vehicle.rotation.z =
       t < e.detach
         ? (-pi / 2) * smooth(t, e.pitch, 460)
-        : lunar
-          ? (-pi / 2) *
-            (1 - smooth(t, e.pdi, e.touch - 20) + smooth(t, e.ascent, e.insert))
+        : lunar || between(e.ready, e.undock)
+          ? eaglePitch(t)
           : returning
             ? pi * (1 - smooth(t, e.drogue, e.drogue + 12)) +
               pi *
@@ -354,8 +363,9 @@ function create(renderer, camera) {
     const site = launcher(state);
     illuminate ??= padLights(site, vehicle, site, true);
     const night = illuminate(renderer, t, state.crawl < 1 ? 1 : state.up.dot(sun), altitude);
-    light.intensity = 3.3 * (1 - night);
-    fill.intensity = 1.18 - 1.14 * night;
+    fill.position.copy(state.up);
+    const reflection = lighting(altitude, state.local, state.up.dot(sun), night);
+    finishes.orient(orientation, reflection);
     first.visible = t < e.split + 15;
     first.position.y = -0.7 * Math.max(0, t - e.split) ** 2;
     second.visible = t < e.split2 + 20;
@@ -404,7 +414,7 @@ function create(renderer, camera) {
       }
       // Undo Eagle's pitch before applying Columbia's own orbital attitude.
       other.position.add(offset.clone().applyQuaternion(vehicle.quaternion.clone().invert()));
-      csm.rotation.z = pi / 2 + (state.eagle ? 0 : rotation) - vehicle.rotation.z;
+      csm.rotation.z = columbiaPitch(t) + (state.eagle ? 0 : rotation) - vehicle.rotation.z;
       const metresPerPixel = 2 * eye.distanceTo(offset) /
         (renderer.getDrawingBufferSize(viewport).y * camera.projectionMatrix.elements[5]);
       glint.visible = !state.eagle && metresPerPixel > 2;

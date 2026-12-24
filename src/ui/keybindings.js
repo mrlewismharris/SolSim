@@ -93,7 +93,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
   }
   controls("Missions", { launchSelected: "Mission control", restartReplay: "Restart replay",
     previousEvent: "Previous event", nextEvent: "Next event", playReplay: "Play / pause replay",
-    autoBroadcast: "Auto-switch broadcast cameras", followBooster: "Follow booster recovery",
+    autoBroadcast: "Auto-Switch Cameras", followBooster: "Follow booster recovery",
     guideStart: "Guided mission", guideSound: "Mute / unmute guide", guideHighlights: "Highlights",
     guideInclude: "Include spectator interview", guideWatch: "Watch spectator interview",
     guidePrev: "Previous chapter", guideNext: "Next chapter", eventBack: "Previous guided event",

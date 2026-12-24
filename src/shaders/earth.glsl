@@ -539,7 +539,7 @@ void main(){
  if(pressForeground && dot(ray,up)<-.004) discard;
  vec4 background=vec4(color,opacity);
  vec4 bolt=groundChannel(ray);
- vec3 lights=auroraEnabled ? northernLights(ray) : vec3(0.);
+ vec3 lights=auroraEnabled ? polarLights(ray) : vec3(0.);
  float panorama=ground?1.:launchSky;
  vec4 localSky=vec4(0.);
  if(panorama>0.){

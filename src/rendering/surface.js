@@ -1,5 +1,7 @@
 import * as T from "three";
 import moons from "../../data/moons.json";
+import { auroraUniforms } from "./planet-aurora.js";
+import emission from "../shaders/planet-aurora.glsl?raw";
 import shader from "../shaders/surface.glsl?raw";
 
 // Planetocentric latitude and east longitude, in degrees.
@@ -61,6 +63,7 @@ const uniforms = Object.fromEntries(
     { value: new T.Vector3() },
   ]),
 );
+uniforms.planetFrame = { value: new T.Matrix3() };
 uniforms.eyeHeight = { value: 2 };
 const overlay = new T.Mesh(
   new T.PlaneGeometry(2, 2),
@@ -74,11 +77,17 @@ const overlay = new T.Mesh(
  gl_Position=vec4(position.xy,0.,1.);
  ray=transpose(mat3(viewMatrix))*(inverse(projectionMatrix)*vec4(position.xy,0.,1.)).xyz;
  }`,
-    fragmentShader: shader,
+    fragmentShader: emission + shader,
   }),
 );
 overlay.frustumCulled = false;
-export function surfaceFrame(view, orientation, radius) {
+let surfaceBody;
+export function surfaceFrame(view, orientation, radius, sky) {
+  if (surfaceBody !== view.body) {
+    surfaceBody = view.body;
+    Object.assign(uniforms, auroraUniforms(surfaceBody, sky));
+  }
+  uniforms.planetFrame.value.setFromMatrix4(new T.Matrix4().makeRotationFromQuaternion(orientation)).transpose();
   const [, lat, lon] = view.surfaceSite;
   uniforms.eyeHeight.value = 2 + 250 * (view.departure?.remaining ?? 0) ** 3;
   const up = new T.Vector3()

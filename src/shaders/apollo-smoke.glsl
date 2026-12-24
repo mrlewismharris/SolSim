@@ -26,23 +26,26 @@ void main() {
   vec2 xy = st + .56*curl.xy + .36*lobe.xz + .19*fold.xy + .11*fine.xy;
   vec3 normal = normalize(vec3(xy,sqrt(max(.04,.81-dot(xy,xy)))));
   float light = dot(normal,sunlight);
-  // Diffuse skylight above a cooler, soot-rich base. The tops stay
-  // warm even when the camera looks into the shaded side of a plume.
+  // Skylight cools the shadows while sunlit steam stays nearly neutral.
   float sky = smoothstep(-.85,.92,normal.y);
   float lit = clamp(.14 + .43*sky + .46*light + noise*.68,0.,1.);
-  vec3 shade = mix(vec3(.105,.11,.14),vec3(.415,.45,.47),puff.w);
-  vec3 sunlit = mix(vec3(.71,.59,.43),vec3(1.,.96,.8),puff.w);
+  vec3 shade = mix(vec3(.16,.18,.21),vec3(.49,.53,.58),puff.w);
+  vec3 sunlit = mix(vec3(.76,.705,.65),vec3(1.,.99,.965),puff.w);
   vec3 color = mix(shade,sunlit,lit);
   color = mix(color,mix(vec3(.64,.71,.8),vec3(1.),lit),vapour);
   // Light scattered through the foreground bank follows the ascending
   // nozzles. Attenuate along the sightline and break it up at the rim.
   vec2 delta = fromJet.xy;
   delta.y *= .72;
-  float scatter = exp(-abs(fromJet.z)*.008 - dot(delta,delta)*.0013);
+  float scatter = exp(-abs(fromJet.z)*.015 - dot(delta,delta)*.00195);
   float rim = smoothstep(.12,.8,st.y);
-  float glow = puff.z*max(0.,1.32-.88*st.y+noise)
-             + engine.w*scatter*(1.-vapour)*max(0.,1.55+noise*4.-.52*mass+2.8*rim);
-  color = mix(color,vec3(1.,.61,.065),smoothstep(.08,.91,glow));
-  color += vec3(.4,.53,.31)*smoothstep(.7,1.6,glow);
+  // Apollo 11 still KSC-69PC-442: amber under the billows, cream on the
+  // lit folds. Preserve shadow detail even where the trench lights the smoke.
+  float bounce = clamp(puff.z*(1.45-.9*st.y+noise),0.,1.);
+  vec3 warm = mix(vec3(.72,.39,.19),vec3(1.,.87,.64),lit);
+  color = mix(color,warm,bounce);
+  // Direct transmission around the nozzles blooms through amber into white.
+  float glow = engine.w*scatter*(1.-vapour)*max(0.,1.7+noise*2.5-.4*mass+1.2*rim);
+  color += vec3(1.,.55,.23)*glow + vec3(.15,.29,.5)*glow*glow;
   gl_FragColor = vec4(color,alpha*smoothstep(0.,.18,clearance));
 }

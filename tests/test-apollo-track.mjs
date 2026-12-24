@@ -137,7 +137,7 @@ const context = new Proxy(
 const canvas = { ...element(), width: 900, height: 474, getContext: () => context };
 globalThis.document = { createElement: () => canvas };
 globalThis.Image = class {};
-const buttons = ["Eagle", "Columbia"].map((value) => ({ ...element(), value }));
+const buttons = ["Eagle", "Columbia"].map((value) => ({ ...element(), value, dataset: {} }));
 const panel = {
   canvas,
   output: element(),

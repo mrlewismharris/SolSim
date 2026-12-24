@@ -5,6 +5,8 @@ import {
   RotateVector,
   Illumination,
 } from "astronomy-engine";
+import { auroraUniforms } from "./planet-aurora.js";
+import emission from "../shaders/planet-aurora.glsl?raw";
 import fragmentShader from "../shaders/planet.glsl?raw";
 
 const AU = 149597871;
@@ -59,7 +61,7 @@ function disk(name) {
   gl_Position=projectionMatrix*vec4(v,1.);
   gl_Position.z=0.;
  }`,
-      fragmentShader,
+      fragmentShader: emission + fragmentShader,
     }),
   );
   mesh.frustumCulled = false;
@@ -109,7 +111,7 @@ const rotation = new T.Matrix3(),
   right = new T.Vector3(),
   vertical = new T.Vector3(),
   toward = new T.Vector3();
-export function renderPlanets(renderer, camera) {
+export function renderPlanets(renderer, camera, sky) {
   rotation.setFromMatrix4(camera.matrixWorldInverse);
   const focal = (innerHeight * camera.projectionMatrix.elements[5]) / 2;
   for (const p of Object.values(planets).sort(
@@ -141,6 +143,7 @@ export function renderPlanets(renderer, camera) {
       if (p.name === "Saturn")
         u.rings.value = rings ??= loader.load("/planets/ring.png");
     }
+    if (!u.aurora) Object.assign(u, auroraUniforms(p.name, sky));
     u.pixels.value = pixelRadius;
     u.radius.value = Math.max(p.radius, (1.35 * -center.z) / focal);
     toward.copy(p.dir).negate();

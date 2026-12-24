@@ -34,6 +34,13 @@ void main(){
     if(t>0.&&r>=1.12&&r<=2.4)diffuse*=1.-.88*texture2D(rings,vec2((r-1.12)/1.28,.5)).a;
   }
   color=vec4(tex*(.025+1.16*sqrt(diffuse)),1.);
+  // Telescope view uses a single sample at the mapped longitude.
+  if(auroraEnabled && pixels>4.){
+    float angle=phase*6.2831853;
+    float c=cos(angle), s=sin(angle);
+    mat3 frame=transpose(mat3(c*front+s*east,pole,s*front-c*east));
+    color.rgb+=smoothstep(4.,12.,pixels)*emissionAt(frame*n,frame*light);
+  }
  }
  if(saturn&&abs(pole.z)>.0001){
   float h=-dot(local,pole.xy)/pole.z;

@@ -1,6 +1,6 @@
 import * as T from "three";
-import { launchClouds, launchNoise } from "./launch-clouds.js";
-import { events as e, padHeight } from "./griffin-events.mjs";
+import { launchClouds } from "./launch-clouds.js";
+import { padHeight } from "./griffin-events.mjs";
 
 const { smoothstep: smooth, euclideanModulo: mod } = T.MathUtils;
 const rand = i => mod(Math.sin(i * 86.41 + 3.73) * 43168.25, 1);
@@ -33,7 +33,7 @@ void main() {
   vec2 xy = st + .55*a.zw + .4*b.xy + .23*c.xz + .12*d.wy;
   vec3 n = normalize(vec3(xy, sqrt(max(.045,.9-dot(xy,xy)))));
   float sky = .5+.5*dot(n,sunlight);
-  vec3 day = mix(vec3(.24,.23,.22),vec3(1.,.96,.91),sky*.7 + .25*mist + eddy);
+  vec3 day = mix(vec3(.22,.24,.27),vec3(1.,1.,.99),sky*.7 + .25*mist + eddy);
   vec3 shadow = vec3(.075,.081,.093) * (1.+n.y*.4+eddy) * (1.+1.9*mist);
   vec3 color = mix(day,shadow,night);
   // The moving flame lights the face towards the vehicle. Light passing
@@ -47,11 +47,11 @@ void main() {
   float opticalDepth = dot(fromJet.xy, fromJet.xy) + .19*fromJet.z*fromJet.z;
   glow += engine.w * 1.32 * exp(-.00074*opticalDepth) * (.85+eddy);
   glow *= mix(.56,1.,night);
-  color += vec3(1.,.54,.24) * glow + vec3(.06,.27,.32)*glow*glow;
+  color += vec3(1.,.78,.58) * glow + vec3(.15,.29,.5)*glow*glow;
   gl_FragColor = vec4(color, alpha);
 }`;
 
-// Forward scattering in the moist air around the three engine clusters.
+// Forward scattering in the moist air around the engine clusters.
 // This veil follows the bells. Opaque foreground structures still occlude it.
 function haze(booster) {
   const power = { value: 0 };
@@ -86,11 +86,16 @@ function haze(booster) {
   };
 }
 
-export function heavyExhaust(pad, booster) {
+export function falconExhaust(pad, booster, turbulence, heavy) {
+  const height = heavy ? padHeight : 50 - 42.94;
+  const scale = heavy ? 1 : .65;
   const night = { value: 0 };
   const vents = 52, wash = 44, trench = 104, rolls = 68;
-  const { begin, puff, draw } = launchClouds(vents + wash + trench + rolls,
-    { value: launchNoise() }, steamShader, 0, { night });
+  const { begin, puff: emit, draw } = launchClouds(vents + wash + trench + rolls,
+    turbulence, steamShader, 0, { night });
+  function puff(x, y, z, radius, phase, opacity, heat, steam) {
+    emit(x * scale, y * scale, z * scale, radius * scale, phase, opacity, heat, steam);
+  }
   const scatter = haze(booster);
   const fire = new T.PointLight(0xffad69, 0, 460);
   const bounce = new T.PointLight(0xff934b, 0, 235);
@@ -106,48 +111,51 @@ export function heavyExhaust(pad, booster) {
   fire.shadow.autoUpdate = false;
   fire.shadow.needsUpdate = true;
   fire.position.y = -48;
-  bounce.position.y = padHeight + 13;
+  bounce.position.y = height + 13 * scale;
   booster.add(fire);
   pad.add(bounce);
   const source = new T.Vector3();
   let last;
-  return (camera, sun, t, altitude, darkness) => {
+  return (camera, sun, t, altitude, darkness, ignition) => {
     if (!pad.visible) {
       fire.intensity = bounce.intensity = 0;
       scatter(0);
       return;
     }
-    const thrust = smooth(t, e.ignite, -1.35) * (1-smooth(altitude, .12, .44));
+    const thrust = smooth(t, ignition, -1.35) * (1-smooth(altitude, .12, .44));
     const impact = 1 - smooth(altitude, .024, .16);
     const pulse = thrust * (1+.039*Math.sin(t*43)+.025*Math.sin(t*75));
-    fire.intensity = 43500 * pulse;
+    // The lower single-core mount brings the source much closer to the
+    // concrete. Reduce the reflected light to keep the jet visible by day.
+    const spill = pulse * (heavy ? 1 : .09 + .09 * darkness);
+    fire.intensity = 43500 * spill;
     if (pulse && t !== last) fire.shadow.needsUpdate = true;
     last = t;
-    bounce.intensity = 10800 * pulse * impact;
-    scatter(pulse * (.24 + darkness*.83) * (.54+.46*smooth(t,-1,2)));
+    bounce.intensity = 10800 * spill * impact;
+    scatter(scale * pulse * (.24 + darkness*.83) * (.54+.46*smooth(t,-1,2)));
     night.value = darkness;
     // Keep the ground field fixed through liftoff, with a source tracking the jet.
     if (!begin(pad, camera, sun, booster.localToWorld(source.set(0,-37,0)),
-      pulse * (.4+.6*smooth(t,-1.7,1)), t > -180 && t < 43)) return;
+      scale * scale * pulse * (.4+.6*smooth(t,-1.7,1)), t > -180 && t < 43)) return;
 
-    // Cold vents spilling from the oxygen lines on all three cores.
+    // Cold vents spilling from the oxygen lines on each core.
     for (let i=0; i<vents; i++) {
       const life = 2.7 + 2*rand(i);
       const age = mod(t/life+rand(i+88),1), release = t-age*life;
       const level = i%4 ? 41 : 57;
       const wind = age*age;
       const strength = smooth(release,-180,-145)*(1-smooth(release,-1.8,2));
-      puff(1.7+wind*(4+6*rand(i+73)), level+padHeight-4-14*age + rand(i+23)*2,
-        (i%4 ? 4.24*(i%3-1) : 0) + wind*(6*rand(i+53)-2),
+      emit(1.7+wind*(4+6*rand(i+73)), level+height-4-14*age + rand(i+23)*2,
+        (heavy && i%4 ? 4.24*(i%3-1) : 0) + wind*(6*rand(i+53)-2),
         1+5*age, i*1.7+age, .54*strength*smooth(age,0,.09)*(1-age), 0,1);
     }
 
     // Steam forced back over the deck and around the hold-downs.
     for (let i=0; i<wash; i++) {
       const age = mod(t+i*.097, 3.8), emission = t-age;
-      const force = smooth(emission,e.ignite,-1.5)*(1-smooth(emission,3,7));
+      const force = smooth(emission,ignition,-1.5)*(1-smooth(emission,3,7));
       const angle = i*2.4, distance = 3 + age*(3+7*rand(i+7));
-      puff(distance*Math.cos(angle),padHeight-2+age*(2+rand(i)*6),
+      puff(distance*Math.cos(angle),height/scale-2+age*(2+rand(i)*6),
         distance*Math.sin(angle), 3.2 + age*4.2, i*.71+age*.46,
         .74*force*(1-smooth(age,1.2,3.8)), .62*Math.exp(-age),.69);
     }
@@ -156,7 +164,7 @@ export function heavyExhaust(pad, booster) {
     // and curls upwards after it clears the ends of the concrete channel.
     for (let i=0; i<trench; i++) {
       const k = i+250;
-      const age = t - (e.ignite + .18 + i*.11);
+      const age = t - (ignition + .18 + i*.11);
       if (age <= 0 || age > 26) continue;
       const sign = i%2 ? -1 : 1;
       const along = (91 + 78*rand(k)) * (1 - Math.exp(-age*.53));

@@ -19,16 +19,21 @@ try {
   await page.route("**/api/tle", (r) => r.fulfill({ path: "data/fallback.txt" }));
   await page.route("https://**/*", (r) => r.abort());
   await page.goto(process.env.ORBIT_URL || "http://127.0.0.1:8081");
+  await page.waitForSelector("#loading", { state: "detached" });
   await page.keyboard.press("/");
   await page.fill("#globalSearch", "Apollo 11");
   await page.getByRole("button", { name: "Go to Apollo 11", exact: true }).click();
   await page.click("#playReplay");
+  // Keep the exhaust in the capture region regardless of the default dock.
+  await page.selectOption("#missionDock", "bottom");
   await page.locator("#missionScrub").fill("23");
   await page.waitForFunction(
     () => document.querySelector("#missionTime").textContent === "T+00:00:23",
   );
   await page.click("#viewBtn");
   const amount = page.getByRole("slider", { name: /Bloom amount/ });
+  const fxaa = page.locator("#fxaa");
+  assert.ok(await fxaa.isChecked());
   assert.equal(await amount.inputValue(), "100");
   await page.waitForTimeout(2000);
 
@@ -49,13 +54,23 @@ try {
     return count;
   }
   const off = await capture(0);
+  await fxaa.uncheck();
+  const unfiltered = await capture(0);
+  assert.ok(brighter(off, unfiltered) + brighter(unfiltered, off) > 20,
+    "FXAA changes edges with bloom disabled");
+  await fxaa.check();
   const normal = await capture(100);
   const high = await capture(250);
   assert.ok(brighter(normal, off) > 1000, "default glow around exhaust");
   assert.ok(brighter(high, normal) > 1000, "stronger glow at maximum");
 
+  await fxaa.uncheck();
   await page.reload();
+  await page.waitForSelector("#loading", { state: "detached" });
   await page.click("#viewBtn");
+  assert.ok(!(await fxaa.isChecked()));
+  await page.getByTitle("Reset FXAA to default").click();
+  assert.ok(await fxaa.isChecked());
   assert.equal(await amount.inputValue(), "250");
   await page.getByTitle("Reset Bloom amount to default").click();
   assert.equal(await amount.inputValue(), "100");

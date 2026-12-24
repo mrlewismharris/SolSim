@@ -1,0 +1,116 @@
+import * as T from "three";
+import { flameFlare } from "../rendering/emitters.js";
+import { captureForHeat, frameCopy } from "../rendering/frame-copy.js";
+import exhaustShader from "../shaders/engine-exhaust.js";
+
+const jetVertex = `
+uniform float nozzle, spread, extent;
+varying vec3 entry, sight;
+void main(){
+  float h = (.5-position.y)*extent;
+  entry = vec3(position.x,h,position.z);
+  entry.xz *= nozzle*1.55 + h*spread;
+  vec4 view = modelViewMatrix * vec4(entry.x,-h,entry.z,1.);
+  sight = transpose(mat3(modelViewMatrix))*view.xyz;
+  sight.y *= -1.;
+  gl_Position = projectionMatrix*view;
+}`;
+
+export function createJets(turbulence) {
+  // Noise advection repeats at 32 s in vacuum, 128 s for the booster.
+  const clock = { value: 0 };
+  const down = new T.Vector3(0, -1, 0);
+  const seconds = { value: 0 };
+  const ambient = { value: 1 };
+  function setTime(t, altitude) {
+    seconds.value = t % 128;
+    clock.value = t % 32;
+    // Approximate pressure relative to sea level. Altitude is in km.
+    ambient.value = Math.exp(-Math.max(0, altitude) / 7.5);
+  }
+  const volume = new T.CylinderGeometry(1, 1, 1, 32);
+  // One refracting volume per engine cluster. Draw after the flames and
+  // smoke, with the scene depth still available to occlude the hot air.
+  function heat(parent, y, radius) {
+    const strength = { value: 0 }, extent = { value: 0 };
+    const haze = new T.Mesh(volume, new T.ShaderMaterial({
+      uniforms: {
+        seconds, turbulence, frameCopy, strength, extent,
+        nozzle: { value: radius }, spread: { value: .32 },
+      },
+      defines: { HEAT: 1 },
+      vertexShader: jetVertex,
+      fragmentShader: exhaustShader,
+      transparent: true,
+      depthWrite: false,
+    }));
+    const rise = radius * .85;
+    haze.position.y = y + rise;
+    haze.visible = false;
+    haze.frustumCulled = false;
+    haze.renderOrder = 2;
+    haze.onBeforeRender = captureForHeat;
+    parent.add(haze);
+    return (power, clearance) => {
+      strength.value = power * Math.sqrt(ambient.value);
+      extent.value = rise + Math.min(clearance, radius * (3 + 12 * power));
+      haze.visible = strength.value > .035 && clearance > 0;
+    };
+  }
+  function jet(parent, x, y, z, radius, index, profile, direction) {
+    const u = {
+      seconds: profile ? clock : seconds,
+      turbulence,
+      nozzle: { value: radius },
+      seed: { value: index * 7.53 },
+      spread: { value: 0 },
+      reach: { value: 0 },
+      extent: { value: 0 },
+      power: { value: 0 },
+    };
+    if (!profile) u.ambient = ambient;
+    if (profile?.fringe) {
+      u.fringe = { value: profile.fringe };
+      u.brightness = { value: profile.brightness };
+    }
+    const mesh = new T.Mesh(
+      volume,
+      new T.ShaderMaterial({
+        uniforms: u,
+        defines: profile?.plasma ? { PLASMA: 1 } : profile ? { VACUUM: 1 } : {},
+        blending: profile ? T.AdditiveBlending : T.NormalBlending,
+        premultipliedAlpha: !profile,
+        transparent: true,
+        depthWrite: false,
+        vertexShader: jetVertex,
+        fragmentShader: exhaustShader,
+      }),
+    );
+    mesh.position.set(x, y, z);
+    if (direction) mesh.quaternion.setFromUnitVectors(down, direction);
+    const shine = { value: 0 };
+    if (!profile || profile.flare)
+      flameFlare(
+        mesh,
+        -radius * (profile ? 1.35 : 3),
+        profile?.flare ?? 1,
+        shine,
+        !profile,
+      );
+    mesh.frustumCulled = false; // the vertex shader expands the unit cylinder
+    parent.add(mesh);
+    const axis = new T.Vector3(-z, 0, x).normalize();
+    return (power, length, expansion, limit = Infinity, cant = 0) => {
+      mesh.visible = power > 0.001 && limit > 0.001;
+      if (!mesh.visible) return;
+      if (!profile && (x || z)) mesh.quaternion.setFromAxisAngle(axis, cant);
+      u.power.value = power;
+      u.spread.value = expansion;
+      u.reach.value = length * (0.24 + 0.76 * power);
+      u.extent.value = Math.min(limit, u.reach.value);
+      shine.value = power * Math.min(1, u.extent.value / (radius * 1.5));
+    };
+  }
+
+  return { jet, heat, setTime };
+}

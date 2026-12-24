@@ -1,5 +1,7 @@
 import * as T from "three";
+import { FXAAPass } from "three/addons/postprocessing/FXAAPass.js";
 import { resolveEmitter } from "./emitters.js";
+import { captureFrame, frameCopy as source } from "./frame-copy.js";
 import scatter from "../shaders/bloom.glsl?raw";
 
 // Work on the resolved canvas. That keeps existing antialiasing, colour
@@ -11,12 +13,16 @@ const highlights = new T.WebGLRenderTarget(1, 1, {
 });
 const glare = new T.WebGLRenderTarget(1, 1, { depthBuffer: false });
 const size = new T.Vector2();
-const source = { value: null };
+const effectsSize = new T.Vector2();
+const antialias = document.getElementById("fxaa");
+const fxaa = new FXAAPass();
+fxaa.renderToScreen = true;
+fxaa.material.depthTest = fxaa.material.depthWrite = false;
 const amount = document.getElementById("bloomAmount");
 const uniforms = {
   source,
   strength: { value: 1 },
-  flamePower: { value: 0 },
+  launchPower: { value: 0 },
   lights: { value: highlights.texture },
   glare: { value: glare.texture },
   stepUV: { value: new T.Vector2() },
@@ -90,25 +96,32 @@ const composite = pass(
   true,
 );
 
-export function renderBloom(renderer, camera, solar) {
+export function renderEffects(renderer, camera, { profile, solar = false, system = false }) {
   // Drain this frame's engine samples even with the effect switched off.
-  uniforms.flamePower.value = resolveEmitter(uniforms.emitter.value);
-  uniforms.strength.value = amount.valueAsNumber / 100;
-  if (!uniforms.strength.value) return;
+  uniforms.launchPower.value = resolveEmitter(uniforms.emitter.value);
+  uniforms.strength.value = system ? 0 : amount.valueAsNumber / 100;
+  if (!antialias.checked && !uniforms.strength.value) return;
+  profile?.phase(antialias.checked ? "FXAA" : "Bloom", true);
   const { x, y } = renderer.getDrawingBufferSize(size);
   if (!x || !y) return;
-  if (source.value?.image.width !== x || source.value.image.height !== y) {
-    source.value?.dispose();
-    source.value = new T.FramebufferTexture(x, y);
-    source.value.minFilter = source.value.magFilter = T.LinearFilter;
+  if (!effectsSize.equals(size)) {
+    effectsSize.copy(size);
+    fxaa.setSize(x, y);
     const w = Math.ceil(x / 4),
       h = Math.ceil(y / 4);
     highlights.setSize(w, h);
     glare.setSize(w, h);
     uniforms.stepUV.value.set(1 / w, 1 / h);
   }
+  // Smooth the image before adding diffuse glare. Both passes sample the
+  // same original pixels so FXAA cannot dim the highlights feeding bloom.
+  captureFrame(renderer);
+  if (antialias.checked) {
+    fxaa.render(renderer, null, { texture: source.value });
+    if (!uniforms.strength.value) return;
+    profile?.phase("Bloom", true);
+  }
   uniforms.solar.value = solar;
-  renderer.copyFramebufferToTexture(source.value);
   renderer.setRenderTarget(highlights);
   renderer.render(extract, camera);
   renderer.setRenderTarget(glare);

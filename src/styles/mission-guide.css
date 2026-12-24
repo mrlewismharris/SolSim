@@ -32,7 +32,7 @@
   z-index: 2;
   background: #06111ef2;
 }
-body.mission-open #guide {
+body[data-mission-dock="bottom"] #guide {
   max-height: max(140px, 100cqh - 306px);
 }
 .guideRow {
@@ -161,7 +161,7 @@ body.mission-open #guide {
     right: 54px;
     width: min(275px, 44cqw);
   }
-  body.mission-open #guide {
+  body[data-mission-dock="bottom"] #guide {
     max-height: max(140px, 100cqh - 318px);
   }
   #guide :is(video, img) {

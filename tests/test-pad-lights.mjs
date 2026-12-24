@@ -83,6 +83,25 @@ try {
   const night = await shot("apollo-night", -30000);
   assert.ok(bright(night) > 1500 && dark(night) > 220000, "Saturn V lit overnight");
   assert.ok(dark(await shot("apollo-day", -20)) < 110000, "daytime lighting restored");
+  // Compare the S-IVB tank from opposite sides during Columbia separation.
+  async function tank(t, side, name) {
+    await shot("orbit", t);
+    const [pitch, yaw] = await page.evaluate(sign => {
+      const { sky, group } = sim.pickFrame();
+      const ray = sky.sun.value.clone().applyQuaternion(group.quaternion.clone().invert());
+      ray.multiplyScalar(sign);
+      return [Math.asin(ray.y) * 180 / Math.PI + 15, Math.atan2(ray.z, ray.x) * 180 / Math.PI];
+    }, side);
+    return shot(name, t, pitch, yaw);
+  }
+  const sunlit = await tank(11765, 1, "apollo-sunlit");
+  const shaded = await tank(11765, -1, "apollo-shaded");
+  // The painted section projects above the black band in one view and below it in the other.
+  const brightTank = (image, y) => count(image, 530, y, 570, y + 50, r => r > 100);
+  assert.ok(brightTank(sunlit, 215) > 1500, "direct sunlight on the tank");
+  assert.ok(brightTank(shaded, 285) < 100, "backlit tank stays in shadow");
+  const eclipse = await tank(3200, 1, "apollo-eclipse");
+  assert.ok(brightTank(eclipse, 285) < 100, "Earth blocks direct sunlight in eclipse");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

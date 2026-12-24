@@ -36,6 +36,9 @@ try {
   await p.click("#guidedLaunch");
   await p.waitForSelector("#guide");
   assert.equal(await p.inputValue("#subject"), "apollo11");
+  await p.waitForFunction(() => document.querySelector("#autoBroadcast").checked);
+  await p.uncheck("#autoBroadcast");
+  assert.ok(!(await p.isChecked("#autoBroadcast")));
   await open();
   await choose("griffin1");
   await p.setViewportSize({ width: 390, height: 844 });
@@ -43,6 +46,9 @@ try {
   assert.ok(await p.locator("#missionBrowser").evaluate(el => el.scrollWidth <= el.clientWidth));
   await p.click("#guidedLaunch");
   await p.waitForSelector("#eventGuide");
+  await p.waitForFunction(() => document.querySelector("#autoBroadcast").checked);
+  // Exercise the bottom timeline layout on a narrow screen.
+  await p.selectOption("#missionDock", "bottom");
   const highlights = p.getByRole("checkbox", { name: "Highlights" });
   assert.ok(await highlights.isVisible() && await highlights.isChecked());
   assert.ok(await p.isHidden("#guideVoice"));
@@ -81,10 +87,12 @@ try {
   await p.click("#guidedLaunch");
   await p.waitForSelector("#eventGuide");
   assert.equal(await p.inputValue("#subject"), "56287");
+  assert.ok(await p.isHidden("#broadcastControls"));
   assert.ok(await highlights.isChecked());
   await open();
   await choose("apollo11");
   await p.click("#standardLaunch");
+  await p.waitForFunction(() => !document.querySelector("#autoBroadcast").checked);
   assert.ok(await p.isHidden("#guide"));
   assert.ok(await p.isVisible("#mission"));
   assert.deepEqual(errors, []);

@@ -34,7 +34,7 @@ The [Apollo 11 mission report](https://www.nasa.gov/wp-content/uploads/static/ap
 
 ## Broadcast cameras
 
-Open the Apollo 11 timeline and check **Auto-Switch Broadcast Cameras**. Start **Guided mission** to see the sequence from T−30 seconds, or scrub the timeline with the guide closed. The camera follows mission time in either direction. Choosing a camera manually stops automatic cuts. Uncheck the box or select **Third person** to return to the usual orbit view.
+Open the Apollo 11 timeline and check **Auto-Switch Cameras**. Start **Guided mission** to see the sequence from T−30 seconds, or scrub the timeline with the guide closed. The camera follows mission time in either direction. Choosing a camera manually stops automatic cuts. Uncheck the box or select **Third person** to return to the usual orbit view.
 
 The cut times below approximate the launch coverage in [Kennedy Space Center film B-1372](https://images.nasa.gov/details/KSC-19690716-MH-NAS01-0001-Apollo_11_Launch_President_Johnson_Jack_King_Narration_Press_Site-B_1372), with range zero at about 56:32.4 in the small MP4. Brief signal interruptions are omitted. The camera sites and framing are reconstructed from the footage, [NASA’s description of the press site](https://asd.gsfc.nasa.gov/archive/sm3a/press-site.html) and the [American Society of Cinematographers’ account of the tracking coverage](https://theasc.com/article/flashback-photographing-apollo-11/). Individual network feeds could differ.
 

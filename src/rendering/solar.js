@@ -2,6 +2,7 @@ import { approachBody, orbitAngles, pairOrbit } from "../camera/view-flight.js";
 import * as T from "three";
 import { GeoVector, RotateVector, RotationAxis } from "astronomy-engine";
 import { ImprovedNoise } from "three/addons/math/ImprovedNoise.js";
+import { auroraShell } from "./planet-aurora.js";
 import { surfaceFrame } from "./surface.js";
 import moons from "../../data/moons.json";
 import { radii } from "./planets.js";
@@ -160,6 +161,7 @@ function model(name, sky) {
     const iceGiant = name === "Uranus" || name === "Neptune";
     if (iceGiant) material.defines = { ICE_GIANT: 1 };
     mesh.userData.sunlight = sunlight;
+    mesh.userData.aurora = auroraShell(mesh, sky);
     material.onBeforeCompile = (shader) => {
       shader.uniforms.sunlight = { value: sunlight };
       if (iceGiant) {
@@ -334,7 +336,7 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky, pos) {
   }
   const site =
     view.body && view.mode === "ground"
-      ? surfaceFrame(view, orientation(name), radius(name))
+      ? surfaceFrame(view, orientation(name), radius(name), sky)
       : null;
   const up = craft
     ? fixed(radial).normalize()
@@ -470,6 +472,8 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky, pos) {
       mesh.material.needsUpdate = true;
     }
     mesh.visible = true;
+    if (mesh.userData.aurora)
+      mesh.userData.aurora.visible = sky.auroraEnabled.value && size * innerHeight * view.zoom > 4;
     if (key !== "Sun") {
       mesh.userData.sunlight
         .copy(fixed(positions.Sun.clone().sub(positions[key])))

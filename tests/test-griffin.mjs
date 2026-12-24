@@ -125,6 +125,59 @@ assert.deepEqual(at(e.touch).surface, at(e.pad).surface);
   assert(trail.clouds.length && trail.power === 0, "steam lingers after the light fades");
   assert.deepEqual(padAt(2), lift, "replay clock restores the entire smoke field");
   assert.equal(padAt(e.maxq).power, 0, "jumping away extinguishes the launch light");
+  function jetsAt(t) {
+    const scene = drawGriffin(renderer, camera, at(t), axis, sun);
+    const jets = [];
+    scene.traverseVisible(mesh => {
+      const u = mesh.material?.uniforms;
+      if (u?.nozzle && u.power?.value > 0) jets.push(u);
+    });
+    return jets;
+  }
+  function shimmerAt(t) {
+    const scene = drawGriffin(renderer, camera, at(t), axis, sun);
+    const strengths = [];
+    scene.traverseVisible(mesh => {
+      if (mesh.material?.defines?.HEAT) strengths.push(mesh.material.uniforms.strength.value);
+    });
+    return strengths;
+  }
+  assert.deepEqual(shimmerAt(e.ignite), []);
+  assert.deepEqual(shimmerAt(0), [1, 1, 1], "one heat volume per firing core");
+  assert.deepEqual(shimmerAt(e.sideCut), [], "thin air no longer distorts the view");
+  assert.deepEqual(shimmerAt(0), [1, 1, 1], "rewind restores heat distortion");
+  assert.equal(jetsAt(e.ignite).length, 0);
+  const lighting = jetsAt(e.ignite + .5)[0].power.value;
+  assert.ok(lighting > 0 && lighting < 1, "light builds while still on the pad");
+  const jets = jetsAt(0);
+  assert.equal(jets.length, 27);
+  assert.equal(new Set(jets.map(u => u.seed.value)).size, 27, "independent exhaust on all cores");
+  assert.ok(jets.every(u => u.extent.value < u.reach.value), "pad limits the exhaust");
+  assert.ok(jets.every(u => u.ambient.value === 1 && u.power.value === 1));
+  const padSpread = jets[0].spread.value;
+  const climbing = jetsAt(e.maxq)[0];
+  assert.ok(climbing.ambient.value > 0 && climbing.ambient.value < 1);
+  assert.ok(climbing.spread.value > padSpread, "jets expand as air pressure falls");
+  assert.equal(jetsAt(e.sideCut).length, 9);
+  assert.ok(jetsAt(e.sideCut)[0].ambient.value < .001);
+  assert.equal(jetsAt(e.meco).length, 0);
+  assert.equal(jetsAt(e.ses + 2).length, 1);
+  assert.equal(jetsAt(e.pdi + 5).length, 7);
+  assert.equal(jetsAt(e.touch).length, 0);
+  assert.equal(jetsAt(0).length, 27, "rewind relights both side boosters");
+  assert.equal(jetsAt(0)[0].ambient.value, 1, "rewind restores pad pressure");
+  function spillAt(t) {
+    const scene = drawGriffin(renderer, camera, at(t), axis, sun);
+    assert.equal(scene.getObjectsByProperty("name", "Interstage interior").length, 1,
+      "only the centre core has an open interstage");
+    return scene.getObjectByName("Falcon engine spill").intensity;
+  }
+  assert.ok(spillAt(e.sideSep + 1) > 0, "centre engines light the departing side boosters");
+  assert.equal(spillAt(e.split), 0);
+  const spill = spillAt(e.ses + 3);
+  assert.ok(spill > spillAt(e.ses + 9), "interstage light falls off with separation");
+  assert.equal(spillAt(e.park), 0);
+  assert.equal(spillAt(e.ses + 3), spill, "rewind restores engine light");
   function separation(t) {
     const scene = drawGriffin(renderer, camera, at(t), axis, sun);
     scene.updateMatrixWorld();
@@ -182,7 +235,7 @@ try {
   await page.click("#playReplay");
   assert.equal(await page.inputValue("#subject"), "griffin1");
   assert.equal(await page.innerText("#motionType"), "PREDICTED");
-  const auto = page.getByRole("checkbox", { name: "Auto-switch to estimated broadcast cameras", exact: true });
+  const auto = page.getByRole("checkbox", { name: "Auto-Switch Cameras", exact: true });
   const camera = page.locator("#broadcastCamera");
   assert.equal(await camera.locator("optgroup").count(), 2);
   await auto.check();
@@ -273,7 +326,7 @@ try {
   await page.click('#missionList button[value="apollo11"]');
   await page.click("#standardLaunch");
   assert.equal(await page.innerText("#motionType"), "RECONSTRUCTED");
-  assert.equal(await page.innerText("#broadcastLabel"), "Auto-Switch Broadcast Cameras");
+  assert.equal(await page.innerText("#broadcastLabel"), "Auto-Switch Cameras");
   assert.equal(await camera.locator("optgroup").count(), 0);
   assert.equal(
     await page.locator("[data-event=lift] small").getAttribute("data-source"),
