@@ -1,5 +1,6 @@
 import { Vector3, Matrix4, Quaternion, MathUtils } from "three";
 import { gstime } from "satellite.js";
+import { starlink313, flight16Orbit } from "./starship-flight.js";
 import { payloads, separation } from "./starlink.js";
 // Seconds from liftoff. The launch clock is published to the minute.
 // https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/
@@ -16,6 +17,7 @@ export const starlink62 = {
   lon: -80.5774,
   heading: 124,
   count: payloads.length,
+  payloads,
   events: [
     ["pad", -3600, "On launch pad"],
     ["countdown", -5, "Countdown"],
@@ -77,7 +79,8 @@ export const starlink62 = {
 };
 import { apollo11 } from "./apollo-events.mjs";
 import { griffin1 } from "./griffin-events.mjs";
-export const missions = [starlink62, apollo11, griffin1];
+export const missions = [starlink62, starlink313, apollo11, griffin1];
+export const payloadMission = payload => payload?.group === "31-3" ? starlink313 : payload ? starlink62 : null;
 export const times = (m) =>
   Object.fromEntries(m.events.map(([key, t]) => [key, t]));
 export function clock(t) {
@@ -189,7 +192,9 @@ const releaseAngle = gstime(new Date(deployTime));
 const injection = missionOrbit(starlink62, new Date(deployTime), releaseAngle);
 const r0 = 6371 + injection.geo.height;
 const n0 = Math.sqrt(398600.44 / r0 ** 3);
-export function payloadOrbit(payload, date, elements, propagate, booster = false) {
+export function payloadOrbit(payload, date, elements, propagate, booster = false, ship = false) {
+  if (payload.group === "31-3")
+    return flight16Orbit(payload, date, elements, propagate, booster, ship, sample);
   const age = (+date - deployTime) / 1000;
   if (age >= duration && !payload.replayOnly) return propagate(date, elements);
   const theta = gstime(date);

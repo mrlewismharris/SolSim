@@ -20,10 +20,10 @@ try {
   await p.locator("#searchFilters").getByLabel("All", { exact: true }).uncheck();
   await p.fill("#globalSearch", "unknown");
   await p.click("#exploreMissions");
-  assert.equal(await p.locator("#missionList button").count(), 3);
+  assert.equal(await p.locator("#missionList button").count(), 4);
   await p.waitForFunction(() => document.querySelector("#missionPicture").naturalWidth);
   await snap("desktop");
-  for (const text of ["Astrobotic", "Starlink 6-2", "1960s"]) {
+  for (const text of ["Astrobotic", "Starlink 6-2", "Starlink Group 31-3", "1960s"]) {
     await p.locator("#missionSuggestions").getByText(text, { exact: true }).click();
     assert.equal(await p.inputValue("#missionQuery"), text);
     assert.equal(await p.locator("#missionList button").count(), 1);

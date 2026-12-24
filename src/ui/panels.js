@@ -1,3 +1,4 @@
+import { setResolution, previewResolution } from "../rendering/resolution.js";
 import { record as recordAction } from "./history.js";
 import { setupWindows } from "./windows.js";
 const $ = (id) => document.getElementById(id);
@@ -68,6 +69,9 @@ slider.onchange = () => {
   saved.scale = slider.valueAsNumber;
   persist();
 };
+const lowQuality = $("lowQuality");
+// Browsers may omit either hint. An explicit choice always wins.
+const automaticLow = navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
 const levels = [
   ...document.querySelectorAll('#cloudLevels input[type="checkbox"]'),
 ].map((toggle) => {
@@ -87,7 +91,7 @@ const levels = [
     persist();
   };
   return () => {
-    toggle.checked = saved[toggle.id] !== false;
+    toggle.checked = !lowQuality.checked && saved[toggle.id] !== false;
     slider.value = saved[slider.id] ?? 100;
     preview();
   };
@@ -99,12 +103,11 @@ const lightning = $("lightning");
 lightning.defaultChecked = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 function loadAtmosphereSettings() {
   for (const reset of levels) reset();
-  drift.checked = saved.windDrift !== false;
-  shadows.checked = saved.cloudShadows !== false;
-  aurora.checked = saved.aurora !== false;
-  lightning.checked = saved.lightning ?? lightning.defaultChecked;
+  drift.checked = !lowQuality.checked && saved.windDrift !== false;
+  shadows.checked = !lowQuality.checked && saved.cloudShadows !== false;
+  aurora.checked = !lowQuality.checked && saved.aurora !== false;
+  lightning.checked = !lowQuality.checked && (saved.lightning ?? lightning.defaultChecked);
 }
-loadAtmosphereSettings();
 lightning.onchange = () => {
   saved.lightning = lightning.checked;
   persist();
@@ -166,15 +169,35 @@ smoothCamera.onchange = () => {
 };
 const fxaa = $("fxaa");
 function loadFXAA() {
-  fxaa.checked = saved.fxaa ?? fxaa.defaultChecked;
+  fxaa.checked = !lowQuality.checked && (saved.fxaa ?? fxaa.defaultChecked);
 }
-loadFXAA();
 fxaa.onchange = () => {
   saved.fxaa = fxaa.checked;
   persist();
 };
 const resetWindows = setupWindows();
-const resets = [loadSize, loadAtmosphereSettings, loadFollow, loadFlights, loadSmoothing, loadFXAA];
+const resets = [loadSize, loadFollow, loadFlights, loadSmoothing];
+const resolution = $("resolution");
+const stretch = $("stretchFilter");
+function loadDisplay() {
+  stretch.value = lowQuality.checked ? "low" : saved.stretchFilter ?? "high";
+  if (stretch.selectedIndex < 0) stretch.selectedIndex = 0;
+  setResolution(lowQuality.checked ? 75 : saved.resolutionPercent ?? 100);
+  menu.dispatchEvent(new Event("displaychange"));
+}
+
+resolution.oninput = previewResolution;
+resolution.onchange = () => {
+  saved.resolutionPercent = resolution.valueAsNumber;
+  persist();
+  loadDisplay();
+};
+stretch.onchange = () => {
+  saved.stretchFilter = stretch.value;
+  persist();
+  loadDisplay();
+};
+let loadBloom;
 for (const id of ["scrollSpeed", "planetScrollSpeed", "bloomAmount", "cameraSmoothness"]) {
   const control = $(id);
   const output = menu.querySelector(`output[for="${id}"]`);
@@ -183,11 +206,14 @@ for (const id of ["scrollSpeed", "planetScrollSpeed", "bloomAmount", "cameraSmoo
     control.setAttribute("aria-valuetext", output.value);
   };
   const load = () => {
-    control.value = saved[id] ?? control.defaultValue;
+    control.value = id === "bloomAmount" && lowQuality.checked ? 0 : saved[id] ?? control.defaultValue;
     preview();
   };
-  load();
-  resets.push(load);
+  if (id === "bloomAmount") loadBloom = load;
+  else {
+    load();
+    resets.push(load);
+  }
   control.oninput = preview;
   control.onchange = () => {
     saved[id] = control.valueAsNumber;
@@ -263,6 +289,12 @@ for (const [name, selector, initial] of options) {
     persist();
   });
 }
+function resetQuality() {
+  delete saved.lowQuality;
+  persist();
+  loadQuality();
+}
+panelDefaults.set(lowQuality, resetQuality);
 function resetSetting(control) {
   if (control.type === "checkbox") control.checked = control.defaultChecked;
   else if (control.tagName === "SELECT") control.selectedIndex = 0;
@@ -271,6 +303,7 @@ function resetSetting(control) {
   control.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
+const resetButtons = new Map();
 for (const control of menu.querySelectorAll("input, select")) {
   const label = control.labels[0];
   const name = control.getAttribute("aria-label") ?? label.firstChild.textContent.trim();
@@ -287,7 +320,36 @@ for (const control of menu.querySelectorAll("input, select")) {
   row.className = "settingRow";
   content.replaceWith(row);
   row.append(content, button);
+  resetButtons.set(control, button);
 }
+// Apply overrides to the effective controls only. Keep the user's individual
+// settings intact for switching back, history restoration and future sessions.
+const qualityControls = [
+  resolution, stretch, fxaa, $("bloomAmount"), drift, shadows, aurora, lightning,
+  ...menu.querySelectorAll("#cloudLevels input"),
+];
+function loadQuality() {
+  const low = saved.lowQuality ?? automaticLow;
+  lowQuality.checked = low;
+  $("qualityHint").textContent = (automaticLow && saved.lowQuality == null ? "Enabled automatically. " : "") +
+    "75% 3D resolution with clouds and extra effects off.";
+  for (const control of qualityControls) {
+    control.disabled = low;
+    resetButtons.get(control).disabled = low;
+  }
+  for (const button of $("resolutionPresets").children) button.disabled = low;
+  loadAtmosphereSettings();
+  loadFXAA();
+  loadBloom();
+  loadDisplay();
+}
+lowQuality.onchange = () => {
+  saved.lowQuality = lowQuality.checked;
+  persist();
+  loadQuality();
+};
+loadQuality();
+resets.push(loadQuality);
 $("restore").onclick = () => {
   saved = {};
   resetWindows();

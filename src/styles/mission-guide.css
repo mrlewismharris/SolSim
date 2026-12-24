@@ -183,3 +183,21 @@ body[data-mission-dock="bottom"] #guide {
     display: none;
   }
 }
+
+#flight16Replay {
+  font-size: 11px;
+  color: #abc4d8;
+  margin-top: 10px;
+}
+#flight16Replay .guideRow {
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+#guide #flight16Watch, #flight16Link {
+  color: var(--cyan);
+}
+#guide #flight16Player iframe {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  margin-bottom: 5px;
+}

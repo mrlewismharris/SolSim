@@ -54,6 +54,7 @@ const modelGroups = [
   "Satellites · Shared NASA models",
   "Satellites · Representative models",
   "Starlink 6-2 · Launch payloads",
+  "Starlink Group 31-3 · Launch payloads",
 ].map((label) => {
   const group = document.createElement("optgroup");
   group.label = label;
@@ -71,7 +72,7 @@ function updateOptions(updates) {
   for (const item of updates.values()) {
     const model = satelliteModel(item);
     if (payloadFor(item)) {
-      options[3].push(new Option(item.name, item.id));
+      options[item.group === "31-3" ? 4 : 3].push(new Option(item.name, item.id));
       listed.add(item.id);
       continue;
     }
@@ -323,6 +324,12 @@ export function setupSubjects(choose, updated, targets) {
       (e.target.previousElementSibling || search).focus();
   };
   document.addEventListener("teleport", (e) => choose(e.detail, true));
+}
+
+export function currentPayload(payload) {
+  if (payload.replayOnly) return payload;
+  if (payload.group === "31-3") return v3.find(item => item.name === payload.name) ?? payload;
+  return satelliteById(payload.id);
 }
 
 export function satelliteById(id) {

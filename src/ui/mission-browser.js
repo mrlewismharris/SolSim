@@ -10,6 +10,12 @@ const details = {
     alt: "Buzz Aldrin on the Moon, photographed by Neil Armstrong. NASA.",
     description: "Ride Saturn V from Kennedy Space Center, follow Eagle to the Sea of Tranquility and return with Columbia for splashdown in the Pacific.",
   },
+  starlink313: {
+    program: "Starlink",
+    image: "/missions/starship.jpg",
+    alt: "Simulated Starship Flight 16 lifting off beside the Starbase catch tower",
+    description: "Fly Starship Flight 16 from Texas. Watch both stages return to the tower and follow any of 24 Starlink V3 satellites from the dispenser into orbit.",
+  },
   "56287": {
     program: "Starlink",
     image: "/missions/starlink.jpg",
@@ -29,7 +35,7 @@ const entries = missions.map((mission) => {
   const era = Math.floor(year / 10) * 10 + "s";
   const info = details[mission.id];
   const terms = clean([info.program, mission.title, mission.name, mission.vehicle,
-    mission.motion, mission.site, year, era].join(" "));
+    mission.motion, mission.site, mission.id === "starlink313" ? "Super Heavy B23 S43 Starlink 31-3 SpaceX" : "", year, era].join(" "));
   return { mission, ...info, year, era, terms };
 }).sort((a, b) => a.year - b.year);
 
@@ -55,7 +61,9 @@ export function setupMissionBrowser(launch) {
     $("missionDescription").textContent = description;
     $("guidedLaunch").title = mission.id === "apollo11"
       ? "Follow key moments with NASA footage and audio."
-      : "Follow key moments with short explanations.";
+      : mission.id === "starlink313"
+        ? "Follow automatic camera cuts with an optional Flight 16 webcast."
+        : "Follow key moments with short explanations.";
     refresh();
   }
   function search() {

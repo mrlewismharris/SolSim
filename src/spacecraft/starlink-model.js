@@ -1,5 +1,6 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { deployedV3, v3Scale } from "./v3-model.js";
 import { constellation } from "./spacecraft.js";
 import { earthPoint } from "./starlink-links.js";
 
@@ -35,10 +36,24 @@ const center = bounds.getCenter(new T.Vector3());
 export function updateTrain(group, peers, point, orientation) {
   group.visible = !!peers?.length;
   if (!group.visible) return;
+  const v3 = peers[0].item.group === "31-3";
+  if (group.userData.v3 !== v3) {
+    group.clear();
+    group.userData.v3 = v3;
+  }
   let count = 0;
   for (const peer of peers) {
     const delta = earthPoint(peer.geo).sub(point);
     if (delta.lengthSq() > 15 ** 2) continue;
+    if (v3) {
+      const sat = deployedV3(group, count, peer.age);
+      if (!sat) break;
+      sat.quaternion.premultiply(orientation);
+      sat.scale.setScalar(v3Scale);
+      sat.position.copy(delta).multiplyScalar(1000 * v3Scale);
+      count++;
+      continue;
+    }
     if (!group.children[count]) group.add(miniModel());
     const sat = group.children[count++];
     sat.visible = true;

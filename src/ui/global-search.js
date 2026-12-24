@@ -5,7 +5,7 @@ import { constellations, showCulture } from "../rendering/patterns.js";
 import { departure, flightDuration } from "../camera/view-flight.js";
 import { lockPick, targetResult } from "../camera/targets.js";
 import { stars } from "../../data/sky-data.json";
-import { missions, starlink62 } from "../spacecraft/missions.js";
+import { missions, starlink62, payloadMission } from "../spacecraft/missions.js";
 import { payloads, payloadFor } from "../spacecraft/starlink.js";
 import { setupMissionBrowser } from "./mission-browser.js";
 import { sites } from "../rendering/surface.js";
@@ -98,7 +98,7 @@ function catalogue() {
   );
   const starlink = group(
     "Starlink",
-    "SpaceX’s Starlink satellites provide internet access from low Earth orbit. Open the 6-2 mission to watch its launch, or browse the current catalogue by satellite or launch group.",
+    "SpaceX’s Starlink satellites provide internet access from low Earth orbit. Replay the Falcon 9 launch of 6-2 or Starship Flight 16 with Group 31-3, or browse the current catalogue by satellite or launch group.",
     "SpaceX Starlink missions",
   );
   for (const mission of missions) {
@@ -109,11 +109,11 @@ function catalogue() {
       mission.vehicle + " · " + mission.name + " · " + mission.motion,
       (mission.id === "apollo11"
         ? "NASA moon landing Apollo XI launch "
-        : mission.id === "griffin1" ? "Voyager Astrobotic FLIP BEACON CubeRover Moon Base Spacex launch Griffin 1 " : "SpaceX launch ") + mission.id,
+        : mission.id === "griffin1" ? "Voyager Astrobotic FLIP BEACON CubeRover Moon Base Spacex launch Griffin 1 " : mission.id === "starlink313" ? "SpaceX Super Heavy Starbase Starship Flight 16 Starlink 31-3 Starlink V3 Group 31-3 B23 S43 launch " : "SpaceX launch ") + mission.id,
     );
     rows.push(row);
     if (mission.id === "apollo11") apollo.push(row);
-    if (mission === starlink62) starlink.push(row);
+    if (mission.payloads) starlink.push(row);
   }
   for (const [world, locations] of Object.entries(sites)) {
     for (const site of locations) {
@@ -370,7 +370,7 @@ export function setupGlobalSearch(view, choose, launchMission, leaveSystem) {
     if (item.tle && payloadFor(item)) {
       const replay = node("button", "Replay launch");
       replay.setAttribute("aria-label", "Replay launch of " + item.name);
-      replay.onclick = () => act({ ...item, mission: starlink62 }, "Go to");
+      replay.onclick = () => act({ ...item, mission: payloadMission(payloadFor(item)) }, "Go to");
       box.append(replay);
     }
     return box;

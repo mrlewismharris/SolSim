@@ -2,15 +2,17 @@ import { setupKeybindings, shortcutTitle } from "./ui/keybindings.js";
 import { record } from "./ui/history.js";
 import { beginFrame } from "./ui/profiler.js";
 import { beginOrbit, departure, dragGlobe, zoomGlobe } from "./camera/view-flight.js";
+import { flight16Subjects } from "./camera/starship-broadcast.mjs";
 import { cameraMotion, response } from "./camera/smoothing.js";
 import { setupGlobalSearch } from "./ui/global-search.js";
-import { starlink62, payloadOrbit, deployTime, replayLimit, times } from "./spacecraft/missions.js";
-import { payloadFor, payloads, isStarlink } from "./spacecraft/starlink.js";
+import { starlink313, release313 } from "./spacecraft/starship-flight.js";
+import { starlink62, payloadMission, payloadOrbit, replayLimit, times } from "./spacecraft/missions.js";
+import { payloadFor, isStarlink } from "./spacecraft/starlink.js";
 import { nearbyStarlinks } from "./spacecraft/starlink-links.js";
 import { missionGuide } from "./ui/mission-guide.js";
 import { broadcastControls, replayControls } from "./ui/replay.js";
 import { sites, defaultSite } from "./rendering/surface.js";
-import { findPlaces, setupSubjects, showSubject, satelliteById, satelliteCatalogue } from "./ui/subjects.js";
+import { findPlaces, setupSubjects, currentPayload, showSubject, satelliteById, satelliteCatalogue } from "./ui/subjects.js";
 import { apollo11 } from "./spacecraft/apollo-events.mjs";
 import { griffin1, events as griffinEvents } from "./spacecraft/griffin-events.mjs";
 import { griffinOrbit } from "./spacecraft/griffin-orbit.js";
@@ -421,32 +423,39 @@ function toggleMission(show) {
   document.body.classList.toggle("mission-open", show);
 }
 const payloadPicker = $("starlinkPayload");
-for (const payload of payloads) {
-  payloadPicker.add(new Option(payload.name + (payload.replayOnly ? " · replay only" : ""), payload.id));
+const followShip = $("followShip");
+const flight16Events = times(starlink313);
+function watchSeparation(time, camera) {
+  rememberView();
+  change("third");
+  view.broadcast = camera;
+  followShip.checked = $("followBooster").checked = false;
+  setTime(starlink313.start + (time - 4) * 1000, 1);
 }
-function selectedPayload(payload) {
-  return payload.replayOnly ? payload : satelliteById(payload.id);
-}
+$("watchStaging").onclick = () => watchSeparation(flight16Events.split, "staging");
+$("payloadRelease").onclick = () => watchSeparation(release313(payloadFor(view.subject).index), "auto");
 payloadPicker.onchange = () => {
   const payload = payloadFor({ id: payloadPicker.value });
   rememberView();
   stopTracking();
-  selectOrbit(selectedPayload(payload));
+  followShip.checked = false;
+  selectOrbit(currentPayload(payload));
   showSubject(view.subject);
   if (payload.replayOnly && current() >= replayLimit)
     setTime(starlink62.start + times(starlink62).deploy * 1000, 0);
 };
-function launchMission(mission, guided = false, payload = payloadFor(starlink62)) {
-  const item = mission === starlink62 ? selectedPayload(payload) :
+function launchMission(mission, guided = false, payload = payloadFor(mission) ?? mission.payloads?.[0]) {
+  const item = mission.payloads ? currentPayload(payload) :
     { id: mission.id, name: mission.title, mission };
   if (!item) return;
   if (!$("guide").hidden) $("guideClose").click();
-  $("followBooster").checked = false;
+  followShip.checked = $("followBooster").checked = false;
   chooseSubject(item);
-  setTime(mission.start + times(mission).countdown * 1000, 1);
+  const start = guided && mission === starlink313 ? -60 : times(mission).countdown;
+  setTime(mission.start + start * 1000, 1);
   toggleMission(true);
   if (guided) {
-    if (mission === apollo11 || mission === griffin1) view.broadcast = "auto";
+    if (mission === apollo11 || mission === griffin1 || mission === starlink313) view.broadcast = "auto";
     guide.start(mission);
   }
 }
@@ -757,13 +766,18 @@ function selectOrbit(item) {
   view.returnEarth = false;
   view.returnOrbiter = null;
   const payload = payloadFor(item);
-  const mission = item.mission ?? (payload ? starlink62 : null);
+  const mission = item.mission ?? payloadMission(payload);
   $("starlinkOption").hidden = !isStarlink(item);
-  if (payload) payloadPicker.value = item.id;
+  if (payload) {
+    payloadPicker.replaceChildren(...mission.payloads.map(p =>
+      new Option(p.name + (p.replayOnly ? " · replay only" : ""), p.id)));
+    payloadPicker.value = payload.id;
+  }
   document.body.classList.toggle("lunarMission", !!item.mission);
   document.body.classList.toggle("apollo", item.mission === apollo11);
+  document.body.classList.toggle("flight16", mission === starlink313);
   if (mission) updateMission = controlsFor(mission);
-  if (payload) $("missionSite").textContent = mission.site + " · 21 payloads";
+  if (payload) $("missionSite").textContent = mission.site + " · " + mission.count + " payloads";
   $("launchSelected").hidden = !mission;
   if (!mission) toggleMission(false);
   view.body = item.body;
@@ -965,6 +979,7 @@ function cameraSnapshot() {
   const x = anchorX, y = anchorY;
   const mission = !$("mission").hidden;
   const booster = $("followBooster").checked;
+  const ship = followShip.checked;
   const columbia = followColumbia;
   const companion = view.pair?.apollo;
   return () => {
@@ -984,6 +999,7 @@ function cameraSnapshot() {
     showZoom();
     target();
     $("followBooster").checked = booster;
+    followShip.checked = ship;
     followColumbia = columbia;
     if (companion) focusApollo(companion);
     toggleMission(mission);
@@ -994,8 +1010,13 @@ function cameraSnapshot() {
   };
 }
 $("followBooster").addEventListener("change", () => {
+  if (view.subject?.group === "31-3") view.broadcast = "";
   record(() => () => $("followBooster").click());
 });
+followShip.onchange = () => {
+  view.broadcast = "";
+  record(() => () => followShip.click());
+};
 let resumeSpeed = 1;
 function clockSnapshot() {
   const t = current(), speed = rate, realTime = live, selected = resumeSpeed;
@@ -1106,7 +1127,14 @@ $("quickPlayback").onclick = $("pause").onclick = () =>
 $("rate").onchange = (e) => setTime(current(), +e.target.value);
 
 const guide = missionGuide(current, setTime, () => rate);
-$("guideStart").onclick = () => guide.start(view.subject.mission);
+$("guideStart").onclick = () => {
+  const mission = view.subject.mission ?? payloadMission(payloadFor(view.subject));
+  if (mission === starlink313 && $("guide").hidden) {
+    change("third");
+    view.broadcast = "auto";
+  }
+  guide.start(mission);
+};
 const updateBroadcast = broadcastControls(view, (mode) => {
   rememberView();
   change("third");
@@ -1172,9 +1200,9 @@ function trackSamples(date, currentGeo, period) {
   if (
     trackCache?.elements !== viewerElements ||
     trackCache?.subject !== view.subject ||
-    trackCache?.booster !== booster
+    trackCache?.booster !== booster || trackCache?.ship !== followShip.checked
   ) {
-    trackCache = { elements: viewerElements, subject: view.subject, booster };
+    trackCache = { elements: viewerElements, subject: view.subject, booster, ship: followShip.checked };
   }
   if (anchor !== trackCache.anchor) {
     const points = new Map();
@@ -1211,7 +1239,7 @@ function orbit(date, elements = viewerElements, item = view.subject) {
   if (item?.id === apollo11.id) return apolloOrbit(date, moonPosition(date), item === view.subject && followColumbia);
   const payload = payloadFor(item);
   if (payload) return payloadOrbit(payload, date, elements, propagatedOrbit,
-    item === view.subject && $("followBooster").checked);
+    item === view.subject && $("followBooster").checked, item === view.subject && followShip.checked);
   return propagatedOrbit(date, elements);
 }
 function propagatedOrbit(date, { sat, ballistic, epoch }) {
@@ -1238,22 +1266,39 @@ function memberOrbit(item, date) {
     elements = elementsFor(item.tle);
     memberElements.set(item.id, elements);
   }
+  if (item.group === "31-3") return payloadOrbit(payloadFor(item), date, elements, propagatedOrbit);
   return orbit(date, elements, item);
 }
 function starlinkFrame(date, state) {
   const item = view.subject;
   if (!isStarlink(item) || state.pos.absent) return;
-  const batch = payloadFor(item);
-  if (batch && +date < deployTime) return;
-  if (batch && (+date < replayLimit || !$("mission").hidden)) {
-    state.train = payloads.filter(p => p.id !== item.id && (!p.replayOnly || +date < replayLimit))
-      .map(p => ({ item: p, geo: memberOrbit(selectedPayload(p), date).geo }));
-    state.pos.train = state.train;
-    state.pos.trainAge = (+date - deployTime) / 1000;
+  const payload = payloadFor(item);
+  const mission = payloadMission(payload);
+  const t = mission && (+date - mission.start) / 1000;
+  const e = mission && times(mission);
+  const early = mission && t < e.catalogue;
+  const release = p => mission === starlink313 ? release313(p.index) : e.deploy;
+  const flight = state.pos.flight;
+  const onShip = flight?.starship && !flight.deployed;
+  const watchingShip = onShip || (flight?.starship && ["sat", "slot", "bay"].includes(flight.cameraId));
+  if (watchingShip && $("rocketLinks").checked && !view.system) {
+    // A departing V3 is the orbit focus for the look-back shot. Keep the
+    // radio source on Ship 43 as the payload moves away.
+    const source = onShip ? state.geo :
+      payloadOrbit(payload, date, viewerElements, propagatedOrbit, false, true).geo;
+    state.pos.rocketLinks = nearbyStarlinks(item, date, source, satelliteCatalogue(), memberOrbit, null, true);
   }
+  if (mission && (t < e.deploy || state.pos.flight?.returning)) return;
+  if (mission && (early || !$("mission").hidden)) {
+    state.train = mission.payloads.filter(p => (p !== payload || onShip) && t >= release(p) && (!p.replayOnly || early))
+      .map(p => ({ item: p, geo: memberOrbit(currentPayload(p), date).geo, age: t - release(p) }));
+    state.pos.train = state.train;
+    state.pos.trainAge = t - release(payload);
+  }
+  if (onShip) return;
   if ($("starlinkLinks").checked && !view.system) {
     state.pos.links = nearbyStarlinks(item, date, state.geo, satelliteCatalogue(), memberOrbit,
-      +date < replayLimit ? state.train : null);
+      early ? state.train : null);
   }
 }
 let lastTrack;
@@ -1411,13 +1456,23 @@ function frame(now) {
     requestAnimationFrame(frame);
     return;
   }
-  guide.frame(date, payloadFor(view.subject) ? starlink62 : view.subject?.mission, live);
-  const state = orbit(date);
-  starlinkFrame(date, state);
-  if (state.pos.lunarMission) {
-    const flight = state.pos.flight;
-    flight.cameraId = updateBroadcast(flight.t, state.pos.mission === griffin1);
+  guide.frame(date, payloadMission(payloadFor(view.subject)) ?? view.subject?.mission, live);
+  const flight16 = view.subject?.group === "31-3";
+  if (flight16 && (view.broadcast === "auto" || view.broadcast === "staging")) {
+    // Follow the ship through hot staging, then cut to the booster feed.
+    // Keep the user's dispenser choice during the deployment window.
+    const t = (+date - starlink313.start) / 1000;
+    const subjects = flight16Subjects(t, flight16Events, followShip.checked);
+    $("followBooster").checked = subjects.booster;
+    followShip.checked = subjects.ship;
   }
+  const state = orbit(date);
+  if (flight16 || state.pos.lunarMission) {
+    const flight = state.pos.flight;
+    const id = updateBroadcast(flight16 ? starlink313 : state.pos.mission, flight);
+    if (flight) flight.cameraId = id;
+  }
+  starlinkFrame(date, state);
   if (state.pos.mission === apollo11) {
     const flight = state.pos.flight;
     if (!flight.eagle) followColumbia = false;

@@ -7,7 +7,10 @@ export const frostLines = [24.5, 33.6, 38.3, 50, 59.7, 64.3, 75.7, 82.6];
 export const tankRadius = (height) => height > 73 ? 3.65 : 5.3;
 const smooth = T.MathUtils.smoothstep;
 
-export function launchIce(first, turbulence) {
+export function launchIce(first, turbulence, {
+  lines = frostLines, radius = tankRadius, ignite = e.ignite, releaseTime = e.release,
+  skinHeight, tankLimits,
+} = {}) {
   const amount = { value: 0 };
   // Shade the existing skin directly, avoiding a second coplanar surface.
   function frost(material) {
@@ -22,16 +25,18 @@ export function launchIce(first, turbulence) {
       ` + shader.fragmentShader.replace("#include <color_fragment>", `
         #include <color_fragment>
         if (iceAmount > 0.) {
-          float h = level * 8.53 + 1.2;
-          vec3 p = vec3(vBumpMapUv.x * 8., h * .115, .2);
+          float h = ${skinHeight ? `vMapUv.y * ${skinHeight.toFixed(2)}` : "level * 8.53 + 1.2"};
+          vec3 p = vec3(${skinHeight ? "vMapUv" : "vBumpMapUv"}.x * 8., h * .115, .2);
           vec3 crust = texture(iceNoise, p).rgb;
           vec3 grain = texture(iceNoise, p * vec3(5., 3., 1.) + crust * .05).rgb;
           float y = h + (crust.x - .5) * 1.4 + (grain.y - .5) * .45;
-          float tank = max(max(smoothstep(20.,24.,y) - smoothstep(37.,39.,y),
+          float tank = ${tankLimits ?
+            `smoothstep(${tankLimits[0] - 2}., ${tankLimits[0]}., y) - smoothstep(${tankLimits[1]}., ${tankLimits[1] + 2}., y)`
+            : `max(max(smoothstep(20.,24.,y) - smoothstep(37.,39.,y),
                                smoothstep(48.,50.,y) - smoothstep(64.,66.,y)),
-                               smoothstep(74.,76.,y) - smoothstep(82.,84.,y));
+                               smoothstep(74.,76.,y) - smoothstep(82.,84.,y))`};
           float seam = 100.;
-          ${frostLines.map(y => `seam = min(seam, abs(y - ${y.toFixed(2)}));`).join("\n")}
+          ${lines.map(y => `seam = min(seam, abs(y - ${y.toFixed(2)}));`).join("\n")}
           float cover = tank * (.12 + .4 * crust.y + .31 * grain.x)
                       + .65 * (1. - smoothstep(.02, .68, seam));
           float ice = smoothstep(.23, .88, iceAmount * cover);
@@ -61,11 +66,11 @@ export function launchIce(first, turbulence) {
     const tip = i < 480;
     const cluster = Math.floor(i / 10);
     const angle = cluster * 2.4 + (random() - .5) * .22;
-    const y = frostLines[cluster % frostLines.length] + (random() - .5) * (tip ? .11 : .65);
+    const y = lines[cluster % lines.length] + (random() - .5) * (tip ? .11 : .65);
     const length = tip ? .13 + .87 * random() ** 3 : .06 + .31 * random() ** 2;
     const width = tip ? .032 + .055 * random() : length * (.35 + random());
-    const release = random() < .16 ? e.ignite + 1 + random() * 5 :
-      e.release + 9 * random() ** 2;
+    const release = random() < .16 ? ignite + 1 + random() * 5 :
+      releaseTime + 9 * random() ** 2;
     return { tip, angle, y, length, width, release, speed: .65 + random() * 4,
       twist: (random() - .5) * 19, life: 2.3 + random() * 2.3 };
   });
@@ -81,7 +86,7 @@ export function launchIce(first, turbulence) {
       const age = Math.max(0, t - release);
       if (age >= life) continue;
       const scale = frozen * (1 - smooth(age, life * .56, life));
-      const r = tankRadius(y) + .012 + speed * age;
+      const r = radius(y) + .012 + speed * age;
       // Gravity plus upward acceleration of the rocket in its local frame.
       const height = y - (tip ? length * frozen / 2 : 0) -
         (4.905 + .95 * smooth(t, 0, 4)) * age ** 2;

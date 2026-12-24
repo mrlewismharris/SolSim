@@ -30,8 +30,8 @@ function candidate(item) {
     year: omm ? Number(item.launch.slice(0, 4)) : 2000 + Number(a.slice(9, 11)),
   };
 }
-let catalogue, candidates, shortlist, lastTime, lastId;
-export function nearbyStarlinks(item, date, geo, items, orbit, train) {
+let catalogue, candidates, shortlist, lastTime, lastId, lastRocket;
+export function nearbyStarlinks(item, date, geo, items, orbit, train, rocket = false) {
   const source = earthPoint(geo);
   if (items !== catalogue) {
     catalogue = items;
@@ -40,14 +40,15 @@ export function nearbyStarlinks(item, date, geo, items, orbit, train) {
   }
   let peers = train;
   if (!peers) {
-    if (!shortlist || lastId !== item.id || Math.abs(+date - lastTime) >= 10000) {
+    if (!shortlist || lastId !== item.id || lastRocket !== rocket || Math.abs(+date - lastTime) >= 10000) {
       lastTime = +date;
       lastId = item.id;
+      lastRocket = rocket;
       const theta = gstime(date);
       const year = date.getUTCFullYear();
       const ranked = [];
       for (const c of candidates) {
-        if (c.item.id === item.id || year < c.year) continue;
+        if (c.item.id === item.id || year < c.year || (rocket && c.item.group === item.group)) continue;
         const days = (+date - c.epoch) / 86400000;
         const node = c.node + days * c.drift - theta;
         const u = c.phase + days * c.motion;
@@ -65,7 +66,7 @@ export function nearbyStarlinks(item, date, geo, items, orbit, train) {
     for (const other of shortlist) {
       const state = orbit(other, date);
       const flight = state.pos.flight;
-      if (state.pos.absent || (flight && flight.t < flight.e.deploy)) continue;
+      if (state.pos.absent || (flight && (flight.starship ? !flight.deployed : flight.t < flight.e.deploy))) continue;
       peers.push({ item: other, geo: state.geo });
     }
   }
@@ -75,6 +76,9 @@ export function nearbyStarlinks(item, date, geo, items, orbit, train) {
     const delta = target.clone().sub(source);
     const distance = delta.length();
     if (!(distance > 0 && distance < 5000)) continue;
+    // Restrict illustrative vehicle links to the local sky. Orbital
+    // neighbours can still see each other below their local horizontal.
+    if (rocket && source.dot(delta) <= 0) continue;
     const nearest = Math.max(0, Math.min(1, -source.dot(delta) / delta.lengthSq()));
     if (source.clone().addScaledVector(delta, nearest).length() < 6371) continue;
     links.push({ target, distance, name: peer.item.name });

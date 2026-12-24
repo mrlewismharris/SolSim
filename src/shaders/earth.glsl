@@ -13,7 +13,7 @@ uniform vec3 eye,sun,moon,lunarEye,lunarFace,lunarPole;
 uniform bool ground,clearSky,nearMoon;
 uniform float earthHeight;
 uniform float launchSky;
-uniform bool coastalLaunch,capeReady,pacific,pressForeground;
+uniform bool coastalLaunch,capeReady,texas,pacific,pressForeground;
 uniform sampler2D surfaceDetail;
 uniform float moonRadius;
 uniform sampler2D sunMap;
@@ -460,8 +460,21 @@ vec3 planet(vec3 ray, float h, float b, vec4 bolt){
  if(coastalLaunch && capeReady){
   vec2 delta=vec2((st.x-.5)*360.,(st.y-.5)*180.)-vec2(-80.5774,28.5619);
   vec2 patchUV=.5+delta/vec2(.4096,.36864);
+  // USGS Web Mercator export, 49.152 km across at Pad 2.
+  if(texas){
+    vec2 ll=(st-.5)*vec2(6.2831853,3.14159265);
+    vec2 site=radians(vec2(-97.154444,25.996167));
+    patchUV=.5+vec2(ll.x-site.x,asinh(tan(ll.y))-asinh(tan(site.y)))*(6378.137*cos(site.y)/49.152);
+  }
   float edge=max(abs(patchUV.x-.5),abs(patchUV.y-.5));
   float weight=(1.-surface.aerial)*(1.-smoothstep(.415,.5,edge));
+  if(texas){
+    // The National Map has no data offshore or across the Mexican
+    // border. Feather out inside the coverage bounds before sampling.
+    float coast=1.-smoothstep(.524,.561,patchUV.x);
+    float border=smoothstep(.372,.445,patchUV.y);
+    weight*=coast*border*(1.-smoothstep(9.,44.,earthHeight));
+  }
   surface.land=mix(surface.land,texture2D(surfaceDetail,patchUV).rgb,weight);
   surface.water*=1.-weight;
  }
@@ -618,6 +631,7 @@ void main(){
    float lit=smoothstep(-.14,.14,dot(normalize(eye-ray*b),sun));
    // Fade the orbital limb out inside the low-altitude sky.
    float limb=earthHeight>0.?smoothstep(5.,60.,earthHeight):1.;
+   if(texas) limb*=smoothstep(0.,.12,-b/6371.);
    color+=limb*mix(.045,1.,lit)*(vec3(.05,.32,.94)*exp(-alt/52.)+vec3(.38,.65,.8)*exp(-alt/13.)+vec3(.024,.085,.23)*exp(-alt/160.));
   }
  }

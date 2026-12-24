@@ -14,6 +14,7 @@
       <span>Loading</span>
     </div>
     <canvas id="space" aria-label="3D orbital simulation"></canvas>
+    <canvas id="scaledSpace" hidden aria-hidden="true"></canvas>
     <canvas id="orbitTrajectory" hidden aria-hidden="true"></canvas>
     <canvas id="starlinkWeb" hidden aria-hidden="true"></canvas>
     <div id="stationLink" hidden aria-hidden="true">
@@ -29,6 +30,8 @@
       <h2>Settings <kbd>S</kbd>
         <button id="closeView" aria-label="Close settings" title="Close (Esc)">×</button>
       </h2>
+      <label>Low quality<input id="lowQuality" type="checkbox" aria-describedby="qualityHint" /></label>
+      <div id="qualityHint">75% 3D resolution with clouds and extra effects off.</div>
       <h3>Interface</h3>
       <div class="uiShortcut">Hide / show interface <kbd>H</kbd></div>
       <div class="sizeControl">
@@ -60,6 +63,28 @@
         <label>Animate camera flights<input id="animateView" type="checkbox" checked /></label>
         <label for="viewDuration">Flight duration <output id="durationLabel">2 s</output></label>
         <input id="viewDuration" type="range" min="50" max="10000" step="50" value="2000" />
+        <h3>Graphics</h3>
+        <label for="resolution">3D resolution <output id="resolutionValue" for="resolution">100%</output></label>
+        <input id="resolution" type="range" min="25" max="100" step="any" value="100"
+          list="resolutionTicks" aria-describedby="renderInfo" />
+        <datalist id="resolutionTicks"></datalist>
+        <div id="resolutionPresets" aria-label="Resolution shortcuts">
+          <button type="button" data-width="1280">720p</button>
+          <button type="button" data-width="1920">1080p</button>
+          <button type="button" data-width="2560">1440p</button>
+          <button type="button" data-width="3840">2160p</button>
+          <button type="button" data-width="7680">8K</button>
+          <button type="button" data-width="0">Native</button>
+        </div>
+        <div id="renderInfo" aria-live="polite"></div>
+        <label>Stretch filter
+          <select id="stretchFilter">
+            <option value="high">Smooth · high</option>
+            <option value="medium">Smooth · medium</option>
+            <option value="low">Smooth · low</option>
+            <option value="nearest">Nearest neighbor</option>
+          </select>
+        </label>
         <label title="Fast approximate anti-aliasing smooths jagged edges in the 3D view"
           >FXAA<input type="checkbox" id="fxaa" checked
         /></label>
@@ -368,6 +393,14 @@
           <button id="guideClose" title="End guided mission" aria-label="End guided mission"><i data-lucide="x"></i></button>
         </div>
         <p id="eventExplanation" hidden></p>
+        <div id="flight16Replay" hidden>
+          <div class="guideRow">
+            <button id="flight16Watch" aria-expanded="false" aria-controls="flight16Player">Watch webcast</button>
+            <a id="flight16Link" target="_blank" rel="noopener">Space Affairs ↗</a>
+          </div>
+          <div id="flight16Player" hidden></div>
+          <span id="flight16Status" role="status"></span>
+        </div>
         <div id="apolloGuide">
         <div id="guideStory" hidden>
           <video id="guideFilm" muted playsinline hidden></video>
@@ -431,6 +464,10 @@
             <label><input type="checkbox" id="autoBroadcast"/> <span id="broadcastLabel">Auto-Switch Cameras</span></label>
           </div>
           <select id="starlinkPayload" aria-label="Follow Starlink payload" hidden></select>
+          <label hidden title="Possible lines of sight to nearby satellites while following the rocket. Actual radio traffic is unknown."><input type="checkbox" id="rocketLinks"/> Rocket ↔ Starlink · estimated</label>
+          <button id="watchStaging" hidden>Watch hot staging</button>
+          <button id="payloadRelease" hidden>Watch selected release</button>
+          <label hidden><input type="checkbox" id="followShip"/> Follow Ship 43</label>
           <label><input type="checkbox" id="followBooster"/> Follow booster recovery</label>
           <span id="flightNote">· Estimated flight path and event times</span>
         </div>

@@ -4,7 +4,23 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-24 · Starlink V3 tracking and catalogue updates
+## 2026-12-24 · Starship Flight 16 replay and 3D graphics settings
+
+### Major changes
+
+- **Added** the Starlink Group 31-3 replay with Starbase Pad 2, both tower catches and 24 selectable V3 deployments that transition to individual catalogue orbits.
+- **Added** automatic camera cuts, optional webcast replays, interior staging and payload bay views, a satellite look-back camera and estimated rocket links to nearby Starlinks.
+- **Added** a 3D resolution slider with native rendering, shortcuts through 8K, supersampling and stretch filters. Interface resolution stays unchanged.
+- **Added** a Low quality setting that defaults on for lower-end hardware, renders at 75% and temporarily disables demanding effects.
+- **Modified** the shared V3 model with detailed antenna hardware and solar blankets that unfold during deployment.
+
+### Minor changes
+
+- **Added** Starbase terrain imagery, a mission preview and tests for flight timing, camera selection, estimated links and graphics settings.
+- **Modified** search, the mission browser and replay controls for Flight 16. Adapted Apollo launch effects for Starship and updated engine tests.
+- **Modified** the README, roadmap and model credits to document the replay, imagery sources and reconstruction estimates.
+
+## 2026-12-24 · Starlink V3 tracking and catalogue updates · [`f2c4122`](https://github.com/mrlewismharris/solsim/commit/f2c412269b9b8c3dc60dc84627ae49f0baa68f1e)
 
 ### Major changes
 

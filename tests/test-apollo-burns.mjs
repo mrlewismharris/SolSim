@@ -32,7 +32,8 @@ const active = (t, height = 1000) => {
   dust(t, height);
   return Object.entries(mounts).flatMap(([key, parent]) =>
     parent.children
-      .filter((m) => m.visible && m.isMesh)
+      // Heat refraction is one separate volume over the entire cluster.
+      .filter((m) => m.visible && m.isMesh && !m.material.defines.HEAT)
       .map((m) => {
         const u = m.material.uniforms;
         assert.ok(u.power.value > 0 && u.power.value <= 1);
@@ -59,6 +60,8 @@ function check(t, key, count = 1, height) {
   return live[0];
 }
 check(5, "first", 5);
+const shimmer = mounts.first.children.find(m => m.material?.defines.HEAT);
+assert.ok(shimmer.visible && shimmer.material.uniforms.strength.value > 0);
 check(e.centre + 0.2, "first", 4);
 check(e.second + 1, "second", 5);
 check(e.centre2 + 0.2, "second", 4);

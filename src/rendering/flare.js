@@ -135,6 +135,7 @@ function maskSun(renderer, camera, sun, angle, scene, planetary) {
 }
 
 export function renderFlare(renderer, camera, sky, scene, planetary) {
+  if (document.getElementById("lowQuality").checked) return;
   const {
     eye: { value: eye },
     sun: { value: sun },

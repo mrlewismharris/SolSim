@@ -58,6 +58,10 @@ body {
   margin: 0;
   overflow: hidden;
 }
+#scaledSpace {
+  pointer-events: none;
+}
+#scaledSpace,
 #space,
 .shade {
   position: fixed;
@@ -70,7 +74,7 @@ body {
 #space:active {
   cursor: grabbing;
 }
-body.ui-hidden > :not(#space, #loading),
+body.ui-hidden > :not(#space, #scaledSpace, #loading),
 #loading ~ #ui {
   visibility: hidden;
 }
@@ -1022,6 +1026,41 @@ kbd {
   font-size: 13px;
   color: #e4edf7;
 }
+#resolution { width: 100%; margin: 3px 0; }
+#resolutionPresets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 2px 0 7px;
+}
+#resolutionPresets button {
+  flex: 1;
+  background: #12253b;
+  padding: 5px 3px;
+  font-size: 11px;
+  border-radius: 5px;
+}
+#resolutionPresets button:is(:hover, [aria-pressed="true"]) {
+  color: var(--cyan);
+  background: #24c4fc20;
+}
+#viewMenu #stretchFilter {
+  color-scheme: dark;
+  background: #12253b;
+  max-width: 65%;
+  padding: 5px;
+  font-size: 12px;
+}
+#viewMenu .settingRow:has(.resetSetting:disabled),
+#resolutionPresets:has(:disabled),
+#stretchFilter:disabled { opacity: .55; }
+#viewMenu :disabled { cursor: not-allowed; }
+#qualityHint,
+#renderInfo {
+  margin: 0 3px 4px;
+  color: #9db4cb;
+  font-size: 11px;
+}
 #viewMenu label:hover {
   color: var(--cyan);
 }
@@ -1066,11 +1105,7 @@ kbd {
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
-#viewMenu h2 + h3 {
-  margin-top: 0;
-  padding-top: 0;
-  border: 0;
-}
+#lowQuality { width: 17px; height: 17px; margin: 0; }
 #performanceHud {
   position: absolute;
   top: calc(var(--pad) + 56px);

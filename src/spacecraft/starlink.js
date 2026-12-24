@@ -1,3 +1,4 @@
+import { starlinkV3 } from "./starlink-v3.mjs";
 import manifest from "../../data/starlink62.json" with { type: "json" };
 
 // Launch 2023-056. The snapshot supplies fallback elements for 18 survivors.
@@ -7,7 +8,7 @@ export const payloads = Object.entries(manifest).map(([id, lines], index) => ({
   ...(lines.length === 3 ? { tle: lines.join("\n") } : { replayOnly: true }),
 }));
 const byId = new Map(payloads.map(p => [p.id, p]));
-export const payloadFor = item => byId.get(item?.id);
+export const payloadFor = item => item?.group === "31-3" ? byName.get(item.name) : byId.get(item?.id);
 export const isStarlink = item => /^STARLINK-\d/.test(item?.name);
 
 // Local forward, radial and cross-track offsets in metres. Shared by the
@@ -20,3 +21,9 @@ export function separation(i, seconds) {
     fan * seconds * 0.84,
   ];
 }
+
+// Keep the replay order stable even when SupGP IDs become NORAD numbers.
+export const group313 = starlinkV3().filter(item => item.group === "31-3")
+  .map((item, index) => ({ ...item, index }));
+const byName = new Map(group313.map(p => [p.name, p]));
+for (const p of group313) byId.set(p.id, p);

@@ -81,6 +81,7 @@ Press **C** to toggle **Smooth camera**. Under **Settings → Camera & zoom**, r
 | --- | --- | --- | :---: | :---: | :---: | :---: |
 | Apollo | Apollo 11 | 1969-07-16 | ✓ | ✓ | ✓ | ✓ |
 | Starlink | Starlink 6-2 | 2023-04-19 | ✓ | ✓ | | ✓ |
+| Starlink | [Starlink Group 31-3](https://www.spacex.com/launches/starship-flight-16/) · Starship Flight 16 | 2026-12-21 | ✓ | ✓ | ✓ | ✓ |
 | CLPS | Griffin-1 · predicted | 2027-01-06 | ✓ | ✓ | ✓ | ✓ |
 | Apollo | [Apollo 13](https://www.nasa.gov/mission/apollo-13/) · lunar flyby and emergency return | 1970-04-11 | | | | |
 | Vostok | [Vostok 1](https://sma.nasa.gov/SignificantIncidents/assets/the-flight-of-vostok-1.pdf) · first human spaceflight | 1961-04-12 | | | | |
@@ -102,6 +103,12 @@ Open **Search → Explore Missions** and choose **Standard Launch** or **Launch 
   - The [published mission schedule](https://spacex.com.pl/files/2023-04/starlink-group-6-2-press-kit.pdf#page=2) guides release timing. Gold dots on the ground track mark the other payloads. Jump to 30 minutes, 6 hours or 24 hours after release to see the group spread out.
   - Separation and orbit raising are illustrative. Over one simulated day, 18 paths blend into orbits extrapolated from individual catalogue elements. STARLINK-30096, 30090 and 30097 have no bundled elements. Their estimated paths end at 24 hours, independent of their actual retirement dates.
   - While viewing a Starlink, enable **Sky → Starlink links · estimated**. The lines show up to three nearby candidates in line of sight, with arrows indicating bearings to distant or off-screen neighbours. The first day uses the launch group. Later views use the wider catalogue. SpaceX describes [optical intersatellite links](https://starlink.com/technology), but actual routing and link activation times are unknown.
+
+- **Starlink Group 31-3** · [Starship Flight 16](https://www.spacex.com/launches/starship-flight-16/) launched from Starbase Pad 2 on [21 December 2026](https://nextspaceflight.com/launches/details/8435/). Select **Booster 23 catch** or **Ship 43 catch** to watch either stage return. **Follow Ship 43** keeps the camera on the dispenser during deployment.
+  - **Guided mission** starts one minute before liftoff with **Auto-Switch Cameras** enabled. Choose a camera for a manual view. The launch and both catches use approximate angles and cuts from the broadcast. **Watch webcast** loads the [launch](https://www.youtube.com/watch?v=sZ1Q-9AcoAs&t=3110s) and [return](https://www.youtube.com/watch?v=gF_CCoCEYy8&t=41120s) replays from Space Affairs on YouTube. Video follows the mission clock at 1×. Use the timestamped link if embedding is unavailable.
+  - **Watch hot staging** starts four seconds before separation. The view moves from inside the booster ring to the ship’s engine skirt as the stages part.
+  - **Rocket ↔ Starlink · estimated** shows bearings and distances to up to three nearby Starlinks above the vehicle’s local horizon. The lines show possible connections based on catalogue orbits. Actual communications are unknown.
+  - Select one of the 24 Starlink V3 spacecraft and choose **Watch selected release**. Follow the satellite from inside the bay to the exterior slot and then look back at the ship from the V3. These camera positions and the dispenser mechanism are illustrative. The replay estimates release order and spacing across the published deployment window, then blends each path into its own [supplemental elements](data/starlink-v3.json) over the next day. Group 31-1 and 31-2 share the deployed model but have no launch replay.
 
 - **Griffin-1** · Search for Griffin-1 or CubeRover. **Jump to phase** takes you to the launch, lunar approach, powered descent, either rover deployment and individual surface activities. Use 1× for deployment and accelerated time for the cruise. The camera follows the active rover and shows its ground distance from Griffin and speed.
   - In **Mission control**, tick **Auto-Switch Cameras** beside **Jump to phase**. Choose a ground or onboard view from the camera menu to take manual control. Unavailable views are greyed out. The [camera schedule](#griffin-1-camera-schedule) follows mission time, including when you rewind.
@@ -136,7 +143,7 @@ Chapter material is bundled locally. Between chapters, the guide streams the CAP
 The badge beside the title describes the flight path. Each timeline badge describes the **event time** independently of the animated motion.
 
 - **Recorded** — A time documented in a historical mission record, such as Apollo 11 touchdown.
-- **Reconstructed** — A historical path or estimated event time assembled from published information. This covers the Apollo 11 and Starlink 6-2 trajectories.
+- **Reconstructed** — A historical path or estimated event time assembled from published information. This covers the Apollo 11, Starlink 6-2 and Starlink Group 31-3 trajectories.
 - **Predicted** — An illustrative flight plan generated before the mission. All Griffin-1 times and motion use this label, including after the scenario date passes.
 
 ### Griffin-1 assumptions and sources

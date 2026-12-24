@@ -2,6 +2,7 @@ import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { spacecraft, constellation } from "./spacecraft.js";
+import { detailV3 } from "./v3-model.js";
 import { satelliteModel } from "./satellite-models.js";
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -92,6 +93,7 @@ export function fleet(group, shadow) {
     loader
       .loadAsync("/spacecraft/" + asset + ".glb")
       .then(({ scene }) => {
+        if (asset === "starlink-v3") detailV3(scene);
         // The shared V2 Mini file omits the additional Direct to Cell array.
         if (design === "cell") {
           const antenna = new T.Mesh(

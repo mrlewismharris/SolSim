@@ -8,9 +8,14 @@
 | --- | --- | --- |
 | Learn | Add **Learn** to Search. Open a lesson browser like Explore Missions, with an image and a short description for each topic. Initial topics include the aurora borealis (northern lights), constellations and the zodiac, axial precession and basic orbital mechanics. **Start Lesson** opens a guide like the mission guide, with Back and Next buttons, diagrams, illustrations and real photographs. As each step explains a concept, animate the main 3D view to the relevant time, location and camera angle. For example, the aurora lesson could lock the camera above Earth’s North Pole at 10× speed to show how the lights move, then visit other planets to compare their auroras. | High |
 
+### Available graphics settings
+
+- **3D resolution** scales the scene independently of the interface. At 100% it uses native resolution. The 720p, 1080p, 1440p, 2160p and 8K shortcuts preserve the browser’s aspect ratio. Values above 100% enable supersampling. Choose a stretch filter for the final image.
+- **Low quality** sets 3D resolution to 75% and disables clouds, auroras, shadows and other costly effects. It defaults on when the browser reports at most 4 GB of device memory or four logical processors. Turning it off restores individual settings.
+
 ## Missions
 
-The first eight rows match [Mapped Missions](README.md#mapped-missions). The first three are playable from **Search → Explore Missions**. The next five retain the README’s proposed order. The remaining 199 entries are *suggestions* in launch order, open for prioritisation.
+The first nine rows match [Mapped Missions](README.md#mapped-missions). The first four are playable from **Search → Explore Missions**. The next five retain the README’s proposed order. The remaining 199 entries are *suggestions* in launch order, open for prioritisation.
 
 Launch dates are UTC. Griffin-1 uses the simulator’s predicted scenario date. A tick indicates a feature available in the replay. **Full mission** covers the main objective or recovery. **HQ Models** means detailed vehicles. **Guided Mission** includes timed chapters. A blank means the feature has yet to be implemented. A satellite model alone does not count as a replay.
 
@@ -18,6 +23,7 @@ Launch dates are UTC. Griffin-1 uses the simulator’s predicted scenario date. 
 | --- | --- | --- | :---: | :---: | :---: | :---: |
 | Apollo | Apollo 11 | 1969-07-16 | ✓ | ✓ | ✓ | ✓ |
 | Starlink | Starlink 6-2 | 2023-04-19 | ✓ | ✓ | | ✓ |
+| Starlink | [Starlink Group 31-3](https://www.spacex.com/launches/starship-flight-16/) · Starship Flight 16 | 2026-12-21 | ✓ | ✓ | ✓ | ✓ |
 | CLPS | Griffin-1 · predicted | 2027-01-06 | ✓ | ✓ | ✓ | ✓ |
 | Apollo | [Apollo 13](https://www.nasa.gov/mission/apollo-13/) · lunar flyby and emergency return | 1970-04-11 | | | | |
 | Vostok | [Vostok 1](https://sma.nasa.gov/SignificantIncidents/assets/the-flight-of-vostok-1.pdf) · first human spaceflight | 1961-04-12 | | | | |
@@ -224,6 +230,14 @@ Launch dates are UTC. Griffin-1 uses the simulator’s predicted scenario date. 
 | CLPS | Blue Ghost Mission 1 · *suggestion* | 2025-01-15 | | | | |
 | Artemis | Artemis II · *suggestion* | 2026-04-01 | | | | |
 
+### Starlink Group 31-3 replay
+
+[Starship Flight 16](src/spacecraft/starship-flight.js) runs from Starbase Pad 2 through both tower catches. The reconstructed pad includes moving tower arms, a water deluge and terrain based on USGS aerial imagery. The guided mission includes [automatic camera cuts](src/camera/starship-broadcast.mjs) and optional [launch](https://www.youtube.com/watch?v=sZ1Q-9AcoAs) and [return](https://www.youtube.com/watch?v=gF_CCoCEYy8) recordings.
+
+- **Watch hot staging** switches from inside the booster ring to the ship’s engine skirt as the stages separate.
+- **Watch selected release** follows any of the 24 V3 satellites through the payload bay and dispenser, then looks back at Ship 43 from the satellite. Each satellite transitions to its own catalogue orbit.
+- **Rocket ↔ Starlink · estimated** shows distances and bearings to up to three satellites above the rocket’s local horizon. Actual radio traffic is unknown.
+
 ## Satellites
 
 The **1,670 rows** below cover **15,826 Earth-orbit records** across the [bundled TLE catalogue](data/satellites.tle.gz) and [Starlink V3 supplement](data/starlink-v3.json), nine [planetary and lunar orbiters](src/spacecraft/orbiters.js), nine additional model assignments and three replay-only payloads. All 15,826 bundled records have a viewer model. The viewer labels 186 unidentified objects with [launch examples](src/spacecraft/catalogue-matches.js). The live catalogue changes with each refresh. Search by name or NORAD number in SolSim to find individual fleet members.
@@ -231,7 +245,7 @@ The **1,670 rows** below cover **15,826 Earth-orbit records** across the [bundle
 - **Reading the list** — ISS and planetary orbiters come first, then detailed models, representative designs, large catalogue families and individual entries. Each block is alphabetical. A number after · is a NORAD ID. × gives the number of spacecraft in a group. A date range spans its earliest and latest launches.
 - **Grouping** — Repeated designs and bulk series share rows. Generic series use the catalogue name prefix. Unnamed objects from the same launch share its international designator. Counts cover the bundled members only unless marked otherwise.
 - **Dead/retired** — ✓ marks a nonoperational or deorbited spacecraft, or a fully retired group. A blank means at least one spacecraft remains in service, including partial, standby, spare and extended service under [CelesTrak’s status definitions](https://celestrak.org/satcat/status.php). Four groups have retired members, with one each in Planet Dove (Flock), Starlink V2 Mini (other launches) and JILIN, and two in Starlink V1. Orbiting body gives the simulated or historical host, even after a mission ended.
-- **Launch mission added** — ✓ marks a playable launch. [Starlink 6-2](src/spacecraft/missions.js) lets you follow any of its [21 payloads](data/starlink62.json). Eighteen transition to catalogue orbits and three have replay-only paths. The ISS model does not imply an assembly launch replay.
+- **Launch mission added** — ✓ marks a playable launch. [Starlink 6-2](src/spacecraft/missions.js) lets you follow any of its [21 payloads](data/starlink62.json). Eighteen transition to catalogue orbits and three have replay-only paths. [Starlink Group 31-3](#starlink-group-31-3-replay) covers all 24 V3 deployments. The ISS model does not imply an assembly launch replay.
 - **High quality model** — ✓ marks a [dedicated model](public/spacecraft/credits.md). ✓ shared marks detailed designs reused across a family. BeiDou uses detailed designs for 28 MEO and three IGSO spacecraft in the third generation and illustrative platforms for the other eight. Illustrative entries use approximate geometry. **Launch example** shows a representative payload from the same launch when the individual object is unidentified. ISS module records show the station assembly. **†** means a [model assignment](src/spacecraft/satellite-models.js) exists without a bundled orbit record. Replay vehicles and spent stages are covered by the mission table.
 
 | Name | Launch date | Dead/retired | Launch mission added | Orbiting body | High quality model |
@@ -311,9 +325,9 @@ The **1,670 rows** below cover **15,826 Earth-orbit records** across the [bundle
 | Starlink Direct to Cell × 636 | 2024-01-03 to 2025-06-13 |  |  | Earth | ✓ shared · V2 Mini |
 | Starlink V1 series × 3,044 | 2019-11-11 to 2023-07-16 |  |  | Earth | ✓ shared |
 | Starlink V2 Mini · other launches × 6,837 | 2023-05-19 to 2026-07-11 |  |  | Earth | ✓ shared |
-| Starlink V3 · Group 31-1 × 26 | 2026-09-28 |  |  | Earth | Illustrative |
-| Starlink V3 · Group 31-2 × 26 | 2026-11-13 |  |  | Earth | Illustrative |
-| Starlink V3 · Group 31-3 × 24 | 2026-12-21 |  |  | Earth | Illustrative |
+| Starlink V3 · Group 31-1 × 26 | 2026-09-28 |  |  | Earth | ✓ shared · V3 |
+| Starlink V3 · Group 31-2 × 26 | 2026-11-13 |  |  | Earth | ✓ shared · V3 |
+| Starlink V3 · Group 31-3 × 24 | 2026-12-21 |  | ✓ | Earth | ✓ shared · V3 |
 | STARLINK-30107 · Starlink 6-2 · 56287 | 2023-04-19 |  | ✓ | Earth | ✓ shared |
 | Tiangong · CSS (MENGTIAN) · 54216 | 2022-10-31 |  |  | Earth | ✓ |
 | Tiangong · CSS (TIANHE) · 48274 | 2021-04-29 |  |  | Earth | ✓ |
@@ -1909,7 +1923,7 @@ The **1,670 rows** below cover **15,826 Earth-orbit records** across the [bundle
 
 ### Sources and scope
 
-The three [Starlink V3 launch groups](https://space.skyrocket.de/doc_sdat/starlink-v3.htm) use [CelesTrak supplemental elements](https://celestrak.org/NORAD/elements/supplemental/) derived from SpaceX ephemerides. The 24 December 2026 snapshot has 52 six-digit NORAD IDs and 24 temporary SupGP identifiers for Group 31-3. Search for “Starlink V3” to find all 76 spacecraft by launch group. The viewer uses the bundled snapshot offline and keeps the selected spacecraft in view when a refresh replaces its temporary ID with a NORAD number. Suborbital test payloads are excluded.
+The three [Starlink V3 launch groups](https://space.skyrocket.de/doc_sdat/starlink-v3.htm) use [CelesTrak supplemental elements](https://celestrak.org/NORAD/elements/supplemental/) derived from SpaceX ephemerides. The 24 December 2026 snapshot has 52 six-digit NORAD IDs and 24 temporary SupGP identifiers for Group 31-3. Search for “Starlink V3” to find all 76 spacecraft by launch group. The viewer uses the bundled snapshot offline and keeps the selected spacecraft in view when a refresh replaces its temporary ID with a NORAD number. For Group 31-3, choose **Watch selected release** in Mission control to see a specific deployment. The [published flight timeline](https://www.spacex.com/launches/starship-flight-16/) sets the deployment window. Individual release times, order, early trajectories and hardware dimensions are estimates. Suborbital test payloads are excluded.
 
 Launch dates and status use [CelesTrak SATCAT](https://celestrak.org/pub/satcat.csv), consulted 22 December 2026, matched by NORAD ID and checked against each bundled launch designator. See the [field definitions](https://celestrak.org/satcat/satcat-format.php). Historical launch dates in the proposed backlog use the same catalogue or the linked mission records. Replays use the [simulator’s mission definitions](src/spacecraft/missions.js).
 

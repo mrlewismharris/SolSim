@@ -110,7 +110,7 @@ const families = [
   [/^O3B MPOWER F(?:[1-9]|1[0-3])$/, "o3b-mpower", "O3b mPOWER"],
   [/^QIANFAN-[1-9]\d*$/, "qianfan", "Qianfan"],
 ];
-const illustrativeFamilies = new Set(["starlink-v3", "dove", "lemur", "centispace-1", "centispace-2", "head-3-form"]);
+const illustrativeFamilies = new Set(["dove", "lemur", "centispace-1", "centispace-2", "head-3-form"]);
 function family(asset, title, design, approximate = illustrativeFamilies.has(asset)) {
   return { asset, title, design, label: title + (approximate ? " · Illustrative model" : " · Family model") };
 }

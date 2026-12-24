@@ -5,6 +5,8 @@ import {
   radioAt,
   speakerAt,
 } from "../spacecraft/apollo-guide.mjs";
+import { flight16Video } from "../camera/starship-broadcast.mjs";
+import { followEvent } from "./replay.js";
 import { clock } from "../spacecraft/missions.js";
 import "../styles/mission-guide.css";
 
@@ -36,7 +38,10 @@ function eventTour(mission, setTime, rate, highlights) {
   const select = $("guidedEvents");
   select.replaceChildren(...steps.map(([, , label], i) => new Option(label, i)));
   const start = (i) => steps[i][1] - (i ? 4 : 0);
-  const jump = (i) => setTime(mission.start + start(i) * 1000, 1);
+  const jump = (i) => {
+    followEvent(mission, steps[i][0]);
+    setTime(mission.start + start(i) * 1000, 1);
+  };
   select.onchange = () => jump(select.selectedIndex);
   $("eventBack").onclick = () => jump(select.selectedIndex - 1);
   $("eventForward").onclick = () => jump(select.selectedIndex + 1);
@@ -52,7 +57,9 @@ function eventTour(mission, setTime, rate, highlights) {
       $("eventForward").disabled = i === steps.length - 1;
     }
     const stop = steps[i][1] + 20;
-    const enabled = highlights.checked && rate() === 1;
+    // Leave the webcast cuts intact from countdown through booster catch.
+    const continuous = mission.id === "starlink313" && t < 397;
+    const enabled = highlights.checked && rate() === 1 && !continuous;
     // Resume highlights from a gap, but leave manual seeks alone while
     // playback continues. Never advance the clock during pause or rewind.
     const crossed = previous < stop && t - previous < 3;
@@ -106,20 +113,105 @@ function track(element) {
   };
 }
 
-// Only contact YouTube when the viewer explicitly opens the oral history.
+// Only contact YouTube after the viewer explicitly opens a video.
 let youtube;
-function loadInterview() {
+function loadYouTube() {
   return (youtube ??= new Promise((resolve, reject) => {
     if (window.YT?.Player) return resolve(window.YT);
     window.onYouTubeIframeAPIReady = () => resolve(window.YT);
     const script = document.createElement("script");
     script.src = "https://www.youtube.com/iframe_api";
-    script.onerror = reject;
+    script.onerror = () => {
+      youtube = undefined;
+      reject();
+    };
     document.head.append(script);
   }));
 }
 
+// The guide owns the simulation clock. Loading a recording never delays a
+// highlight or changes the viewer's replay speed.
+function flight16Replay(rate) {
+  const panel = $("flight16Replay"), button = $("flight16Watch");
+  const host = $("flight16Player"), link = $("flight16Link"), status = $("flight16Status");
+  let player, source, time, playing, lastSeek, ready = false;
+  function close() {
+    host.hidden = true;
+    ready = false;
+    player?.destroy();
+    player = source = playing = undefined;
+    host.replaceChildren();
+    status.textContent = "";
+    button.textContent = "Watch webcast";
+    button.setAttribute("aria-expanded", "false");
+  }
+  function failed() {
+    close();
+    status.textContent = "Player unavailable. Open the recording on YouTube.";
+  }
+  button.onclick = async () => {
+    if (!host.hidden) return close();
+    host.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    button.textContent = "Close webcast";
+    status.textContent = "Loading YouTube…";
+    const mount = document.createElement("div");
+    host.replaceChildren(mount);
+    try {
+      const YT = await loadYouTube();
+      if (!mount.isConnected) return;
+      source = time.id;
+      player = new YT.Player(mount, {
+        videoId: source,
+        playerVars: { playsinline: 1, start: time.seconds },
+        events: {
+          onReady: ({ target }) => {
+            if (player !== target) return;
+            target.mute();
+            ready = true;
+            lastSeek = -Infinity;
+          },
+          onError: ({ target }) => { if (player === target) failed(); },
+        },
+      });
+    } catch { if (mount.isConnected) failed(); }
+  };
+  function sync(t) {
+    const next = flight16Video(t);
+    if (!next.available) {
+      if (!host.hidden) close();
+      panel.hidden = true;
+      return;
+    }
+    panel.hidden = false;
+    if (next.seconds !== time?.seconds || next.id !== time?.id)
+      link.href = "https://www.youtube.com/watch?v=" + next.id + "&t=" + next.seconds + "s";
+    time = next;
+    if (!ready) return;
+    const run = rate() === 1;
+    const now = performance.now();
+    if (source !== time.id) {
+      source = time.id;
+      player.cueVideoById(source, time.seconds);
+      playing = undefined;
+      lastSeek = now;
+    } else if (now - lastSeek > 1200 && Math.abs(player.getCurrentTime() - time.seconds) > (run ? 2 : .9)) {
+      player.seekTo(time.seconds, true);
+      lastSeek = now;
+      if (!run) player.pauseVideo();
+    }
+    if (run !== playing) {
+      playing = run;
+      if (run) player.playVideo();
+      else player.pauseVideo();
+      status.textContent = run ? "Flight 16 replay · approximate sync" : "Video follows the mission at 1×";
+    }
+  }
+  return { panel, sync, close };
+}
+
 export function missionGuide(current, setTime, rate) {
+  const webcast = flight16Replay(rate);
   const panel = $("guide"),
     select = $("guideChapters"),
     highlights = $("guideHighlights");
@@ -199,7 +291,7 @@ export function missionGuide(current, setTime, rate) {
     const mount = document.createElement("div");
     interview.replaceChildren(mount);
     try {
-      const YT = await loadInterview();
+      const YT = await loadYouTube();
       if (!mount.isConnected) return;
       player = new YT.Player(mount, {
         videoId: "EBnZZw3Ko7c",
@@ -227,6 +319,8 @@ export function missionGuide(current, setTime, rate) {
   function close() {
     panel.hidden = true;
     tour = activeMission = null;
+    webcast.close();
+    webcast.panel.hidden = true;
     $("guideInclude").checked = false;
     $("guideStart").setAttribute("aria-pressed", "false");
     stopInterview();
@@ -300,7 +394,10 @@ export function missionGuide(current, setTime, rate) {
   function frame(date, mission, live) {
     if (panel.hidden) return;
     if (mission !== activeMission || live) return close();
-    if (tour) return tour(date);
+    if (tour) {
+      if (mission.id === "starlink313") webcast.sync((+date - mission.start) / 1000);
+      return tour(date);
+    }
     const t = elapsed(date),
       speed = rate(),
       playing = speed === 1;
@@ -405,7 +502,8 @@ export function missionGuide(current, setTime, rate) {
     $("guideStart").setAttribute("aria-pressed", "true");
     if (apollo) return startApollo();
     tour = eventTour(mission, setTime, rate, highlights);
-    tour(current());
+    webcast.panel.hidden = mission.id !== "starlink313";
+    frame(current(), mission, false);
   }
   return { frame, start };
 }

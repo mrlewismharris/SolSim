@@ -1,8 +1,11 @@
 import { alignOrbit, earthAltitude, earthTilt, halfFovTangent, updateApproach } from "../camera/view-flight.js";
 import { broadcastFrame, pressRight } from "../camera/apollo-broadcast.mjs";
+import { rocketAnchor, starshipFrame } from "../camera/starship-broadcast.mjs";
 import { griffinFrame } from "../camera/griffin-broadcast.mjs";
 import { launchRumble } from "../camera/launch-rumble.mjs";
 import moons from "../../data/moons.json";
+import { createStarship } from "../spacecraft/starship.js";
+import { v3Scale } from "../spacecraft/v3-model.js";
 import { createFalcon } from "../spacecraft/falcon.js";
 import { renderSurface } from "./surface.js";
 import { solarFrame, renderSolar, updatePlanetDetail } from "./solar.js";
@@ -31,6 +34,7 @@ import { gstime } from "satellite.js";
 import { detail, updateTiles } from "../earth/tiles.js";
 import { renderFlare } from "./flare.js";
 import { updateModelShadow } from "./model-shadows.js";
+import { sizeDisplay, presentFrame } from "./resolution.js";
 import { renderEffects } from "./bloom.js";
 import { drawTrajectory, earthTrajectory } from "./trajectory.js";
 import { drawStationLink } from "./station-link.js";
@@ -74,7 +78,7 @@ function texture(name, extension) {
 }
 const streets = streetTexture();
 const aurora = document.getElementById("aurora");
-let capeMap;
+let capeMap, texasMap;
 const uniforms = {
   ...cloudUniforms,
   ...lightningUniforms,
@@ -110,6 +114,7 @@ const uniforms = {
   pressForeground: { value: false },
   coastalLaunch: { value: false },
   capeReady: { value: false },
+  texas: { value: false },
 };
 const lunarSurface = lunarGlobe(uniforms);
 const background = new T.Mesh(
@@ -237,14 +242,20 @@ export const stationReady = new GLTFLoader()
   });
 let highResolution;
 function resize() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.shadowMap.enabled = !document.getElementById("lowQuality").checked;
+  sizeDisplay(renderer);
   uniforms.viewportHeight.value = renderer.domElement.height;
   highResolution = renderer.domElement.width * renderer.domElement.height > 4_000_000;
   camera.aspect = innerWidth / innerHeight;
 }
 resize();
 addEventListener("resize", resize);
+document.getElementById("viewMenu").addEventListener("displaychange", resize);
+
+function finishFrame(options) {
+  renderEffects(renderer, camera, options);
+  presentFrame(renderer);
+}
 
 let lastSky = -Infinity,
   equatorialRotation;
@@ -263,10 +274,14 @@ export function moonPosition(date) {
     .clone()
     .applyAxisAngle(Y, -SiderealTime(date) * 15 * rad);
 }
-let launchDraw, launchMission;
+let launchDraw, starshipDraw;
 let orbitModel, inspectionRoot, solarOrbiter, replayLift = 0, replayShift = 0;
 const missionPanel = document.getElementById("mission");
-let panelWidth = 0;
+const guidePanel = document.getElementById("guide");
+let panelWidth = 0, guideWidth = 0;
+new ResizeObserver(() => {
+  guideWidth = guidePanel.getBoundingClientRect().width;
+}).observe(guidePanel);
 new ResizeObserver(() => {
   const rect = missionPanel.getBoundingClientRect();
   panelWidth = rect.width;
@@ -303,6 +318,10 @@ export function reset() {
   view.turn = 0;
   view.pitch = { third: 26, free: -20, ground: 9 }[view.mode] || 0;
   view.yaw = view.mode === "third" ? 32 : 0;
+  if (view.mode === "third" && view.subject?.group === "31-3") {
+    view.yaw = 61;
+    view.pitch = 16;
+  }
   // Keep the near solar wing clear of the ground track panel.
   if (view.mode === "third" && view.subject?.asset === "mro") {
     view.yaw = -26;
@@ -345,7 +364,7 @@ let systemView;
 export function renderSystem(date, state, lines, profile) {
   systemView ??= createSystemView(uniforms.dayMap.value);
   systemView(renderer,date,state,lines);
-  renderEffects(renderer, camera, { profile, system: true });
+  finishFrame({ profile, system: true });
 }
 export function render(date, pos, geo, rate, remote, profile) {
   if (view.pair) {
@@ -414,7 +433,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   uniforms.launchSky.value =
     uniforms.pacific.value
       ? 1 - T.MathUtils.smoothstep(geo.height, 0.4, 3.05)
-      : !earth && pos.flight?.booster
+      : !earth && pos.flight?.booster && !pos.flight.starship
       ? 1 - T.MathUtils.smoothstep(geo.height, 0.35, 5)
       : 0;
   if (ground) {
@@ -449,15 +468,17 @@ export function render(date, pos, geo, rate, remote, profile) {
   const flight = vehicle.flight;
   const launch = flight && !vehicle.absent;
   const peers = !trackingRemote && mode === "third" && !view.body && pos.train;
+  const trainScale = spacecraft?.group === "31-3" ? v3Scale : miniScale;
   updateTrain(train, !launch && peers, point, group.quaternion);
-  if (flight?.payload && peers) {
+  if (flight?.payload && !flight.starship && peers) {
     const inverse = group.quaternion.clone().invert();
     flight.offsets = new Map(peers.map(({ item, geo }) => [
       item.index, earthPoint(geo).sub(point).applyQuaternion(inverse).multiplyScalar(1000),
     ]));
   }
   const shot = mode === "third" && flight?.cameraId && !isTracking()
-    ? (flight.surface ? griffinFrame : broadcastFrame)(flight.cameraId, flight, camera.aspect)
+    ? flight.starship ? starshipFrame(flight.cameraId, flight, camera.aspect, point, group.quaternion)
+      : (flight.surface ? griffinFrame : broadcastFrame)(flight.cameraId, flight, camera.aspect)
     : null;
   // Use the station's solar direction before ground mode changes the
   // observer for the sky and lens flare.
@@ -472,6 +493,10 @@ export function render(date, pos, geo, rate, remote, profile) {
     const fill = 1 - T.MathUtils.smoothstep(pos.trainAge, 70, 240);
     earthshine.intensity = T.MathUtils.lerp(earthshine.intensity, 1.25, fill);
     earthshine.position.lerp(Y, fill);
+  }
+  if (spacecraft?.group === "31-3" && pos.trainAge < 2600) {
+    earthshine.intensity = Math.max(earthshine.intensity, 2.6);
+    earthshine.position.copy(right);
   }
   let elevation;
   uniforms.bodies = null;
@@ -565,6 +590,18 @@ export function render(date, pos, geo, rate, remote, profile) {
         look.projectOnPlane(up).normalize().addScaledVector(up,0.015).normalize();
       if (look.dot(up) < minHeight)
         look.addScaledVector(up, minHeight - look.dot(up)).normalize();
+    } else if (launch && flight.starship) {
+      const { t, e, age, deployed, booster, altitude } = flight;
+      const settled = T.MathUtils.smoothstep(t,e.split,e.split+13);
+      range = T.MathUtils.lerp(207, booster ? 146 : 108, settled);
+      if (deployed) {
+        range = T.MathUtils.lerp(range, 40, T.MathUtils.smoothstep(age,0,18));
+        range = T.MathUtils.lerp(range, 156 / v3Scale *
+          Math.max(1, 1.48 / camera.aspect) / Math.max(1, 1.15 / camera.aspect),
+          T.MathUtils.smoothstep(age,20,80));
+      }
+      const floor = -(altitude * 1000 + 60) / (range * Math.max(1,1.15/camera.aspect));
+      if (look.dot(up) < floor) look.addScaledVector(up, floor - look.dot(up)).normalize();
     } else if (launch) {
       const { t, e, booster } = flight;
       range = booster
@@ -663,13 +700,17 @@ export function render(date, pos, geo, rate, remote, profile) {
     uniforms.moon.value.copy(uniforms.lunarEye.value).normalize().negate();
     if (pos.flight.local) uniforms.coastalLaunch.value = false;
   }
-  if (uniforms.coastalLaunch.value && !pos.flight.booster) {
+  if (uniforms.coastalLaunch.value && (!pos.flight.booster || pos.flight.starship)) {
     // Use the actual camera height, including the third-person offset.
     uniforms.earthHeight.value = Math.max(
       0.002,
       uniforms.eye.value.length() - 6371,
     );
-    if (!capeMap) {
+    if (pos.flight.starship && !texasMap) {
+      texasMap = loader.load("/boca-chica.jpg");
+      texasMap.anisotropy = 8;
+    }
+    if (!capeMap && !pos.flight.starship) {
       capeMap = loader.load("/cape-canaveral.webp");
       capeMap.anisotropy = 8;
     }
@@ -684,9 +725,11 @@ export function render(date, pos, geo, rate, remote, profile) {
   if (earth) uniforms.groundOrigin.value.set(eye.x % 2, eye.y % 2, eye.z % 2);
   const radius = Math.max(6371, eye.length());
   const limbChord = Math.sqrt(2 * (1 - 6371 / radius));
+  uniforms.texas.value = !!pos.flight?.starship;
+  const coastMap = uniforms.texas.value ? texasMap : capeMap;
   uniforms.capeReady.value = uniforms.coastalLaunch.value &&
-    !!capeMap?.image && eye.dot(sun) / radius > 0.16 + limbChord;
-  uniforms.surfaceDetail.value = uniforms.capeReady.value ? capeMap : streets;
+    !!coastMap?.image && eye.dot(sun) / radius > 0.16 + limbChord;
+  uniforms.surfaceDetail.value = uniforms.capeReady.value ? coastMap : streets;
   updateStarFrame(date, equatorialRotation, sidereal);
   if (!solar)
     updatePlanets(
@@ -776,7 +819,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   camera.far = view.body ? 2000000 : distance + 80;
   if (train.visible) {
     camera.near = .2;
-    camera.far = distance + 15000 * miniScale;
+    camera.far = distance + 15000 * trainScale;
   }
   if (launch && group.visible) {
     camera.near = Math.max(0.18, distance - 16000);
@@ -786,10 +829,11 @@ export function render(date, pos, geo, rate, remote, profile) {
     // Resolve the closely spaced F-1 cooling rings and fairing panels.
     // Deck cameras aim well away from the stack centre, so use the actual
     // focus distance and retain the surrounding launcher in the frustum.
-    if (shot && flight.surface) {
+    if (shot && (flight.surface || flight.starship)) {
       // Telephoto ground views need depth precision at long range. An
       // onboard lens can be just centimetres from the vehicle skin.
-      camera.near = shot.ground ? Math.max(distance * .1, distance - 1200) : .04;
+      camera.near = shot.ground ? Math.max(distance * .1, distance - 1200) :
+        flight.cameraId === "chase" ? 10 : .04;
     } else if (lunarMission && !flight.surface && flight.t < flight.e.split + 15) {
       const focus = shot?.range ?? distance;
       camera.near = Math.max(0.08, focus * 0.1, focus - 1000);
@@ -798,12 +842,21 @@ export function render(date, pos, geo, rate, remote, profile) {
   // Shift the frustum, keeping the station, sky and Earth on the same
   // projection without rotating the camera out of its selected mode.
   replayLift = 0;
-  const dock = document.body.classList.contains("ui-hidden") ? null : document.body.dataset.missionDock;
+  const uiHidden = document.body.classList.contains("ui-hidden");
+  const dock = uiHidden ? null : document.body.dataset.missionDock;
   const dockSide = dock === "left" ? 1 : dock === "right" ? -1 : 0;
   replayShift = dockSide * panelWidth / (2 * innerHeight);
+  // Keep the subject clear of the optional webcast on narrow windows.
+  // A manually positioned panel leaves the original framing untouched.
+  if (shot && flight.starship && !uiHidden && !guidePanel.hidden && !guidePanel.classList.contains("placed")) {
+    const room = innerWidth - Math.abs(dockSide) * panelWidth;
+    const margin = Math.max(0, guideWidth + 160 - room / 2);
+    replayShift -= Math.min(margin, room * .17) / innerHeight;
+  }
   if (launch && mode === "third" && dock === "bottom") {
     replayLift = 0.1;
-    if (flight.payload) replayLift *= 1 - T.MathUtils.smoothstep(flight.t, flight.e.end - 15, flight.e.end);
+    if (flight.starship && flight.deployed) replayLift *= 1 - T.MathUtils.smoothstep(flight.age, 75, 90);
+    else if (flight.payload && !flight.starship) replayLift *= 1 - T.MathUtils.smoothstep(flight.t, flight.e.end - 15, flight.e.end);
     if (view.pair?.apollo) replayLift = .09;
     else if (shot) replayLift = 0.115;
     else if (lunarMission)
@@ -826,10 +879,11 @@ export function render(date, pos, geo, rate, remote, profile) {
   const receiver = !view.body && !pos.flight && !trackingRemote &&
     (view.station ?? focusedReceiver());
   drawStationLink(camera, mode, point, eye, receiver);
-  drawStarlinkWeb(camera, point, !trackingRemote && !ground && !view.body ? pos.links : null,
-    mode !== "third", launch ? 1 : miniScale);
+  const showWeb = !trackingRemote && !ground && !view.body;
+  const rocket = showWeb && pos.rocketLinks?.length
+    ? { links: pos.rocketLinks, anchor: rocketAnchor(flight, group.quaternion) } : null;
+  drawStarlinkWeb(camera, point, showWeb && pos.links, mode !== "third", launch ? 1 : trainScale, rocket);
   profile?.phase("Labels");
-  const uiHidden = document.body.classList.contains("ui-hidden");
   const earthOrbit = view.body === "Earth";
   const detailBody = view.subject?.parent ?? view.body;
   const subject = uniforms.bodies?.[detailBody];
@@ -856,7 +910,7 @@ export function render(date, pos, geo, rate, remote, profile) {
       !ground &&
       !uniforms.clearSky.value &&
       (missionView || Math.abs(rate) <= 10),
-    missionView && !lunarMission
+    missionView && !lunarMission && !pos.flight.starship
       ? {
           mission: pos.mission,
           state: pos.flight,
@@ -936,7 +990,7 @@ export function render(date, pos, geo, rate, remote, profile) {
         profile?.phase("Lens flare", true);
         renderFlare(renderer, camera, uniforms, group.visible ? scene : null);
       }
-      renderEffects(renderer, camera, { profile, solar: view.body === "Sun" });
+      finishFrame({ profile, solar: view.body === "Sun" });
       return;
     }
     profile?.phase("Planets", true);
@@ -980,14 +1034,11 @@ export function render(date, pos, geo, rate, remote, profile) {
       renderer.render(basin, camera);
     }
   } else if (group.visible && launch) {
-    if (launchMission !== vehicle.mission) {
-      launchMission = vehicle.mission;
-      launchDraw = createFalcon(launchMission);
-    }
-    foreground = launchDraw(renderer, camera, flight, group.quaternion, sun);
+    const draw = flight.starship ? (starshipDraw ??= createStarship()) : (launchDraw ??= createFalcon(vehicle.mission));
+    foreground = draw(renderer, camera, flight, group.quaternion, sun);
   } else if (group.visible && !spacecraftFirst) drawFleet();
   profile?.phase("Lens flare", true);
   renderFlare(renderer, camera, uniforms, foreground);
-  renderEffects(renderer, camera, { profile });
+  finishFrame({ profile });
   return elevation;
 }

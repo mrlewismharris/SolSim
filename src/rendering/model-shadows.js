@@ -17,6 +17,9 @@ function coverage(width) {
 }
 
 export function updateModelShadow(renderer, light, root, span, time = 0) {
+  // Changing the shadow light count also invalidates cached shader variants.
+  light.castShadow = renderer.shadowMap.enabled;
+  if (!light.castShadow) return;
   const shadow = light.shadow;
   const previous = owners.get(renderer);
   if (previous?.shadow !== shadow) {

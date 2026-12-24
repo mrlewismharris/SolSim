@@ -523,6 +523,21 @@ body.apollo #apolloTrack {
   pointer-events: none;
 }
 .systemView #starlinkWeb { display: none; }
+#mission label:has(#rocketLinks) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  color: var(--cyan);
+}
+#rocketLinks { accent-color: var(--cyan); margin: 0; }
+#watchStaging,
+#payloadRelease {
+  color: var(--cyan);
+  border: 1px solid var(--line);
+  padding: 5px 8px;
+  font-size: 12px;
+}
 #starlinkPayload {
   color: var(--cyan);
   font-size: 11px;
@@ -576,6 +591,7 @@ body:is([data-mission-dock="left"], [data-mission-dock="right"]) #mission {
   gap: 12px;
   z-index: 7;
 
+  overflow-y: auto;
   #missionTop {
     display: flex;
     flex-direction: column;
@@ -651,3 +667,15 @@ body:is([data-mission-dock="left"], [data-mission-dock="right"]) #mission {
   #events [aria-current="step"] { border-color: var(--cyan); }
   #events small { float: right; }
 }
+
+.flight16[data-mission-dock="bottom"] #mission .estimate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 11px;
+}
+.flight16 #broadcastControls {
+  flex-wrap: wrap;
+}
+.flight16 #flightNote { margin-left: auto; }

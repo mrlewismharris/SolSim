@@ -114,7 +114,7 @@ export function renderStars(renderer, camera, zoom) {
   uniforms.equatorialToView.value
     .setFromMatrix4(camera.matrixWorldInverse)
     .multiply(equatorialToWorld);
-  uniforms.pixelRatio.value = renderer.getPixelRatio();
+  uniforms.pixelRatio.value = renderer.domElement.width / Math.max(1, innerWidth);
   const gain = Math.min(5, 2.5 * Math.log10(Math.max(1, zoom)));
   uniforms.gain.value = gain;
   let low = 0,

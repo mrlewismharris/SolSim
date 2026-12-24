@@ -32,6 +32,7 @@ export function createJets(turbulence) {
   // One refracting volume per engine cluster. Draw after the flames and
   // smoke, with the scene depth still available to occlude the hot air.
   function heat(parent, y, radius) {
+    const lowQuality = globalThis.document?.getElementById?.("lowQuality");
     const strength = { value: 0 }, extent = { value: 0 };
     const haze = new T.Mesh(volume, new T.ShaderMaterial({
       uniforms: {
@@ -54,7 +55,7 @@ export function createJets(turbulence) {
     return (power, clearance) => {
       strength.value = power * Math.sqrt(ambient.value);
       extent.value = rise + Math.min(clearance, radius * (3 + 12 * power));
-      haze.visible = strength.value > .035 && clearance > 0;
+      haze.visible = !lowQuality?.checked && strength.value > .035 && clearance > 0;
     };
   }
   function jet(parent, x, y, z, radius, index, profile, direction) {
