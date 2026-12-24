@@ -45,6 +45,7 @@ function eventTour(mission, setTime, rate, highlights) {
   select.onchange = () => jump(select.selectedIndex);
   $("eventBack").onclick = () => jump(select.selectedIndex - 1);
   $("eventForward").onclick = () => jump(select.selectedIndex + 1);
+  const continuousUntil = mission.payloads ? steps.find(([key]) => key === "seco")[1] + 4 : -Infinity;
   let last, previous, skipping = false;
   return (date) => {
     const t = (+date - mission.start) / 1000;
@@ -57,9 +58,8 @@ function eventTour(mission, setTime, rate, highlights) {
       $("eventForward").disabled = i === steps.length - 1;
     }
     const stop = steps[i][1] + 20;
-    // Leave the webcast cuts intact from countdown through booster catch.
-    const continuous = mission.id === "starlink313" && t < 397;
-    const enabled = highlights.checked && rate() === 1 && !continuous;
+    // Leave the webcast cuts intact from countdown through ship cutoff.
+    const enabled = highlights.checked && rate() === 1 && t >= continuousUntil;
     // Resume highlights from a gap, but leave manual seeks alone while
     // playback continues. Never advance the clock during pause or rewind.
     const crossed = previous < stop && t - previous < 3;

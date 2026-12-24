@@ -5,17 +5,28 @@ import {
   broadcastStations,
 } from "../camera/apollo-broadcast.mjs";
 import { griffinAvailable, griffinCamera, griffinCameras } from "../camera/griffin-broadcast.mjs";
+import { falconAvailable, falconCamera, falconCameras } from "../camera/falcon-broadcast.mjs";
 import { flight16Available, flight16Camera, flight16Cameras } from "../camera/starship-broadcast.mjs";
 import "../styles/replay.css";
 const $ = (id) => document.getElementById(id);
-function cameraOptions(griffin, starship) {
+// Starlink shots also depend on which stage the replay is following.
+const broadcasts = {
+  "56287": { camera: falconCamera, available: falconAvailable, options: falconCameras },
+  starlink313: { camera: flight16Camera, available: flight16Available, options: flight16Cameras },
+  griffin1: { camera: griffinCamera, available: griffinAvailable },
+  apollo11: { camera: broadcastCamera, available: broadcastAvailable },
+};
+function cameraOptions(mission) {
+  const { options } = broadcasts[mission.id];
+  const griffin = mission.id === "griffin1";
   const select = $("broadcastCamera");
   select.replaceChildren(new Option("Third person", ""));
   const label = $("broadcastLabel");
-  if (starship) {
-    label.parentElement.title = "Follow estimated Flight 16 broadcast cuts through both catches";
+  if (options) {
+    label.parentElement.title = mission.id === "56287" ? "Follow the Starlink 6-2 launch and drone ship landing" :
+      "Follow estimated Flight 16 broadcast cuts through both catches";
     select.title = "Choose a camera for this flight phase";
-    for (const [id, name] of Object.entries(flight16Cameras))
+    for (const [id, name] of Object.entries(options))
       select.add(new Option(name, id));
     return;
   }
@@ -47,18 +58,18 @@ export function broadcastControls(view, choose) {
   select.onchange = () => choose(select.value);
   auto.onchange = () => choose(auto.checked ? "auto" : "");
   return (mission, flight) => {
-    const t = flight?.t;
-    const griffin = mission.id === "griffin1";
-    const starship = mission.id === "starlink313";
-    const id = starship ? flight16Camera(view.broadcast, flight) :
-      (griffin ? griffinCamera : broadcastCamera)(view.broadcast, t);
-    let disabled = starship || !(griffin ? griffinAvailable : broadcastAvailable)(t);
-    if (griffin || starship) {
+    const { camera, available, options } = broadcasts[mission.id];
+    const state = options ? flight : flight?.t;
+    const id = camera(view.broadcast, state);
+    let disabled = true;
+    if (mission.id === "apollo11") {
+      disabled = !available(state);
+    } else {
       for (const option of select.options) {
         if (!option.value) continue;
-        const available = starship ? flight16Available(flight, option.value) : griffinAvailable(t, option.value);
-        if (available) disabled = false;
-        if (option.disabled === available) option.disabled = !available;
+        const enabled = available(state, option.value);
+        if (enabled) disabled = false;
+        if (option.disabled === enabled) option.disabled = !enabled;
       }
     }
     auto.checked = view.broadcast === "auto" || view.broadcast === "staging";
@@ -93,7 +104,7 @@ export function replayControls(m, exit, current, setTime, rate) {
     ? "Scenario only · 6 Jan 2027 UTC · Near Mons Mouton · Times, site and rover paths estimated"
     : apollo
       ? "NASA event times · Reconstructed motion · est. = estimated"
-      : starship ? "Estimated trajectory, release order and timing" : "· Estimated flight path and event times";
+      : starship ? "Estimated trajectory, engine states and releases" : "· Estimated flight path and event times";
 
   const defaultNote = $("flightNote").textContent;
   let last = -2;
@@ -101,9 +112,8 @@ export function replayControls(m, exit, current, setTime, rate) {
     setTime(m.start + Math.round(t * 1000), speed);
   const phases = $("phaseJump");
   phases.hidden = !lunar;
-  $("guideStart").hidden = !lunar && !starship;
-  $("broadcastControls").hidden = !lunar && !starship;
-  if (lunar || starship) cameraOptions(griffin, starship);
+  $("guideStart").hidden = $("broadcastControls").hidden = false;
+  cameraOptions(m);
   phases.replaceChildren(new Option("Jump to phase…", ""));
   if (lunar) {
     for (const key of m.phases ?? [

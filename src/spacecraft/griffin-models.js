@@ -1,3 +1,4 @@
+import { falconPower, griffinMounts } from "./falcon-flight.js";
 import { missionLighting } from "../rendering/mission-lighting.js";
 import { hardwareDetail } from "./hardware-detail.js";
 import * as T from "three";
@@ -23,29 +24,14 @@ const white = 0xe4e6e3,
   steel = 0x81898f;
 
 function createLander(root, materials, jet) {
-  const engines = [];
   landerBody(root, materials);
-  for (let i = 0; i < 7; i++) {
-    const x = i ? 0.72 * Math.cos((pi * i) / 3) : 0,
-      z = i ? 0.72 * Math.sin((pi * i) / 3) : 0;
-    engines.push(jet(root, x, 0.43, z, 0.17, i, {
-      fringe: [1, .55, .32], brightness: 1.48, flare: .35,
-    }));
-  }
+  const engines = griffinMounts.map(([x, z], i) =>
+    jet(root, x, 0.43, z, 0.17, i, { fringe: [1, .55, .32], brightness: 1.48, flare: .35 }));
   const updateRovers = rovers(root, materials);
-  return (state) => {
-    const { e, t, altitude } = state;
-    const pulse = (start, end) =>
-      smooth(t, start, start + 0.4) - smooth(t, end - 0.4, end);
-    const thrust =
-      pulse(e.mcc, e.mcc + 8) +
-      pulse(e.trim, e.trim + 4) +
-      pulse(e.loi, e.capture) +
-      pulse(e.circ, e.polar) +
-      pulse(e.doi, e.doi + 15) +
-      pulse(e.pdi, e.touch);
+  return (state, power) => {
+    const { altitude } = state;
     engines.forEach((fire, i) =>
-      fire(thrust, i ? 2.6 : 3.6, .31, .43 + Math.max(0, altitude) * 1000),
+      fire(power[i], i ? 2.6 : 3.6, .31, .43 + Math.max(0, altitude) * 1000),
     );
     updateRovers(state);
   };
@@ -94,6 +80,7 @@ function create(renderer, camera) {
   renderer.compile(lander.getObjectByProperty("material", materials.alloy), camera, scene);
   return (renderer, camera, state, orientation, sun) => {
     const { e, t, altitude, pitch, surface, local, stack } = state;
+    const power = state.engines ?? falconPower(state);
     heavy.setTime(t, altitude);
     world.quaternion.copy(orientation);
     light.position.copy(sun).multiplyScalar(200);
@@ -109,25 +96,22 @@ function create(renderer, camera) {
       .set(0, stack.joint, 0)
       .applyQuaternion(root.quaternion);
     if (root.visible) {
-      const cut = (start, end) =>
-        smooth(t, start, start + 1) - smooth(t, end - 0.6, end);
       const clearance = padHeight + altitude * 1000;
       for (const { core, sign, engines } of sides) {
         const dt = Math.max(0, t - e.sideSep);
         core.visible = dt < 20;
         core.position.set(0, -dt * dt * 0.55, sign * (4.24 + dt * 2));
         core.rotation.x = sign * dt * 0.035;
-        engines(cut(e.ignite, e.sideCut), altitude, clearance);
+        engines(sign < 0 ? power.left : power.right, altitude, clearance);
       }
       booster.visible = t < e.split + 18;
       booster.position.y = stack.core;
       booster.rotation.z = stack.tilt;
-      const corePower = cut(e.ignite, e.meco);
-      centre(corePower, altitude, clearance);
+      centre(power.core, altitude, clearance);
       // The launch pad has its own exhaust lighting. As the side cores
       // separate, the centre engine cluster is still firing between them.
-      separationLight(corePower * smooth(t, e.sideCut - 1, e.sideSep),
-        cut(e.ses, e.park) + cut(e.tli, e.cutoff), 36);
+      separationLight(power.core[0] * smooth(t, e.sideCut - 1, e.sideSep),
+        power.upper[0], 36);
       for (const { half, side } of heavy.shells) {
         const dt = Math.max(0, t - e.fairing);
         half.visible = dt < 15;
@@ -171,7 +155,7 @@ function create(renderer, camera) {
           .set(-surface.focus.x, stack.feet, -surface.focus.z)
           .applyQuaternion(lander.quaternion);
       }
-      updateLander(state);
+      updateLander(state, power.lander);
     }
     updateModelShadow(renderer, light, world, span, t);
     renderer.render(scene, camera);

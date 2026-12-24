@@ -87,7 +87,9 @@ try {
   await p.click("#guidedLaunch");
   await p.waitForSelector("#eventGuide");
   assert.equal(await p.inputValue("#subject"), "56287");
-  assert.ok(await p.isHidden("#broadcastControls"));
+  assert.ok(await p.isVisible("#broadcastControls"));
+  await p.waitForFunction(() => document.querySelector("#autoBroadcast").checked);
+  assert.ok(await p.isVisible("#engineStatus"));
   assert.ok(await highlights.isChecked());
   await open();
   await choose("apollo11");

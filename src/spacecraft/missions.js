@@ -42,6 +42,11 @@ export const starlink62 = {
     ["raising", 25513, "Orbit raising · 6 h"],
     ["catalogue", 90313, "Catalogue orbits · 24 h"],
   ],
+  notes: {
+    entry: "The centre Merlin and two opposite engines fire to slow the booster as it re-enters the atmosphere.",
+    landing: "The centre engine restarts for the final descent. The upper stage is still firing on its way to orbit.",
+    touch: "The booster lands on the drone ship. Watch the upper stage engine shut down a few seconds later.",
+  },
   // Cinematic interpolation keys: elapsed seconds, altitude (km), downrange
   // speed (km/s), pitch from vertical (degrees). Not recovered telemetry.
   ascent: [
@@ -127,7 +132,9 @@ function distance(keys, t) {
 }
 export function flight(m, t, followBooster = false) {
   const e = times(m),
-    booster = followBooster && t >= e.entry - 5 && t < e.touch + 5;
+    // Automatic shots can visit the booster immediately after separation.
+    // The manual recovery toggle retains its entry-to-landing window.
+    booster = !!followBooster && t >= (followBooster === "broadcast" ? e.split : e.entry - 5) && t < e.touch + 5;
   const keys = booster ? m.recovery : m.ascent;
   const altitude = sample(keys, t, 1),
     pitch = sample(keys, t, 3);

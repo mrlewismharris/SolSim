@@ -2,6 +2,11 @@ import { setupKeybindings, shortcutTitle } from "./ui/keybindings.js";
 import { record } from "./ui/history.js";
 import { beginFrame } from "./ui/profiler.js";
 import { beginOrbit, departure, dragGlobe, zoomGlobe } from "./camera/view-flight.js";
+import { updateEngineDisplay } from "./ui/engine-display.js";
+import { apolloPower } from "./spacecraft/apollo-burns.js";
+import { falconPower } from "./spacecraft/falcon-flight.js";
+import { raptorState } from "./spacecraft/raptors.js";
+import { falconRecovery } from "./camera/falcon-broadcast.mjs";
 import { flight16Subjects } from "./camera/starship-broadcast.mjs";
 import { cameraMotion, response } from "./camera/smoothing.js";
 import { setupGlobalSearch } from "./ui/global-search.js";
@@ -455,7 +460,7 @@ function launchMission(mission, guided = false, payload = payloadFor(mission) ??
   setTime(mission.start + start * 1000, 1);
   toggleMission(true);
   if (guided) {
-    if (mission === apollo11 || mission === griffin1 || mission === starlink313) view.broadcast = "auto";
+    view.broadcast = "auto";
     guide.start(mission);
   }
 }
@@ -1010,7 +1015,7 @@ function cameraSnapshot() {
   };
 }
 $("followBooster").addEventListener("change", () => {
-  if (view.subject?.group === "31-3") view.broadcast = "";
+  view.broadcast = "";
   record(() => () => $("followBooster").click());
 });
 followShip.onchange = () => {
@@ -1129,7 +1134,7 @@ $("rate").onchange = (e) => setTime(current(), +e.target.value);
 const guide = missionGuide(current, setTime, () => rate);
 $("guideStart").onclick = () => {
   const mission = view.subject.mission ?? payloadMission(payloadFor(view.subject));
-  if (mission === starlink313 && $("guide").hidden) {
+  if (mission?.payloads && $("guide").hidden) {
     change("third");
     view.broadcast = "auto";
   }
@@ -1239,7 +1244,9 @@ function orbit(date, elements = viewerElements, item = view.subject) {
   if (item?.id === apollo11.id) return apolloOrbit(date, moonPosition(date), item === view.subject && followColumbia);
   const payload = payloadFor(item);
   if (payload) return payloadOrbit(payload, date, elements, propagatedOrbit,
-    item === view.subject && $("followBooster").checked, item === view.subject && followShip.checked);
+    item === view.subject && $("followBooster").checked &&
+      (payloadMission(payload) === starlink62 && view.broadcast ? "broadcast" : true),
+    item === view.subject && followShip.checked);
   return propagatedOrbit(date, elements);
 }
 function propagatedOrbit(date, { sat, ballistic, epoch }) {
@@ -1456,8 +1463,12 @@ function frame(now) {
     requestAnimationFrame(frame);
     return;
   }
-  guide.frame(date, payloadMission(payloadFor(view.subject)) ?? view.subject?.mission, live);
-  const flight16 = view.subject?.group === "31-3";
+  const payloadFlight = payloadMission(payloadFor(view.subject));
+  guide.frame(date, payloadFlight ?? view.subject?.mission, live);
+  const flight16 = payloadFlight === starlink313;
+  if (payloadFlight === starlink62 && view.broadcast === "auto") {
+    $("followBooster").checked = falconRecovery((+date - starlink62.start) / 1000);
+  }
   if (flight16 && (view.broadcast === "auto" || view.broadcast === "staging")) {
     // Follow the ship through hot staging, then cut to the booster feed.
     // Keep the user's dispenser choice during the deployment window.
@@ -1467,11 +1478,17 @@ function frame(now) {
     followShip.checked = subjects.ship;
   }
   const state = orbit(date);
-  if (flight16 || state.pos.lunarMission) {
+  if (payloadFlight || state.pos.lunarMission) {
     const flight = state.pos.flight;
-    const id = updateBroadcast(flight16 ? starlink313 : state.pos.mission, flight);
+    const id = updateBroadcast(payloadFlight ?? state.pos.mission, flight);
     if (flight) flight.cameraId = id;
   }
+  const vehicle = state.pos.flight;
+  if (vehicle && !state.pos.absent) {
+    vehicle.engines = vehicle.starship ? raptorState(vehicle.t, vehicle.e)
+      : state.pos.mission === apollo11 ? apolloPower(vehicle.t) : falconPower(vehicle);
+  }
+  updateEngineDisplay(state.pos.absent ? null : vehicle);
   starlinkFrame(date, state);
   if (state.pos.mission === apollo11) {
     const flight = state.pos.flight;

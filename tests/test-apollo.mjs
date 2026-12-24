@@ -205,6 +205,10 @@ try {
       (id) => document.querySelector("#broadcastCamera").value === id, id,
     );
     assert.equal(await camera.isEnabled(), !!id);
+    if (phase === "lift") {
+      assert.equal(await page.locator('#engineStatus [data-stage="first"] .lit').count(), 5);
+      assert.equal(await page.locator('#engineStatus [data-stage="second"] .lit').count(), 0);
+    }
     assert.ok(await auto.isChecked());
   }
   await camera.selectOption("press");

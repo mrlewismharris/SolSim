@@ -641,6 +641,8 @@ void main(){
   float day=smoothstep(-.2,.1,dot(sun,up));
   float air=exp(-earthHeight*.12*sqrt(max(0.,a)))*(1.-smoothstep(5.,60.,earthHeight))*day;
   vec3 blue=mix(vec3(.67,.81,.94),vec3(.06,.33,.78),sqrt(max(0.,a)));
+  // Softer haze over the Gulf in the Flight 16 ground cameras.
+  if(texas && coastalLaunch) blue=mix(vec3(.71,.83,.94),vec3(.24,.49,.7),sqrt(max(0.,a)));
   color=mix(color,blue+color*.35,air);
   opacity+=air*(1.-opacity);
   vec4 cloudsBelow=cloudLayer(ray,dot(eye,ray),pow(dot(eye,ray),2.)-earthHeight*(12742.+earthHeight),true,bolt);

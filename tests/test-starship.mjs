@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { Quaternion, Vector3 } from "three";
+import { Group, PointLight, Quaternion, Vector3 } from "three";
+import { createServer } from "vite";
 import {
   flight16Available,
   flight16Camera,
@@ -21,8 +22,93 @@ import {
   v3Rotation,
 } from "../src/spacecraft/starship-flight.js";
 import { earthPoint, nearbyStarlinks } from "../src/spacecraft/starlink-links.js";
+import { boosterBells, shipBells, raptorState } from "../src/spacecraft/raptors.js";
 
 const e = times(m);
+for (const [mounts, count] of [
+  [boosterBells, 33],
+  [shipBells, 6],
+]) {
+  assert.equal(mounts.length, count);
+  assert.equal(new Set(mounts.map(({ u, v }) => [u, v].join(","))).size, count);
+  for (const { x, z, u, v } of mounts) {
+    assert.equal(u, z);
+    assert.equal(v, mounts === shipBells ? -x : x);
+  }
+}
+const lit = (power) => power.flatMap((p, i) => (p > 0.001 ? [i] : []));
+const burns = [
+  [-3, 0, 0],
+  [e.ignite, 33, 0],
+  [24, 33, 0],
+  [e.meco, 15, 0],
+  [140, 5, 0],
+  [e.split - 0.25, 5, 3],
+  [e.split, 5, 6],
+  [e.boostback, 23, 6],
+  [150, 33, 6],
+  [160, 13, 6],
+  [170, 3, 6],
+  [183.9, 1, 6],
+  [e.boostEnd, 0, 6],
+  [e.landing, 12, 6],
+  [373.1, 7, 6],
+  [374, 5, 6],
+  [388, 2, 6],
+  [391, 0, 6],
+  [e.seco, 0, 0],
+  [e.restart, 0, 1],
+  [e.cutoff, 0, 0],
+  [e.deorbit, 0, 1],
+  [e.deorbit + 6, 0, 0],
+  [e.flip, 0, 3],
+  [e.shipCatch - 7, 0, 2],
+  [e.shipCatch - 0.8, 0, 1],
+  [e.shipCatch, 0, 0],
+];
+// Load the production jet meshes and shader imports without opening a port.
+const loader = await createServer({
+  server: { middlewareMode: true, hmr: false, watch: null, ws: false },
+  optimizeDeps: { noDiscovery: true },
+});
+const { raptorExhaust } = await loader
+  .ssrLoadModule("/src/spacecraft/raptor-exhaust.js")
+  .finally(() => loader.close());
+const heavy = new Group(),
+  upperStage = new Group();
+const exhaust = raptorExhaust(heavy, upperStage, { value: null }, new PointLight());
+function checkJets(group, mounts, power) {
+  const jets = group.children.filter(({ material }) => material.defines.RAPTOR && !material.defines.MERGED);
+  assert.equal(jets.length, mounts.length);
+  jets.forEach((mesh, i) => {
+    assert.deepEqual(mesh.position.toArray(), [mounts[i].x, 0, mounts[i].z]);
+    assert.equal(mesh.visible, power[i] > 0.001);
+    assert.equal(mesh.material.uniforms.power.value, power[i]);
+    if (mesh.visible) assert.ok(mesh.material.uniforms.extent.value > 0);
+  });
+}
+for (const [t, lower, upper] of [...burns, ...burns.toReversed()]) {
+  const { booster, ship } = raptorState(t, e);
+  const subjects = flight16Subjects(t, e, false);
+  exhaust(
+    { t, e, booster: subjects.booster, returning: t >= e.deorbit, altitude: 0, engines: { booster, ship } },
+    82,
+  );
+  checkJets(heavy, boosterBells, booster);
+  checkJets(upperStage, shipBells, ship);
+  assert.equal(booster.length, boosterBells.length);
+  assert.equal(ship.length, shipBells.length);
+  assert.ok([...booster, ...ship].every((p) => p >= 0 && p <= 1));
+  assert.equal(lit(booster).length, lower, "B23 at " + t);
+  assert.equal(lit(ship).length, upper, "S43 at " + t);
+}
+assert.deepEqual(lit(raptorState(141, e).booster), [0, 1, 2, 5, 10]);
+assert.deepEqual(lit(raptorState(e.split - 0.25, e).ship), [0, 3, 5]);
+assert.deepEqual(lit(raptorState(373.1, e).booster), [0, 2, 5, 7, 8, 11, 12]);
+assert.deepEqual(lit(raptorState(376, e).booster), [0, 2, 5, 8, 12]);
+assert.deepEqual(lit(raptorState(389, e).booster), [0, 2]);
+assert.deepEqual(lit(raptorState(1548, e).ship), [2]);
+assert.deepEqual(lit(raptorState(e.deorbit + 1, e).ship), [0]);
 assert.ok(missions.includes(m));
 assert.equal(group313.length, 24);
 assert.equal(release313(0), e.deploy);
@@ -81,7 +167,8 @@ const frames = [
   [-60, "coast"],
   [-12, "pad"],
   [0, "pad"],
-  [5, "chase"],
+  [5, "flyby"],
+  [11, "chase"],
   [21, "track"],
   [31, "aft"],
   [58, "track"],
@@ -93,19 +180,38 @@ const frames = [
   [364, "engines"],
   [381, "approach"],
   [389, "catch"],
-  [399, "aft"],
-  [488, "orbit"],
+  [399, "catch"],
+  [420, "crown"],
+  [488, "aft"],
+  [505, "port"],
+  [1550, "deck"],
   [2084, "bay"],
   [2087, "slot"],
   [2089, "sat"],
   [2103, "sat"],
   [e.heating, "flap"],
-  [e.transonic, "track"],
+  [e.transonic, "flap"],
   [e.flip + 4, "approach"],
-  [e.shipCatch, "catch"],
+  [e.shipCatch, "padCatch"],
 ];
 const origin = new Vector3(0, 6371, 0);
 const orientation = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.86);
+// Every second of the vehicle feeds should have a usable shot, including
+// the handoffs between Ship 43 and Booster 23 and the final catch.
+for (const [start, end] of [
+  [e.pad, e.deploy - 10],
+  [e.deorbit - 10, e.shipCatch + 20],
+]) {
+  for (let t = start; t < end; t++) {
+    const { booster, ship } = flight16Subjects(t, e, false);
+    const f = flight(t, booster, ship).pos.flight;
+    const id = flight16Camera("auto", f);
+    assert.ok(id, "Missing camera at " + t);
+    const shot = starshipFrame(id, f, 16 / 9, origin, orientation);
+    assert.ok(shot.range > 0 && Number.isFinite(shot.tangent) && shot.tangent > 0);
+    assert.ok(shot.target.clone().sub(shot.position).cross(shot.up).length() > 0.01, id + " at " + t);
+  }
+}
 for (const [t, expected] of [...frames, ...frames.toReversed()]) {
   const { booster, ship } = flight16Subjects(t, e, false);
   const f = flight(t, booster, ship).pos.flight;
@@ -123,10 +229,10 @@ for (const [t, expected] of [...frames, ...frames.toReversed()]) {
   }
 }
 for (const [time, id] of [
-  [136, "ring"],
-  [142, "ring"],
-  [143, "skirt"],
-  [149, "aft"],
+  [e.split - 4, "ring"],
+  [e.split + 2, "ring"],
+  [e.split + 3, "skirt"],
+  [e.split + 9, "aft"],
 ]) {
   assert.equal(flight16Camera("staging", flight(time).pos.flight), id);
 }
@@ -176,8 +282,10 @@ assert.equal(flight16Camera("auto", undefined), "");
 assert.equal(flight16Camera("pad", flight(62).pos.flight), "");
 assert.equal(flight16Camera("auto", flight(e.deploy + 25).pos.flight), "");
 assert.equal(flight16Camera("auto", flight(e.lastDeploy, false, true).pos.flight), "slot");
-assert.deepEqual(flight16Video(0), { id: "sZ1Q-9AcoAs", seconds: 3110, available: true });
+assert.deepEqual(flight16Video(0), { id: "sZ1Q-9AcoAs", seconds: 3109, available: true });
 assert.deepEqual(flight16Video(81035), { id: "gF_CCoCEYy8", seconds: 41040, available: true });
 assert.equal(flight16Video(e.catalogue).available, false);
 assert.equal(flight16Video(39800).available, false);
-console.log("Flight 16 camera cuts, webcast clocks, catches, 24 releases and catalogue handoffs passed");
+console.log(
+  "Flight 16 engine states, nozzle meshes, camera cuts, webcast clocks, catches and 24 releases passed",
+);

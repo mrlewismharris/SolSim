@@ -2,7 +2,7 @@ import * as T from "three";
 import { missionLighting } from "../rendering/mission-lighting.js";
 import { updateModelShadow } from "../rendering/model-shadows.js";
 import { hardwareDetail } from "./hardware-detail.js";
-import { createJets } from "./engine-jets.js";
+import { raptorExhaust } from "./raptor-exhaust.js";
 import { padClouds } from "./apollo-exhaust.js";
 import { launchIce } from "./apollo-ice.js";
 import { launchNoise } from "./launch-clouds.js";
@@ -12,7 +12,6 @@ import { dispenserOffset, release313, starlink313, starshipPose } from "./starsh
 import { deployedV3, loadV3 } from "./v3-model.js";
 
 const { smoothstep: smooth } = T.MathUtils;
-const burn = (t, start, stop) => smooth(t, start, start + 0.65) * (1 - smooth(t, stop - 0.4, stop));
 
 // Like LC-39A, emit in the nozzle frame, with the trench floor below it.
 // The Starbase deluge turns out along the two open ends of the mount.
@@ -38,13 +37,13 @@ export function createStarship() {
   const flame = new T.PointLight(0xffb271, 0, 130);
   scene.add(local, sun, fill, rim, flame);
   local.add(pad, satellites);
-  const { booster, ship, heavy, upper, flaps, boosterSkin, dispenser } = buildStack(local);
+  const { booster, ship, flaps, boosterSkin, dispenser } = buildStack(local);
   const glow = entryGlow(ship);
   const moveTower = buildPad(pad);
   const fade = coastalFlats(pad);
   const lighting = missionLighting(sun, fill);
   const noise = { value: launchNoise() };
-  const exhaust = createJets(noise);
+  const exhaust = raptorExhaust(booster, ship, noise, flame);
   const ice = launchIce(booster, noise, tanks);
   ice.frost(boosterSkin);
   local.traverse(hardwareDetail(noise));
@@ -69,16 +68,6 @@ export function createStarship() {
       [10, -43, 0.22, 5, 0.92],
     ],
   });
-  const plumes = heavy.map(({ x, z, r }, i) => exhaust.jet(booster, x, 0, z, r, i));
-  const vacuum = upper.map(({ x, z, r }, i) =>
-    exhaust.jet(ship, x, 0, z, r, i, {
-      fringe: [0.4, 0.59, 1],
-      brightness: 1.26,
-      flare: 0.6,
-    }),
-  );
-  const heat = exhaust.heat(booster, 0, 5);
-  const landingHaze = exhaust.heat(ship, 0, 3);
   return (renderer, camera, state, orientation, light) => {
     const { t, e, booster: tracking, altitude, returning } = state;
     scene.quaternion.copy(orientation);
@@ -107,47 +96,7 @@ export function createStarship() {
     fade.value = 1 - smooth(altitude, 2, 5);
     pad.position.copy(pose.pad);
     if (pad.visible) moveTower(state);
-    exhaust.setTime(t, altitude);
-    const ascent = burn(t, e.ignite, e.meco);
-    const reverse = burn(t, e.boostback, e.boostEnd);
-    const landing = burn(t, e.landing, e.touch);
-    plumes.forEach((jet, i) => {
-      const power =
-        i < 3
-          ? Math.max(burn(t, e.ignite, e.boostEnd), landing)
-          : Math.max(
-              ascent,
-              i < 13 ? Math.max(reverse, landing * (1 - smooth(t, e.landing + 5, e.landing + 10))) : 0,
-            );
-      jet(
-        power,
-        46 + 10 * Math.sin(i * 8),
-        0.09 + smooth(altitude, 3, 50) * 0.17,
-        base + altitude * 1000 - (tracking ? 35 : 62),
-      );
-    });
-    heat(ascent + landing, base + altitude * 1000 - (tracking ? 35 : 62));
-    landingHaze(returning ? burn(t, e.flip, e.shipCatch) : 0, base + altitude * 1000 - 26.5);
-    vacuum.forEach((jet, i) => {
-      const braking = returning && i < 3 ? burn(t, e.flip, e.shipCatch - (i === 0 ? 0 : i === 1 ? 1 : 8)) : 0;
-      const trim =
-        i === 0 ? burn(t, e.restart, e.cutoff) + (returning ? burn(t, e.deorbit, e.deorbit + 10) : 0) : 0;
-      jet(
-        Math.max(burn(t, e.split - 0.5, e.seco), trim, braking),
-        i < 3 ? 28 : 44,
-        altitude < 5 ? 0.12 : 0.36,
-      );
-    });
-    flame.intensity =
-      4600 *
-      (1 + 0.09 * Math.sin(39 * t) + 0.06 * Math.sin(23 * t)) *
-      (ascent +
-        reverse +
-        landing +
-        burn(t, e.split, e.split + 6) +
-        (returning ? burn(t, e.flip, e.shipCatch) : 0));
-    const active = t >= e.split && !tracking ? ship : booster;
-    flame.position.set(0, -4, 0).applyEuler(active.rotation).add(active.position);
+    const active = exhaust(state, base);
 
     // Follow the selected spacecraft out of the bay, or remain aboard to
     // watch the rest of the manifest pass through the same slot.

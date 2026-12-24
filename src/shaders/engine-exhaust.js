@@ -44,6 +44,78 @@ vec4 refraction(vec3 d, float path) {
 }
 #endif
 
+#if defined(RAPTOR) || defined(MERLIN)
+// Resolve short distinct streams at the bells, then a common shear
+// layer for a dense cluster. Integrate premultiplied radiance through the
+// volume so unlit gaps remain visible in views looking up the skirt.
+vec4 clusterJet(vec3 d, float path) {
+  float air = sqrt(ambient);
+  float column = 0., veil = 0.;
+  #if MERGED
+    const int samples = 22;
+    #ifdef MERLIN
+    // The shorter RP-1 wake breaks into compact, fast-moving eddies.
+    float rate = 53.;
+    float scale = 8.;
+    #else
+    // T+24: a weak peak in downstream edge motion around 22 pixels per
+    // 40 ms for an ~80 px projected stack. Use ~7 stack lengths/s for
+    // visible texture travel. This isn't a gas velocity measurement.
+    float rate = 48.;
+    float scale = 18.;
+    #endif
+  #else
+    const int samples = 10;
+    float rate = 80.;
+    float scale = 6.;
+  #endif
+  float ds = path / float(samples);
+  for (int i=0; i<samples; i++) {
+    vec3 p = entry + d*((float(i)+.5)*ds);
+    float age = p.y/reach;
+    float radius = 1.55*nozzle + spread*p.y;
+    vec2 uv = p.xz/radius;
+    // Integer phase velocities repeat exactly when the 32 s clock wraps.
+    vec3 q = vec3(uv*3.6, p.y/scale - seconds*rate + seed);
+    vec4 roll = textureLod(turbulence,q/32.,0.)-.5;
+    vec3 fine = textureLod(turbulence,
+        (q*3.+vec3(0.,0.,seconds*19.)+1.6*roll.xyz)/32.,0.).xyz-.5;
+    float shear = smoothstep(.02,.8,age);
+    float noise = roll.z + .45*fine.r;
+    float radial = length(uv + (.06+.6*shear)*(roll.xy+.38*fine.xy));
+    float edge = (1.-smoothstep(.74,1.,length(uv))) * ds/radius;
+    float cells = cos(p.y/nozzle*1.55 + .42*noise)*air*exp(-age*7.);
+    float width = .62 - .22*age - .053*cells + (.13+.48*shear)*noise;
+    float hot = 1.-smoothstep(max(.0,width-.26),max(.03,width+.06),radial);
+    float haze = exp(-abs(radial-width)*6.)*max(0.,1.+1.6*noise);
+    #if MERGED
+      edge *= smoothstep(0.,.05,age);
+    #endif
+    float fade = 1.-smoothstep(.26,1.,age);
+    column += edge * hot * fade*fade * max(.0,1.+noise*.75+cells*.36);
+    veil += edge * haze * fade * (.24+.76*shear);
+  }
+  #if MERGED
+    float density = power*mix(.15,4.1,air);
+  #else
+    float density = power*mix(.76,2.12,air);
+  #endif
+  float bright = 1.-exp(-column*density);
+  float halo = 1.-exp(-veil*density*.49);
+  #ifdef MERLIN
+  // Dense incandescent core with a ragged amber, soot-rich shear layer.
+  vec3 core = mix(vec3(1.,.28,.07),vec3(1.,.66,.25),air);
+  vec3 fringe = vec3(1.,.32,.062);
+  vec3 color = mix(core,vec3(1.,.995,.88),smoothstep(.19,.88,bright));
+  #else
+  vec3 core = mix(vec3(.58,.48,1.),vec3(1.,.62,.77),air);
+  vec3 color = mix(core,vec3(1.,.985,1.),smoothstep(.24,.97,bright));
+  vec3 fringe = mix(vec3(.47,.41,1.),vec3(1.,.64,.52),air);
+  #endif
+  return vec4(color*bright + fringe*halo*(1.-bright), bright + .58*halo*(1.-bright));
+}
+#endif
+
 #ifdef VACUUM
 uniform vec3 fringe;
 uniform float brightness;
@@ -138,6 +210,8 @@ void main() {
 
 #ifdef HEAT
   gl_FragColor = refraction(d, distanceInGas);
+#elif defined(RAPTOR) || defined(MERLIN)
+  gl_FragColor = clusterJet(d, distanceInGas);
 #elif defined(VACUUM)
   gl_FragColor = vacuumJet(d, distanceInGas);
 #elif defined(PLASMA)

@@ -52,7 +52,32 @@ try {
   assert.ok(await page.isChecked("#autoBroadcast"));
   assert.ok(await page.isVisible("#flight16Replay"));
   assert.equal(await page.locator("#flight16Player iframe").count(), 0);
+  const engines = (lower, upper) =>
+    page.waitForFunction(
+      ([lower, upper]) => {
+        const display = document.getElementById("engineStatus");
+        return (
+          display.offsetWidth &&
+          [lower, upper].every((expected, i) => {
+            const card = display.children[i];
+            return (
+              card.querySelectorAll("circle.lit").length === expected &&
+              Number(card.querySelector("span").textContent) === expected
+            );
+          })
+        );
+      },
+      [lower, upper],
+    );
   await event("lift");
+  await engines(33, 0);
+  await page.setViewportSize({ width: 1290, height: 800 });
+  await page.waitForFunction(() => {
+    const hud = document.getElementById("engineStatus").getBoundingClientRect();
+    const map = document.getElementById("map").getBoundingClientRect();
+    return map.width > 0 && hud.bottom < map.top && hud.top > 0;
+  });
+  await page.setViewportSize({ width: 960, height: 650 });
   await page.waitForFunction(() => document.getElementById("broadcastCamera").value === "pad");
   await page.selectOption("#broadcastCamera", "aerial");
   await page.waitForFunction(() => !document.getElementById("autoBroadcast").checked);
@@ -117,7 +142,7 @@ try {
   );
   assert.equal(await player.getAttribute("data-video"), "sZ1Q-9AcoAs");
   assert.equal(await player.getAttribute("data-muted"), "yes");
-  assert.equal(await player.getAttribute("data-seconds"), "3110");
+  assert.equal(await player.getAttribute("data-seconds"), "3109");
   const scrub = (seconds) =>
     page.locator("#missionScrub").evaluate((el, time) => {
       el.value = time;
@@ -134,8 +159,16 @@ try {
     });
   await pauseAtStart("#watchStaging");
   await camera("ring");
-  await scrub(144);
+  await scrub(145);
   await camera("skirt");
+  await engines(5, 6);
+  await scrub(368);
+  await camera("engines");
+  await engines(12, 6);
+  await scrub(376);
+  await engines(5, 6);
+  await scrub(368);
+  await engines(12, 6);
   await event("touch");
   await stage("Booster 23");
   assert.ok(await page.isChecked("#followBooster"));
@@ -143,7 +176,11 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#flight16Player iframe")?.dataset.seconds === "3499",
   );
+  await scrub(1548);
+  await camera("deck");
+  await engines(0, 1);
   await event("deploy");
+  await engines(0, 0);
   await stage("STARLINK-40106");
   await page.selectOption("#starlinkPayload", "799501858");
   await stage("Ship 43");
@@ -170,7 +207,8 @@ try {
   await event("shipCatch");
   await stage("Ship 43");
   assert.ok(await page.isChecked("#followShip"));
-  await page.waitForFunction(() => document.getElementById("broadcastCamera").value === "catch");
+  await camera("padCatch");
+  await engines(0, 0);
   await click("#guideClose");
   assert.ok(await page.evaluate(() => window.playerDestroyed));
   assert.equal(await player.count(), 0);
@@ -184,10 +222,19 @@ try {
   await click('[aria-label="Replay launch of STARLINK-30106"]');
   assert.equal(await page.locator("#starlinkPayload option").count(), 21);
   assert.equal(await page.inputValue("#starlinkPayload"), "56288");
+  await event("lift");
+  await engines(9, 0);
+  if (!(await page.isChecked("#autoBroadcast"))) await click("#autoBroadcast");
+  await scrub(380);
+  await camera("fins");
+  await engines(3, 1);
+  await scrub(505);
+  await camera("deck");
+  await engines(1, 1);
   assert.ok(await page.isHidden("#followShip"));
   assert.ok(await page.isHidden("#rocketLinks"));
   assert.ok(await page.isHidden("#watchStaging"));
-  assert.ok(await page.isHidden("#broadcastControls"));
+  assert.ok(await page.isVisible("#broadcastControls"));
   assert.ok(await page.isHidden("#flight16Replay"));
   assert.deepEqual(errors, []);
   console.log(

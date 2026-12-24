@@ -1,5 +1,6 @@
 import { alignOrbit, earthAltitude, earthTilt, halfFovTangent, updateApproach } from "../camera/view-flight.js";
 import { broadcastFrame, pressRight } from "../camera/apollo-broadcast.mjs";
+import { falconFrame } from "../camera/falcon-broadcast.mjs";
 import { rocketAnchor, starshipFrame } from "../camera/starship-broadcast.mjs";
 import { griffinFrame } from "../camera/griffin-broadcast.mjs";
 import { launchRumble } from "../camera/launch-rumble.mjs";
@@ -478,6 +479,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   }
   const shot = mode === "third" && flight?.cameraId && !isTracking()
     ? flight.starship ? starshipFrame(flight.cameraId, flight, camera.aspect, point, group.quaternion)
+      : flight.payload ? falconFrame(flight.cameraId, flight, camera.aspect, point, group.quaternion)
       : (flight.surface ? griffinFrame : broadcastFrame)(flight.cameraId, flight, camera.aspect)
     : null;
   // Use the station's solar direction before ground mode changes the
@@ -829,7 +831,7 @@ export function render(date, pos, geo, rate, remote, profile) {
     // Resolve the closely spaced F-1 cooling rings and fairing panels.
     // Deck cameras aim well away from the stack centre, so use the actual
     // focus distance and retain the surrounding launcher in the frustum.
-    if (shot && (flight.surface || flight.starship)) {
+    if (shot && (flight.surface || flight.payload)) {
       // Telephoto ground views need depth precision at long range. An
       // onboard lens can be just centimetres from the vehicle skin.
       camera.near = shot.ground ? Math.max(distance * .1, distance - 1200) :
@@ -848,7 +850,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   replayShift = dockSide * panelWidth / (2 * innerHeight);
   // Keep the subject clear of the optional webcast on narrow windows.
   // A manually positioned panel leaves the original framing untouched.
-  if (shot && flight.starship && !uiHidden && !guidePanel.hidden && !guidePanel.classList.contains("placed")) {
+  if (shot && flight.payload && !uiHidden && !guidePanel.hidden && !guidePanel.classList.contains("placed")) {
     const room = innerWidth - Math.abs(dockSide) * panelWidth;
     const margin = Math.max(0, guideWidth + 160 - room / 2);
     replayShift -= Math.min(margin, room * .17) / innerHeight;

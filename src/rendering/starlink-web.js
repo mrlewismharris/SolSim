@@ -28,7 +28,7 @@ export function drawStarlinkWeb(camera, point, links, onboard, scale, rocket) {
   const rightEdge = dock === "right" ? panel.left : w;
   const panels =
     ui && rocket
-      ? ["telemetry", "zoom", "guide", "map"]
+      ? ["telemetry", "zoom", "guide", "map", "engineStatus"]
           .map((id) => document.getElementById(id).getBoundingClientRect())
           .filter((rect) => rect.width && rect.height)
       : [];

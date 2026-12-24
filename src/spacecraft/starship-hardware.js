@@ -1,4 +1,5 @@
 import * as T from "three";
+import { boosterBells, shipBells } from "./raptors.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const tau = 2 * Math.PI;
@@ -130,57 +131,49 @@ function hull(root, profile, shield) {
   return surface.material;
 }
 
-function engines(root, rings) {
-  const mounts = [];
-  for (const [count, distance, r, phase] of rings) {
-    for (let i = 0; i < count; i++) {
-      const angle = (tau * i) / count + phase;
-      const x = Math.cos(angle) * distance,
-        z = Math.sin(angle) * distance;
-      const bell = group(root, x, 0, z);
-      const length = r > 1 ? 2.5 : 1.55;
-      const path = [
-        [r, 0],
-        [r * 0.91, length * 0.24],
-        [r * 0.66, length * 0.63],
-        [r * 0.34, length],
-        [r * 0.34, 2.85],
-      ];
+function engines(root, mounts) {
+  for (const { x, z, r } of mounts) {
+    const bell = group(root, x, 0, z);
+    const length = r > 1 ? 2.5 : 1.55;
+    const path = [
+      [r, 0],
+      [r * 0.91, length * 0.24],
+      [r * 0.66, length * 0.63],
+      [r * 0.34, length],
+      [r * 0.34, 2.85],
+    ];
+    mesh(
+      bell,
+      new T.LatheGeometry(
+        path.map((p) => new T.Vector2(...p)),
+        28,
+      ),
+      frame,
+    );
+    mesh(
+      bell,
+      new T.LatheGeometry(
+        path.reverse().map(([x, y]) => new T.Vector2(x * 0.965, y)),
+        28,
+      ),
+      charcoal,
+    );
+    tube(bell, iron, 0, length, 0, 0.36 * r, 0.2);
+    for (const [fraction, radius] of [
+      [0, 1],
+      [0.24, 0.92],
+      [0.63, 0.67],
+      [1, 0.36],
+    ])
       mesh(
         bell,
-        new T.LatheGeometry(
-          path.map((p) => new T.Vector2(...p)),
-          28,
-        ),
-        frame,
-      );
-      mesh(
-        bell,
-        new T.LatheGeometry(
-          path.reverse().map(([x, y]) => new T.Vector2(x * 0.965, y)),
-          28,
-        ),
-        charcoal,
-      );
-      tube(bell, iron, 0, length, 0, 0.36 * r, 0.2);
-      for (const [fraction, radius] of [
-        [0, 1],
-        [0.24, 0.92],
-        [0.63, 0.67],
-        [1, 0.36],
-      ])
-        mesh(
-          bell,
-          new T.TorusGeometry(radius * r, 0.035, 5, 28),
-          fraction ? copper : steel,
-          0,
-          length * fraction,
-          0,
-        ).rotation.x = Math.PI / 2;
-      mounts.push({ x, z, r });
-    }
+        new T.TorusGeometry(radius * r, 0.035, 5, 28),
+        fraction ? copper : steel,
+        0,
+        length * fraction,
+        0,
+      ).rotation.x = Math.PI / 2;
   }
-  return mounts;
 }
 
 function gridFin(root, angle) {
@@ -251,11 +244,7 @@ export function buildStack(root) {
     ],
     false,
   );
-  const heavy = engines(b, [
-    [3, 0.78, 0.58, 0],
-    [10, 2.1, 0.58, 0.31],
-    [20, 3.68, 0.55, 0.15],
-  ]);
+  engines(b, boosterBells);
   for (const y of [2, 3.4, 5, 58, 62, 66.9, 70.3, 71])
     mesh(
       b,
@@ -317,10 +306,7 @@ export function buildStack(root) {
   mesh(s, new T.CylinderGeometry(4.43, 4.43, 2.62, 96, 1, true, 0, -tau), iron, 0, 1.31, 0);
   for (const y of [0.09, 1.76])
     mesh(s, new T.CylinderGeometry(4.54, 4.54, 0.13, 96, 1, true), frame, 0, y, 0);
-  const upper = engines(s, [
-    [3, 0.87, 0.59, 0],
-    [3, 2.88, 1.14, Math.PI / 3],
-  ]);
+  engines(s, shipBells);
   for (const side of [-1, 1]) {
     box(b, iron, 0, 60, side * 4.7, 1.1, 1.3, 1.1);
     box(s, iron, 0, 34.8, side * 4.67, 0.86, 0.83, 0.96);
@@ -356,7 +342,7 @@ export function buildStack(root) {
   batch(s);
   const flaps = [-1, 1].flatMap((side) => [flap(ship, side, true), flap(ship, side, false)]);
   const dispenser = buildDispenser(ship);
-  return { booster, ship, heavy, upper, flaps, boosterSkin, dispenser };
+  return { booster, ship, flaps, boosterSkin, dispenser };
 }
 
 // Illustrative internal mechanism. All travel is driven by time relative

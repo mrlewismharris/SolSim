@@ -20,39 +20,41 @@ export const starlink313 = {
   events: [
     ["pad", -600, "Starbase · Pad 2"],
     ["countdown", -5, "Countdown"],
-    ["ignite", -3, "Raptor startup"],
+    ["ignite", -2, "Raptor startup"],
     ["lift", 0, "Liftoff"],
     ["maxq", 58, "Max Q"],
-    ["meco", 138, "Most engines off"],
-    ["split", 140, "Hot staging"],
-    ["boostback", 145, "Boostback burn"],
-    ["boostEnd", 182, "Boostback cutoff"],
-    ["landing", 364, "Booster landing burn"],
-    ["touch", 389, "Booster 23 catch"],
-    ["seco", 488, "Ship engine cutoff"],
-    ["restart", 1556, "Orbital insertion"],
-    ["cutoff", 1576, "Insertion cutoff"],
+    ["meco", 139, "Most engines off"],
+    ["split", 142, "Hot staging"],
+    ["boostback", 148, "Boostback burn"],
+    ["boostEnd", 184, "Boostback cutoff"],
+    ["landing", 366, "Booster landing burn"],
+    ["touch", 390, "Booster 23 catch"],
+    ["seco", 486, "Ship engine cutoff"],
+    ["restart", 1540, "Orbital insertion"],
+    ["cutoff", 1558, "Insertion cutoff"],
     ["deploy", 2087, "First V3 release"],
     ["arrays", 2117, "First arrays open · est."],
     ["lastDeploy", 4510, "Last V3 release"],
     ["end", 4600, "24 satellites deployed"],
     ["train", 6310, "Train · 30 min later"],
     ["raising", 26110, "Orbit raising · 6 h"],
-    ["deorbit", 77727, "Ship 43 deorbit burn"],
+    ["deorbit", 77691, "Ship 43 deorbit burn"],
     ["entry", 79475, "Atmospheric entry"],
     ["heating", 80220, "Heat shield · est."],
     ["transonic", 80935, "Transonic descent"],
     ["flip", 81065, "Landing flip"],
-    ["shipCatch", 81083, "Ship 43 catch"],
+    ["shipCatch", 81082, "Ship 43 catch"],
     ["catalogue", 90910, "Catalogue orbits · 24 h"],
   ],
   notes: {
     countdown:
       "At Starbase, 33 Raptor engines lift Booster 23 and Ship 43 from Pad 2. The stack carries 24 Starlink V3 satellites.",
     split:
-      "Ship 43 lights its six engines while still attached. The open ring above the booster lets the exhaust escape.",
+      "Five booster engines stay lit as Ship 43 starts its six engines. The open ring above the booster lets the exhaust escape.",
     boostback:
-      "Super Heavy turns around and fires back towards the coast. The ship continues east towards orbit.",
+      "Super Heavy turns around and briefly relights all 33 engines. It steps down to 13 and then three. The ship continues east towards orbit.",
+    landing:
+      "The webcast shows 12 engines lighting for the landing burn, then five and finally two as Booster 23 settles into the tower.",
     touch:
       "The tower arms close under the booster's catch pins. The same tower will receive the ship the next day.",
     seco: "Ship 43 coasts above Earth with the satellites stowed inside its payload bay.",
@@ -114,29 +116,29 @@ const ascent = [
   [58, 7.8, 2, 21],
   [100, 26.7, 22, 45],
   [e.split, 53.5, 81, 64],
-  [182, 80, 164, 69],
+  [e.boostEnd, 80, 164, 69],
   [280, 139, 431, 78],
   [390, 192, 900, 84],
-  [488, 231, 1510, 89],
-  [1556, 269, 9260, 90],
-  [1576, h, 9406, 90],
+  [e.seco, 231, 1510, 89],
+  [e.restart, 269, 9260, 90],
+  [e.cutoff, h, 9406, 90],
 ];
 const recovery = [
   [e.split, 53.5, 81, 64],
-  [145, 56.2, 90, -55],
+  [e.boostback, 56.2, 90, -55],
   [164, 67.5, 107, -110],
-  [182, 79, 102, -91],
+  [e.boostEnd, 79, 102, -91],
   [210, 89.4, 84, -37],
   [265, 78, 49, -12],
   [330, 32, 11, -8],
-  [364, 3.6, 1, -6],
+  [e.landing, 3.6, 1, -6],
   [379, 0.52, 0.056, -2],
   [386, 0.045, 0.006, 0],
-  [389, 0, 0, 0],
-  [400, 0, 0, 0],
+  [e.touch, 0, 0, 0],
+  [e.seco, 0, 0, 0],
 ];
 const descent = [
-  [77727, h, -22100, -90],
+  [e.deorbit, h, -22100, -90],
   [77800, 269, -21570, -90],
   [e.entry, 100, -9120, 60],
   [79775, 83.9, -6890, 55],
@@ -147,9 +149,10 @@ const descent = [
   [80987, 10, -12, 82],
   [81035, 4.1, -2.1, 85],
   [e.flip, 1, -0.24, 85],
-  [e.flip + 5, 0.63, -0.065, 12],
-  [e.flip + 11, 0.18, -0.01, 2],
-  [e.shipCatch - 2, 0.018, 0, 0],
+  [e.flip + 5, 0.46, -0.065, 12],
+  [e.flip + 9, 0.104, -0.012, 3],
+  [e.flip + 11, 0.051, -0.004, 1],
+  [e.shipCatch - 2, 0.008, 0, 0],
   [e.shipCatch, 0, 0, 0],
   [81160, 0, 0, 0],
 ];
@@ -223,7 +226,7 @@ export function flight16Orbit(payload, date, elements, propagate, followBooster,
   const t = (+date - m.start) / 1000;
   if (t >= e.catalogue) return propagate(date, elements);
   const theta = gstime(date);
-  const booster = followBooster && t >= e.split && t < e.touch + 8;
+  const booster = followBooster && t >= e.split && t < e.seco;
   const ship = followShip && t >= e.deploy && t < e.shipCatch + 20;
   const age = t - release313(payload.index);
   const deployed = !ship && age >= 0;

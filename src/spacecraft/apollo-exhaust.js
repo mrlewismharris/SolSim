@@ -5,7 +5,7 @@ import { createJets } from "./engine-jets.js";
 import smokeShader from "../shaders/apollo-smoke.glsl?raw";
 import { events as e } from "./apollo-events.mjs";
 import { bells, trenchDepth } from "./apollo-launch.mjs";
-import { spacecraftBurns } from "./apollo-burns.js";
+import { apolloPower, spacecraftBurns } from "./apollo-burns.js";
 import { frostLines, tankRadius } from "./apollo-ice.js";
 
 const smooth = T.MathUtils.smoothstep;
@@ -34,13 +34,10 @@ export function apolloExhaust(mounts, turbulence) {
     flicker = 1 + 0.09 * Math.sin(39 * t) + 0.06 * Math.sin(23 * t);
     const vacuum = smooth(altitude, 0, 36);
     const height = altitude * 1000;
+    const engines = state.engines ?? apolloPower(t);
     let thrust = 0;
     for (let i = 0; i < 5; i++) {
-      const ignition = e.ignite + Math.ceil(i / 2) * 0.28;
-      const cutoff = i ? e.meco : e.centre;
-      const power =
-        smooth(t, ignition, ignition + 2.6) *
-        (1 - smooth(t, cutoff - 0.24, cutoff));
+      const power = engines.first[i];
       thrust += power;
       // The trench deflects the jets until the rocket clears the pad.
       f1[i](
@@ -63,7 +60,7 @@ export function apolloExhaust(mounts, turbulence) {
           (1 - smooth(t, e.meco - 0.3, e.meco)),
         52,
       );
-    burns(t, height);
+    burns(t, height, engines);
     clouds(t, site, camera, sun, height);
   };
 }
@@ -212,9 +209,10 @@ export function padClouds(turbulence, first, {
         if (landing && lag > 3) continue;
         const age = elapsed - lag;
         if (age <= 0) continue;
+        // A brief catch burn clears well before the tower close-up.
         const fade =
           smooth(age, 0, 1.4) *
-          (1 - smooth(age, 23, 40)) *
+          (1 - (landing ? smooth(age, 4, 13) : smooth(age, 23, 40))) *
           (1 - smooth(lag, 14, 21));
         // The cooling column loses buoyancy as the stack clears the cloud.
         const rise =

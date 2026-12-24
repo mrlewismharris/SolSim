@@ -69,7 +69,9 @@ export function createJets(turbulence) {
       extent: { value: 0 },
       power: { value: 0 },
     };
-    if (!profile) u.ambient = ambient;
+    const clustered = profile?.raptor || profile?.merlin;
+    const additive = !!profile && !clustered;
+    if (!additive) u.ambient = ambient;
     if (profile?.fringe) {
       u.fringe = { value: profile.fringe };
       u.brightness = { value: profile.brightness };
@@ -78,9 +80,10 @@ export function createJets(turbulence) {
       volume,
       new T.ShaderMaterial({
         uniforms: u,
-        defines: profile?.plasma ? { PLASMA: 1 } : profile ? { VACUUM: 1 } : {},
-        blending: profile ? T.AdditiveBlending : T.NormalBlending,
-        premultipliedAlpha: !profile,
+        defines: clustered ? { [profile.merlin ? "MERLIN" : "RAPTOR"]: 1, MERGED: profile.merged ? 1 : 0 } :
+          profile?.plasma ? { PLASMA: 1 } : profile ? { VACUUM: 1 } : {},
+        blending: additive ? T.AdditiveBlending : T.NormalBlending,
+        premultipliedAlpha: !additive,
         transparent: true,
         depthWrite: false,
         vertexShader: jetVertex,
@@ -90,22 +93,22 @@ export function createJets(turbulence) {
     mesh.position.set(x, y, z);
     if (direction) mesh.quaternion.setFromUnitVectors(down, direction);
     const shine = { value: 0 };
-    if (!profile || profile.flare)
+    if (!profile || (profile.merlin && !profile.merged) || profile.flare)
       flameFlare(
         mesh,
         -radius * (profile ? 1.35 : 3),
         profile?.flare ?? 1,
         shine,
-        !profile,
+        !profile || !!profile.merlin,
       );
     mesh.frustumCulled = false; // the vertex shader expands the unit cylinder
     parent.add(mesh);
     const axis = new T.Vector3(-z, 0, x).normalize();
     return (power, length, expansion, limit = Infinity, cant = 0) => {
       mesh.visible = power > 0.001 && limit > 0.001;
-      if (!mesh.visible) return;
-      if (!profile && (x || z)) mesh.quaternion.setFromAxisAngle(axis, cant);
       u.power.value = power;
+      if (!mesh.visible) return;
+      if ((!profile || profile.merlin) && (x || z)) mesh.quaternion.setFromAxisAngle(axis, cant);
       u.spread.value = expansion;
       u.reach.value = length * (0.24 + 0.76 * power);
       u.extent.value = Math.min(limit, u.reach.value);

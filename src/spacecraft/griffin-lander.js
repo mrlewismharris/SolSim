@@ -1,3 +1,4 @@
+import { griffinMounts } from "./falcon-flight.js";
 import * as T from "three";
 import { group } from "./falcon.js";
 import { griffinMount } from "./griffin-orbit.js";
@@ -175,9 +176,7 @@ export function landerBody(parent, m) {
   optic(bay, m, 0.51, 0.01, 0.22, 0.051);
   dish(bay, m);
   nameplate(bay, "GRIFFIN-1", 0, 0.54, 0.068, 0.73);
-  for (let i = 0; i < 7; i++) {
-    const x = i ? 0.72 * Math.cos((i * pi) / 3) : 0,
-      z = i ? 0.72 * Math.sin((i * pi) / 3) : 0;
+  for (const [x, z] of griffinMounts) {
     const bell = group(body, x, 0.43, z);
     rod(bell, v(0, 0.34, 0), v(0, 0.377, 0), 0.101, m.black, 0.172, 24);
     rod(bell, v(0, 0.377, 0), v(0, 0.4, 0), 0.173, m.bronze, 0.192, 24);

@@ -4,7 +4,22 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-24 · Starship Flight 16 replay and 3D graphics settings
+## 2026-12-24 · Live engine indicators and Starlink replay cameras
+
+### Major changes
+
+- **Added** live engine indicators synchronised with individual 3D exhausts across Apollo 11, Griffin-1 and both Starlink replays, including during rewind.
+- **Added** 11 camera angles and automatic switching for Starlink 6-2, covering liftoff, stage separation, booster recovery and payload deployment.
+- **Modified** Flight 16 burn timing, Raptor firing patterns, camera framing and webcast synchronisation using sampled launch and return footage.
+- **Modified** Raptor and Merlin plumes with moving turbulence, distinct nozzle streams and altitude-dependent expansion. Added a glowing Merlin Vacuum nozzle extension.
+
+### Minor changes
+
+- **Added** tests for engine counts, nozzle alignment, camera coverage, rewind and mission switching.
+- **Modified** the SLC-40 launch site with local aerial imagery, propellant lines, service platforms and strongback details.
+- **Modified** guided mission notes, the README, roadmap and model credits to explain the replay controls and reconstruction estimates.
+
+## 2026-12-24 · Starship Flight 16 replay and 3D graphics settings · [`0ba5d47`](https://github.com/mrlewismharris/solsim/commit/0ba5d4739a907d4b6a1f0436214f77e69113fa37)
 
 ### Major changes
 

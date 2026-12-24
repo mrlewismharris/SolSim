@@ -94,7 +94,7 @@ assert.deepEqual(at(e.touch).surface, at(e.pad).surface);
   globalThis.document = { createElement: () => ({ getContext: () => paint }) };
   globalThis.matchMedia = () => ({ matches: false });
   const renderer = {
-    capabilities: { maxTextureSize: 2048 }, compile() {}, render() {},
+    shadowMap: { enabled: true }, capabilities: { maxTextureSize: 2048 }, compile() {}, render() {},
   };
   const camera = new PerspectiveCamera();
   const axis = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.7);
@@ -246,6 +246,11 @@ try {
     await page.selectOption("#phaseJump", key);
     await page.waitForFunction(id => document.querySelector("#broadcastCamera").value === id, expected);
     assert(await auto.isChecked());
+    if (key === "lift" || key === "sideSep") {
+      const lit = await page.locator("#engineStatus > div").evaluateAll(
+        cards => cards.map(card => card.querySelectorAll(".lit").length));
+      assert.deepEqual(lit, key === "lift" ? [9, 9, 9] : [0, 9, 0]);
+    }
   }
   assert(await camera.locator('option[value="core"]').isDisabled());
   await camera.selectOption("banana");

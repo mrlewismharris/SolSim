@@ -230,10 +230,25 @@ Launch dates are UTC. Griffin-1 uses the simulator’s predicted scenario date. 
 | CLPS | Blue Ghost Mission 1 · *suggestion* | 2025-01-15 | | | | |
 | Artemis | Artemis II · *suggestion* | 2026-04-01 | | | | |
 
+### Live engine indicators
+
+All four playable missions use the same firing sequence for the [engine indicators](src/ui/engine-display.js) and the 3D exhausts. White dots show firing engines and grey dots show idle ones. Pause, scrub or rewind to inspect a burn. The sequences are reconstructions or scenario estimates.
+
+- **Apollo 11** follows the three Saturn V stages, then shows Columbia and Eagle’s main engines and modelled attitude thrusters. Try powered descent to watch Eagle’s descent engine fire.
+- **Griffin-1** shows all three Falcon Heavy cores separately. After the side boosters separate, the display follows the centre core, upper stage and seven lander engines.
+
+### Starlink 6-2 replay
+
+**Launch Guided Mission** enables [11 automatic camera angles](src/camera/falcon-broadcast.mjs) from the SLC-40 tower to satellite deployment. The sequence follows the [SpaceX webcast](https://www.youtube.com/watch?v=kpoMcjTvylk&t=541s), alternating between stages during split screens. The late orbit trim and deployment views are illustrative.
+
+- **Booster entry burn** shows the centre Merlin and two opposing engines firing. **Landing burn** uses the centre engine alone. The upper-stage dial stays active through the drone ship landing.
+- **Merlin Vacuum** shows the heated nozzle extension. The launch views use local USGS aerial imagery, a moving strongback and detailed service platforms.
+
 ### Starlink Group 31-3 replay
 
 [Starship Flight 16](src/spacecraft/starship-flight.js) runs from Starbase Pad 2 through both tower catches. The reconstructed pad includes moving tower arms, a water deluge and terrain based on USGS aerial imagery. The guided mission includes [automatic camera cuts](src/camera/starship-broadcast.mjs) and optional [launch](https://www.youtube.com/watch?v=sZ1Q-9AcoAs) and [return](https://www.youtube.com/watch?v=gF_CCoCEYy8) recordings.
 
+- **Booster** and **Ship** show all [39 Raptor positions](src/spacecraft/raptors.js). Jump to **Booster landing burn** to watch the reconstructed firing pattern step down from 12 engines to five and then two.
 - **Watch hot staging** switches from inside the booster ring to the ship’s engine skirt as the stages separate.
 - **Watch selected release** follows any of the 24 V3 satellites through the payload bay and dispenser, then looks back at Ship 43 from the satellite. Each satellite transitions to its own catalogue orbit.
 - **Rocket ↔ Starlink · estimated** shows distances and bearings to up to three satellites above the rocket’s local horizon. Actual radio traffic is unknown.
