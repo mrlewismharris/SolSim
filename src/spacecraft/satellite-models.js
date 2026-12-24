@@ -1,3 +1,7 @@
+import { launchExamples, platformMatches } from "./catalogue-matches.js";
+import { catalogueModels } from "./catalogue-models.js";
+import { satellitePlatforms } from "./satellite-platforms.js";
+
 // NORAD IDs remain stable when a satellite's catalogue name changes.
 const missions = {
   hubble: [20580],
@@ -103,6 +107,7 @@ const families = [
   [/^NUSAT-(?:2[6-9]|[34]\d|5[0-4])\b/, "satellogic-newsat", "Satellogic NewSat"],
   [/^O3B (?:PFM|FM(?:[1-9]|1\d|20))$/, "o3b", "O3b first generation"],
   [/^O3B MPOWER F(?:[1-9]|1[0-3])$/, "o3b-mpower", "O3b mPOWER"],
+  [/^QIANFAN-[1-9]\d*$/, "qianfan", "Qianfan"],
 ];
 const illustrativeFamilies = new Set(["dove", "lemur", "centispace-1", "centispace-2", "head-3-form"]);
 function family(asset, title, design, approximate = illustrativeFamilies.has(asset)) {
@@ -111,6 +116,21 @@ function family(asset, title, design, approximate = illustrativeFamilies.has(ass
 // Similar catalogue names can refer to different designs, particularly
 // Gaofen-1 and its follow-ons, and Gaofen-5 01 versus 01A.
 for (const [asset, title, ids, approximate] of [
+  ...satellitePlatforms,
+  ...catalogueModels,
+  ...platformMatches,
+  ["orbcomm-og1", "ORBCOMM OG1", [25118, 25159, 25415, 25416, 25481, 25982]],
+  ["orbcomm-og2", "ORBCOMM OG2", [40086, 41182, 41183, 41184, 41185, 41187, 41188, 41189]],
+  ["planet-pelican", "Planet Pelican", [58296, 62631, 65315, 65316, 66667, 66703, 69018, 69019, 69871]],
+  ["piesat-1a", "PIESAT primary", [56153, 61869, 62333], true],
+  ["piesat-1b", "PIESAT auxiliary", [
+    56154, 56155, 56156, 61870, 61871, 61872, 62334, 62335, 62336,
+  ], true],
+  // Praetorian covers multiple manufacturers. This launch used York spacecraft.
+  ["sda-t1tl-york", "Praetorian T1TL · York", [
+    65565, 65566, 65567, 65568, 65569, 65570, 65571, 65572, 65573, 65574, 65575,
+    65576, 65577, 65578, 65579, 65580, 65581, 65582, 65583, 65584, 65585,
+  ]],
   ["formosat5", "FORMOSAT-5", [42920]],
   ["formosat-7", "FORMOSAT-7", [44343, 44349, 44350, 44351, 44353, 44358], true],
   ["formosat7r", "FORMOSAT-7R Triton", [58017], true],
@@ -176,7 +196,7 @@ for (const [asset, title, ids, approximate] of [
   ["bus-i-6k", "GSAT-11 · I-6K", [43824], true],
 ]) {
   const model = family(asset, title, undefined, approximate);
-  for (const id of ids) byId.set(String(id), model);
+  for (const id of ids) byId.set(String(id).padStart(5, "0"), model);
 }
 // Each of these NORAD blocks is a single Guowang launch. The DIGUI
 // prefix alone does not identify the manufacturer or the satellite shape.
@@ -202,7 +222,17 @@ for (const [id, asset, title] of [
   [54216, "mengtian", "Tiangong Mengtian"],
 ]) byId.set(String(id), { asset, dedicated: true, title: "Tiangong", design: "css", label: title + " · Space Radar" });
 
+// An identified record in a newer feed should no longer show the launch example.
+const examplesById = new Map();
+for (const [launch, asset, ids] of launchExamples) {
+  const title = "Launch " + launch;
+  const model = { asset, title, label: title + " · Example only · Object unidentified" };
+  for (const id of ids) examplesById.set(String(id), model);
+}
+
 export function satelliteModel({ id, name }) {
+  if (examplesById.has(id) && (!name || /^(?:20\d{2}-\d{3}[A-Z]+|(?:TRANSPORTER-\d+|BANDWAGON-\d+|KAKUSHIN RISING) OBJECT [A-Z]+)$/.test(name)))
+    return examplesById.get(id);
   if (byId.has(id)) return byId.get(id);
   const gps = /^NAVSTAR (\d+)\b/.exec(name);
   if (gps) {

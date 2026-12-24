@@ -40,8 +40,43 @@ SolSim adds material finishes, photovoltaic cell textures and thermal blanket no
 - Shared geostationary platforms — `bus-eurostar-e3000`, `bus-a2100ax` and `bus-spacebus-4000c` join the existing Boeing 702, SSL 1300, GEOStar-2 and Spacebus 4000B models. These are illustrative matches for Intelsat, JCSAT and Koreasat spacecraft without a more specific model.
 - Deployment and observation — `ion-scv`, `iride-eaglet`, `iride-hawk`, `worldview-legion`, `ningxia-1` and `satellogic-newsat`.
 - Jilin-1 — `jilin1-shipin` represents video satellites 03–08. The other designs are `jilin1-guangpu`, `jilin1-gf02`, `jilin1-gf03` and `jilin1-kuanfu02`. The `jilin1-gxa`, `jilin1-gf07` and `jilin1-kuanfu01` shapes are illustrative.
+- [Space Radar satellite models](https://models.spaceradar.ai/) with SolSim material finishes — `orbcomm-og1` and `orbcomm-og2` distinguish the first and second generations. `planet-pelican` and `qianfan` represent their respective fleets. `sda-t1tl-york` covers the September 2025 York launch only.
+- PIESAT — `piesat-1a` and `piesat-1b` illustrate the primary and auxiliary radar spacecraft in each group of four. The [source registry](https://github.com/Sara-Managed-Projects/space-radar/blob/HEAD/registry/models.yaml) identifies the roles and notes the lack of confirmed exterior imagery.
+
+### QPS-SAR through AFR-1
+
+The [platform table](../../src/spacecraft/satellite-platforms.js) lists the 100 additional Space Radar models by filename stem, followed by seven previously included designs with new matches. These MIT-licensed meshes retain their original geometry and Meshopt encoding with adjusted metal and surface finishes. See the [model registry](https://github.com/Sara-Managed-Projects/space-radar/blob/HEAD/registry/models.yaml) for individual references.
+
+NORAD assignments use Space Radar’s [family routes](https://github.com/Sara-Managed-Projects/space-radar/blob/HEAD/site/js/data/familyroutes.js), [spacecraft routes](https://github.com/Sara-Managed-Projects/space-radar/blob/HEAD/site/js/scene/realmodels.js) and [geostationary bus references](https://github.com/Sara-Managed-Projects/space-radar/blob/HEAD/registry/geo-buses.yaml). Illustrative entries include generic platform shapes, inferred layouts and the Gonets-M approximation for Rodnik-S. A shared platform does not establish the payload of an individual satellite.
+
+### Additional catalogue models
+
+The [catalogue model table](../../src/spacecraft/catalogue-models.js) lists 500 distinct GLB files and their NORAD assignments. Of these, 489 are Space Radar designs under the [MIT licence](space-radar-LICENSE.txt). Six are public-domain NASA models processed by Space Radar. The remaining five are original SolSim illustrations. SolSim adjusts material finishes on the imported models.
+
+Assignments follow the [Space Radar registry](https://github.com/Sara-Managed-Projects/space-radar/blob/HEAD/registry/models.yaml), the routes listed above and [CubeSat form factors](https://github.com/Sara-Managed-Projects/space-radar/blob/HEAD/registry/cubesats.yaml). Standard CubeSat, PocketQube and small satellite shapes illustrate size and configuration. Antennas, instruments and deployed panels may differ from the flight hardware. EMISAT uses the HySIS mesh to illustrate their common IMS-2 platform.
+
+- [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) supplied `sorce`, `tselina2` and `swas` (NASA / Christopher R. Meaney).
+- NASA/JPL-Caltech supplied [SMAP](https://smap.jpl.nasa.gov/resources/99/smap-3d-model/) (NASA Visualization Technology Applications and Development), [Jason-3](https://sealevel.jpl.nasa.gov/resources/94/jason-3-3d-model/) and [SWOT](https://swot.jpl.nasa.gov/resources/86/swot-3d-model/).
+
+### Station, platform and launch examples
+
+The [remaining assignments](../../src/spacecraft/catalogue-matches.js) use the Space Radar bus tables above and Jonathan McDowell’s [General Catalog of Artificial Space Objects](https://planet4589.org/space/gcat/tsv/cat/satcat.tsv), 23 December 2026 edition. The ISS module entries show the assembly. Payloads attached to stages can show the stage or the payload alone.
+
+- NASA’s public-domain ISS (D) model, processed by Space Radar, appears as `iss.glb`.
+- Space Radar’s [MIT-licensed](space-radar-LICENSE.txt) assets include `progress-ms`, `tianzhou`, `breezem-core`, `fregat`, `debris-box-chunk`, `cubesat-0.5u` and `cubesat-1.5u`.
+- Original SolSim illustrations use catalogue body shapes for `orion-38`, `simorgh-stage`, `risat-2b`, `microsat-1wing`, `microsat-3wing` and `cubesat-quarter`. The `catch-1` illustration follows the [CATCH mission description](https://ihep.cas.cn/astro/en/research/sf/io/202510/t20251011_7986713.html). Instrument and panel layouts are approximate.
+
+For 186 objects across 38 launches, [GCAT’s NNA field](https://planet4589.org/space/gcat/web/cat/cols.html) leaves the individual association unresolved. Each launch uses a representative configuration drawn from its payloads. A GCAT serial number alone cannot identify a NORAD object. SolSim labels these examples in the viewer and stops applying them when a live record acquires a specific name.
 
 ## Original SolSim models
+
+Five catalogue illustrations use the following references. The deployed shapes and panel layouts are approximate.
+
+- `acs3` uses four sail quadrants and composite booms around the central bus shown in [NASA’s ACS3 overview](https://ntrs.nasa.gov/citations/20205011395).
+- `aerocube-6` follows the half-unit body and two wings in the [Aerospace Corporation mission description](https://fcc.report/ELS/Aerospace-Corporation-THE/0311-EX-PL-2014/147843.pdf).
+- `bluewalker-3` represents the deployed phased array described in [Nature](https://www.nature.com/articles/s41586-023-06672-7).
+- `greencube` illustrates the [3U spacecraft](https://www.nanosats.eu/sat/greencube) with body-mounted cells.
+- `novasar-1` uses the panel and support structure shown in [SSTL’s NovaSAR presentation](https://www.imperial.ac.uk/media/imperial-college/research-centres-and-groups/space-lab/public/launch-event/i.-SSTL-British-Innovation-in-Space.pdf).
 
 These models use original geometry. The linked photographs, renderings and diagrams guided the designs. Antenna lengths, surface finishes, panel subdivisions and individual payload details are approximate.
 

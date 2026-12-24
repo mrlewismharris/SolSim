@@ -1,30 +1,75 @@
+import { launchExamples, platformMatches } from "../src/spacecraft/catalogue-matches.js";
 import { createServer } from "vite";
 import { chromium } from "playwright";
 import { gunzipSync } from "node:zlib";
 import { readFileSync, readdirSync, mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { satelliteModel } from "../src/spacecraft/satellite-models.js";
+import { catalogueModels } from "../src/spacecraft/catalogue-models.js";
+import { satellitePlatforms } from "../src/spacecraft/satellite-platforms.js";
 import { orbiters } from "../src/spacecraft/orbiters.js";
 const rows = gunzipSync(readFileSync("data/satellites.tle.gz"))
   .toString()
   .trim()
   .split(/\r?\n/);
+const catalogIds = new Set();
+const launchById = new Map();
 const samples = {},
   counts = {};
 for (let i = 0; i < rows.length; i += 3) {
   const item = { name: rows[i].trim(), id: rows[i + 1].slice(2, 7) };
+  catalogIds.add(item.id);
+  const launch = rows[i + 1].slice(9, 14);
+  launchById.set(item.id, "20" + launch.slice(0, 2) + "-" + launch.slice(2));
   const m = satelliteModel(item),
     key = m.asset || m.design || "generic";
   counts[key] = (counts[key] || 0) + 1;
   samples[key] = item;
 }
+const assigned = new Set();
+assert.equal(new Set(catalogueModels.map(([asset]) => asset)).size, 500);
+for (const [asset, title, ids, approximate] of [...satellitePlatforms, ...catalogueModels, ...platformMatches]) {
+  assert.ok(ids.length, asset);
+  for (const number of ids) {
+    const id = String(number).padStart(5, "0");
+    assert.ok(catalogIds.has(id) && !assigned.has(id), id);
+    assigned.add(id);
+    const model = satelliteModel({ id });
+    assert.equal(model.asset, asset, id);
+    assert.equal(model.title, title, id);
+    assert.equal(model.label.includes("Illustrative"), Boolean(approximate), id);
+  }
+}
+assert.equal(assigned.size, 2411);
+for (const [launch, asset, ids] of launchExamples) {
+  for (const number of ids) {
+    const id = String(number);
+    assert.ok(catalogIds.has(id) && !assigned.has(id), id);
+    assigned.add(id);
+    const model = satelliteModel({ id });
+    assert.equal(launchById.get(id), launch);
+    assert.equal(model.asset, asset);
+    assert.ok(model.label.includes(launch) && model.label.includes("unidentified"));
+    assert.equal(satelliteModel({ id, name: "RESOLVED" }).asset, undefined);
+  }
+}
+assert.equal(assigned.size, 2597);
+assert.equal(counts["qps-sar"], 9);
+assert.equal(counts["rassvet-3"], 15);
+assert.equal(counts.wgs, 10);
+assert.equal(satelliteModel({ id: "48915", name: "YAM-3" }).asset, "smallsat-box2pan-m");
+assert.equal(satelliteModel({ id: "44314", name: "TIANQI-3" }).asset, "smallsat-box-s");
+assert.equal(satelliteModel({ id: "07530" }).asset, "ao-7");
+assert.equal(satelliteModel({ id: "40045" }).asset, "aerocube-6");
+assert.equal(satelliteModel({ id: "59588" }).asset, "acs3");
+assert.equal(counts.generic ?? 0, 0);
 console.log(counts);
 assert.equal(counts["gps-iir"], 18);
 assert.equal(counts["gps-iif"], 12);
 assert.equal(counts["gps-iii"], 10);
 assert.equal(counts["starlink-v2mini"], 7491);
 assert.equal(counts["beidou-3-meo"] + counts["beidou-3-igso"], 31);
-assert.equal(satelliteModel({ id: "43683", name: "BEIDOU-3 G1" }).asset, undefined);
+assert.equal(satelliteModel({ id: "43683", name: "BEIDOU-3 G1" }).asset, "bus-dfh-3");
 assert.equal(counts["galileo-iov"], 3);
 assert.equal(counts["galileo-foc"], 29);
 assert.equal(counts["globalstar-1"], 3);
@@ -32,7 +77,7 @@ assert.equal(counts["globalstar-2"], 25);
 assert.equal(counts["glonass-m"] + counts["glonass-k"], 23);
 assert.equal(counts.geesat, 63);
 assert.equal(counts["ghgsat-c"], 7);
-assert.equal(counts["gonets-m"], 23);
+assert.equal(counts["gonets-m"], 47); // Includes COSMOS 2467 and the 23 Rodnik-S illustrations
 assert.equal(counts["grus-1"], 5);
 assert.equal(satelliteModel({ id: "43461", name: "GAOFEN-5 01" }).asset, "gaofen-5");
 assert.equal(satelliteModel({ id: "54640", name: "GAOFEN-5 01A" }).asset, "gaofen-5-01a");
@@ -60,12 +105,21 @@ assert.equal(counts["inmarsat-5"], 4);
 assert.equal(counts["ion-scv"], 19);
 assert.equal(counts["iride-eaglet"], 16);
 assert.equal(counts["iride-hawk"], 15);
-assert.equal(counts["jilin1-shipin"], 6);
+assert.equal(counts["jilin1-shipin"], 8);
 assert.equal(counts["jilin1-guangpu"], 2);
-assert.equal(counts["jilin1-gf03"], 10);
+assert.equal(counts["jilin1-gf03"], 30);
 assert.equal(counts.kineis, 25);
-assert.equal(counts["satellogic-newsat"], 18);
+assert.equal(counts["satellogic-newsat"], 19);
 assert.equal(counts.o3b, 20);
+assert.equal(counts["orbcomm-og1"], 6);
+assert.equal(counts["orbcomm-og2"], 8);
+assert.equal(counts["planet-pelican"], 10);
+assert.equal(counts["piesat-1a"], 3);
+assert.equal(counts["piesat-1b"], 9);
+assert.match(satelliteModel({ id: "62333" }).label, /Illustrative/);
+assert.equal(satelliteModel({ id: "62334" }).asset, "piesat-1b");
+assert.equal(counts["sda-t1tl-york"], 21);
+assert.equal(counts.qianfan, 238);
 assert.equal(counts["o3b-mpower"], 10);
 for (const [id, asset] of [
   ["44801", "inmarsat-gx5"],
@@ -81,6 +135,7 @@ assert.doesNotMatch(satelliteModel({ id: "26900" }).label, /Galaxy/i);
 for (const name of [
   "HULIANWANG JISHU SHIYAN*", "GHGSAT-C14", "GRUS-4A", "IONOSFERA-M 1",
   "IRIDE-MS2-HEO-16", "IRNSS-2A", "O3B FM21", "JILIN-1 GAOFEN 2Z",
+  "PRAETORIAN SDA_999", "QIANFAN-1 DEB",
 ])
   assert.equal(satelliteModel({ name }).asset, undefined, name);
 for (const id of ["25994", "28485", "33401", "43435"]) {
@@ -146,7 +201,7 @@ try {
     seen.add(model.title);
     samples[model.asset] = choice;
   }
-  assert.equal(seen.size, 118);
+  assert.equal(seen.size, 796);
   assert.equal(await p.locator('#subject optgroup[label*="Launch payloads"] option').count(), 18);
   let hubbleLoads = 0;
   await p.route("**/spacecraft/hubble.glb", async (route) => {
@@ -156,7 +211,10 @@ try {
     if (hubbleLoads === 3) await new Promise((r) => setTimeout(r, 100));
     return route.continue();
   });
-  const result = await p.evaluate(async (samples) => {
+  // Keep the contact sheet within an 8192-pixel WebGL renderbuffer.
+  const columns = 12;
+  const height = Math.ceil(Object.keys(samples).length / columns) * 120;
+  const result = await p.evaluate(async ({ samples, columns, height }) => {
     const { fleet } = await import("/src/spacecraft/fleet.js");
     const code = await (await fetch("/src/spacecraft/fleet.js")).text();
     const T = await import(code.match(/from "([^"]+three.js[^"]*)"/)[1]);
@@ -164,8 +222,7 @@ try {
       antialias: true,
       preserveDrawingBuffer: true,
     });
-    const height = Math.ceil(Object.keys(samples).length / 6) * 120;
-    renderer.setSize(960, height);
+    renderer.setSize(columns * 160, height);
     renderer.autoClear = false;
     document.body.append(renderer.domElement);
     const scene = new T.Scene(),
@@ -186,8 +243,8 @@ try {
         throw Error(key + " failed");
       console.log(i, key);
       renderer.setViewport(
-        (i % 6) * 160,
-        height - 120 - Math.floor(i / 6) * 120,
+        (i % columns) * 160,
+        height - 120 - Math.floor(i / columns) * 120,
         160,
         120,
       );
@@ -218,9 +275,9 @@ try {
     if (group.children.length !== 2 || current !== group.children[1])
       throw Error("Stale model");
     return image;
-  }, samples);
+  }, { samples, columns, height });
   mkdirSync("screenshots", { recursive: true });
-  await p.setViewportSize({ width: 960, height: Math.ceil(Object.keys(samples).length / 6) * 120 });
+  await p.setViewportSize({ width: columns * 160, height });
   await p.evaluate(
     (src) => (document.body.innerHTML = '<img src="' + src + '">'),
     result,

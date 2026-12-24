@@ -4,7 +4,20 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-23 · Starlink deployment, 120 satellite models and mission cameras
+## 2026-12-24 · Earth satellite catalogue model coverage
+
+### Major changes
+
+- **Added** 622 spacecraft models across four batches and assigned viewer models to the remaining 2,891 bundled records, including shared platforms, ISS module views and stage illustrations.
+- **Added** labelled examples for 186 unidentified objects from 38 launches. A specific live catalogue name disables the launch example.
+
+### Minor changes
+
+- **Added** model credits, identification sources and tests for NORAD assignments, launch membership and coverage of all 15,750 records.
+- **Modified** the satellite roadmap to distinguish detailed designs, illustrative models and launch examples.
+- **Modified** the model gallery test to fit 12 columns and keep the contact sheet below the WebGL height limit.
+
+## 2026-12-23 · Starlink deployment, 120 satellite models and mission cameras · [`e235069`](https://github.com/mrlewismharris/solsim/commit/e2350695c1ff0881409a1a148c3029a543bf84b8)
 
 ### Major changes
 
