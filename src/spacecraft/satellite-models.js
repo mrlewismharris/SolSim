@@ -45,6 +45,7 @@ for (const [asset, ids] of Object.entries({
 // One selector example per variant. Shared buses never imply identical
 // antenna fit, instrument layout or flight configuration across a fleet.
 const families = [
+  [/^STARLINK-4\d{4}$/, "starlink-v3", "Starlink V3"],
   [/^STARLINK-1\d{4} \[DTC\]$/, "starlink-v2mini", "Starlink Direct to Cell", "cell"],
   [/^STARLINK-3\d{4}$/, "starlink-v2mini", "Starlink V2 Mini", "mini"],
   [/^STARLINK-\d{4}$/, "starlink-v1", "Starlink V1 series", "starlink"],
@@ -109,7 +110,7 @@ const families = [
   [/^O3B MPOWER F(?:[1-9]|1[0-3])$/, "o3b-mpower", "O3b mPOWER"],
   [/^QIANFAN-[1-9]\d*$/, "qianfan", "Qianfan"],
 ];
-const illustrativeFamilies = new Set(["dove", "lemur", "centispace-1", "centispace-2", "head-3-form"]);
+const illustrativeFamilies = new Set(["starlink-v3", "dove", "lemur", "centispace-1", "centispace-2", "head-3-form"]);
 function family(asset, title, design, approximate = illustrativeFamilies.has(asset)) {
   return { asset, title, design, label: title + (approximate ? " · Illustrative model" : " · Family model") };
 }

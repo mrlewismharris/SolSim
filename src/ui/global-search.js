@@ -157,9 +157,9 @@ function catalogue() {
         // Group Starlink spacecraft by the shared launch part of their
         // international designator. Do not infer flight names or replays.
         if (family === "Starlink") {
-          const code = item.tle.split("\n")[1].slice(9, 14);
-          if (/^\d{5}$/.test(code)) {
-            const launch = "20" + code.slice(0, 2) + "-" + code.slice(2);
+          const code = item.launch || item.tle.split("\n")[1].slice(9, 14);
+          if (item.launch || /^\d{5}$/.test(code)) {
+            const launch = item.launch || "20" + code.slice(0, 2) + "-" + code.slice(2);
             if (!launches.has(launch)) launches.set(launch, []);
             launches.get(launch).push(row);
             row.terms += " " + key(launch);
@@ -199,7 +199,9 @@ function catalogue() {
     .map(([code, members]) =>
       entry(
         {
-          name: "Starlink " + code,
+          name: members[0].item.group
+            ? "Starlink V3 Group " + members[0].item.group + " · " + code
+            : "Starlink " + code,
           members,
           info:
             "Earth satellites sharing launch designator " +

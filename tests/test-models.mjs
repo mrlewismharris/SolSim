@@ -4,6 +4,7 @@ import { chromium } from "playwright";
 import { gunzipSync } from "node:zlib";
 import { readFileSync, readdirSync, mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
+import { starlinkV3 } from "../src/spacecraft/starlink-v3.mjs";
 import { satelliteModel } from "../src/spacecraft/satellite-models.js";
 import { catalogueModels } from "../src/spacecraft/catalogue-models.js";
 import { satellitePlatforms } from "../src/spacecraft/satellite-platforms.js";
@@ -25,6 +26,11 @@ for (let i = 0; i < rows.length; i += 3) {
     key = m.asset || m.design || "generic";
   counts[key] = (counts[key] || 0) + 1;
   samples[key] = item;
+}
+for (const item of starlinkV3()) {
+  const { asset } = satelliteModel(item);
+  assert.equal(asset, "starlink-v3");
+  samples[asset] = item;
 }
 const assigned = new Set();
 assert.equal(new Set(catalogueModels.map(([asset]) => asset)).size, 500);
@@ -201,7 +207,7 @@ try {
     seen.add(model.title);
     samples[model.asset] = choice;
   }
-  assert.equal(seen.size, 796);
+  assert.equal(seen.size, 797);
   assert.equal(await p.locator('#subject optgroup[label*="Launch payloads"] option').count(), 18);
   let hubbleLoads = 0;
   await p.route("**/spacecraft/hubble.glb", async (route) => {

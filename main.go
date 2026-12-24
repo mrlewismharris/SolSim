@@ -23,6 +23,7 @@ func main() {
 	go cache.refresh()
 	http.HandleFunc("/api/satellites", cache.serve)
 	http.HandleFunc("/api/tle", cache.serve)
+	http.HandleFunc("/api/starlink-v3", cache.serveV3)
 	http.HandleFunc("/api/orbit-info", cache.info)
 	http.Handle("/", http.FileServer(http.Dir("dist")))
 	log.Println("SolSim running at http://" + *addr)

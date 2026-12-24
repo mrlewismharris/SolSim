@@ -1,3 +1,4 @@
+import { starlinkV3 } from "../spacecraft/starlink-v3.mjs";
 import { satelliteModel } from "../spacecraft/satellite-models.js";
 import { payloads, payloadFor } from "../spacecraft/starlink.js";
 import moons from "../../data/moons.json";
@@ -157,12 +158,17 @@ function withManifest(items) {
   }
   return items;
 }
-let satellites = withManifest(new Map());
+let v3 = starlinkV3();
+let satellites = withManifest(new Map(v3.map(item => [item.id, item])));
 export const satelliteCatalogue = () => satellites;
 let unavailable = false;
 async function refreshSatellites() {
   try {
-    const response = await fetch("/api/satellites");
+    const [response, supplemental] = await Promise.all([
+      fetch("/api/satellites"),
+      fetch("/api/starlink-v3").then(r => r.ok ? r.json() : null).catch(() => null),
+    ]);
+    if (Array.isArray(supplemental) && supplemental.length) v3 = starlinkV3(supplemental);
     if (!response.ok) throw Error(response.statusText);
     const lines = (await response.text()).trim().split(/\r?\n/);
     const updates = new Map();
@@ -190,6 +196,7 @@ async function refreshSatellites() {
       updates.set(id, { id, key, name, type, tle: [title, a, b].join("\n") });
     }
     if (!updates.size) throw Error("Empty satellite catalogue");
+    for (const item of v3) updates.set(item.id, item);
     updateOptions(withManifest(updates));
     satellites = updates;
     unavailable = false;

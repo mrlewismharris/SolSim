@@ -123,14 +123,14 @@ type refreshReport struct {
 }
 
 type cache struct {
-	report        refreshReport
-	origins       map[string]origin
-	published     map[string]origin
-	next          time.Time
-	dir           string
-	rows          records // only the refresh goroutine mutates these
-	mu            sync.RWMutex
-	data, station string
+	report            refreshReport
+	origins           map[string]origin
+	published         map[string]origin
+	next              time.Time
+	dir               string
+	rows              records // only the refresh goroutine mutates these
+	mu                sync.RWMutex
+	data, station, v3 string
 }
 
 func (c *cache) publish() {
@@ -157,6 +157,9 @@ func newCache(dir string) *cache {
 		c.origins[id] = origin{"CelesTrak (bundled)", &bundledAt, r.epoch()}
 	}
 	if dir != "" {
+		if data, err := os.ReadFile(filepath.Join(dir, "starlink-v3.json")); err == nil && json.Valid(data) {
+			c.v3 = string(data)
+		}
 		if stamp, err := os.Stat(filepath.Join(dir, "last-attempt")); err == nil {
 			c.report = refreshReport{Started: stamp.ModTime().UTC(), Status: "Unknown"}
 		}
@@ -403,6 +406,64 @@ func (c *cache) refresh() {
 			continue
 		}
 		c.update(download)
+		if err := c.refreshV3(download); err != nil {
+			log.Println("Starlink V3 refresh:", err)
+		}
 		time.Sleep(time.Until(due))
 	}
+}
+
+// Starlink V3 uses six-digit catalogue numbers and temporary SpaceX IDs.
+// Keep the full OMM rows separate from the fixed-width TLE cache.
+const v3URL = "https://celestrak.org/NORAD/elements/supplemental/sup-gp.php?FILE=starlink&FORMAT=json"
+
+func (c *cache) refreshV3(get func(string) ([]byte, error)) error {
+	data, err := get(v3URL)
+	if err != nil {
+		return err
+	}
+	var feed []json.RawMessage
+	if err := json.Unmarshal(data, &feed); err != nil {
+		return err
+	}
+	var rows []json.RawMessage
+	for _, row := range feed {
+		var satellite struct {
+			Launch string `json:"OBJECT_ID"`
+			Name   string `json:"OBJECT_NAME"`
+		}
+		if json.Unmarshal(row, &satellite) != nil || !strings.HasPrefix(satellite.Name, "STARLINK-4") {
+			continue
+		}
+		switch strings.TrimRight(satellite.Launch, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+		case "2026-225", "2026-256", "2026-292":
+			rows = append(rows, row)
+		}
+	}
+	if len(rows) == 0 {
+		return fmt.Errorf("no Starlink V3 elements")
+	}
+	filtered, err := json.Marshal(rows)
+	if err != nil {
+		return err
+	}
+	c.mu.Lock()
+	c.v3 = string(filtered)
+	c.mu.Unlock()
+	if c.dir != "" {
+		return writeCache(c.dir, "starlink-v3.json", string(filtered))
+	}
+	return nil
+}
+
+func (c *cache) serveV3(w http.ResponseWriter, r *http.Request) {
+	c.mu.RLock()
+	data := c.v3
+	c.mu.RUnlock()
+	if data == "" {
+		data = "[]"
+	} // The viewer includes an offline snapshot.
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "public, max-age=300")
+	io.WriteString(w, data)
 }

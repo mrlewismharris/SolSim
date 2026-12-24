@@ -12,21 +12,22 @@ export function earthPoint(geo) {
 // Only the shortlist needs full SGP4 propagation. These are candidate optical
 // paths, not measured traffic or a reconstruction of SpaceX routing.
 function candidate(item) {
-  const [, a, b] = item.tle.split("\n");
+  const omm = typeof item.tle === "object" ? item.tle : null;
+  const [, a, b] = omm ? [] : item.tle.split("\n");
   const rad = Math.PI / 180;
-  const epoch = Date.UTC(2000 + Number(a.slice(18, 20)), 0, 1) +
+  const epoch = omm ? Date.parse(omm.EPOCH + "Z") : Date.UTC(2000 + Number(a.slice(18, 20)), 0, 1) +
     (Number(a.slice(20, 32)) - 1) * 86400000;
-  const motion = Number(b.slice(52, 63)) * Math.PI * 2;
+  const motion = (omm?.MEAN_MOTION ?? Number(b.slice(52, 63))) * Math.PI * 2;
   const radius = Math.cbrt(398600.44 / (motion / 86400) ** 2);
-  const inclination = Number(b.slice(8, 16)) * rad;
+  const inclination = (omm?.INCLINATION ?? Number(b.slice(8, 16))) * rad;
   const cos = Math.cos(inclination);
   const j2 = 1.5 * .00108263 * (6378 / radius) ** 2 * motion;
   return {
     item, epoch, radius, cos, sin: Math.sin(inclination),
-    node: Number(b.slice(17, 25)) * rad, drift: -j2 * cos,
-    phase: (Number(b.slice(34, 42)) + Number(b.slice(43, 51))) * rad,
+    node: (omm?.RA_OF_ASC_NODE ?? Number(b.slice(17, 25))) * rad, drift: -j2 * cos,
+    phase: omm ? (omm.ARG_OF_PERICENTER + omm.MEAN_ANOMALY) * rad : (Number(b.slice(34, 42)) + Number(b.slice(43, 51))) * rad,
     motion: motion + j2 * (5 * cos * cos - 1) / 2,
-    year: 2000 + Number(a.slice(9, 11)),
+    year: omm ? Number(item.launch.slice(0, 4)) : 2000 + Number(a.slice(9, 11)),
   };
 }
 let catalogue, candidates, shortlist, lastTime, lastId;

@@ -70,6 +70,8 @@ For 186 objects across 38 launches, [GCAT’s NNA field](https://planet4589.org/
 
 ## Original SolSim models
 
+The deployed `starlink-v3.glb` illustrates the [Starlink V3 phased arrays](https://starlink.com/updates/starlink-version-3-satellites) and paired solar blankets. The four strips per wing follow [published descriptions of blanket assembly](https://techaptitude.substack.com/p/starlinkthe-artist-known-as-space). The bus proportions, panel spacing, terminal locations and thruster placement are estimates.
+
 Five catalogue illustrations use the following references. The deployed shapes and panel layouts are approximate.
 
 - `acs3` uses four sail quadrants and composite booms around the central bus shown in [NASA’s ACS3 overview](https://ntrs.nasa.gov/citations/20205011395).

@@ -344,7 +344,7 @@ function record(entry) {
   if (!/^https?:$/.test(url.protocol)) return;
   const path = url.pathname;
   const nasa = url.hostname === "gibs.earthdata.nasa.gov";
-  const orbital = path === "/api/tle" || path === "/api/satellites";
+  const orbital = path === "/api/tle" || path === "/api/satellites" || path === "/api/starlink-v3";
   const usgs = url.hostname === "basemap.nationalmap.gov";
   const image = nasa || usgs || /\.(avif|jpg|jpeg|png|webp)$/i.test(path);
   const lane = lanes[orbital ? 0 : image ? 1 : 2];

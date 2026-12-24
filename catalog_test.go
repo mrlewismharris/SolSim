@@ -159,3 +159,27 @@ func TestRefreshReport(t *testing.T) {
 		t.Fatal(c.report)
 	}
 }
+
+func TestV3Supplement(t *testing.T) {
+	dir := t.TempDir()
+	c := newCache(dir)
+	data, err := os.ReadFile("data/starlink-v3.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	feed := append([]byte(`[{"OBJECT_NAME":"STARLINK-30107","OBJECT_ID":"2023-056A"},`), data[1:]...)
+	if err := c.refreshV3(func(string) ([]byte, error) { return feed, nil }); err != nil {
+		t.Fatal(err)
+	}
+	if c.refreshV3(func(string) ([]byte, error) { return []byte("[]"), nil }) == nil {
+		t.Fatal("accepted empty supplement")
+	}
+	for _, current := range []*cache{c, newCache(dir)} {
+		w := httptest.NewRecorder()
+		current.serveV3(w, httptest.NewRequest("GET", "/api/starlink-v3", nil))
+		var rows []json.RawMessage
+		if err := json.Unmarshal(w.Body.Bytes(), &rows); err != nil || len(rows) != 76 {
+			t.Fatalf("bad supplement: %d rows, %v", len(rows), err)
+		}
+	}
+}

@@ -4,7 +4,19 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-24 · Planetary auroras, mission controls and launch effects
+## 2026-12-24 · Starlink V3 tracking and catalogue updates
+
+### Major changes
+
+- **Added** 76 Starlink V3 spacecraft across Groups 31-1, 31-2 and 31-3, with an illustrative model, offline orbital data and live updates from CelesTrak.
+- **Modified** search, spacecraft details and optical link estimates to support V3 launch groups. Selection follows a spacecraft when its temporary ID changes to a NORAD number.
+
+### Minor changes
+
+- **Added** tests for V3 orbits, catalogue updates, optical links and model coverage.
+- **Modified** the roadmap and model credits to document the three launches and bring the bundled Earth catalogue to 15,826 records.
+
+## 2026-12-24 · Planetary auroras, mission controls and launch effects · [`3e2c9b8`](https://github.com/mrlewismharris/solsim/commit/3e2c9b8731cda0c6098502c2a533eb1d00ad486d)
 
 ### Major changes
 

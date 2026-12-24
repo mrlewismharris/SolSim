@@ -65,6 +65,7 @@ import {
   stopTracking,
   cancelFlight,
 } from "./camera/targets.js";
+import { ommElements } from "./spacecraft/starlink-v3.mjs";
 import { twoline2satrec, propagate, eciToGeodetic, gstime } from "satellite.js";
 import land from "world-atlas/land-110m.json";
 import { feature } from "topojson-client";
@@ -111,6 +112,7 @@ let activeEpoch,
   geo,
   lastUpdate = -Infinity;
 function elementsFor(tle) {
+  if (typeof tle === "object") return ommElements(tle);
   const [, a, b] = tle.trim().split(/\r?\n/);
   const sat = twoline2satrec(a, b);
   return {
@@ -664,6 +666,13 @@ async function orbitInfo() {
   $("attempt").textContent = $("refreshStatus").textContent = "—";
   $("refreshErrors").hidden = true;
   $("updated").textContent = $("nextRefresh").textContent = "—";
+  if (view.subject?.launch && typeof view.subject.tle === "object") {
+    $("orbitName").textContent = view.satellite + " · " + view.subject.type;
+    $("provider").textContent = "CelesTrak SupGP · SpaceX ephemerides";
+    $("updated").textContent = utc(new Date(epoch));
+    $("refreshStatus").textContent = "Element epoch shown";
+    return;
+  }
   try {
     const response = await fetch(
       "/api/orbit-info?id=" + encodeURIComponent(id),
@@ -811,8 +820,13 @@ setupSubjects(
     refreshSearch();
     const selected = view.subject;
     if (!selected?.tle) return;
-    const next = updates.get(selected.id);
+    const next = updates.get(selected.id) ?? (selected.launch &&
+      Array.from(updates.values()).find(item => item.launch === selected.launch && item.name === selected.name));
     if (next && next.tle !== selected.tle) {
+      if (selected.id !== next.id) {
+        Object.assign(selected, next);
+        showSubject(selected);
+      }
       selected.tle = next.tle;
       load(next.tle);
     }

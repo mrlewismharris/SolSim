@@ -226,7 +226,7 @@ Launch dates are UTC. Griffin-1 uses the simulator’s predicted scenario date. 
 
 ## Satellites
 
-The **1,667 rows** below cover all **15,750 Earth-orbit records** in the [bundled December 2026 catalogue](data/satellites.tle.gz), nine [planetary and lunar orbiters](src/spacecraft/orbiters.js), nine additional model assignments and three replay-only payloads. All 15,750 bundled records have a viewer model. The viewer labels 186 unidentified objects with [launch examples](src/spacecraft/catalogue-matches.js). The live catalogue changes with each refresh. Search by name or NORAD number in SolSim to find individual fleet members.
+The **1,670 rows** below cover **15,826 Earth-orbit records** across the [bundled TLE catalogue](data/satellites.tle.gz) and [Starlink V3 supplement](data/starlink-v3.json), nine [planetary and lunar orbiters](src/spacecraft/orbiters.js), nine additional model assignments and three replay-only payloads. All 15,826 bundled records have a viewer model. The viewer labels 186 unidentified objects with [launch examples](src/spacecraft/catalogue-matches.js). The live catalogue changes with each refresh. Search by name or NORAD number in SolSim to find individual fleet members.
 
 - **Reading the list** — ISS and planetary orbiters come first, then detailed models, representative designs, large catalogue families and individual entries. Each block is alphabetical. A number after · is a NORAD ID. × gives the number of spacecraft in a group. A date range spans its earliest and latest launches.
 - **Grouping** — Repeated designs and bulk series share rows. Generic series use the catalogue name prefix. Unnamed objects from the same launch share its international designator. Counts cover the bundled members only unless marked otherwise.
@@ -311,6 +311,9 @@ The **1,667 rows** below cover all **15,750 Earth-orbit records** in the [bundle
 | Starlink Direct to Cell × 636 | 2024-01-03 to 2025-06-13 |  |  | Earth | ✓ shared · V2 Mini |
 | Starlink V1 series × 3,044 | 2019-11-11 to 2023-07-16 |  |  | Earth | ✓ shared |
 | Starlink V2 Mini · other launches × 6,837 | 2023-05-19 to 2026-07-11 |  |  | Earth | ✓ shared |
+| Starlink V3 · Group 31-1 × 26 | 2026-09-28 |  |  | Earth | Illustrative |
+| Starlink V3 · Group 31-2 × 26 | 2026-11-13 |  |  | Earth | Illustrative |
+| Starlink V3 · Group 31-3 × 24 | 2026-12-21 |  |  | Earth | Illustrative |
 | STARLINK-30107 · Starlink 6-2 · 56287 | 2023-04-19 |  | ✓ | Earth | ✓ shared |
 | Tiangong · CSS (MENGTIAN) · 54216 | 2022-10-31 |  |  | Earth | ✓ |
 | Tiangong · CSS (TIANHE) · 48274 | 2021-04-29 |  |  | Earth | ✓ |
@@ -1905,6 +1908,8 @@ The **1,667 rows** below cover all **15,750 Earth-orbit records** in the [bundle
 | ZY-1 02E · 50465 | 2021-12-26 |  |  | Earth | ✓ shared |
 
 ### Sources and scope
+
+The three [Starlink V3 launch groups](https://space.skyrocket.de/doc_sdat/starlink-v3.htm) use [CelesTrak supplemental elements](https://celestrak.org/NORAD/elements/supplemental/) derived from SpaceX ephemerides. The 24 December 2026 snapshot has 52 six-digit NORAD IDs and 24 temporary SupGP identifiers for Group 31-3. Search for “Starlink V3” to find all 76 spacecraft by launch group. The viewer uses the bundled snapshot offline and keeps the selected spacecraft in view when a refresh replaces its temporary ID with a NORAD number. Suborbital test payloads are excluded.
 
 Launch dates and status use [CelesTrak SATCAT](https://celestrak.org/pub/satcat.csv), consulted 22 December 2026, matched by NORAD ID and checked against each bundled launch designator. See the [field definitions](https://celestrak.org/satcat/satcat-format.php). Historical launch dates in the proposed backlog use the same catalogue or the linked mission records. Replays use the [simulator’s mission definitions](src/spacecraft/missions.js).
 
