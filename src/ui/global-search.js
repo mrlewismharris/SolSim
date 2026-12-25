@@ -7,7 +7,6 @@ import { lockPick, targetResult } from "../camera/targets.js";
 import { stars } from "../../data/sky-data.json";
 import { missions, starlink62, payloadMission } from "../spacecraft/missions.js";
 import { payloads, payloadFor } from "../spacecraft/starlink.js";
-import { setupMissionBrowser } from "./mission-browser.js";
 import { sites } from "../rendering/surface.js";
 import moons from "../../data/moons.json";
 import { satelliteModel } from "../spacecraft/satellite-models.js";
@@ -253,11 +252,6 @@ export function setupGlobalSearch(view, choose, launchMission, leaveSystem) {
     results.hidden = true;
     input.blur();
   }
-  const browser = setupMissionBrowser(launchMission);
-  $("exploreMissions").onclick = () => {
-    close();
-    browser.open();
-  };
   function act(item, action) {
     close();
     input.value = "";
@@ -501,7 +495,6 @@ export function setupGlobalSearch(view, choose, launchMission, leaveSystem) {
   });
   return () => {
     rows = catalogue();
-    browser.refresh();
     if (!results.hidden) suggest();
   };
 }

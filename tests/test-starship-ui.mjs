@@ -41,6 +41,7 @@ try {
   };
   await query("Starship Flight 16");
   await page.waitForSelector('[aria-label="Go to Starlink Group 31-3"]');
+  await click("#menuBtn");
   await click("#exploreMissions");
   await page.fill("#missionQuery", "Starship");
   assert.equal(await page.locator("#missionList button").count(), 1);

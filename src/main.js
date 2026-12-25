@@ -9,6 +9,7 @@ import { raptorState } from "./spacecraft/raptors.js";
 import { falconRecovery } from "./camera/falcon-broadcast.mjs";
 import { flight16Subjects } from "./camera/starship-broadcast.mjs";
 import { cameraMotion, response } from "./camera/smoothing.js";
+import { setupMainMenu } from "./ui/main-menu.js";
 import { setupGlobalSearch } from "./ui/global-search.js";
 import { starlink313, release313 } from "./spacecraft/starship-flight.js";
 import { starlink62, payloadMission, payloadOrbit, replayLimit, times } from "./spacecraft/missions.js";
@@ -55,6 +56,8 @@ import {
   Radio,
   Telescope,
   Rocket,
+  Menu,
+  ArrowRight,
   Search,
   Crosshair,
   Navigation,
@@ -107,6 +110,8 @@ const icons = {
   Radio,
   Telescope,
   Rocket,
+  Menu,
+  ArrowRight,
   Search,
   Crosshair,
   Navigation,
@@ -830,6 +835,7 @@ function chooseSubject(item, teleport) {
   } else change("third");
   $("closeSky").click();
 }
+const refreshMissions = setupMainMenu(launchMission);
 const refreshSearch = setupGlobalSearch(view, chooseSubject, launchMission, () => {
   if (view.system) toggleSystem();
 });
@@ -837,6 +843,7 @@ setupSubjects(
   chooseSubject,
   (updates) => {
     refreshSearch();
+    refreshMissions();
     const selected = view.subject;
     if (!selected?.tle) return;
     const next = updates.get(selected.id) ?? (selected.launch &&

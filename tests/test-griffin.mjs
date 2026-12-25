@@ -326,7 +326,7 @@ try {
       .evaluate((el) => el.scrollWidth <= el.clientWidth),
   );
   await page.setViewportSize({ width: 1360, height: 850 });
-  await page.click("#globalSearch");
+  await page.click("#menuBtn");
   await page.click("#exploreMissions");
   await page.click('#missionList button[value="apollo11"]');
   await page.click("#standardLaunch");

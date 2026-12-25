@@ -804,10 +804,7 @@ dialog::backdrop {
     font-size: 17px;
   }
 }
-@container (max-width: 720px) {
-  #ui > * {
-    --pad: 12px;
-  }
+@container (max-width: 1020px) {
   #date,
   #dateBtn svg:first-child {
     display: none;
@@ -819,6 +816,11 @@ dialog::backdrop {
   }
   header {
     gap: 5px;
+  }
+}
+@container (max-width: 720px) {
+  #ui > * {
+    --pad: 12px;
   }
   .time,
   .square {

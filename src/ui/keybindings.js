@@ -69,7 +69,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
   });
   add("Interface", "viewBtn", "Settings", "S");
   add("Interface", "interface", "Hide / show interface", "H", () => document.body.classList.toggle("ui-hidden"));
-  controls("Interface", { keybindingsBtn: "Keybindings", skyBtn: "Sky", info: "About SolSim",
+  controls("Interface", { menuBtn: "Main menu", keybindingsBtn: "Keybindings", skyBtn: "Sky", info: "About SolSim",
     full: "Toggle fullscreen", undo: "Undo", redo: "Redo" });
   controls("Sky", { track: "Focus selected object", goto: "Zoom to selected object",
     clearEarth: "See through Earth", patterns: "Constellations" });
@@ -266,6 +266,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
     if (!key) return;
     const action = actions.find(a => bindings.get(a.id) === key);
     if (!action) return;
+    if (e.key === " " && e.target.id === "menuBtn") return;
     if (e.target.closest("input,select,#globalBox,#matches,#subjectMatches") &&
         (e.key.startsWith("Arrow") || e.key === " ")) return;
     e.preventDefault();

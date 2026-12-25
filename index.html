@@ -26,6 +26,21 @@
     <div class="shade"></div>
     <div id="systemLabels" hidden></div>
     <div id="labels" hidden></div>
+    <dialog id="mainMenu" aria-label="Main menu">
+      <div class="menuHeading">
+        <i data-lucide="orbit" aria-hidden="true"></i>SolSim
+        <button id="closeMenu" aria-label="Close main menu" title="Close (Esc)"><i data-lucide="x"></i></button>
+      </div>
+      <button id="exploreMissions" aria-haspopup="dialog" aria-controls="missionBrowser" autofocus>
+        <i data-lucide="rocket"></i>Explore Missions<i data-lucide="arrow-right"></i>
+      </button>
+      <button data-open="systemButton"><i data-lucide="globe-2"></i><span>Solar system</span></button>
+      <button data-open="skyBtn"><i data-lucide="telescope"></i>Sky and targets</button>
+      <hr />
+      <button data-open="viewBtn"><i data-lucide="sliders-horizontal"></i>Settings</button>
+      <button data-open="keybindingsBtn" aria-haspopup="dialog"><i data-lucide="keyboard"></i>Keybindings</button>
+      <button data-open="info" aria-haspopup="dialog"><i data-lucide="info"></i>About SolSim</button>
+    </dialog>
     <section id="viewMenu" class="glass" hidden aria-label="Settings">
       <h2>Settings <kbd>S</kbd>
         <button id="closeView" aria-label="Close settings" title="Close (Esc)">×</button>
@@ -221,18 +236,21 @@
         </div>
       </section>
       <header>
-        <div id="history" role="group" aria-label="Action history">
-          <button id="undo" title="Undo" aria-label="Undo" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
-          <button id="redo" title="Redo" aria-label="Redo" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+        <div id="toolbarStart">
+          <button id="menuBtn" class="glass" aria-label="Main menu" title="Main menu"
+            aria-haspopup="dialog" aria-controls="mainMenu" aria-expanded="false">
+            <i data-lucide="menu"></i>
+          </button>
+          <div id="history" role="group" aria-label="Action history">
+            <button id="undo" title="Undo" aria-label="Undo" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+            <button id="redo" title="Redo" aria-label="Redo" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+          </div>
         </div>
         <div id="globalBox" role="search">
           <input id="globalSearch" class="glass" type="search" placeholder="Search" aria-label="Search all objects and programs" aria-keyshortcuts="/" autocomplete="off" aria-controls="globalResults"/>
           <i data-lucide="search"></i>
           <kbd>/</kbd>
           <div id="globalResults" class="glass" hidden>
-            <button id="exploreMissions" aria-haspopup="dialog" aria-controls="missionBrowser">
-              <i data-lucide="rocket"></i>Explore Missions<span aria-hidden="true">→</span>
-            </button>
             <div id="searchFilters" role="group" aria-label="Filter by category"></div>
             <div id="searchMatches"></div>
           </div>

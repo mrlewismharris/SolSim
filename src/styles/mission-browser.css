@@ -1,20 +1,3 @@
-#exploreMissions {
-  flex: none;
-  margin-bottom: 6px;
-  padding: 10px 12px;
-  background: #0a344a;
-  border: 1px solid #43dbff45;
-  color: #9cedff;
-  gap: 9px;
-  font-size: 14px;
-  font-weight: 650;
-}
-#globalBox #exploreMissions svg {
-  position: static;
-  color: var(--cyan);
-}
-#exploreMissions span { margin-left: auto; }
-#exploreMissions:hover { background: #11516a; }
 #missionBrowser {
   width: min(790px, 95vw);
   margin: auto;

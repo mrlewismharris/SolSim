@@ -4,7 +4,20 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-24 · Live engine indicators and Starlink replay cameras
+## 2026-12-25 · Main menu and mission navigation
+
+### Major changes
+
+- **Added** a left-side main menu beside Undo and Redo with shortcuts to Solar system, Sky and targets, Settings, Keybindings and About SolSim.
+- **Modified** mission navigation by moving Explore Missions from Search to the main menu. Individual missions remain searchable.
+
+### Minor changes
+
+- **Added** browser checks for menu placement, keyboard focus and dismissal on desktop and mobile.
+- **Modified** the toolbar layout for narrow screens and updated mission tests and README instructions to use the new menu.
+- **Modified** the roadmap to prioritise GPU profiling and frame rate optimisation and list 20 medium-priority features.
+
+## 2026-12-24 · Live engine indicators and Starlink replay cameras · [`2cf4e98`](https://github.com/mrlewismharris/solsim/commit/2cf4e988dad26c54208976f82c1308bea5927eea)
 
 ### Major changes
 

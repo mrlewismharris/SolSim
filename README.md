@@ -36,6 +36,7 @@ go run .
 
 ## Explore
 
+- **Main menu** — Select the hamburger button to the left of Undo and Redo for Explore Missions, Solar system, Sky and targets, Settings, Keybindings and About SolSim.
 - **Solar system** — Press the orbit icon above Reset View, or zoom out from a planet to 0.4× and scroll out quickly past the stop. Drag to rotate, Shift-drag to pan, and select a world to visit it. The Solar system panel toggles orbit lines. Use × or the orbit icon to return. The view uses the simulation clock, with enlarged bodies and compressed orbital spacing.
 
 - **Sky → Viewing** — ISS, satellites, Sun, planets, Pluto, moons or places. Search by name or NORAD ID.
@@ -95,7 +96,7 @@ Press **C** to toggle **Smooth camera**. Under **Settings → Camera & zoom**, r
 
 Launch dates use UTC. The Griffin-1 date is a scenario assumption. **Full mission** covers launch through the main flight objective or recovery. **HQ Models** identifies detailed spacecraft models. **Guided Mission** adds timed chapters with explanations. Apollo 11 also includes archival media and commentary. The five proposed missions appear in suggested implementation order.
 
-Open **Search → Explore Missions** and choose **Standard Launch** or **Launch Guided Mission**. **Mission control** toggles the timeline. Standard launches start at T−5 s. Click events or scrub to seek, hover for UTC, reverse to retrace the flight.
+Open **Main menu → Explore Missions** and choose **Standard Launch** or **Launch Guided Mission**. **Mission control** toggles the timeline. Standard launches start at T−5 s. Click events or scrub to seek, hover for UTC, reverse to retrace the flight.
 
 - **Apollo 11** · 16 July 1969, 13:32 UTC. **Jump to phase** for rollout, launch, lunar landing, EVA, ascent, docking and splashdown. Camera follows Eagle after undocking.
   - Between undocking and redocking, select **Eagle** or **Columbia** in Mission track to follow that spacecraft. Choose **Focus** beside the other craft to frame both. A dashed marker shows its direction when the Moon blocks the view. Click the active **Focus** again, drag or zoom to release.

@@ -21,7 +21,7 @@ try {
     }
   });
   await p.goto(process.env.ORBIT_URL || "http://localhost:8080");
-  await p.click("#globalSearch");
+  await p.click("#menuBtn");
   await p.click("#exploreMissions");
   await p.click('#missionList button[value="56287"]');
   await p.click("#standardLaunch");

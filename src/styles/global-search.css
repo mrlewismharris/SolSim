@@ -230,7 +230,7 @@
   overflow: auto;
   margin-top: 8px;
 }
-@container (max-width: 900px) {
+@container (max-width: 1160px) {
   #globalBox:focus-within {
     position: absolute;
     inset: 0;
@@ -259,7 +259,7 @@
   font-size: 13px;
 }
 
-@container (max-width: 540px), (min-width: 736px) and (max-width: 900px) {
+@container (max-width: 1160px) {
   #globalBox {
     --compact: 38px;
   }
@@ -319,13 +319,6 @@
   background: #172638;
   cursor: text;
 }
-@container (max-width: 900px) {
-  header:has(#globalBox:focus-within) #history { display: none; }
-}
-@container (max-width: 560px) {
-  #history { position: absolute; top: 46px; left: 0; }
-}
-
 #imagerySettings {
   min-width: 0;
   border: 1px solid var(--line);

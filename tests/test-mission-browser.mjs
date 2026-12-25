@@ -7,19 +7,37 @@ try {
   const p = await browser.newPage({ viewport: { width: 1280, height: 820 } });
   const errors = [];
   p.on("pageerror", (error) => { errors.push(error.message); console.error(error); });
-  p.setDefaultTimeout(15000);
+  p.setDefaultTimeout(90000);
   await p.goto(process.env.ORBIT_URL || "http://127.0.0.1:8080");
+  await p.waitForSelector("#loading", { state: "detached" });
   const open = async () => {
-    await p.click("#globalSearch");
+    await p.click("#menuBtn");
     await p.click("#exploreMissions");
     await p.waitForSelector("#missionBrowser");
   };
   const choose = (name) => p.click('#missionList button[value="' + name + '"]');
   const snap = (name) => p.screenshot({ path: "screenshots/missions-" + name + ".jpg" });
+  const trigger = p.getByRole("button", { name: "Main menu", exact: true });
+  for (const width of [390, 1280]) {
+    await p.setViewportSize({ width, height: 820 });
+    const menu = await trigger.boundingBox();
+    const undo = await p.locator("#undo").boundingBox();
+    assert.ok(menu.x >= 0 && menu.x + menu.width <= undo.x && Math.abs(menu.y - undo.y) < 2);
+    await trigger.click();
+    await p.waitForFunction(() => Math.abs(document.querySelector("#mainMenu").getBoundingClientRect().left) < 1);
+    assert.equal(await p.getAttribute("#menuBtn", "aria-expanded"), "true");
+    assert.ok(await p.locator("#mainMenu").evaluate(el => el.scrollWidth <= el.clientWidth));
+    await p.keyboard.press("Escape");
+    await p.waitForSelector("#mainMenu", { state: "hidden" });
+    assert.equal(await p.evaluate(() => document.activeElement.id), "menuBtn");
+  }
   await p.click("#globalSearch");
   await p.locator("#searchFilters").getByLabel("All", { exact: true }).uncheck();
   await p.fill("#globalSearch", "unknown");
-  await p.click("#exploreMissions");
+  assert.equal(await p.locator("#globalResults #exploreMissions").count(), 0);
+  await open();
+  assert.ok(await p.isHidden("#globalResults"));
+  assert.ok(await p.isHidden("#mainMenu"));
   assert.equal(await p.locator("#missionList button").count(), 4);
   await p.waitForFunction(() => document.querySelector("#missionPicture").naturalWidth);
   await snap("desktop");

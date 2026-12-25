@@ -35,7 +35,7 @@ try {
   assert.equal(await p.innerText("#live"), "PAUSED");
   await redo.click();
   assert.equal(await p.inputValue("#subject"), "Mars");
-  await p.click("#globalSearch");
+  await p.click("#menuBtn");
   await p.click("#exploreMissions");
   await p.click("#standardLaunch");
   await undo.click();

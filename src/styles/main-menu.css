@@ -1,0 +1,98 @@
+#toolbarStart {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@container (max-width: 840px) {
+  #toolbarStart { position: absolute; top: calc(100% + 6px); left: 0; }
+  #telemetry:not(.placed) { top: max(calc(var(--pad) + 98px), 12%); }
+}
+@container (max-width: 600px) {
+  header #info { display: none; }
+}
+@container (max-width: 345px) {
+  header #keybindingsBtn { display: none; }
+}
+@container (max-width: 250px) {
+  header .time { padding: 0; gap: 1px; }
+}
+#menuBtn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #061523ad;
+  border-color: #abcff04a;
+}
+#menuBtn:hover,
+#menuBtn[aria-expanded="true"] {
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+#mainMenu {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  zoom: var(--menu-scale, 1);
+  width: min(332px, 100vw / var(--menu-scale, 1));
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 22px 18px;
+  overscroll-behavior: contain;
+  color: #f4faff;
+  background: linear-gradient(165deg, #0d2338, #071321 45%);
+  border: 0;
+  border-right: 1px solid var(--line);
+  box-shadow: 12px 0 50px #0005;
+  transition: transform var(--drawer-motion);
+}
+@starting-style {
+  #mainMenu[open] { transform: translateX(-100%); }
+}
+#mainMenu::backdrop { background: #0109128c; }
+#mainMenu .menuHeading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px 10px;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -.03em;
+}
+#mainMenu .menuHeading > svg { color: var(--cyan); width: 26px; height: 26px; }
+#mainMenu button {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 13px;
+  justify-content: flex-start;
+  gap: 14px;
+  color: #d9eafa;
+  font-size: 15px;
+}
+#mainMenu button svg { color: #9fc6e4; width: 20px; height: 20px; flex: none; }
+#mainMenu button:hover { background-color: #28466180; }
+#mainMenu button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+#mainMenu #closeMenu {
+  margin-left: auto;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  justify-content: center;
+}
+#mainMenu #exploreMissions {
+  height: 154px;
+  align-items: flex-end;
+  padding: 16px;
+  gap: 10px;
+  margin-bottom: 14px;
+  border: 1px solid #9edaff59;
+  border-radius: 12px;
+  background: linear-gradient(transparent 25%, #031422 100%), url("/missions/starship.jpg") center top / cover;
+  font-size: 17px;
+  font-weight: 650;
+  color: white;
+}
+#mainMenu #exploreMissions:hover { border-color: var(--cyan); }
+#exploreMissions svg:last-child { margin-left: auto; }
+#mainMenu #exploreMissions svg { color: var(--cyan); }
+#mainMenu hr { margin: 12px; border: none; border-top: 1px solid var(--line); }

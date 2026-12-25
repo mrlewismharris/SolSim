@@ -4,9 +4,53 @@
 
 ## Features
 
+The **Main menu** opens from the hamburger button to the left of Undo and Redo. Use it to open Explore Missions, Solar system, Sky and targets, Settings, Keybindings or About SolSim. Search still finds individual missions.
+
+### Top priorities
+
 | Feature | Description | Priority |
 | --- | --- | --- |
-| Learn | Add **Learn** to Search. Open a lesson browser like Explore Missions, with an image and a short description for each topic. Initial topics include the aurora borealis (northern lights), constellations and the zodiac, axial precession and basic orbital mechanics. **Start Lesson** opens a guide like the mission guide, with Back and Next buttons, diagrams, illustrations and real photographs. As each step explains a concept, animate the main 3D view to the relevant time, location and camera angle. For example, the aurora lesson could lock the camera above Earth’s North Pole at 10× speed to show how the lights move, then visit other planets to compare their auroras. | High |
+| GPU profiling and frame rate optimisation | Extend the [frame profiler](src/ui/profiler.js) with whole-frame GPU timing and peak costs alongside the existing per-pass averages. Identify expensive rendering passes and optimise them. Compare frame rates and frame-time spikes before and after changes in orbit, at launch and during re-entry. Show when GPU timing is unavailable. | High |
+
+### Calendar, learning and exploration
+
+| Feature | Description | Priority |
+| --- | --- | --- |
+| Launch and astronomical events calendar | Open Calendar from the main menu. Combine live launch tracking, countdowns, schedule changes and optional reminders with eclipses, conjunctions and meteor showers. Filter by event type. Follow a launch from countdown to replay, or jump to an astronomical event’s time and suggested viewing location. Distinguish estimated trajectories from live tracking data. | Medium |
+| Interactive Learn mode | Open **Learn** from the main menu. Browse illustrated lessons on auroras, constellations and the zodiac, axial precession, orbital mechanics, gravity assists, seasons and eclipses. **Start Lesson** opens a step-by-step guide with narration, diagrams, photographs and Back and Next controls. Move the simulation to each demonstration and let learners change the time, camera or orbit to explore the effect. | Medium |
+| First-person spacecraft views | Look through the ISS Cupola, Apollo command module windows or spacecraft-mounted cameras. Let users look around and return to the exterior view. | Medium |
+| Launch site exploration | Explore launch complexes at ground level. Visit viewing platforms, inspect pad hardware and watch liftoff from a chosen vantage point. | Medium |
+| Space debris toggle | Show or hide tracked debris and spent rocket stages. Filter by object type, altitude and size where data is available. | Medium |
+| Satellite constellation explorer | Select a constellation to explore its orbital shells, coverage and inter-satellite links. Label estimated coverage and communication delays. | Medium |
+
+### Missions and cameras
+
+| Feature | Description | Priority |
+| --- | --- | --- |
+| Multi-camera mission view | Show synchronised feeds side by side. Follow the booster and upper stage through separation, add a ground camera and expand any feed to fill the view. | Medium |
+| Mission telemetry graphs | Plot altitude, speed, acceleration and engine activity against mission time. Show estimated propellant remaining where available. Select a point to seek all cameras to that moment. | Medium |
+| Dynamic atmospheric re-entry | Vary plasma, heating, turbulence and the wake with vehicle speed, atmospheric density and attitude. | Medium |
+| Cinematic mode | Automatically frame subjects and transition between shots. Hide distracting controls while keeping optional mission time and engine indicators visible. | Medium |
+| Camera path editor | Start with a simple workflow. Save a start view and an end view, choose a duration and preview the flight. Offer presets for common moves, with optional keyframes, easing and focus controls for more complex paths. | Medium |
+| Photo mode | Pause the simulation, frame a shot, adjust exposure, field of view, bloom and depth of field, then capture a high-resolution image with optional overlays. | Medium |
+| Resume automatic cameras | When a manual drag interrupts automatic shots, offer **Resume automatic cameras** in the 3D view. Rejoin the shot for the current mission time without restarting playback. | Medium |
+
+### Earth, space weather and graphics
+
+| Feature | Description | Priority |
+| --- | --- | --- |
+| Day and night terminator | Toggle the daylight boundary and twilight bands on planetary globes and ground-track maps. Mark sunrise and sunset along a spacecraft’s path. | Medium |
+| Historical Earth | Render Earth with archived imagery and weather for the simulated date where available. Identify the data date and flag gaps filled with illustrative or modern imagery. | Medium |
+| Live space weather for auroras | Use current solar and geomagnetic observations to drive the intensity and extent of Earth’s auroras. Show the observation time and indicate when the simulator falls back to illustrative activity. | Medium |
+| Adaptive graphics quality | Let users set a target frame rate. Gradually adjust 3D resolution and expensive effects as rendering load changes, keeping the interface sharp and preserving manual settings. | Medium |
+
+### Settings and search
+
+| Feature | Description | Priority |
+| --- | --- | --- |
+| Settings search and submenus | Search settings by name or keyword and jump straight to the matching control. Group related options into collapsible submenus and keep **Low quality** at the top for quick access. | Medium |
+| Search action tooltips | Explain **Go to** (change the viewing subject), **Focus** (track the target from the current subject) and **Zoom to** (move in for a close-up) on hover and keyboard focus. | Medium |
+| Recent searches and selections | Show recent queries and clicked results when Search opens. Keep a short history in a first-party cookie with controls to clear or disable it. Avoid accounts, tracking identifiers and server-side history storage. | Medium |
 
 ### Available graphics settings
 
@@ -15,7 +59,7 @@
 
 ## Missions
 
-The first nine rows match [Mapped Missions](README.md#mapped-missions). The first four are playable from **Search → Explore Missions**. The next five retain the README’s proposed order. The remaining 199 entries are *suggestions* in launch order, open for prioritisation.
+The first nine rows match [Mapped Missions](README.md#mapped-missions). The first four are playable from **Main menu → Explore Missions**. The next five retain the README’s proposed order. The remaining 199 entries are *suggestions* in launch order, open for prioritisation.
 
 Launch dates are UTC. Griffin-1 uses the simulator’s predicted scenario date. A tick indicates a feature available in the replay. **Full mission** covers the main objective or recovery. **HQ Models** means detailed vehicles. **Guided Mission** includes timed chapters. A blank means the feature has yet to be implemented. A satellite model alone does not count as a replay.
 
