@@ -6,15 +6,17 @@ Browser-based solar system simulator built with Three.js and Go. Start at the IS
 
 [Changelog](changelog.md) · [Roadmap](roadmap.md)
 
-![Sunlit ISS modules and solar arrays above a layer of clouds](docs/media/iss-clouds.jpg)
+![Sunlight flares beside the ISS as a green aurora arcs over Earth's horizon](docs/media/iss-aurora.jpg)
 
-| Solar flare over Earth's horizon | Himalayan terrain from orbit |
+| Starship Flight 16 · 33 Raptors at T+00:00:25 | Starlink V3 above a thunderstorm |
 |---|---|
-| ![Sunlight flares beside the silhouetted ISS above Earth's blue limb](docs/media/solar-flare.jpg) | ![Snow-covered Himalayan peaks between the dry plateau and green foothills](docs/media/himalayas.jpg) |
+| <img src="docs/media/starship-t-plus-25.jpg" width="480" alt="Ground view of all 33 Super Heavy engines firing, with the exhaust shortened to show each nozzle"> | <img src="docs/media/starlink-v3-lightning.gif" width="480" alt="Lightning flashes in the clouds below STARLINK-40083 on Earth's night side"> |
 
-**Falcon 9 drone ship landing** · 8 seconds · [Download MP4](docs/media/drone-ship-landing.mp4)
+**[All four launches](docs/media/mission-launches.mp4)** · 16 seconds · 1080p MP4
 
-https://github.com/user-attachments/assets/9ac0d1b9-8b0f-4ab5-ab30-205564c23182
+Each clip runs from T−00:00:00 to T+00:00:04, with the mission name in the lower left.
+
+[![Launches of Apollo 11, Starlink 6-2, Starlink Group 31-3 and Griffin-1](docs/media/mission-launches-preview.jpg)](docs/media/mission-launches.mp4)
 
 ## Quick start
 

@@ -4,7 +4,14 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-25 · Main menu and mission navigation
+## 2026-12-25 · README gallery and launch montage
+
+### Minor changes
+
+- **Added** a 16-second montage of all four mission launches with mission labels and a clickable preview.
+- **Modified** the README gallery to show the ISS above an aurora, all 33 Super Heavy engines at T+25 seconds and a looping Starlink V3 animation above lightning.
+
+## 2026-12-25 · Main menu and mission navigation · [`d370ba7`](https://github.com/mrlewismharris/solsim/commit/d370ba79812c10b6a13735dab8975941b767bf11)
 
 ### Major changes
 
