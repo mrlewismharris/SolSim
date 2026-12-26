@@ -4,7 +4,19 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-26 · Inline launch video and shorter README
+## 2026-12-26 · Illustrated SolSim user guide on GitHub Pages
+
+### Major changes
+
+- **Added** 152 searchable guides for navigation, cameras, time, tracking, settings and all four mission replays. Linked short overviews to individual controls and walkthroughs.
+- **Added** labelled screenshots, an enlarged image view and seven silent clips.
+
+### Minor changes
+
+- **Added** a static site build, GitHub Pages publishing and browser checks for links, media, search and responsive layouts.
+- **Modified** the README to link to the user guide.
+
+## 2026-12-26 · Inline launch video and shorter README · [`355b02b`](https://github.com/mrlewismharris/solsim/commit/355b02b929a02c9b0957ffeb72c01c0f5b9846a1)
 
 ### Minor changes
 

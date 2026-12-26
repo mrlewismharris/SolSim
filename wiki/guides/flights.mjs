@@ -1,0 +1,260 @@
+export default [
+  ["apollo", "missions", "Apollo 11", "Follow Eagle to the Moon and Columbia back to Earth.", "descent", [
+    "Open *☰ → Explore Missions → Apollo 11*.",
+    "Choose [archive|Launch Guided Mission] for NASA film and radio or [standard] for manual control.",
+    "Use [phases|Jump to phase] for *Crawler rollout*, *Liftoff* or *TLI burn* toward the Moon.",
+    "Choose *Eagle undocks*. Use [pair|Mission track] to follow either craft.",
+    "Watch the [lunar-landing|landing], explore the [eva|moonwalk] where available, then [return|follow the return]."
+  ], {"Follow the flight": [
+    "Read the [mission-map|route to the Moon] and [radio|communications path].",
+    "Click visible hardware for [hardware|part details].",
+    "Use [auto] during launch or select a ground camera."
+  ]}],
+  ["archive", "apollo", "Apollo guided mission", "Watch the recorded countdown, archive film and stills beside the simulation.", "archive", [
+    "Choose *Apollo 11 → Launch Guided Mission*. Near launch, the guide starts at *T−30*.",
+    "Leave [highlights] on to move through 30 chapters at *1×*.",
+    "Choose a chapter at the bottom. Read the caption under the picture.",
+    "Use the speaker for [audio|radio and commentary]. Try [subtitles|CC] if available.",
+    "During the countdown you can add the [interview|spectator interview]."
+  ], {"Follow continuously": [
+    "Untick *Highlights* to keep the clock running between chapters.",
+    "The picture can disappear between clips. The mission continues."
+  ]}],
+  ["audio", "archive", "Radio and speakers", "Hear the Apollo crew and follow the active channel.", "subtitles", [
+    "Start the Apollo guide. Choose the *Tranquility Base* chapter.",
+    "Play at *1×*. Select the speaker button to mute or unmute.",
+    "Read the name by the microphone. *CAPCOM* covers Houston and the crew.",
+    "Where shown, *Flight loop* covers controllers and *NASA PAO* covers commentary.",
+    "Pause, reverse and other speeds silence the recordings."
+  ], {"Quiet stretches": [
+    "*Listening* can appear between calls. Overlapping voices can show several names.",
+    "Between chapters, radio may need a connection. Return to a chapter to try its local recording."
+  ]}],
+  ["subtitles", "archive", "Comms subtitles", "Read Apollo conversations while the recording plays or stays muted.", "subtitles", [
+    "In versions with *CC*, open the Apollo guide.",
+    "Select *CC* beside the speaker. Play at *1×*.",
+    "Pause on a line to read it. Overlapping calls have separate speaker names.",
+    "Move the [timeline] to another call. Select *CC* again to hide subtitles.",
+    "For the spectator interview, use YouTube’s own captions."
+  ]],
+  ["interview", "archive", "Spectator interview", "Add Jay Foster’s account of watching the launch.", "archive", [
+    "In the countdown chapter, tick *Include spectator interview (YouTube)*.",
+    "Or go to the spectators chapter and select *Watch Jay Foster*.",
+    "The interview needs YouTube access. Radio volume drops while it plays.",
+    "Select *Close interview* to return early. Use *Open interview on YouTube* if the player fails."
+  ]],
+  ["mission-map", "apollo", "Apollo mission track", "See where the spacecraft are between Earth and the Moon.", "mission-map", [
+    "Show *Settings → Panels & overlays → Ground track* if the map is missing.",
+    "Jump to *TLI burn* and then *Outbound correction* to see the transfer.",
+    "The panel changes from Earth to a route diagram, then to the Moon.",
+    "On the globe, solid lines show the path so far. Dashes show the projected path.",
+    "After undocking, [pair|choose a craft] or read the [radio|radio route]."
+  ]],
+  ["radio", "mission-map", "Apollo communications", "Trace a simulated radio call from the spacecraft to Houston.", "radio", [
+    "Jump to *Tranquility Base*. Read the route below *Mission track*.",
+    "Follow gold to the receiver diamond, then to the Houston square.",
+    "Broken red means the link is interrupted. Dotted violet shows a direct radio path between craft.",
+    "Hover over the route or detail line for a key. Watch for a TV route during broadcasts.",
+    "For recorded speech, use [audio]."
+  ]],
+  ["pair", "apollo", "Follow Eagle or Columbia", "Switch between the lander and the orbiting command module.", "mission-map", [
+    "Choose *Jump to phase → Eagle undocks*. Advance to *Powered descent*.",
+    "Select *Eagle* or *Columbia* above the map to ride with that craft.",
+    "Select [pair-focus|Focus] beside the other name to frame both.",
+    "The controls disappear when the craft dock again."
+  ]],
+  ["pair-focus", "pair", "Frame both Apollo craft", "Keep your current spacecraft and point toward its companion.", "pair", [
+    "Between undocking and redocking, choose *Eagle* in *Mission track*.",
+    "Select *Focus* next to *Columbia*.",
+    "Look for a dashed direction marker when Columbia passes behind the Moon.",
+    "Select the active *Focus* again, drag or zoom to release.",
+    "Switch to Columbia and repeat for Eagle."
+  ]],
+  ["hardware", "apollo", "Inspect Apollo hardware", "Identify a visible part of the spacecraft or launch site.", "hardware", [
+    "Choose *Apollo 11 → Standard Launch*. Pause near the pad.",
+    "Select *Third person* in the camera list. Drag and zoom toward the hardware.",
+    "Click a visible part for its information card. If you miss, change angle and try again.",
+    "Close with *×*. Use [engines|engine indicators] to see which engines are firing."
+  ]],
+  ["lunar-landing", "apollo", "Eagle’s landing", "Follow the descent to Tranquility Base.", "eagle", [
+    "Choose *Jump to phase → Powered descent*. Follow [pair|Eagle].",
+    "Watch lunar altitude and speed fall in [telemetry|telemetry].",
+    "Select *Dust visible* in the event list. Set *1×* for the last minute.",
+    "Use *Tranquility Base* for touchdown. Choose the matching [archive|guide chapter] to hear the landing call."
+  ]],
+  ["eva", "apollo", "Lunar EVA", "Track the astronauts during the moonwalk.", "flag", [
+    "In versions with the EVA camera, select *Eagle* in [mission-map|Mission track].",
+    "Tick [auto] and choose *Jump to phase → Foot of ladder*.",
+    "Or select *Lunar EVA · follow crew* in the camera list during the walk.",
+    "Try *Armstrong’s first step*, *Aldrin on surface* or *Lunar mobility tests*.",
+    "Pause to see the bootprints. Rewind to retrace the walk."
+  ], {"Find the equipment": [
+    "Jump to [experiments|a sample or experiment] to watch the crew work.",
+    "If the camera is unavailable, check that you’re following Eagle while the crew are outside."
+  ]}],
+  ["experiments", "eva", "Moonwalk experiments", "Find the collection and equipment stops on the crew’s route.", "science", [
+    "Use the [eva] camera if available. Open *Jump to phase*.",
+    "Choose *Contingency sample* to see the first collection.",
+    "Compare *Solar wind experiment* with *Solar wind foil retrieved*.",
+    "Visit *Seismometer deployed* or *Retroreflector deployed*.",
+    "For a longer walk, choose *Traverse to Little West crater*. Rewind a few seconds to see the approach."
+  ]],
+  ["return", "apollo", "Docking and splashdown", "Bring the crew from the lunar surface to the Pacific.", "dock", [
+    "Choose *Jump to phase → Lunar liftoff*.",
+    "At *Terminal approach burn*, use [pair-focus|Focus] to watch the gap close.",
+    "Choose *Dock with Columbia*, then *Trans-Earth injection*.",
+    "Select *Main chutes* and play at *1×*, or jump to *Pacific splashdown*.",
+    "Choose *Aboard USS Hornet* to finish recovery."
+  ]],
+
+  ["falcon", "missions", "Starlink 6-2", "Follow a Falcon 9 launch, a drone ship landing and 21 satellites.", "falcon", [
+    "Open *☰ → Explore Missions → Starlink 6-2*. Choose *Launch Guided Mission*.",
+    "Leave [auto] on for the launch. Select *Stage separation* on the timeline.",
+    "Follow [booster|the booster] to the [recovery|drone ship] or watch the [upper|upper stage].",
+    "Select *Payload release*. [payload|Choose a satellite] and watch the [train|group spread out]."
+  ], {"Start with a satellite": [
+    "Try [replay-launch|Replay launch] from a satellite result.",
+    "Turn on [links|estimated links] to see nearby candidates for a connection."
+  ]}],
+  ["booster", "missions", "Follow booster recovery", "Stay with the returning first stage after separation.", "payload", [
+    "Start a Starlink replay. Jump to *Stage separation* or *Hot staging*.",
+    "Tick *Follow booster recovery*. This takes over from [auto].",
+    "For Falcon 9, try [recovery|Landing burn]. For Starship, choose [catch|Booster landing burn].",
+    "Untick to return to the other stage. Re-enable automatic cameras for scheduled cuts."
+  ]],
+  ["recovery", "falcon", "Drone ship landing", "Watch Falcon 9 slow down and land at sea.", "recovery", [
+    "Launch *Starlink 6-2*. Tick [booster] in Mission control.",
+    "Choose *Booster entry burn* and look for three active [engines|engine dots].",
+    "Jump to *Landing burn*. Leave the clock at *1×*.",
+    "In the last eight seconds, try the *Drone ship* camera.",
+    "Choose *Drone ship landing* to see touchdown. Untick booster recovery to [upper|follow stage two]."
+  ]],
+  ["upper", "falcon", "Upper stage and release", "Ride with the second stage to satellite deployment.", "vacuum", [
+    "Launch *Starlink 6-2*. Turn off *Follow booster recovery*.",
+    "Select *Stage 2 ignition*. Choose *Merlin Vacuum* from the camera list.",
+    "At *Fairing release*, try *Stage 2 · payload* to see the protective shell open.",
+    "Jump to *Payload release*, then *Solar arrays*. Pick a [payload|satellite] to follow."
+  ]],
+  ["payload", "missions", "Follow a Starlink payload", "Switch satellites at the same point in a replay.", "payload", [
+    "Start either Starlink mission. Find the *STARLINK* list below the camera controls.",
+    "Pick a satellite. After release the camera can follow it in orbit.",
+    "Choose another name to compare paths without restarting.",
+    "On Group 31-3, try [release]. On 6-2, jump to [train|Train · 30 min later]."
+  ], {"Replay-only paths": [
+    "On 6-2, STARLINK-30096, 30090 and 30097 have estimated paths for one day.",
+    "Choose another payload after *Replay ended*. Selecting a replay-only craft later can jump back to release."
+  ]}],
+  ["replay-launch", "payload", "Replay launch", "Start a satellite’s flight from Search.", "launch-result", [
+    "Press `/`. Search for *STARLINK-30107*.",
+    "Choose *Replay launch* on the satellite row. The replay starts at *T−5*.",
+    "Check its name in [payload|the payload list]. Choose *Payload release* to skip ahead.",
+    "Only supported flights have this action. Use *Go to* on a regular satellite for its current position."
+  ]],
+  ["train", "payload", "Satellite train and orbit raising", "Compare the group half an hour, six hours and one day after release.", "gold", [
+    "Choose a [payload|satellite]. Turn on [track] if the map is hidden.",
+    "Select *Train · 30 min later*. Gold dots mark the other satellites.",
+    "Choose *Orbit raising · 6 h* to see the spacing change.",
+    "At *Catalogue orbits · 24 h*, paths use available individual orbit data.",
+    "Spacing and early orbits are estimates. Try [links|estimated links] to see nearby satellites."
+  ]],
+
+  ["starship", "missions", "Starlink Group 31-3", "Watch Starship Flight 16, both tower catches and 24 V3 releases.", "starship", [
+    "Open *☰ → Explore Missions → Starlink Group 31-3*.",
+    "Select *Launch Guided Mission* for the final minute and optional [webcast].",
+    "Choose [staging|Watch hot staging], then [catch|follow Booster 23 back to the tower].",
+    "Pick a satellite for [release] or [ship|stay with Ship 43].",
+    "Jump to [ship-catch|Landing flip] to see the second catch."
+  ], {"Look closer": [
+    "Compare the [engines|Booster and Ship dials] during ascent.",
+    "Show [signals|possible rocket links] or track the [train|satellite train] after deployment."
+  ]}],
+  ["webcast", "starship", "Flight 16 webcast", "Watch the launch or return replay alongside the simulation.", "webcast", [
+    "Open *Starlink Group 31-3 → Guided mission*.",
+    "Select *Watch webcast* in the guide. This loads YouTube.",
+    "Use *1×* for playback. Jump to *Landing flip* to switch to return coverage.",
+    "If the player is unavailable, select *Space Affairs ↗* to open the matching time.",
+    "Use the same button to close the player."
+  ]],
+  ["staging", "starship", "Watch hot staging", "Look through the booster ring as Ship 43 lights its engines.", "ring", [
+    "Select *Watch hot staging* in Mission control.",
+    "The clock starts four seconds before separation at *1×*.",
+    "Watch the view move from the ring to the ship’s engine skirt.",
+    "Check the [engines|engine dots] or press the button again to replay the cut."
+  ]],
+  ["catch", "starship", "Booster 23 catch", "Follow the booster back to the Starbase tower.", "catch", [
+    "Select *Boostback burn*. The timeline switches to Booster 23.",
+    "Choose *Booster landing burn*. Watch the [engines|engine indicators] change.",
+    "Use [auto] for the tower angle and play at *1×*.",
+    "Select *Booster 23 catch* for the catch itself. For the second return, see [ship-catch]."
+  ]],
+  ["ship", "starship", "Follow Ship 43", "Keep the view on the dispenser as satellites leave.", "ship", [
+    "Jump to *First V3 release*.",
+    "Tick *Follow Ship 43*. This switches off automatic camera cuts.",
+    "Watch the release count, or jump to *Last V3 release*.",
+    "Untick to return to a [payload|satellite]. Choosing another satellite also clears ship follow."
+  ]],
+  ["release", "starship", "Watch selected release", "See a single V3 satellite leave the dispenser.", "bay", [
+    "Pick a satellite in the *STARLINK* list.",
+    "Select *Watch selected release*. Playback starts four seconds early at *1×*.",
+    "Watch from the bay, then the slot, then [lookback|look back at the ship].",
+    "Pick another satellite and repeat. Release order and spacing are estimated."
+  ]],
+  ["lookback", "release", "V3 look-back camera", "See Ship 43 recede from a released satellite.", "v3", [
+    "Select [release] and leave automatic cameras on.",
+    "Wait for the satellite to clear the slot. The view turns back toward Ship 43.",
+    "Pause to compare the satellite and the ship. Replay the release to see the angle again."
+  ]],
+  ["signals", "starship", "Rocket to Starlink links", "See which Starlinks might be in sight of the rocket.", "signals", [
+    "Launch *Starlink Group 31-3*. Try *Orbital insertion*.",
+    "Tick *Rocket ↔ Starlink · estimated* below the payload list.",
+    "Read the bearings and distances for up to three candidates above the local horizon.",
+    "These are possible paths. Actual radio traffic is unknown.",
+    "For satellite-to-satellite paths, use [links|estimated links]."
+  ]],
+  ["ship-catch", "starship", "Ship 43 catch", "Watch the ship re-enter, turn upright and return to the tower.", "ship-catch", [
+    "Select *Ship 43 deorbit burn* to follow the ship home.",
+    "Jump to *Atmospheric entry* or *Heat shield*.",
+    "Choose *Landing flip*. Play at *1×* with [auto] on.",
+    "Select *Ship 43 catch* for the final tower view."
+  ]],
+
+  ["griffin", "missions", "Griffin-1", "Try a predicted lunar landing and two rover deployments.", "griffin-land", [
+    "Open *☰ → Explore Missions → Griffin-1 → Launch Guided Mission*.",
+    "Follow the [heavy|Falcon Heavy launch]. Skip the cruise with [phases|Jump to phase].",
+    "Choose [griffin-land|Powered descent] to follow Griffin to the surface.",
+    "At *1×*, watch [flip|FLIP] leave the deck and [cube|CubeRover] descend on cables.",
+    "Visit [operations|surface activities] through the five-day goal."
+  ], {"Scenario": ["The date, route, landing site and rover drives are [badges|predicted]."]}],
+  ["heavy", "griffin", "Falcon Heavy launch", "Switch between the pad, three cores and the departing lander.", "boosters", [
+    "Start Griffin-1. Tick [auto] through liftoff.",
+    "Choose *Side booster separation*. Try *Side boosters · aft*.",
+    "At *Fairing release*, choose *Payload bay · forward*.",
+    "Select *Griffin separation* and try *Griffin · aft*.",
+    "After launch coverage ends, use [third] for the cruise."
+  ]],
+  ["griffin-land", "griffin", "Griffin lunar landing", "Go from lunar approach to a landing near Mons Mouton.", "griffin-land", [
+    "Select *Jump to phase → Lunar approach*. Check the Moon-relative readings.",
+    "Choose *Lunar orbit insertion*, then *Powered descent*.",
+    "Select *Hazard detection* for the final 90 seconds.",
+    "Play through *Touchdown*. Use [phases|Jump to phase] to reach the first rover."
+  ]],
+  ["flip", "griffin", "FLIP rover", "Watch FLIP roll off the top deck under tether restraint.", "flip", [
+    "Set the replay to *1×*.",
+    "Choose *Jump to phase → FLIP deck egress*.",
+    "Watch the rear wheels as the rover descends. Pause at *FLIP wheels down*.",
+    "Jump to *FLIP mobility checkout*. Read the distance from Griffin in metres."
+  ]],
+  ["cube", "griffin", "CubeRover", "Follow the cable descent and first drive.", "cube", [
+    "Choose *Jump to phase → CubeRover cable descent*.",
+    "Play at *1×* for a minute to see *Cable release*.",
+    "Choose *BEACON first drive*. The view follows the active rover.",
+    "Compare speed and distance during *CubeRover · drawbar test*."
+  ]],
+  ["operations", "griffin", "Rover surface activities", "Visit the planned experiments without waiting five days.", "drive", [
+    "Open *Jump to phase*. Select *FLIP · LiDAR mapping* for terrain scanning.",
+    "Choose *CubeRover · drawbar test* for traction or *BEACON · terrain survey* for navigation.",
+    "Try *FLIP · METAL imaging* and *FLIP · LDES dust monitoring*.",
+    "Finish with *Rover data relay* and *Five-day operations goal*.",
+    "Read the note below the controls. Some activities appear as events only, with no measured results."
+  ]],
+];

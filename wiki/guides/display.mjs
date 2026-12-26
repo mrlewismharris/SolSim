@@ -1,0 +1,258 @@
+export default [
+  ["tracking", null, "Tracking and maps", "Read an orbit, follow a ground path and check signal routes.", "map", [
+    "Use *Search → ISS → Go to*.",
+    "Check [telemetry|telemetry] on the left, then find the ISS on the [track].",
+    "Compare the map with [orbit-lines] in 3D.",
+    "Select a [relay|relay marker] for the estimated route to Earth.",
+    "Switch to a Starlink to see [links|estimated links], or to Apollo for [mission-map|Mission track]."
+  ]],
+  ["telemetry", "tracking", "Telemetry", "Read height, speed and position as the craft moves.", "telemetry", [
+    "Open *Settings → Panels & overlays → Telemetry*.",
+    "*Altitude* shows height above the reference world. *Velocity* shows speed.",
+    "*Latitude* and *Longitude* locate the point below the craft.",
+    "Near the Moon, check whether the label says Earth or Moon. Watch for changes in units.",
+    "*Extrapolated orbit* means the position is far from the orbit data date. Check [about]."
+  ]],
+  ["track", "tracking", "Ground track", "Follow the point directly below a spacecraft.", "map", [
+    "Enable *Settings → Panels & overlays → Ground track*. Small windows may hide it.",
+    "Find the bright dot on the flat map. Solid blue is the past path. Dashes show what comes next.",
+    "The circle marks the area in sight. The wedge shows which way the camera faces.",
+    "Compare the rotating globe or [centre|centre the flat map] on the craft.",
+    "For the ISS, select the [relay|gold route]. For a Starlink launch, find the [train|gold payload dots]."
+  ]],
+  ["centre", "track", "Centre the map", "Keep the spacecraft in the middle of the flat map.", "centre", [
+    "Find the checkbox under [track].",
+    "Tick *Centre ISS* or *Centre satellite*. The map moves beneath the marker.",
+    "Play at *100×* to see the ground move. Untick to return to the whole map."
+  ]],
+  ["orbit-lines", "tracking", "Satellite orbit lines", "See a satellite’s path in the 3D view.", "orbiter", [
+    "Visit *Mars* in *3rd person*. [focus|Focus] on *Mars Reconnaissance Orbiter*.",
+    "Open *Settings → Panels & overlays*. Tick *Satellite orbit lines*.",
+    "Close Settings. Follow the line around the globe.",
+    "For planet paths around the Sun, use [planet-lines]."
+  ]],
+  ["relay", "tracking", "Estimated TDRS link", "Trace a possible ISS signal through a relay satellite.", "map", [
+    "View the *ISS*. Show both *Ground track* and *Estimated TDRS link* under *Panels & overlays*.",
+    "Follow the gold line. Select the diamond for the relay region.",
+    "Select the square or the text below the map for [station|station details].",
+    "Try [step|a ten-minute jump] to compare routes. Actual assignments may differ."
+  ]],
+  ["station", "relay", "Ground station details", "Find the receiving station and trace the signal direction.", "station", [
+    "On the ISS map, select the gold square or the route text.",
+    "Read the location and link status. Cyan is downlink. Gold is uplink.",
+    "Use *Focus* to aim at the site or [teleport] to visit.",
+    "Select *×* to clear the details and signal overlay."
+  ]],
+  ["links", "tracking", "Estimated Starlink links", "Look for possible connections between neighbouring satellites.", "links", [
+    "Use *Search → STARLINK-30107 → Go to*. Open *Sky*.",
+    "Tick *Starlink links · estimated*. This option appears while viewing a Starlink.",
+    "Follow the lines to up to three neighbours in sight. Arrows point to distant or off-screen craft.",
+    "Early in a replay, neighbours come from the launch group. Later they come from the wider catalogue.",
+    "These are possible links. For the rocket’s view, try [signals]."
+  ]],
+
+  ["settings", null, "Settings and shortcuts", "Make the controls easier to read, move or hide.", "interface", [
+    "Press `S` or open *☰ → Settings*.",
+    "Adjust [ui-size|UI size], choose [panels|visible panels] or [windows|move a window].",
+    "Try [keys|Keybindings] to change a shortcut.",
+    "For a clear screen, [hide|hide the interface] or enter [fullscreen].",
+    "Use a circular arrow to [defaults|reset one setting]."
+  ], {"Also in Settings": [
+    "Tune [smooth|camera movement] and [history-limit|history length].",
+    "Change [graphics|graphics], [atmosphere|atmosphere] or [performance|performance]."
+  ]}],
+  ["ui-size", "settings", "UI size", "Make buttons and text larger or fit more on screen.", "interface", [
+    "Press `S`. Under *Interface*, drag *UI size*.",
+    "Choose 75% to 150%. Release to resize the Settings menu too.",
+    "Use the reset arrow beside the slider to return to 90%.",
+    "For a sharper scene, change [resolution] separately."
+  ]],
+  ["panels", "settings", "Panels and overlays", "Choose which controls and data stay on the screen.", "panels", [
+    "Press `S`. Scroll to *Panels & overlays*.",
+    "Toggle a row. Close Settings to see the result.",
+    "Some panels appear only in their own view. Open *Ground* to see ground controls.",
+    "Use the row’s reset arrow for automatic behaviour on different screen sizes."
+  ], {"Choose what to show": [
+    "[panel-controls|Toolbars and camera hints] — Sky, Zoom, views, clock and ground controls.",
+    "[labels] and [marker] — names on the scene and the station in the sky.",
+    "[telemetry|telemetry], [track], [orbit-lines] and [relay] — spacecraft data.",
+    "Move or resize [windows] if panels overlap."
+  ]}],
+  ["panel-controls", "panels", "Toolbars and camera hints", "Put missing controls back on screen.", "panels", [
+    "Press `H` if everything is hidden. Otherwise open *Settings → Panels & overlays*.",
+    "*Sky controls* restores the Sky button. *Clock & time controls* restores playback.",
+    "*Camera views* shows the bottom row. [hint] shows the gesture tip above it.",
+    "*Zoom* restores the slider, system icon and reset button.",
+    "*Ground controls* shows the location pin in Ground. *Info & fullscreen* restores both top buttons."
+  ]],
+  ["hint", "panel-controls", "Camera hint", "Find the gestures for the current view.", "start", [
+    "Turn on *Settings → Panels & overlays → Camera hint*.",
+    "Read the tip near the bottom of the scene.",
+    "Switch from *3rd person* to *Bird’s eye* to see the gesture change.",
+    "When tracking, check the same spot for how to release the target."
+  ]],
+  ["labels", "panels", "Place labels", "Show city names and landmarks on worlds with named sites.", "planet", [
+    "Visit Earth, Mars or the Moon. Open *Settings → Panels & overlays*.",
+    "Enable *Place labels*. Turn the globe or zoom closer to separate names.",
+    "Click a visible label to [inspect|inspect the place].",
+    "Use the row’s reset arrow to restore view-dependent labels."
+  ]],
+  ["windows", "panels", "Move and resize windows", "Keep the part of the scene you care about clear.", "map", [
+    "Drag a window by its title. Try *Ground track* or *Guided mission*.",
+    "Drag its bottom-right corner to resize.",
+    "Use [history|Undo] to reverse a move. [defaults|Restore defaults] resets the layout and other settings.",
+    "Use the [dock|position list] for Mission control."
+  ]],
+  ["hide", "settings", "Hide the interface", "Get an unobstructed view for a picture.", "clean", [
+    "Frame the view. Pause with `Space` if needed.",
+    "Press `H` to hide the controls. Playback keeps its current state.",
+    "Press `H` again or `Esc` to bring them back.",
+    "For a wider view, try [fullscreen] first."
+  ]],
+  ["fullscreen", "settings", "Fullscreen", "Fill the screen with SolSim.", "buttons", [
+    "Select the four corners at the top right.",
+    "Use [hide|H] to hide the interface if you want a clear view.",
+    "Select the corners again or press `Esc` to exit.",
+    "Missing the button? Enable *Settings → Panels & overlays → Info & fullscreen*."
+  ]],
+  ["keys", "settings", "Keyboard shortcuts", "Find an action or give it a new key.", "keys", [
+    "Open *☰ → Keybindings* or choose the keyboard icon.",
+    "Search by action or key. Try *zoom*.",
+    "Select the shortcut or *Unbound*. Press the new key combination.",
+    "If it’s taken, choose another. Press `Esc` to cancel.",
+    "Changes save in this browser. Close the window to try the key."
+  ], {"More controls": [
+    "You can [clear-keys|clear or restore shortcuts] at any time.",
+    "Check [gestures|Fixed controls] for mouse and keyboard gestures."
+  ]}],
+  ["clear-keys", "keys", "Clear or restore shortcuts", "Free up a key for another action or recover the defaults.", "keys", [
+    "Open *☰ → Keybindings*. Search for the action.",
+    "Select a shortcut and press `Backspace` or `Delete` to clear it.",
+    "Look for *Unbound*. You can now [keys|assign the key] elsewhere.",
+    "Use *Restore defaults* inside Keybindings to reset all shortcuts."
+  ]],
+  ["gestures", "keys", "Fixed controls", "Look up the gestures that stay the same when you reassign keys.", "fixed", [
+    "Open *☰ → Keybindings*. Search for *Fixed controls*.",
+    "Click to [inspect|inspect an object]. Double-click to [zoom|zoom in].",
+    "Drag to turn. Hold `Shift` and drag to [movement|pan or orbit a globe].",
+    "Use `Tab` to move between controls and `Esc` to close or cancel."
+  ]],
+  ["defaults", "settings", "Restore defaults", "Reset a single setting or the full layout.", "performance", [
+    "Press `S`. Use the circular arrow beside one setting to reset only that row.",
+    "For the full layout, select *Restore defaults* at the bottom. This also resets window positions and history limit.",
+    "Reset [keys|shortcuts] in Keybindings separately.",
+    "A saved [maptiler|MapTiler key] stays until you remove it with its own button."
+  ]],
+
+  ["graphics", null, "Graphics and performance", "Balance sharp detail and smooth motion.", "graphics", [
+    "Press `S`. Try [low|Low quality] first if movement stutters.",
+    "For individual controls, turn it off and scroll to *Graphics*.",
+    "Set [resolution], then choose a [filter|Stretch filter].",
+    "Use [fxaa] for jagged edges and [bloom] for glow.",
+    "Check [performance] as you adjust. Try [atmosphere] for clouds and light effects."
+  ]],
+  ["low", "graphics", "Low quality", "Reduce the work needed to draw each frame.", "low", [
+    "Press `S`. Tick *Low quality* at the top.",
+    "The 3D scene uses 75% resolution. Clouds and extra effects switch off.",
+    "Some devices start in this mode. Grey controls are temporarily unavailable.",
+    "Untick to restore your previous choices. Use [fps] to compare."
+  ]],
+  ["resolution", "graphics", "3D resolution", "Change scene detail while keeping the controls readable.", "graphics", [
+    "Turn off [low]. Open *Settings → Graphics*.",
+    "Drag *3D resolution* or select a preset from *720p* to *8K*.",
+    "Read the actual pixel dimensions below the buttons. They depend on the window and device.",
+    "Try a lower value for speed. Choose *Native* for the display’s own resolution."
+  ]],
+  ["filter", "graphics", "Stretch filter", "Choose how a resized image fills the screen.", "graphics", [
+    "Turn off *Low quality*. Try a [resolution] below *Native*.",
+    "Open *Stretch filter*. Compare the high, medium and low smooth options.",
+    "Try *Nearest neighbor* to see individual pixels.",
+    "At native size the control may be grey because no stretching is needed."
+  ]],
+  ["fxaa", "graphics", "FXAA", "Soften jagged edges on thin objects.", "graphics", [
+    "Pause beside the ISS. Look at the diagonal edges of its panels.",
+    "Turn off *Low quality*. Open *Settings → Graphics*.",
+    "Toggle *FXAA* and compare the same edges.",
+    "Leave it on for smoother outlines or check [fps] with it off."
+  ]],
+  ["bloom", "graphics", "Bloom", "Control the glow around bright objects.", "intro", [
+    "Frame the Sun near Earth’s edge. Pause.",
+    "Open *Settings → Graphics*. Turn off *Low quality* if needed.",
+    "Set *Bloom amount* to 0% to remove glow, or raise it for a stronger effect.",
+    "Use the reset arrow to return to 100%."
+  ]],
+  ["performance", "graphics", "Performance", "Check frame speed and what’s loading.", "performance", [
+    "Open *Settings → Performance* near the bottom.",
+    "Turn on [fps] for a quick reading, [profiler] for timing or [traffic] for downloads.",
+    "Keep the same scene while changing one setting at a time.",
+    "Turn the panels off after comparing."
+  ]],
+  ["fps", "performance", "FPS counter", "Check how many frames appear each second.", "fps", [
+    "Press `F` or tick *Settings → Performance → FPS counter*.",
+    "Move the camera. A higher, steadier number usually feels smoother.",
+    "Try [low] and compare the same view.",
+    "Press `F` again to hide the reading."
+  ]],
+  ["profiler", "performance", "Frame profiler", "Find which parts of the scene take the most time.", "profiler", [
+    "Turn on *Settings → Performance → Frame profiler*.",
+    "Wait for samples. Read milliseconds per frame at the top. Lower is quicker.",
+    "*CPU* shows average processor time. *Peak* shows a high point. *GPU* shows graphics time when supported.",
+    "Compare a busy launch with a quiet orbit. Large rows show where time goes."
+  ]],
+  ["traffic", "performance", "Network activity", "Check whether orbit data or imagery is loading.", "traffic", [
+    "Enable *Settings → Performance → Network activity*.",
+    "Zoom toward Earth. Look for activity in *Imagery*.",
+    "Read each row’s request count for the last 30 seconds and its latest source.",
+    "The charts follow real seconds, even when the simulation is paused."
+  ]],
+
+  ["atmosphere", null, "Atmosphere and imagery", "Adjust clouds, light effects and surface detail.", "atmosphere", [
+    "Press `S`. Turn off *Low quality* to unlock atmosphere effects.",
+    "Scroll to *Atmosphere*. Choose [clouds|cloud layers], [wind|wind] and [shadows|shadows].",
+    "Try [lightning] on the night side or [aurora|auroras] near a pole.",
+    "Scroll further to [imagery] for close-up surface images."
+  ]],
+  ["clouds", "atmosphere", "Cloud layers", "Reveal Earth under low, middle and high clouds.", "atmosphere", [
+    "Open *Settings → Atmosphere*. Look for the cloud map source.",
+    "Toggle *Low · 1.5 km*, *Middle · 4.2 km* or *High · 9.2 km* separately.",
+    "Drag the slider below an enabled layer to change its opacity.",
+    "Try just the high layer, then switch the others back on.",
+    "The source may be a local reference map. The scene is illustrative."
+  ]],
+  ["shadows", "clouds", "Cloud shadows", "See where clouds shade Earth’s surface.", "clouds", [
+    "Look down over sunlit Earth in [bird]. Leave at least one [clouds|cloud layer] visible.",
+    "Under *Settings → Atmosphere*, toggle *Cloud shadows*.",
+    "Compare the ground beside the clouds with the effect on and off."
+  ]],
+  ["wind", "clouds", "Wind drift", "Watch cloud layers move over the surface.", "clouds", [
+    "Show a cloud layer. Tick *Settings → Atmosphere → Wind drift*.",
+    "Read the wind source just below the switch.",
+    "Use a fixed Earth view and [speed|speed up the clock].",
+    "Untick to compare with a still cloud pattern."
+  ]],
+  ["lightning", "atmosphere", "Lightning flashes", "Watch simulated flashes in storm clouds.", "intro", [
+    "Keep clouds visible. Tick *Settings → Atmosphere → Lightning flashes*.",
+    "Look toward Earth’s night side and play. Flashes are brief and occasional.",
+    "Untick to avoid flashes. Reduced-motion preferences can start this setting off.",
+    "The optional clip below contains flashes."
+  ]],
+  ["aurora", "atmosphere", "Planetary auroras", "Look for coloured light near a planet’s poles.", "aurora", [
+    "Turn off *Low quality*. Tick *Settings → Atmosphere → Planetary auroras*.",
+    "Visit *Saturn* or *Earth*. Drag toward a pole and look along the dark edge.",
+    "Compare the view with the switch off.",
+    "All eight planets use simulated colours. Some stand for invisible light."
+  ]],
+  ["imagery", "atmosphere", "Earth imagery", "Choose a source for close-up views of Earth.", "imagery", [
+    "Press `S`. Scroll to *Earth imagery*. Open the provider list.",
+    "*Auto* tries government imagery first. *Government only* excludes MapTiler.",
+    "*NASA only* keeps NASA coverage. *Prefer MapTiler* uses your [maptiler|optional key].",
+    "Zoom in on [earth] and wait for detail. Read the image credits or check [traffic]."
+  ]],
+  ["maptiler", "imagery", "MapTiler key", "Use an optional browser key for detailed imagery.", "imagery", [
+    "Open *Settings → Earth imagery*. Select *Prefer MapTiler*.",
+    "Paste your browser key. Click outside the field to save it in this browser.",
+    "Check the message below. Without a key this option uses NASA imagery.",
+    "Tile requests use your quota. Use a key restricted to your site.",
+    "Select the circular arrow beside the key to remove it. Check for *no key saved*."
+  ]],
+];

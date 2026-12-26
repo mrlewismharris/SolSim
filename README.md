@@ -2,7 +2,7 @@
 
 Explore the solar system in 3D from your browser. Start at the ISS in real time, track satellites or replay a mission from launch to recovery.
 
-[Quick start](#quick-start) · [Missions](#missions) · [Roadmap](roadmap.md) · [Changelog](changelog.md)
+[User guide](https://mrlewismharris.github.io/SolSim/) · [Quick start](#quick-start) · [Missions](#missions) · [Roadmap](roadmap.md) · [Changelog](changelog.md)
 
 ![Sunlight flares beside the ISS as a green aurora arcs over Earth's horizon](docs/media/iss-aurora.jpg)
 

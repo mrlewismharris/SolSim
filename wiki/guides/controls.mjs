@@ -1,0 +1,191 @@
+export default [
+  ["camera", null, "Camera views", "Pick an angle, move around and frame the scene.", "views", [
+    "Choose a view along the bottom. Start with [third] to orbit a subject.",
+    "Try [bird] to look down, [horizon] to face the horizon or [free] to look around.",
+    "Choose [ground|Ground] to stand on the surface.",
+    "Use [movement|drag controls] and [zoom]. Select [reset-view] to start again."
+  ], {"Make movement easier": [
+    "Turn on [smooth] for softer starts and stops.",
+    "Adjust [scroll] or change how long [flights|camera flights] take."
+  ]}],
+  ["third", "camera", "3rd person", "Orbit a spacecraft or rotate a planet.", "start", [
+    "Select *3rd person* at the bottom.",
+    "Drag across the subject to see another side.",
+    "Hold the middle mouse button and drag sideways to turn the camera.",
+    "Scroll in for detail. Try [focus] to frame a second object.",
+    "Choose [reset-view] to centre the subject again."
+  ]],
+  ["bird", "camera", "Bird’s eye", "Look straight down at the ground passing below.", "bird", [
+    "View the *ISS*. Select *Bird’s eye*.",
+    "Hold `Shift` and drag to slide the view. A plain drag keeps the downward angle.",
+    "Middle-drag sideways to rotate, or use `←` and `→`.",
+    "Compare the view with the [track]. Use `Space` to pause over a place."
+  ]],
+  ["horizon", "camera", "Horizon", "Look along the edge of the world as you fly.", "horizon", [
+    "View a satellite and select *Horizon*.",
+    "Drag sideways to turn. The view stays level.",
+    "Scroll toward the horizon for a closer look.",
+    "Switch to [free] to look higher or lower."
+  ]],
+  ["free", "camera", "Free look", "Look around from your current position.", "free", [
+    "Choose *Free look* at the bottom.",
+    "Drag up to the stars or down toward the surface.",
+    "Use the arrow keys for small adjustments.",
+    "Try [zoom-to] for a distant object. Drag again to let go."
+  ]],
+  ["movement", "camera", "Rotate and pan", "Move the camera while the clock runs or stays paused.", "clean", [
+    "Drag to orbit in [third] or turn in [free].",
+    "Hold `Shift` and drag to pan. On a globe this still turns the world.",
+    "Middle-drag sideways to turn the camera.",
+    "Use arrows to rotate or `Shift` + arrows to pan.",
+    "Can’t drag? Release [iss-lock] or leave [bird]."
+  ]],
+  ["zoom", "camera", "Zoom", "Move closer to a detail or pull back for context.", "zoom-bar", [
+    "Point at the detail. Scroll in or double-click to double the zoom.",
+    "Use the right-hand *+* and *−* buttons or drag the slider.",
+    "Try `Shift` + `.` to zoom in and `Shift` + `,` to zoom out.",
+    "Alternatively use `Ctrl` + `↑` or `↓`.",
+    "Zoom far out from a planet, then keep scrolling for [solar-system|the full system]."
+  ], {"Adjust the response": ["Change [scroll] if a wheel step moves too far."]}],
+  ["reset-view", "camera", "Reset View", "Recover the starting angle and zoom for this view.", "start", [
+    "Look below the zoom slider on the right.",
+    "Select the bottom circular arrow, *Reset View*.",
+    "In [solar-system], this resets the whole system view.",
+    "If the controls are missing, press `H` or turn on *Settings → Panels & overlays → Zoom*.",
+    "For your previous position, choose [history|Undo]."
+  ]],
+  ["smooth", "camera", "Smooth camera", "Ease into turns, pans and zooms.", "motion", [
+    "Press `C` to turn smoothing on.",
+    "Open *Settings → Camera & zoom*.",
+    "Raise *Smoothness* for more glide. Lower it for a quicker response.",
+    "Try a turn and a scroll. Press `C` again for direct movement."
+  ]],
+  ["scroll", "camera", "Scroll speed", "Set separate wheel speeds for spacecraft and worlds.", "motion", [
+    "Press `S`. Find *Camera & zoom*.",
+    "Adjust *Object scroll speed* for close work around a craft.",
+    "Adjust *Planetary scroll speed* for globes and the solar system.",
+    "Try a lower value if you overshoot. Use the reset arrow beside either slider to undo that setting."
+  ]],
+  ["flights", "camera", "Camera flights", "Choose how quickly the view moves between subjects.", "motion", [
+    "Open *Settings → Camera & zoom*.",
+    "Tick *Animate camera flights*. Set *Flight duration*.",
+    "Try *Search → Saturn → Go to*.",
+    "Untick for instant changes. For manual movement, use [smooth]."
+  ]],
+
+  ["ground", null, "Ground view", "Look up from Earth, the Moon or another world.", "ground", [
+    "From the ISS, choose *Ground* along the bottom.",
+    "Select the pin and place name to [location|set your location].",
+    "Drag to look around. Try [iss-lock] to track the station.",
+    "For a view on another planet, [surfaces|visit that world] first.",
+    "Select *3rd person* to leave the ground."
+  ]],
+  ["location", "ground", "Observer location", "Set an Earth viewpoint by name or coordinates.", "coords", [
+    "Select *Ground*, then the pin in the ground controls.",
+    "Use [places|Place name] or enter [coordinates|latitude and longitude].",
+    "Select *Set location*. Read the ISS elevation in the corner.",
+    "For an instant overhead pass, try [under|Use position beneath ISS]."
+  ]],
+  ["places", "location", "Find a place", "Visit a city, country or launch site.", "places", [
+    "In *Ground*, select the location pin.",
+    "Type *London* in *Place name*. Compare the coordinates for similar names.",
+    "Click a match or use `↓` and `Enter`. Select *Set location*.",
+    "For an overhead view first, use *Search → Go to* and then *Ground*.",
+    "No match? Use [coordinates]."
+  ]],
+  ["coordinates", "location", "Coordinates", "Place yourself at an exact latitude and longitude.", "coords", [
+    "Open the location pin in *Ground*.",
+    "Enter latitude first, from −90 to 90. Use a minus sign for south.",
+    "Enter longitude from −180 to 180. Use a minus sign for west.",
+    "Try *28.57* and *−80.65* near Kennedy Space Center.",
+    "Choose *Set location*. The same fields work on [surfaces|other worlds]."
+  ]],
+  ["under", "location", "Stand beneath the ISS", "Move straight under the station for a pass overhead.", "observer", [
+    "Press `Space` to pause. Select *Ground* on Earth.",
+    "Open the pin. Choose *Use position beneath ISS*.",
+    "Check that [iss-lock] is on. Elevation should be near *90°*.",
+    "Resume. Your location stays fixed as the station moves away."
+  ]],
+  ["iss-lock", "ground", "ISS lock", "Follow the International Space Station from the ground.", "observer", [
+    "Select *Ground* on Earth. Tick *ISS lock* beside the location.",
+    "Read *Elevation*. 0° is the horizon. 90° is overhead.",
+    "Below 0°? [under|Stand beneath the ISS] or [date|change the time].",
+    "Scroll in toward the station. Untick *ISS lock* before looking around."
+  ]],
+  ["marker", "iss-lock", "ISS marker", "Spot the station in a wide ground view.", "overhead", [
+    "Choose [under|Use position beneath ISS] for a clear first test.",
+    "Open *Settings → Panels & overlays*. Enable *ISS marker*.",
+    "Close Settings. Look for the marker at the station’s position.",
+    "Hide the marker here for a clean view. Use [iss-lock] to move the camera with the ISS."
+  ]],
+  ["teleport", "ground", "Teleport to Location", "Jump from a point on Earth to a view of the ISS.", "station", [
+    "Click a place on Earth or the station square on the [track].",
+    "In the information card, select *Teleport to Location*.",
+    "Check [iss-lock] and read the station’s elevation.",
+    "Untick the lock to look around. Use [history|Undo] to return."
+  ]],
+  ["surfaces", "ground", "Other worlds and landing sites", "Stand on Mars or visit an Apollo landing site.", "mars", [
+    "Search for *Jezero Crater* or *Tranquility Base*. Choose *Go to*.",
+    "Select *Ground* to move from above the site to the surface.",
+    "Drag to look around. Try *Sky* to aim at a nearby moon.",
+    "Open the pin to [sites|change sites] or enter [coordinates]."
+  ], {"Other views": [
+    "From a probe, *Ground* takes you to its parent world.",
+    "Gas giants use a cloud-top viewpoint. The Sun uses its visible surface."
+  ]}],
+  ["sites", "surfaces", "Choose a landing site", "Switch between saved landmarks on Mars or the Moon.", "sites", [
+    "Visit *Mars* or the *Moon*. Select *Ground* and open the pin.",
+    "Pick a site from the top list. Its coordinates fill in below.",
+    "On Mars try *Jezero Crater* or *Olympus Mons*. On the Moon try *Apollo 15*.",
+    "Select *Set location*. To replay a landing, open [apollo] instead."
+  ]],
+
+  ["time", null, "Time and playback", "Pause, run backwards or jump to a date.", "time", [
+    "Find the clock at the top. Press `Space` to [pause|pause or resume].",
+    "Choose a [speed|speed] beside the play button. Negative values [reverse|run backwards].",
+    "Select the date to [date|jump in time] or [step|move by ten minutes].",
+    "Select the status beside the clock to [live|return to live time]."
+  ]],
+  ["pause", "time", "Play and pause", "Freeze the action while you move the camera.", "clock", [
+    "Press `Space` or select the pause icon. Look for *PAUSED*.",
+    "Drag or zoom to change the framing.",
+    "Select a speed in the top bar, then press play to resume.",
+    "If a field is active, click the play button directly."
+  ]],
+  ["speed", "time", "Playback speed", "Slow a separation or fast-forward through a long coast.", "time", [
+    "Select the rate beside play. Try *0.25×* for slow motion or *100×* for an orbit.",
+    "Press `.` to go faster and `,` to step down.",
+    "While paused, these keys set the next speed. Resume with `Space`.",
+    "Choose *1×* for guided audio and [highlights]. Use [live] to catch up to now."
+  ]],
+  ["reverse", "time", "Reverse playback", "Watch an event unfold backwards.", "clock", [
+    "Open the rate list. Choose *−1×* or press `,` until the rate is negative.",
+    "Press play if paused. Check that the clock counts down.",
+    "Use *−10×* to cover more time. Pause just before the event.",
+    "Choose *1×* and resume. Guided recordings wait for normal speed."
+  ]],
+  ["date", "time", "Date and time", "Go to a precise moment using the UTC clock.", "time", [
+    "Select the date in the top bar.",
+    "Enter the date and time in *UTC*. The field follows your browser’s date format.",
+    "Select *Go*. The simulation pauses at that instant.",
+    "Use `Space` to play. For Apollo in 1969, use [apollo|its replay] instead."
+  ], {"Date limits": [
+    "The date field runs from 20 November 1998 to 31 December 2100.",
+    "Satellite positions become less reliable far from the [about|orbit data date]."
+  ]}],
+  ["step", "time", "Ten-minute jumps", "Check where a satellite was or where it goes next.", "time", [
+    "Pause. Select the date to open *Simulation time*.",
+    "Select *−10 min* for earlier or *+10 min* for later.",
+    "Repeat to compare positions on the [track]. The current play or pause state stays the same.",
+    "Choose *Return to live* when finished."
+  ]],
+  ["live", "time", "Return to live", "Reset the clock to the present at normal speed.", "live", [
+    "Select the status beside the rate or open the date and choose *Return to live*.",
+    "Check for *LIVE* and *1×*. A running guide closes.",
+    "For the opening view, search for *ISS* and select *Go to*."
+  ], {"Read the status": [
+    "*REPLAY* is earlier than now. *PREDICTION* is later.",
+    "*LIVE* estimates positions using available orbit data. It is not a camera feed.",
+    "See [about] for the latest update and source."
+  ]}],
+];
