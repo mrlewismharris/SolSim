@@ -59,7 +59,7 @@ The **Main menu** opens from the hamburger button to the left of Undo and Redo. 
 
 ## Missions
 
-The first nine rows match [Mapped Missions](README.md#mapped-missions). The first four are playable from **Main menu → Explore Missions**. The next five retain the README’s proposed order. The remaining 199 entries are *suggestions* in launch order, open for prioritisation.
+The first four missions are [playable in SolSim](README.md#missions). The next five appear in the order proposed for development. The remaining suggestions are sorted by launch date.
 
 Launch dates are UTC. Griffin-1 uses the simulator’s predicted scenario date. A tick indicates a feature available in the replay. **Full mission** covers the main objective or recovery. **HQ Models** means detailed vehicles. **Guided Mission** includes timed chapters. A blank means the feature has yet to be implemented. A satellite model alone does not count as a replay.
 

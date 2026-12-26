@@ -4,7 +4,15 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-25 · README gallery and launch montage
+## 2026-12-26 · Inline launch video and shorter README
+
+### Minor changes
+
+- **Added** an inline GitHub player for the four launches alongside the MP4 download.
+- **Modified** the README to focus on setup, playable missions and core controls. Moved mission notes, data sources and asset credits to linked guides and updated the roadmap link.
+- **Removed** the duplicate video preview and proposed mission list from the README.
+
+## 2026-12-25 · README gallery and launch montage · [`dcdb899`](https://github.com/mrlewismharris/solsim/commit/dcdb899c20af3a49a5ebfe644d03e62f12bcd670)
 
 ### Minor changes
 
