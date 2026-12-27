@@ -78,6 +78,11 @@ const cards = {
     "Tranquility Base",
     "The crew exposed a sheet of foil to the solar wind and brought it back to Earth for analysis.",
   ],
+  lunarTV: [
+    "Lunar television camera",
+    "Tranquility Base",
+    "After the first steps, Armstrong moved the TV camera from Eagle’s equipment bay to a tripod to show the work around the lander.",
+  ],
   seismometer: [
     "Passive seismic experiment",
     "Tranquility Base",

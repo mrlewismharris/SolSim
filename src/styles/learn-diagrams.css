@@ -1,0 +1,12 @@
+.lessonDiagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 168px;
+  background: radial-gradient(ellipse at 25% 25%, #122a49, #061221 70%);
+  border: 1px solid #87b9dd36;
+  border-radius: 12px;
+  font: 500 12.5px "Inter Variable", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.lessonDiagram text { stroke: #061221; stroke-width: 2.5px; paint-order: stroke; }

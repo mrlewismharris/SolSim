@@ -1,6 +1,6 @@
 import * as T from "three";
 import { boosterBells, shipBells } from "./raptors.js";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { bake as batch } from "./griffin-hardware.js";
 
 const tau = 2 * Math.PI;
 const mat = (color, metalness = 0.32, roughness = 0.54) =>
@@ -32,25 +32,6 @@ function beam(p, m, a, b, w) {
     new T.Vector3(0, 1, 0),
     delta.normalize(),
   );
-}
-// Collapse fixed assemblies by finish. Leave flaps, hot stages, arms and
-// engine plumes separate so that seeking does not depend on animation state.
-function batch(root) {
-  root.updateWorldMatrix(true, true);
-  const inverse = root.matrixWorld.clone().invert();
-  const sets = new Map();
-  root.traverse((o) => {
-    if (!o.isMesh) return;
-    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
-    g.applyMatrix4(new T.Matrix4().multiplyMatrices(inverse, o.matrixWorld));
-    if (!sets.has(o.material)) sets.set(o.material, []);
-    sets.get(o.material).push(g);
-  });
-  root.clear();
-  for (const [material, pieces] of sets) {
-    const part = mesh(root, mergeGeometries(pieces), material);
-    part.castShadow = part.receiveShadow = !material.isMeshBasicMaterial;
-  }
 }
 
 // Cylindrical UVs keep the welds and heat-shield courses aligned up the
@@ -245,7 +226,8 @@ export function buildStack(root) {
     false,
   );
   engines(b, boosterBells);
-  for (const y of [2, 3.4, 5, 58, 62, 66.9, 70.3, 71])
+  // End the upper band at the 71 m joint, clear of the ship's skirt band.
+  for (const y of [2, 3.4, 5, 58, 62, 66.9, 70.23, 70.76])
     mesh(
       b,
       new T.CylinderGeometry(4.54, 4.54, y > 66 ? 0.48 : 0.13, 96, 1, true),
@@ -255,7 +237,7 @@ export function buildStack(root) {
       0,
     );
   // Interior flanges on the open hot-stage adapter.
-  for (const y of [67.1, 70.3, 71]) {
+  for (const y of [67.1, 70.23, 70.76]) {
     mesh(b, new T.CylinderGeometry(4.26, 4.26, 0.48, 96, 1, true, 0, -tau), frame, 0, y, 0);
     for (const dy of [-0.24, 0.24])
       mesh(b, new T.TorusGeometry(4.33, 0.091, 8, 96), steel, 0, y + dy, 0).rotation.x = Math.PI / 2;
@@ -277,7 +259,7 @@ export function buildStack(root) {
     chine.rotation.y = (tau * i) / 6 + 0.25;
     box(chine, steel, 0, 10, 4.65, 1.1, 14, 0.55);
     box(chine, frame, 0, 3.1, 4.72, 1.12, 1, 0.6);
-    box(chine, steel, 0, 18.35, 4.46, 1.1, 3, 0.52).rotation.x = -0.15;
+    box(chine, steel, 0, 18.35, 4.46, 1.06, 3, 0.52).rotation.x = -0.15;
     for (const x of [-0.24, 0.24]) tube(chine, i % 2 ? steel : frame, x, 39, 4.52, 0.095, 40, 0.095, 12);
     for (let j = 0; j < 11; j++) box(chine, iron, 0, 20 + j * 3.7, 4.55, 0.75, 0.085, 0.21);
   }
@@ -332,7 +314,7 @@ export function buildStack(root) {
       const end = vehicle === b ? 60 : 37;
       box(feed, iron, 0, end / 2 + 1, 4.51, 0.58, end - 3, 0.16);
       for (let j = 0; j < 3; j++)
-        tube(feed, j === 0 ? frame : steel, (j - 1) * 0.175, end / 2 + 1, 4.63, 0.078, end - 3, 0.078, 10);
+        tube(feed, j === 0 ? frame : steel, (j - 1) * 0.175, end / 2 + 1, 4.63, 0.078, end - 3.08, 0.078, 10);
       for (let j = 3; j < end; j += 1.82) box(feed, silver, 0, j, 4.64, 0.64, 0.085, 0.22);
     }
   }
@@ -352,17 +334,33 @@ function buildDispenser(ship) {
   const shutter = group(bay);
   const fixed = group(bay);
   const lamp = new T.MeshBasicMaterial({ color: 0xc6f4ff });
-  for (let i = -22; i < 22; i++) {
+  // Continuous arcs match the missing hull segments. Keep the raised
+  // shutter inside the taper of the nose, behind the upper sill.
+  const arc = (parent, material, radius, y, height, depth) => {
+    const inner = radius - depth / 2,
+      outer = radius + depth / 2;
+    const profile = [
+      [inner, 0],
+      [outer, 0],
+      [outer, height],
+      [inner, height],
+      [inner, 0],
+    ];
+    const geometry = new T.LatheGeometry(
+      profile.map(([r, h]) => new T.Vector2(r, h)),
+      44,
+      (-22 * tau) / 128,
+      (44 * tau) / 128,
+    );
+    mesh(parent, geometry, material, 0, y - height / 2, 0);
+  };
+  arc(shutter, charcoal, 4.3, 0, 1.41, 0.08);
+  for (const y of [-0.7, 0.7]) arc(fixed, silver, 4.48, y, 0.1, 0.21);
+  for (let i = -20; i < 22; i += 4) {
     const angle = ((i + 0.5) * tau) / 128;
     const edge = group(fixed);
     edge.rotation.y = angle;
-    const panel = group(shutter);
-    panel.rotation.y = angle;
-    box(panel, charcoal, 0, 0, 4.41, 0.224, 1.41, 0.08);
-    for (const y of [-0.7, 0.7]) {
-      box(edge, silver, 0, y, 4.48, 0.23, 0.1, 0.21);
-      if (i % 4 === 0) box(edge, iron, 0, y, 4.6, 0.05, 0.05, 0.04);
-    }
+    for (const y of [-0.7, 0.7]) box(edge, iron, 0, y, 4.6, 0.05, 0.05, 0.04);
   }
   mesh(
     fixed,
@@ -375,7 +373,7 @@ function buildDispenser(ship) {
     for (const x of [-2.7, -1.45, 0, 1.45, 2.7]) {
       const span = 2 * Math.sqrt(4.25 ** 2 - x * x);
       box(fixed, frame, x, side * 0.69, 0, 0.24, 0.07, span);
-      box(fixed, steel, x, side * 0.64, 0, 0.11, 0.04, span);
+      box(fixed, steel, x, side * 0.64, 0, 0.11, 0.04, span - 0.06);
       for (let k = -3; k <= 3; k++) {
         box(fixed, ochre, x, side * 0.61, k * 0.89, 0.18, 0.024, 0.05);
         box(fixed, lamp, x + 0.17, side * 0.7, k * 0.89, 0.026, 0.05, 0.4);
@@ -392,7 +390,7 @@ function buildDispenser(ship) {
     for (const x of [-1.45, 1.45]) {
       box(jaw, ochre, x, 0, -2.97, 0.49, 0.52, 0.28);
       box(jaw, frame, x, 0, -3.18, 0.32, 0.46, 0.19);
-      tube(jaw, silver, x, 0, -3.31, 0.09, 0.6, 0.09, 12);
+      tube(jaw, silver, x, 0, -3.31, 0.09, 0.5, 0.09, 12);
     }
     batch(jaw);
   }
@@ -408,7 +406,7 @@ function buildDispenser(ship) {
 
 // Build the tower, mount and tank farm from metre-scale assemblies.
 // Weathered surfaces use a repeating, seeded grain in each part's UVs.
-function paint(material, scale, contrast) {
+function paint(material, scale, contrast, pattern) {
   const data = new Uint8Array(256 * 256 * 4);
   let seed = 313;
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -416,7 +414,10 @@ function paint(material, scale, contrast) {
   for (let i = 0; i < 256 * 256; i++) {
     const value =
       255 - contrast * (0.53 * random() + 0.25 * streak[i % 256] + 0.22 * Math.sin(i * 0.00038) ** 2);
-    data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = value;
+    const tint = pattern?.(i % 256, i >> 8);
+    data[i * 4] = value * (tint?.r ?? 1);
+    data[i * 4 + 1] = value * (tint?.g ?? 1);
+    data[i * 4 + 2] = value * (tint?.b ?? 1);
     data[i * 4 + 3] = 255;
   }
   const texture = new T.DataTexture(data, 256, 256);
@@ -428,6 +429,7 @@ function paint(material, scale, contrast) {
   texture.anisotropy = 4;
   texture.needsUpdate = true;
   material.map = texture;
+  if (pattern) return;
   material.bumpMap = texture;
   material.bumpScale = 0.075;
 }
@@ -436,6 +438,8 @@ const truss = mat(0x8c9398, 0.47, 0.5);
 const cement = concrete;
 const white = mat(0xe6e3d9, 0.13, 0.64);
 const asphalt = mat(0x555559, 0.01, 0.93);
+const apron = mat(0xffffff, 0.02, 0.91);
+const road = mat(0xffffff, 0.01, 0.93);
 const lamp = new T.MeshBasicMaterial({ color: 0xfff6d4 });
 
 function rail(parent, x, y, z, length, angle = 0) {
@@ -448,15 +452,18 @@ function rail(parent, x, y, z, length, angle = 0) {
 
 function tower(site) {
   const mast = group(site, -23, 0, 0);
-  box(mast, cement, 0, 4, 0, 18, 8, 18);
+  box(mast, cement, 0, 3.95, 0, 18, 8.1, 18);
   for (const x of [-6.4, 6.4])
     for (const z of [-6.4, 6.4]) {
       box(mast, enamel, x, 77, z, 1.95, 140, 1.95);
-      box(mast, truss, x, 77, z * 1.154, 1.45, 140, 0.16);
+      box(mast, truss, x, 77, z * 1.154, 1.45, 139.8, 0.16);
       for (let i = 0; i < 9; i++) {
         const y = 8 + 15 * i;
-        beam(mast, enamel, [x, y, z], [-x, y + 15, z], 0.94);
-        beam(mast, enamel, [x, y, z], [x, y + 15, -z], 0.94);
+        // Cross the two diagonals on different sides of each tower face.
+        const dz = Math.sign(x) * 0.47,
+          dx = Math.sign(z) * 0.47;
+        beam(mast, enamel, [x, y, z + dz], [-x, y + 15, z + dz], 0.94);
+        beam(mast, enamel, [x + dx, y, z], [x + dx, y + 15, -z], 0.94);
         box(mast, truss, x, y, z, 2.12, 1.02, 2.12);
         box(mast, iron, x, y + 0.52, z, 2.13, 0.14, 2.13);
       }
@@ -469,7 +476,7 @@ function tower(site) {
     const y = 8 + i * 15;
     box(mast, iron, 0, y, 0, 13, 0.84, 13);
     box(mast, truss, 0, y + 0.38, 0, 14, 0.19, 14);
-    box(mast, frame, -7.3, y + 0.4, 0, 2, 0.23, 11);
+    box(mast, frame, -7.3, y + 0.41, 0, 2, 0.23, 11);
     rail(mast, -8.3, y + 0.52, 0, 11, Math.PI / 2);
     for (const sign of [-1, 1]) {
       box(mast, iron, 1, y + 1.6, 5 * sign, 6, 2.4, 1.2);
@@ -487,7 +494,7 @@ function tower(site) {
     box(mast, steel, 7.55, 75, 6.4 * sign, 0.38, 137, 0.74);
     for (let j = 0; j < 4; j++) tube(mast, iron, 7.95 + j * 0.22, 74, 5.8 * sign, 0.086, 139, 0.086, 8);
     for (let i = 0; i < 4; i++) {
-      const drum = tube(mast, enamel, 4 - i * 2.3, 145, sign * 6.7, 1.32, 1.2);
+      const drum = tube(mast, enamel, 4.2 - i * 2.8, 145, sign * 6.7, 1.32, 1.2);
       drum.rotation.x = Math.PI / 2;
       tube(mast, steel, drum.position.x, 145, sign * 7.36, 0.55, 0.3).rotation.x = Math.PI / 2;
     }
@@ -505,10 +512,11 @@ function serviceArms(root) {
   const carriage = group(root, -15, 0, 0);
   box(carriage, iron, 0, -1, 0, 3.4, 12, 16.9);
   for (const side of [-1, 1]) {
-    box(carriage, enamel, -5, -1, side * 8, 11, 12, 1.5);
+    box(carriage, enamel, -5, -1, side * 8, 11, 11.9, 1.5);
     for (const y of [-6, 4]) {
       box(carriage, truss, -5, y, side * 8, 11.2, 0.45, 1.8);
-      beam(carriage, truss, [-10, y, side * 8.7], [0, -1, side * 8.7], 0.55);
+      const z = side * (y < 0 ? 8.7 : 8.8);
+      beam(carriage, truss, [-10, y, z], [0, -1, z], 0.55);
     }
     tube(carriage, steel, 1.9, -1, side * 6, 0.82, 13);
   }
@@ -519,10 +527,10 @@ function serviceArms(root) {
       for (const y of [-3.7, -0.7]) box(arm, enamel, 11, y, z, 24, 0.75, 0.58);
       for (let i = 0; i < 10; i++) {
         const x = i * 2.34;
-        beam(arm, truss, [x, i % 2 ? -3.7 : -0.7, z], [x + 2.34, i % 2 ? -0.7 : -3.7, z], 0.4);
+        beam(arm, truss, [x + 0.18, i % 2 ? -3.47 : -0.93, z], [x + 2.16, i % 2 ? -0.93 : -3.47, z], 0.4);
       }
     }
-    box(arm, iron, 11, -0.4, 0, 24, 0.34, 2.18);
+    box(arm, iron, 11, -0.4, 0, 24.1, 0.34, 2.18);
     box(arm, ochre, 13.5, -0.1, -side * 0.4, 10, 0.27, 1.2);
     for (let i = 0; i < 14; i++) box(arm, frame, 8.8 + 0.72 * i, 0.08, -side * 0.39, 0.58, 0.13, 1.1);
     for (let i = 0; i < 3; i++) beam(arm, steel, [0, 4 - i * 0.8, 0], [12 - i * 2, -0.7, 0], 0.21);
@@ -560,7 +568,7 @@ function mount(site) {
     const wall = group(site);
     wall.rotation.y = side === 1 ? 0 : Math.PI;
     box(wall, cement, 11, 7.9, 0, 7, 15.8, 31);
-    box(wall, enamel, 7.27, 8.1, 0, 0.6, 16.2, 31);
+    box(wall, enamel, 7.27, 8.15, 0, 0.6, 16.1, 30.9);
     for (let i = -5; i <= 5; i++) {
       box(wall, frame, 6.94, 8, i * 2.8, 0.11, 15, 0.18);
       box(wall, truss, 14.54, 8, i * 2.8, 0.14, 15, 0.12);
@@ -587,7 +595,8 @@ function mount(site) {
       const s = j ? 1 : -1;
       for (let i = 0; i < 23; i++)
         box(wall, frame, 16.58, 2.5 + j * 5.55 + i * 0.24, s * (i * 0.44 - 4.8), 1.22, 0.15, 0.48);
-      beam(wall, ochre, [17.2, 3.5 + j * 5.55, -5 * s], [17.2, 9 + j * 5.55, 5 * s], 0.074);
+      const x = 17.2 + j * 0.08;
+      beam(wall, ochre, [x, 3.5 + j * 5.55, -5 * s], [x, 9 + j * 5.55, 5 * s], 0.074);
       box(wall, frame, 15, 4.8 + j * 5.55, -9, 1.14, 3, 4);
       for (let i = 0; i < 12; i++) box(wall, steel, 15.6, 3.56 + j * 5.55 + i * 0.22, -9, 0.13, 0.12, 3.8);
     }
@@ -599,28 +608,30 @@ function mount(site) {
       box(wall, iron, 6, 19.6, (j - 2) * 3, 2.5, 1, 2);
       box(wall, ochre, 6, 20.1, (j - 2) * 3, 2.2, 0.14, 1.78);
     }
-    box(wall, frame, 0, 3.95, 8, 14.3, 0.54, 17.7).rotation.x = 0.45;
+    box(wall, frame, 0, 3.95, 8, 14.3, 0.54, 17.2).rotation.x = 0.45;
     for (let j = 0; j < 5; j++) {
       tube(wall, j % 2 ? frame : steel, 0, 8 + j * 1.2, 12.6, 0.21, 14, 0.21, 12).rotation.z = Math.PI / 2;
       tube(wall, white, 12 + j * 0.69, 2, -43, 0.33, 39, 0.33, 12).rotation.x = Math.PI / 2;
     }
-    for (let j = 0; j < 17; j++) box(wall, iron, (j - 8) * 0.8, 7.8, 0, 0.41, 0.27, 1.5);
   }
+  // The two mirrored diverters meet at a single row of caps.
+  for (let j = 0; j < 17; j++) box(site, iron, (j - 8) * 0.8, 7.8, 0, 0.41, 0.27, 1.5);
 }
 
 function industrial(site) {
-  box(site, cement, -52, -0.54, -40, 246, 1, 198);
-  box(site, cement, -240, -0.55, -82, 195, 1, 120);
-  for (let i = -8; i <= 8; i++) {
-    box(site, truss, -52 + i * 14, -0.031, -40, 0.05, 0.019, 198);
-    box(site, truss, -52, -0.03, -40 + i * 11, 246, 0.019, 0.043);
+  // Abutting slabs and roads. Stop the cross streets at each intersection
+  // so there is only one asphalt surface even in a long-lens shot.
+  box(site, apron, -52, -0.54, -40, 246, 1, 198);
+  box(site, cement, -244.75, -0.54, -82, 139.5, 1, 120);
+  function lane(material, x0, x1, z0, z1) {
+    box(site, material, (x0 + x1) / 2, 0.01, (z0 + z1) / 2, x1 - x0, 0.1, z1 - z0);
   }
-  for (const z of [-44, 43]) {
-    box(site, asphalt, -52, 0.014, z, 246, 0.08, 11);
-    for (let j = -22; j <= 7; j++) box(site, white, j * 7.6, 0.066, z, 3, 0.018, 0.15);
-    for (const edge of [-1, 1]) box(site, ochre, -52, 0.066, z + edge * 5, 246, 0.02, 0.12);
+  lane(road, -175, 71, -49.5, -38.5);
+  lane(road, -175, 71, 37.5, 48.5);
+  for (const x of [-159, -85, 55]) {
+    lane(asphalt, x - 5.5, x + 5.5, x === -85 ? -100 : -112, -49.5);
+    lane(asphalt, x - 5.5, x + 5.5, -38.5, 37.5);
   }
-  for (const x of [-159, -85, 55]) box(site, asphalt, x, 0.025, -32, 11, 0.08, 160);
   for (let j = 0; j < 6; j++) {
     const x = -140 + 25 * j;
     tube(site, cement, x, 0.66, -111, 10.5, 1.4);
@@ -661,7 +672,7 @@ function industrial(site) {
       tube(site, frame, x, 9, z, 0.28, 18, 0.12, 12);
       box(site, truss, x, 18, z, 3.3, 1.1, 0.66);
       for (let i = -1; i <= 1; i++) box(site, lamp, x + i, 18, z + 0.35, 0.77, 0.69, 0.05);
-      box(site, cement, x, 0.8, z, 2.2, 1.6, 2.2);
+      box(site, cement, x, 0.75, z, 2.2, 1.7, 2.2);
     }
   for (let i = 0; i < 24; i++) {
     const x = -133 + i * 5;
@@ -700,14 +711,14 @@ function industrial(site) {
     for (let k = 0; k < 3; k++) box(site, ochre, x + (k - 1) * 1.84, 0.5, -36.65, 0.57, 0.74, 0.07);
   }
   // Curbed access lane and the connector into the tank farm.
-  box(site, asphalt, -73, 0.048, -132, 294, 0.06, 6.5);
-  box(site, asphalt, -187, 0.055, -85, 7, 0.06, 100);
-  box(site, asphalt, -240, 0.05, -44, 186, 0.07, 8);
-  for (let i = 0; i < 14; i++) box(site, white, -316 + i * 10, 0.108, -44, 4, 0.02, 0.18);
+  lane(asphalt, -220, 74, -135.25, -128.75);
+  lane(asphalt, -190.5, -183.5, -128.75, -48);
+  lane(asphalt, -190.5, -183.5, -40, -35);
+  lane(road, -333, -175, -48, -40);
   // Second launch tower beyond the shared tank farm.
   const far = group(site, -349, 0, -65);
   tower(far);
-  box(far, cement, -12, -0.47, 0, 93, 1, 103);
+  box(far, cement, -12, -0.54, 0, 93, 1, 103);
   box(far, enamel, -10, 117, 0, 17, 4, 16);
   for (const sign of [-1, 1]) box(far, frame, 2, 117, sign * 9, 25, 2.5, 2);
 }
@@ -719,6 +730,15 @@ export function buildPad(root) {
     paint(cement, 6, 105);
     paint(white, 2, 70);
     paint(asphalt, 7, 140);
+    // Mipmap the expansion joints and lane paint with their substrate.
+    paint(apron, 1, 105, (x, y) => (x === 0 || y === 0 ? truss : cement).color);
+    apron.map.repeat.set(246 / 14, 198 / 11);
+    apron.map.offset.x = -(apron.map.repeat.x % 1) / 2;
+    paint(road, 1, 140, (x, y) => {
+      if (Math.abs(Math.abs(y - 128) - 116) <= 1) return ochre.color;
+      return (x < 100 && Math.abs(y - 128) <= 1 ? white : asphalt).color;
+    });
+    road.map.repeat.x = 32;
   }
   const site = group(root);
   tower(site);

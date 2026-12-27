@@ -1,12 +1,14 @@
 import { setupMissionBrowser } from "./mission-browser.js";
+import { setupCalendar } from "./calendar.js";
 import "../styles/main-menu.css";
 
 const $ = (id) => document.getElementById(id);
 
-export function setupMainMenu(launchMission) {
+export function setupMainMenu(launchMission, visitEvent, replayMission, openLearn) {
   const menu = $("mainMenu");
   const trigger = $("menuBtn");
   const missions = setupMissionBrowser(launchMission);
+  const calendar = setupCalendar(visitEvent, replayMission);
   const systemLabel = menu.querySelector('[data-open="systemButton"] span');
 
   trigger.onclick = () => {
@@ -29,8 +31,15 @@ export function setupMainMenu(launchMission) {
     event.stopPropagation();
     menu.close();
     if (button.id === "exploreMissions") missions.open();
+    else if (button.id === "openLearn") openLearn();
+    else if (button.id === "openCalendar") calendar.open();
+    else if (button.id === "userGuide")
+      window.open("https://mrlewismharris.github.io/SolSim/", "_blank", "noopener,noreferrer");
     else if (button.dataset.open) $(button.dataset.open).click();
   };
 
-  return missions.refresh;
+  return () => {
+    missions.refresh();
+    calendar.refresh();
+  };
 }

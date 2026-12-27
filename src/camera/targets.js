@@ -106,7 +106,7 @@ export function lockPick(item, animate = false, duration = 2000) {
   remember();
   const clear = $("clearEarth").checked;
   stopTracking();
-  const usePicked = item.point || item.index != null || item.constellation;
+  const usePicked = item.point || item.index != null || item.constellation || item.radiant;
   if (usePicked) {
     custom = item;
     $("pickedOption")?.remove();
@@ -118,6 +118,30 @@ export function lockPick(item, animate = false, duration = 2000) {
   $(animate ? "goto" : "track").click();
   if (flight && animate) flight.duration = duration;
   $("clearEarth").checked = clear && !item.point && item.name !== "ISS";
+}
+export function focusSkyEvent(event) {
+  const fit = Math.min(1, innerWidth / innerHeight);
+  if (event.type === "meteor") {
+    const ra = T.MathUtils.degToRad(event.ra);
+    const dec = T.MathUtils.degToRad(event.dec);
+    const radiant = {
+      x: Math.cos(ra) * Math.cos(dec), y: Math.sin(ra) * Math.cos(dec), z: Math.sin(dec),
+      direction: new T.Vector3(), peak: event.viewTime ?? event.time,
+    };
+    lockPick({ name: event.title, radiant });
+    zoomChanged(Math.min(.8, 1.2 * fit));
+  } else {
+    lockPick({ name: event.target });
+    // Reserve the outer quarter of the frame for controls and the label.
+    const zoom = event.type === "zodiac" ? .94 : event.type === "eclipse" ? 48 : 12 / (event.separation + .35);
+    zoomChanged(Math.max(.4, zoom * fit));
+  }
+  activeView.skyEvent = event;
+  // This temporary toggle clears simulated weather only while tracking.
+  $("clearEarth").checked = true;
+}
+export function selectedRadiant() {
+  return custom?.radiant;
 }
 const panel = $("skyPanel");
 const lastOrientation = new T.Quaternion();
@@ -183,12 +207,14 @@ function open(value) {
 export function stopTracking() {
   if (activeView?.pair?.apollo) {
     $("hint").textContent = previousHint;
-    delete $("aimPoint").dataset.craft;
     $("aimPoint").classList.remove("obscured");
     document.querySelector('#apolloTrack [data-focus="' + activeView.pair.apollo + '"]').setAttribute("aria-pressed", "false");
   }
   const orbit = activeView?.pair?.orbit;
-  if (activeView) activeView.pair = null;
+  if (activeView) {
+    activeView.pair = null;
+    activeView.skyEvent = null;
+  }
   if (orbit?.eye && activeView.body === "Earth") {
     // Hand the camera back to Earth's altitude-based zoom at the same scale.
     const distance = orbit.eye.length();
@@ -196,6 +222,7 @@ export function stopTracking() {
     activeView.earthLon = T.MathUtils.radToDeg(Math.atan2(-orbit.eye.z, orbit.eye.x));
     activeView.pitch = activeView.yaw = 0;
   }
+  delete $("aimPoint").dataset.craft;
   $("aimPoint").style.left = $("aimPoint").style.top = "";
   $("aimPoint").classList.remove("satelliteTarget");
   if (trackingStation) $("lock").checked = false;
@@ -380,6 +407,21 @@ export function markApollo(camera, pair) {
   marker.classList.toggle("satelliteTarget", !pair.blocked && pair.position.length() > 800);
   marker.dataset.craft = pair.apollo + (pair.blocked ? " · Behind Moon" : "");
 }
+// The primary stays centred. Mark the companion at its
+// projected position, including any manual shift of the camera frustum.
+const companionDirection = new T.Vector3();
+export function markConjunction(camera, name, sky) {
+  const marker = $("aimPoint");
+  const dir = planets[name].dir;
+  const screen = companionDirection.copy(dir).transformDirection(camera.matrixWorldInverse);
+  const behind = screen.z >= 0 || dir.distanceTo(sky.moon.value) < sky.moonRadius.value;
+  screen.applyMatrix4(camera.projectionMatrix);
+  marker.hidden = behind || Math.abs(screen.x) > 1 || Math.abs(screen.y) > 1;
+  if (marker.hidden) return;
+  marker.style.left = (50 + 50 * screen.x) + "%";
+  marker.style.top = (50 - 50 * screen.y) + "%";
+  if (marker.dataset.craft !== name) marker.dataset.craft = name;
+}
 // Average unit directions so patterns crossing zero right ascension stay
 // together. Fit the outermost star regardless of how the sky is rotated.
 const member = new T.Vector3();
@@ -443,7 +485,10 @@ export function pointCamera(
   let zoom = 8;
   const landmark = landmarks.get(select.value);
   let patternRadius;
-  if (pattern) {
+  if (picked?.radiant) {
+    target.copy(picked.radiant.direction);
+    zoom = .8;
+  } else if (pattern) {
     patternRadius = frameConstellation(pattern.ids);
     if (patternRadius == null) {
       $("visibility").textContent = "Loading catalogue…";
@@ -599,9 +644,11 @@ export function pointCamera(
       }
       return;
     }
-    $("aimPoint").hidden =
+    if (view.skyEvent?.type !== "conjunction") $("aimPoint").hidden =
       !!flight ||
       !!pattern ||
+      !!picked?.radiant ||
+      view.skyEvent?.type === "zodiac" ||
       (isISS && !remote) ||
       (hidden && !sky.clearSky.value) ||
       size * innerHeight * view.zoom > 9;

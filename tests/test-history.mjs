@@ -12,6 +12,7 @@ try {
   p.on("pageerror", e => { errors.push(e.message); console.log(e.message); });
   p.setDefaultTimeout(9000);
   await p.goto(process.env.ORBIT_URL || "http://localhost:8080");
+  await p.waitForSelector("#loading", { state: "detached", timeout: 60000 });
   const undo = p.locator("#undo"), redo = p.locator("#redo");
   assert.ok(await undo.isDisabled() && await redo.isDisabled());
   assert.equal(await p.inputValue("#historyLimit"), "30");
@@ -48,6 +49,13 @@ try {
   await p.uncheck("#animateView");
   await undo.click();
   assert.ok(await p.isChecked("#animateView"));
+  await p.click("#viewBtn");
+  await p.uncheck("#lowQuality");
+  await p.uncheck("#rayleigh");
+  await undo.click();
+  assert.ok(await p.isChecked("#rayleigh"));
+  await redo.click();
+  assert.equal(await p.isChecked("#rayleigh"), false);
   await p.click("#viewBtn");
   await p.fill("#historyLimit", "2");
   await p.click("#closeView");

@@ -12,6 +12,10 @@ import { launchIce } from "./apollo-ice.js";
 import { stackCentre, padDeparture } from "./apollo-launch.mjs";
 import { apolloPart } from "./apollo-inspection.js";
 import { tranquilityFloor } from "./tranquility.js";
+import { createSuit } from "./apollo-suit.js";
+import { createExperiments, crewTools } from "./apollo-experiments.js";
+import { eagleYaw, evaPose, footprints, sites } from "./apollo-eva.js";
+import { bootDust, createTrail } from "./apollo-trail.js";
 import { regolith } from "./lunar-regolith.js";
 import { recoveryOcean } from "./ocean";
 import { createSplashdown } from "./apollo-splash";
@@ -36,8 +40,6 @@ function mesh(parent, geometry, color, x = 0, y = 0, z = 0) {
   parent.add(o);
   return o;
 }
-const box = (p, x, y, z, w, h, d, c) =>
-  mesh(p, new T.BoxGeometry(w, h, d), c, x, y, z);
 const cylinder = (p, r, h, y, c) =>
   mesh(p, new T.CylinderGeometry(r, r, h, 32), c, 0, y);
 const steel = 0x939ba4,
@@ -102,6 +104,9 @@ function create(renderer, camera) {
   const fill = new T.HemisphereLight(0xe9f4ff, 0x99918d, 1.18);
   scene.add(light, fill);
   const lighting = missionLighting(light, fill);
+  // Expose the deep shadows beneath Eagle for the nearby sunlit regolith.
+  const reflectedSoil = new T.Color(0xb7afa5);
+  const reflectedHull = new T.Color(0x3a3b3d);
   let illuminate;
   const finishes = apolloFinishes();
   const stages = Array.from({ length: 5 }, () => group(vehicle));
@@ -132,6 +137,9 @@ function create(renderer, camera) {
   const lm = group(vehicle),
     lower = group(lm),
     upper = group(lm);
+  // In the GLB the ladder faces +Z. Keep both stages aligned with the
+  // west strut, even when the descent stage is left on the surface.
+  lower.rotation.y = upper.rotation.y = eagleYaw;
   loader.load("/apollo/ApolloLunarModule.glb", ({ scene: model }) => {
     finishes.eagle(model);
     light.shadow.needsUpdate = true;
@@ -196,17 +204,14 @@ function create(renderer, camera) {
   apolloPart(terrain, "terrain");
   apolloPart(crew[0], "armstrong");
   apolloPart(crew[1], "aldrin");
+  const suits = [];
   loader.load("/apollo/Astronaut.glb", ({ scene: model }) => {
-    const bounds = new T.Box3().setFromObject(model),
-      scale = 1.8 / (bounds.max.y - bounds.min.y);
-    const suit = group(crew[0]);
-    suit.scale.setScalar(scale);
-    suit.position.y = -bounds.min.y * scale;
-    model.traverse((part) => {
-      if (part.isMesh) part.castShadow = part.receiveShadow = true;
-    });
-    suit.add(model);
-    crew[1].add(suit.clone());
+    for (const person of crew) {
+      const suit = createSuit(model);
+      suit.tools = crewTools(suit.root, person === crew[1]);
+      suits.push(suit);
+      person.add(suit.root);
+    }
     light.shadow.needsUpdate = true;
   });
   // Soft contact shadows are anchored to the landing point.
@@ -224,48 +229,24 @@ function create(renderer, camera) {
       map: new T.CanvasTexture(disc),
       transparent: true,
       depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetUnits: -1,
     }),
   );
+  // The blended apron draws at -2. Keep contact above it and under the
+  // dust, even when the 4 mm clearance falls below one depth increment.
+  shadow.renderOrder = -1;
   shadow.position.y = 0.003;
   surface.add(shadow);
-  const flag = group(surface);
-  flag.position.set(-2, 0, 5.5);
-  flag.rotation.y = 1.1;
-  cylinder(flag, 0.023, 2.4, 1.2, steel);
-  for (let i = 0; i < 13; i++)
-    box(
-      flag,
-      0.76,
-      2.34 - i * 0.062,
-      0,
-      1.52,
-      0.063,
-      0.018,
-      i % 2 ? white : 0xbd1830,
-    );
-  box(flag, 0.31, 2.15, 0, 0.62, 0.436, 0.026, 0x17376e);
-  for (let i = 0; i < 9; i++)
-    for (let j = 0; j < (i % 2 ? 5 : 6); j++)
-      box(
-        flag,
-        0.05 + j * 0.101 + (i % 2) * 0.05,
-        2.338 - i * 0.047,
-        0,
-        0.022,
-        0.022,
-        0.032,
-        white,
-      );
-  const foil = group(surface);
-  foil.position.set(5, 0, -2);
-  cylinder(foil, 0.02, 1.85, 0.925, steel);
-  box(foil, 0.18, 1.1, 0, 0.36, 1.35, 0.02, white);
-  const instrument = box(surface, -4, 0.22, 3, 0.65, 0.44, 0.56, 0xc3aa70);
-  const reflector = box(surface, -5, 0.17, -1, 0.65, 0.34, 0.64, steel);
-  apolloPart(flag, "flag");
-  apolloPart(foil, "solarWind");
-  apolloPart(instrument, "seismometer");
-  apolloPart(reflector, "reflector");
+  let trail, terrainHeight, experiments, scuffs;
+  function prepareSite(heightAt, contacts) {
+    scuffs = bootDust(surface, contacts, heightAt);
+    terrainHeight = heightAt;
+    const mounts = {};
+    for (const [name, site] of Object.entries(sites))
+      mounts[name] = { ...site, y: heightAt(site.x, site.z) };
+    experiments = createExperiments(surface, finishes, mounts);
+  }
   const collar = mesh(world, new T.TorusGeometry(2.35, 0.34, 16, 60), 0xe99828);
   collar.rotation.x = pi / 2;
   const bags = Array.from({ length: 3 }, (_, i) =>
@@ -319,7 +300,7 @@ function create(renderer, camera) {
     if (part.isMesh && !part.isInstancedMesh && part.material.isMeshStandardMaterial)
       part.castShadow = part.receiveShadow = true;
   });
-  return function draw(renderer, camera, state, orientation, sun) {
+  return function draw(renderer, camera, state, orientation, sun, profile) {
     const { t, altitude } = state;
     sea.visible = t >= e.mains;
     if (sea.visible) {
@@ -365,6 +346,11 @@ function create(renderer, camera) {
     const night = illuminate(renderer, t, state.crawl < 1 ? 1 : state.up.dot(sun), altitude);
     fill.position.copy(state.up);
     const reflection = lighting(altitude, state.local, state.up.dot(sun), night);
+    if (state.landingSite) {
+      const close = 1 - smooth(altitude, .01, .32);
+      fill.groundColor.lerp(reflectedSoil, close);
+      fill.color.lerp(reflectedHull, close);
+    }
     finishes.orient(orientation, reflection);
     first.visible = t < e.split + 15;
     first.position.y = -0.7 * Math.max(0, t - e.split) ** 2;
@@ -427,12 +413,17 @@ function create(renderer, camera) {
     const range = landing ? landing.offset.length() : Infinity;
     // Both the mesh edge and the camera fade end before the site is culled.
     // Build on approach, while the orbital layer still covers the whole view.
-    if (!rocks && range < 14000)
+    if (!rocks && range < 14000) {
+      const contacts = footprints();
+      trail = createTrail(contacts);
       rocks = regolith(terrain, {
         seed: 19690720,
         clearRadius: 6.4,
         floor: tranquilityFloor,
+        trail,
+        onTerrain: heightAt => prepareSite(heightAt, contacts),
       });
+    }
     surface.visible = range < 8500;
     if (surface.visible) {
       surface.position.copy(landing.offset);
@@ -449,40 +440,31 @@ function create(renderer, camera) {
     underEngine.visible = surface.visible;
     underEngine.position.y = -3.5 - altitude * 1000;
     // Fit self-shadowing to the launcher, the stack or the much smaller
-    // spacecraft. Keep the original landing-site coverage during EVA.
+    // spacecraft. Include the southern science stations during EVA.
     const span =
       t < padDeparture
         ? 100
         : t < e.split + 15
           ? 62
           : surface.visible
-            ? 23
+            ? 30
             : t >= e.drogue
               ? 65
               : 42;
     shadow.material.opacity = 0.58 * smooth(t, e.touch - 12, e.touch);
-    crew.forEach((person, i) => {
-      const first = i ? e.secondStep : e.step,
-        last = i ? e.inside : e.inside2;
-      const outside = i ? e.ladder2 : e.porch;
-      person.visible = between(outside, last);
-      const walk =
-        smooth(t, first, first + 70) * (1 - smooth(t, last - 120, last - 40));
-      const climbing =
-        1 - smooth(t, outside, first) + smooth(t, last - 40, last);
-      const stride = Math.sin(4 * t) * walk * (1 - walk);
-      person.position.set(
-        2.3 + walk * (i ? -2.6 : -5.6),
-        2.4 * climbing + 0.22 * Math.abs(stride),
-        1 + walk * (i ? 4 : 3.7),
-      );
-      person.rotation.y = i ? -1 : 2;
-    });
-    foil.visible = between(e.wind, e.windEnd);
-    flag.visible = t >= e.flag - 12;
-    flag.scale.x = Math.max(0.01, smooth(t, e.flag - 12, e.flag));
-    instrument.visible = t >= e.seismic;
-    reflector.visible = t >= e.laser;
+    if (surface.visible) {
+      experiments(t);
+      scuffs(t, trail.update(t));
+      crew.forEach((person, i) => {
+        const pose = evaPose(t, i, terrainHeight);
+        person.visible = !!pose;
+        if (!pose) return;
+        person.position.set(pose.x, pose.y, pose.z);
+        person.rotation.y = pose.yaw;
+        suits[i]?.pose(pose);
+        suits[i]?.tools(pose);
+      });
+    }
     dust(t, altitude * 1000);
     chutes.visible = between(e.drogue, e.splash + 6);
     const deployed = 0.15 * smooth(t, e.drogue, e.drogue + 4) +
@@ -492,7 +474,9 @@ function create(renderer, camera) {
     for (const bag of bags) bag.visible = t >= e.upright;
     for (let i = 0; i < chutes.children.length; i++)
       chutes.children[i].visible = t >= e.mains || i < 2;
+    profile?.phase("Shadow setup");
     updateModelShadow(renderer, light, world, span, t);
+    profile?.phase("Apollo 11", true);
     renderer.clearDepth();
     renderer.render(scene, camera);
     return { vehicle, world, scene };

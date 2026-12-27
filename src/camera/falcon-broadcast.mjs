@@ -127,7 +127,8 @@ export function falconFrame(id, f, aspect, point, orientation) {
       target.set(0, 49, 0).add(pad).sub(focus);
       break;
     case "pad":
-      fixed(83, 3, 107, 119 + 98 * smoothstep(t, 0, 10));
+      // Keep the same range with a clear sight line past the hangar.
+      fixed(116, 3, 70, 119 + 98 * smoothstep(t, 0, 10));
       target.y = -12 * smoothstep(t, 0, 8);
       break;
     case "wide":

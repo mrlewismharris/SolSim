@@ -206,13 +206,27 @@ function facilities(p, concrete, asphalt, bulbs, pools) {
   const verge = part(p.parent,field,grass,0,-.06,0);
   verge.userData.receiverOnly = verge.receiveShadow = true;
   verge.renderOrder = -3;
-  for (const [x,z,w,d] of [[0,-94,415,11],[0,109,420,12],[-161,0,10,398],[159,50,11,472],
-    [0,191,32,235],[0,300,337,11],[76,-20,8,148],[-75,26,10,162]]) {
+  // Let the east/west roads own the junctions. Stop each connecting road
+  // and its stripes at the kerb instead of layering two asphalt textures.
+  function road(x,z,w,d,across = false) {
     slab(p,x,.018,z,w,.09,d,asphalt);
     for (const s of [-1,1]) {
-      const across = w>d;
       plate(p,x+(across?0:s*(w/2-.4)),.078,z+(across?s*(d/2-.4):0),across?w:.13,.02,across?.13:d,silver);
     }
+  }
+  const crossings = [[-94,415,11],[109,420,12],[300,337,11]];
+  for (const [z,w,d] of crossings) road(0,z,w,d,true);
+  for (const [x,z,w,d] of [[-161,0,10,398],[159,50,11,472],
+    [0,191,32,235],[76,-20,8,148],[-75,26,10,162]]) {
+    let start = z-d/2;
+    const end = z+d/2;
+    for (const [centre,,width] of crossings) {
+      const near = centre-width/2, far = centre+width/2;
+      if (near >= end || far <= start) continue;
+      if (start < near) road(x,(start+near)/2,w,near-start);
+      start = far;
+    }
+    if (start < end) road(x,(start+end)/2,w,end-start);
   }
   waterTower(p, bulbs);
   tankYard(p, concrete, bulbs, pools);
@@ -291,7 +305,7 @@ export function falconPad() {
       const support = group(apron,s*6.8,deck,k*9);
       truss(support,3.2,4,6,2,steel,.14);
       plate(support,0,6,0,5,1.5,7,charcoal);
-      plate(support,0,6.8,0,5,.28,7,silver);
+      plate(support,0,6.8,0,5.08,.28,7.08,silver);
       railing(support,0,7,3.35*k,5);
       for (let j=0;j<4;j++) {
         const px = s*(22+j*4.4);

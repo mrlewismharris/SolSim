@@ -1,8 +1,12 @@
 import { approachBody, orbitAngles, pairOrbit } from "../camera/view-flight.js";
 import * as T from "three";
 import { GeoVector, RotateVector, RotationAxis } from "astronomy-engine";
+import { plutoFromEarth } from "./pluto.mjs";
 import { ImprovedNoise } from "three/addons/math/ImprovedNoise.js";
 import { auroraShell } from "./planet-aurora.js";
+import { MoonShadow } from "./rayleigh.js";
+import rayleighShader from "../shaders/rayleigh.glsl?raw";
+import eclipseShader from "../shaders/eclipse.glsl?raw";
 import { surfaceFrame } from "./surface.js";
 import moons from "../../data/moons.json";
 import { radii } from "./planets.js";
@@ -99,7 +103,11 @@ function surface(name) {
     terrain.dispose();
   }
   terrainName = name;
-  terrain = new T.SphereGeometry(1, 256, 160);
+  terrain = generatedSurface(name, 256, 160);
+  return terrain;
+}
+export function generatedSurface(name, width, height) {
+  const terrain = new T.SphereGeometry(1, width, height);
   const pos = terrain.attributes.position,
     hues = [];
   const noise = new ImprovedNoise();
@@ -160,10 +168,25 @@ function model(name, sky) {
     const sunlight = new V();
     const iceGiant = name === "Uranus" || name === "Neptune";
     if (iceGiant) material.defines = { ICE_GIANT: 1 };
+    const host = name === "Moon" ? "Earth" : moons[name]?.[0];
+    if (host) {
+      material.defines = { LUNAR_ECLIPSE: 1 };
+      mesh.userData.host = host;
+      mesh.userData.eclipse = new MoonShadow();
+    }
     mesh.userData.sunlight = sunlight;
     mesh.userData.aurora = auroraShell(mesh, sky);
     material.onBeforeCompile = (shader) => {
       shader.uniforms.sunlight = { value: sunlight };
+      if (host) {
+        shader.uniforms.eclipse = { value: mesh.userData.eclipse };
+        shader.fragmentShader = rayleighShader + eclipseShader +
+          shader.fragmentShader.replace("#include <colorspace_fragment>", `
+          #include <colorspace_fragment>
+          vec3 outward = transformNormalByInverseViewMatrix(normal, viewMatrix);
+          gl_FragColor.rgb *= eclipseLight(outward, sunlight);
+          `);
+      }
       if (iceGiant) {
         // These worlds have 2K maps. Fade in illustrative fine cloud bands
         // as their texels grow, using the same filtered noise as Earth.
@@ -289,7 +312,7 @@ function update(date, parent, extra) {
   family = parent + "|" + extra;
   const days = +date / 86400000 - 10957.5;
   for (const name of Object.keys(sizes)) {
-    const p = name === "Earth" ? new V() : GeoVector(name, date, true);
+    const p = name === "Earth" ? new V() : name === "Pluto" ? plutoFromEarth(date) : GeoVector(name, date, true);
     positions[name] = new V(p.x, p.z, -p.y).multiplyScalar(149597871);
     const { north, spin: angle } = RotationAxis(name, date);
     axes[name] = new V(north.x, north.z, -north.y);
@@ -297,9 +320,10 @@ function update(date, parent, extra) {
   }
   for (const [name, row] of Object.entries(moons)) {
     if (row[0] !== parent && name !== extra) continue;
-    const offset = moonOffset(row, days, axes[parent]);
-    positions[name] = offset.clone().add(positions[parent]);
-    axes[name] = axes[parent];
+    const host = row[0];
+    const offset = moonOffset(row, days, axes[host]);
+    positions[name] = offset.add(positions[host]);
+    axes[name] = axes[host];
     spin[name] = tau * (((days - row[2]) / row[9]) % 1);
   }
 }
@@ -478,6 +502,17 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky, pos) {
       mesh.userData.sunlight
         .copy(fixed(positions.Sun.clone().sub(positions[key])))
         .normalize();
+      const { host, eclipse } = mesh.userData;
+      if (eclipse) {
+        eclipse.penumbra = 0;
+        if (sky.rayleighEnabled) {
+          eclipse.update(
+            fixed(positions[key].clone().sub(positions[host])),
+            fixed(positions.Sun.clone().sub(positions[host])),
+            radius(key), radius(host), host,
+          );
+        }
+      }
     }
     // Compress large distances for depth precision while preserving angular size.
     const depth = view.body ? 100 * Math.min(1e4, distance / range) : 40;

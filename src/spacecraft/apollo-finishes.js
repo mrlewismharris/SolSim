@@ -194,6 +194,16 @@ export function apolloFinishes() {
   const painted = finish(0xe3e4df, 0.19, 0.52, panelDetail);
   return {
     alloy,
+    // One mipmapped cloth surface keeps the stars and stripes together
+    // from either side, even when they project to fractions of a pixel.
+    flag: new T.MeshStandardMaterial({
+      side: T.DoubleSide,
+      roughness: 0.7,
+      map: texture(704, 368, (c) => {
+        c.scale(8, 8);
+        flag(c, 0, 0);
+      }),
+    }),
     saturn(model) {
       const map = saturnPaint();
       const surface = upperStageFinish(map.image);
@@ -222,6 +232,10 @@ export function apolloFinishes() {
       });
     },
     eagle(model) {
+      // The GLB contains two copies of the landing gear struts, with
+      // different foil assignments less than a millimetre apart. Keep
+      // group31_15 for both the visible and shadow passes before staging.
+      model.getObjectByName("group31_16")?.removeFromParent();
       const bronze = finish(0xe17b29, 0.7, 0.35, { normalMap: foil });
       const silver = finish(0xd5d3c9, 0.72, 0.34, { normalMap: foil });
       const byName = {
@@ -240,6 +254,10 @@ export function apolloFinishes() {
         if (name === "blinn8SG" || name === "blinn12SG") {
           o.material.map = insignia(o.material.map);
           o.material.alphaTest = 0.5;
+          // The insignia sit only 2–4 mm above the foil. Break depth
+          // ties without lifting their edges away from the body.
+          o.material.polygonOffset = true;
+          o.material.polygonOffsetUnits = -1;
           return;
         }
         const m = byName[name];

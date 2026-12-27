@@ -107,13 +107,13 @@ try {
   await p.click("#reset");
   await p.click("#keybindingsBtn");
   await p.click('[data-action="smoothCamera"]');
-  await p.keyboard.press("k");
+  await p.keyboard.press("j");
   await p.click("#closeKeys");
   await p.keyboard.press("c");
   assert.ok(await toggle.isChecked());
-  await p.keyboard.press("k");
+  await p.keyboard.press("j");
   assert.ok(!await toggle.isChecked());
-  assert.equal(await p.innerText("#smoothKey"), "K");
+  assert.equal(await p.innerText("#smoothKey"), "J");
   await p.click("#viewBtn");
   await p.click("#restore");
   assert.ok(!await toggle.isChecked() && await slider.isDisabled());

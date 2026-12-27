@@ -1,5 +1,5 @@
 varying vec3 ray;
-uniform float eyeHeight;
+uniform float eyeHeight,airColumn;
 uniform mat3 planetFrame;
 uniform vec3 up,north,east,sun,zenith,rim,soil,params;
 float hash(vec2 p){
@@ -25,6 +25,10 @@ void main(){
  float air=params.x;
  float mist=exp(-max(h,0.)*5.);
  vec3 sky=mix(zenith,rim,mist)*(.09+.91*daylight);
+ if(airColumn>0.){
+   vec3 scatter=scatteredLight(h,s,dot(d,sun),airColumn);
+   sky=mix(sky,scatter,.32*daylight*min(1.,airColumn));
+ }
  sky+=air*daylight*pow(align,44.)*vec3(.28,.24,.21);
  float alpha=air*mix(.09,1.,daylight);
  if(air<.2)alpha*=mist;

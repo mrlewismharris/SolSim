@@ -68,7 +68,7 @@ export function createStarship() {
       [10, -43, 0.22, 5, 0.92],
     ],
   });
-  return (renderer, camera, state, orientation, light) => {
+  return (renderer, camera, state, orientation, light, profile) => {
     const { t, e, booster: tracking, altitude, returning } = state;
     scene.quaternion.copy(orientation);
     sun.position.copy(light).applyQuaternion(orientation.clone().invert());
@@ -136,7 +136,9 @@ export function createStarship() {
         tracking || returning ? active : null,
       );
     }
+    profile?.phase("Shadow setup");
     updateModelShadow(renderer, sun, local, wide ? 530 : pad.visible ? 180 : 95, t);
+    profile?.phase("Launch", true);
     renderer.render(scene, camera);
     return scene;
   };

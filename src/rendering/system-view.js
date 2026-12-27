@@ -1,21 +1,15 @@
 import * as T from "three";
 import { renderStars, updateStarFrame } from "./stars.js";
-import { texture } from "./solar.js";
-import { HelioVector, PlanetOrbitalPeriod, RotateVector, Rotation_EQJ_ECL } from "astronomy-engine";
+import { generatedSurface, texture } from "./solar.js";
+import { ecliptic, systemOrientation, systemPosition } from "./system-frame.mjs";
+import { MakeTime, PlanetOrbitalPeriod } from "astronomy-engine";
 
 const bodies = [
   ["Sun", 22], ["Mercury", 5], ["Venus", 8], ["Earth", 9], ["Mars", 7],
   ["Jupiter", 18], ["Saturn", 14], ["Uranus", 11], ["Neptune", 11], ["Pluto", 5],
 ];
 export const systemBodies = new Set(bodies.map(([name]) => name));
-const ecliptic = Rotation_EQJ_ECL();
 const day = 86400000;
-
-function location(body, date) {
-  if (!body.period) return new T.Vector3();
-  const v = RotateVector(ecliptic, HelioVector(body.name, date));
-  return new T.Vector3(v.x, v.z, -v.y).multiplyScalar(body.scale);
-}
 
 function halo() {
   const canvas = document.createElement("canvas");
@@ -48,6 +42,10 @@ export function createSystemView(dayMap) {
     const material = i ? new T.MeshLambertMaterial({ map, color: map ? 0xffffff : 0xd6bfa7 }) :
       new T.MeshBasicMaterial({ map, color: new T.Color(2,1.8,1.35) });
     const mesh = new T.Mesh(sphere,material);
+    if (name === "Pluto") {
+      mesh.geometry = generatedSurface(name, 64, 40);
+      material.vertexColors = true;
+    }
     if (name === "Saturn") {
       const ring = new T.RingGeometry(1.14,2.28,96);
       const vertex = new T.Vector3();
@@ -57,7 +55,6 @@ export function createSystemView(dayMap) {
         map: texture("/planets/ring.png"), transparent:true, side:T.DoubleSide,
       }));
       band.rotation.x = Math.PI / 2;
-      mesh.rotation.z = -.47;
       mesh.add(band);
     }
     scene.add(mesh);
@@ -78,7 +75,7 @@ export function createSystemView(dayMap) {
     return {name,size,mesh,label,line,period,scale};
   });
 
-  return function draw(renderer, date, state, showLines) {
+  return function draw(renderer, date, state, showLines, profile) {
     const w = innerWidth, h = innerHeight;
     const portrait = h > w * 1.15;
     const unit = (portrait ? Math.min((w-65)*.63, h*.30) :
@@ -95,15 +92,17 @@ export function createSystemView(dayMap) {
     paths.visible = showLines;
     const magnification = Math.min(2.5, Math.sqrt(state.zoom)) * Math.min(1, Math.max(.5, w/920));
     const occupied = [];
+    const time = MakeTime(date);
     for (const item of items) {
       const {mesh,label,size,period,line} = item;
-      mesh.position.copy(location(item,date));
+      systemPosition(item, time, mesh.position);
+      systemOrientation(item.name, time, mesh.quaternion);
       const r = size*magnification;
       mesh.scale.setScalar(r/unit);
       if (showLines && period && (!item.epoch || Math.abs(+date-item.epoch) > period*day/10)) {
         item.epoch = +date;
         line.geometry.setFromPoints(Array.from({length:240},(_,i) =>
-          location(item,new Date(+date + (i/240-.5)*period*day))));
+          systemPosition(item,new Date(+date + (i/240-.5)*period*day))));
         line.geometry.computeBoundingSphere();
       }
       const p = mesh.position.clone().project(camera);
@@ -111,6 +110,7 @@ export function createSystemView(dayMap) {
       item.screen = {x,y,r};
       occupied.push({x,y,w:r+2,h:r+2});
     }
+    profile?.phase("System labels");
     // Place each name next to its own disc without obscuring a neighbour.
     for (const {name, label, screen: {x,y,r}} of items) {
       const half = name.length * 3.5 + 5;
@@ -129,8 +129,11 @@ export function createSystemView(dayMap) {
     sky.updateProjectionMatrix();
     sky.updateMatrixWorld();
     updateStarFrame(date,ecliptic,0);
+    profile?.phase("Clear", true);
     renderer.clear();
+    profile?.phase("Stars", true);
     renderStars(renderer,sky,1);
+    profile?.phase("Solar system", true);
     renderer.render(scene,camera);
     state.targets = items.map(({name,screen}) => ({name,...screen}));
   };

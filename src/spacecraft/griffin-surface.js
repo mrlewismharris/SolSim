@@ -78,6 +78,10 @@ function surfaceMarks(ground, flip, cube) {
       map,
       transparent: true,
       depthWrite: false,
+      // Pull the marks forward by depth units only. A slope bias can
+      // put the tracks in front of tyres at grazing camera angles.
+      polygonOffset: true,
+      polygonOffsetUnits: -2,
     });
   }
   const shade = decal((c) => {

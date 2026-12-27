@@ -1,5 +1,6 @@
 import * as T from "three";
-import { starDirection } from "./stars.js";
+import { equatorialToWorld, starDirection } from "./stars.js";
+import { drawEcliptic } from "./ecliptic.mjs";
 import { cultures } from "../../data/sky-data.json";
 
 const sets = [
@@ -79,8 +80,9 @@ const overlay = new T.Mesh(
 );
 overlay.frustumCulled = false;
 const direction = new T.Vector3(),
-  rotation = new T.Matrix3();
-export function drawPatterns(renderer, camera) {
+  rotation = new T.Matrix3(),
+  skyToView = new T.Matrix3();
+export function drawPatterns(renderer, camera, zodiacDate) {
   if (!toggle.checked) return;
   const w = innerWidth,
     h = innerHeight;
@@ -101,10 +103,37 @@ export function drawPatterns(renderer, camera) {
     labels = [];
   const obstacles = Array.from(
     document.querySelectorAll(
-      "header,footer,#traffic,#observer,#map,#telemetry,#zoom,#viewMenu,#timePanel,#skyPanel",
+      "header,footer,#traffic,#observer,#map,#telemetry,#zoom,#viewMenu,#timePanel,#skyPanel,#ageBar,#learnGuide",
     ),
     (el) => el.getBoundingClientRect(),
   ).filter((r) => r.width && r.height);
+  function addLabel(name, x, y, color) {
+    const half = ctx.measureText(name).width / 2 + 6;
+    if (x < half || x > w - half || y < 18 || y > h - 8) return false;
+    if (labels.some(l => (zodiacDate && l.name === name) ||
+        (Math.abs(l.x - x) < half + l.half && Math.abs(l.y - y) < 18))) return false;
+    if (obstacles.some(r => x + half > r.left && x - half < r.right &&
+        y + 6 > r.top && y - 16 < r.bottom)) return false;
+    labels.push({ x, y, name, color, half });
+    return true;
+  }
+  if (zodiacDate) {
+    // The zodiac camera tracks the Sun on its optical axis. Replace the
+    // cinematic glare with a compact halo so the border stays legible.
+    const radius = .00465 * focal;
+    if (radius < 45) {
+      const glow = Math.max(20, radius * 4);
+      const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, glow);
+      halo.addColorStop(0, "#ffdf90e6");
+      halo.addColorStop(.46, "#ffb1564a");
+      halo.addColorStop(1, "#ff951300");
+      ctx.fillStyle = halo;
+      ctx.fillRect(cx - glow, cy - glow, 2 * glow, 2 * glow);
+      addLabel("Sun", cx, cy - radius - 12, "#fff0c8");
+    }
+    skyToView.multiplyMatrices(rotation, equatorialToWorld);
+    drawEcliptic(ctx, zodiacDate, skyToView, cx, cy, focal, addLabel);
+  }
   function project(id) {
     if (points.has(id)) return points.get(id);
     if (!starDirection(id, direction)) return null;
@@ -147,28 +176,7 @@ export function drawPatterns(renderer, camera) {
       if (!n) continue;
       const x = sx / n,
         y = sy / n - 10;
-      const half = ctx.measureText(name).width / 2 + 6;
-      if (
-        x < half ||
-        x > w - half ||
-        y < 18 ||
-        y > h - 8 ||
-        labels.some(
-          (l) => Math.abs(l.x - x) < half + l.half && Math.abs(l.y - y) < 18,
-        )
-      )
-        continue;
-      if (
-        obstacles.some(
-          (r) =>
-            x + half > r.left &&
-            x - half < r.right &&
-            y + 6 > r.top &&
-            y - 16 < r.bottom,
-        )
-      )
-        continue;
-      labels.push({ x, y, name, color, half });
+      addLabel(name, x, y, color);
     }
     ctx.stroke();
   }

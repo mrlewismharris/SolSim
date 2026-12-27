@@ -4,20 +4,194 @@ import { chromium } from "playwright";
 import { preview } from "vite";
 import {
   chapters,
+  countdownSpeakerAt,
+  countdownSubtitleAt,
   radioAt,
-  speakerAt,
+  radioChannelAt,
+  radioVoicesAt,
   archive,
 } from "../src/spacecraft/apollo-guide.mjs";
 import { events } from "../src/spacecraft/apollo-events.mjs";
 
 const index = JSON.parse(readFileSync("public" + archive + "radio.json"));
-assert.equal(speakerAt(index, 13), "Neil Armstrong");
-assert.equal(speakerAt(index, 15), "Bruce McCandless");
-assert.equal(speakerAt(index, 369940), "Buzz Aldrin");
-assert.equal(speakerAt(index, 369961), "Neil Armstrong");
-assert.equal(speakerAt(index, 369968), "Charlie Duke");
-assert.equal(speakerAt(index, 393865), "Neil Armstrong");
-assert.equal(speakerAt(index, 400), "");
+const subtitles = JSON.parse(readFileSync("public" + archive + "subtitles.json"));
+assert.equal(Object.keys(subtitles).length, index.calls.length);
+assert.match(countdownSubtitleAt(33), /liftoff/i);
+assert.equal(countdownSubtitleAt(40), "");
+assert.equal(countdownSpeakerAt(1), "Jack King");
+assert.equal(countdownSpeakerAt(3), "");
+assert.equal(countdownSpeakerAt(35), "Jack King");
+assert.equal(countdownSpeakerAt(40), "");
+const recordingAt = (t) =>
+  radioAt(t, chapters.find((c) => c.start <= t && t < c.end));
+for (const [i, [start, duration, who, channel]] of index.calls.entries()) {
+  assert(i === 0 || index.calls[i - 1][0] <= start);
+  assert(duration > 0 && index.names[who]);
+  const key = start in subtitles ? start : start + "/" + who;
+  const text = subtitles[key];
+  assert(text, "Missing subtitle at " + start);
+  const recording = recordingAt(start);
+  assert(recording, "Cue without audio at " + start);
+  const end = Number((start + duration).toFixed(3));
+  assert.equal(recordingAt(end - 0.001)?.src, recording.src);
+  const speakerAt = (t) =>
+    radioVoicesAt(index, t, subtitles).find((v) => v.speaker === index.names[who]);
+  assert.equal(speakerAt(start)?.channel, channel ?? radioChannelAt(start));
+  const pages = typeof text === "string" ? [[0, text]] : text;
+  assert.equal(pages[0][0], 0);
+  let previous = -1;
+  for (const [offset, line] of pages) {
+    assert(offset > previous && offset < duration, "Invalid timing at " + start);
+    assert(line.length > 0 && line.length <= 54);
+    const seekTime = Number((start + offset).toFixed(3));
+    assert.equal(speakerAt(seekTime)?.subtitle, line);
+    previous = offset;
+  }
+  assert.equal(speakerAt(end - 0.001)?.subtitle, pages.at(-1)[1]);
+}
+const voicesAt = (t) => radioVoicesAt(index, t, subtitles);
+const namesAt = (t) => voicesAt(t).map((v) => v.speaker);
+const lineAt = (t) => voicesAt(t)[0]?.subtitle;
+assert.match(lineAt(109825), /Goldstone/);
+assert.equal(lineAt(369527), "Go, Retro.");
+assert.match(lineAt(369963), /The Eagle has landed/);
+assert.match(lineAt(369966), /Roger, Tranquility/);
+assert.match(lineAt(369973), /Thanks a lot/);
+assert.equal(lineAt(369974), undefined);
+assert.match(lineAt(369744.5), /1201/);
+assert.match(lineAt(369745.4), /1201/);
+assert.equal(lineAt(369860), undefined);
+assert.equal(lineAt(369861.5), "13 forward.");
+assert.equal(lineAt(369868.4), "5½ down.");
+assert.match(lineAt(393865), /one small step/);
+assert.equal(lineAt(393868), undefined);
+assert.match(lineAt(393870), /one giant leap/);
+assert.match(lineAt(703096), /Splashdown/);
+for (const [t, speaker, channel = "CAPCOM"] of [
+  [14, "Neil Armstrong"],
+  [14.8, ""],
+  [16, "Bruce McCandless"],
+  [400, ""],
+  [109825, "Bruce McCandless", "Tracking network"],
+  [111533, "Charlie Duke", "Tracking network"],
+  [362396, ""], // Static on the local recording.
+  [369527, "Gene Kranz", "Flight loop"],
+  [369530, "Neil Armstrong"],
+  [369744.5, "Buzz Aldrin"],
+  [369745.4, "Neil Armstrong"],
+  [369746.3, "Charlie Duke"],
+  [369747.6, "Gene Kranz", "Flight loop"],
+  [369748.45, "Steve Bales", "Flight loop"],
+  [369939.5, "Buzz Aldrin"],
+  [369941, ""],
+  [369963, "Neil Armstrong"],
+  [369968, "Charlie Duke"],
+  [393865, "Neil Armstrong"],
+  [393868, ""],
+  [394999, ""],
+  [395001, "Buzz Aldrin"],
+  [396577, "Michael Collins"],
+  [396580, "Bruce McCandless"],
+  [396585, "Michael Collins"],
+  [396990, "Bruce McCandless"],
+  [396994, "Richard Nixon", "White House"],
+  [398555, "Cliff Charlesworth", "Flight loop"],
+  [653262, "Chuck Lewis"],
+  [702787, "Milt Windler", "Flight loop"],
+  [703096, "Swim 1", "Recovery"],
+  [703103, "USS Hornet", "Recovery"],
+  [706861, "Photo 1", "Recovery"],
+  [707140, "Apollo Control", "NASA PAO"],
+]) {
+  const expected = speaker ? [{ speaker, channel }] : [];
+  assert.deepEqual(radioVoicesAt(index, t), expected, String(t));
+}
+assert.deepEqual(radioVoicesAt(undefined, 14), []);
+assert.equal(radioChannelAt(400), "CAPCOM");
+assert.equal(radioChannelAt(703105), "Recovery");
+
+// The calls at seven minutes are consecutive, including the short reply.
+assert.match(lineAt(423), /this is Houston/);
+assert.match(lineAt(425), /GO from the ground/);
+assert.match(lineAt(429), /outboard cut-off/);
+assert.deepEqual(namesAt(430), []);
+assert.deepEqual(namesAt(430.65), ["Neil Armstrong"]);
+assert.deepEqual(namesAt(429), ["Bruce McCandless"]);
+assert.deepEqual(namesAt(199190), ["Charlie Duke"]);
+assert.deepEqual(namesAt(199192), []);
+assert.deepEqual(namesAt(199194.8), ["Buzz Aldrin"]);
+assert.deepEqual(namesAt(199195.7), []);
+assert.deepEqual(namesAt(199196.6), ["Neil Armstrong"]);
+assert.deepEqual(namesAt(201815), ["Charlie Duke", "Buzz Aldrin"]);
+assert.deepEqual(namesAt(282473), ["Flight Director", "Michael Collins"]);
+assert.deepEqual(voicesAt(282473).map((v) => v.channel), ["Flight loop", "CAPCOM"]);
+assert.deepEqual(namesAt(390197), ["Buzz Aldrin", "Michael Collins"]);
+assert.deepEqual(namesAt(401835.5), ["Neil Armstrong"]);
+assert.deepEqual(namesAt(401836.3), ["Buzz Aldrin"]);
+// The correction and the readback are separate transmissions.
+assert.deepEqual(
+  [96603, 96606, 96608].map((t) => [namesAt(t), lineAt(t)]),
+  [
+    [["Bruce McCandless"], "Minus 2.8?"],
+    [["Buzz Aldrin"], "3.8."],
+    [["Bruce McCandless"], "Roger. Copy minus 3.8."],
+  ],
+);
+assert.deepEqual(namesAt(274916), ["Michael Collins"]);
+assert.match(lineAt(274916), /perfect/);
+assert.deepEqual(namesAt(274920), ["Neil Armstrong"]);
+assert.match(lineAt(274920), /burn time/);
+assert.deepEqual(
+  voicesAt(369440).map((v) => [v.speaker, v.subtitle]),
+  [
+    ["Charlie Duke", "Eagle, Houston. You are go to continue…"],
+    ["Buzz Aldrin", "Okay, Houston… ED Batts are go…"],
+  ],
+);
+// Duke answers Flight on the internal loop, then calls Tranquility.
+assert.deepEqual(
+  voicesAt(375689.5).map((v) => [v.speaker, v.channel]),
+  [
+    ["Gene Kranz", "Flight loop"],
+    ["Charlie Duke", "Flight loop"],
+  ],
+);
+assert.deepEqual(voicesAt(375695), [
+  { speaker: "Charlie Duke", channel: "CAPCOM", subtitle: "You are stay for T3." },
+]);
+assert.deepEqual(
+  voicesAt(704393).map((v) => [v.speaker, v.channel]),
+  [
+    ["Apollo Control", "NASA PAO"],
+    ["Photo 1", "Recovery"],
+  ],
+);
+// The net goes back down between pickups.
+assert.match(lineAt(706704), /first astronaut is in the helicopter/);
+assert.match(lineAt(706771), /second astronaut is in the helicopter/);
+assert.match(lineAt(706786), /net is on its way down/);
+assert.match(lineAt(706823), /Third astronaut is in the net/);
+assert.equal(lineAt(706877), undefined);
+assert.match(radioAt(26999).src, /CH14/);
+assert.match(radioAt(27000).src, /CH15/);
+assert.equal(radioAt(27000).start, radioAt(26999).start);
+assert.match(radioAt(350000).src, /884a_HR1U_CH15/);
+assert.match(radioAt(390197).src, /T884b/);
+assert.equal(radioAt(390215).start, 390165);
+assert.equal(radioAt(703084).start + 187, radioAt(703085).start);
+assert.match(radioAt(703132).src, /a11_1951503/);
+
+// A short interruption must not erase either longer call on a seek.
+const overlap = {
+  names: ["One", "Two", "Three"],
+  calls: [[1, 9, 0], [1, 4, 1], [2, 1, 2]],
+};
+const lines = { "1/0": [[0, "First"], [3, "Next"]], "1/1": "Second", 2: "Third" };
+const read = (t) => radioVoicesAt(overlap, t, lines).map((v) => v.subtitle);
+assert.deepEqual(read(2), ["First", "Second", "Third"]);
+assert.deepEqual(read(4), ["Next", "Second"]);
+assert.deepEqual(read(5), ["Next"]);
+assert.deepEqual(read(2), ["First", "Second", "Third"]);
 assert.equal(radioAt(626000), null);
 assert.match(radioAt(46004).src, /T872/);
 assert.equal(chapters.at(-1).end, events.end);
@@ -42,7 +216,9 @@ let browser;
 try {
   browser = await chromium.launch({
     channel: process.platform === "win32" ? "msedge" : undefined,
-    args: ["--enable-unsafe-swiftshader"],
+    args: process.platform === "darwin"
+      ? ["--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"]
+      : ["--enable-unsafe-swiftshader"],
   });
   const page = await browser.newPage({
     viewport: { width: 1360, height: 850 },
@@ -51,8 +227,10 @@ try {
   page.setDefaultTimeout(12000);
   const errors = [];
   const remoteAudio = [];
+  let subtitleRequests = 0;
   page.on("request", (r) => {
-    if (r.url().includes("media.apolloinrealtime.org"))
+    if (r.url().endsWith("/subtitles.json")) subtitleRequests++;
+    if (r.url().includes("media.apolloinrealtime.org") || r.url().endsWith("a11_1951503.mp3"))
       remoteAudio.push(r.url());
   });
   page.on("pageerror", (err) => {
@@ -72,6 +250,7 @@ try {
     };
   });
   await page.goto(server.resolvedUrls.local[0]);
+  await page.waitForSelector("#loading", { state: "detached", timeout: 60000 });
   await page.keyboard.press("/");
   await page.fill("#globalSearch", "Apollo 11");
   await page
@@ -89,6 +268,10 @@ try {
       document.querySelector("#guideFilm").currentTime > 0.2,
   );
   await shot("guide");
+  assert.equal(await page.getAttribute("#guideCC", "aria-pressed"), "false");
+  assert(await page.isHidden("#guideSubtitles"));
+  assert.equal(subtitleRequests, 0);
+  assert.equal(await page.textContent("#guideChannel"), "NASA PAO");
   assert.equal(await page.inputValue("#broadcastCamera"), "press");
   await page.check("#guideInclude");
   await page.click("#playReplay");
@@ -97,24 +280,89 @@ try {
       document.querySelector("#guideFilm").paused &&
       window.tracks.every((t) => t.paused),
   );
+  assert.equal(await page.textContent("#guideSpeaker"), "Paused");
+  await page.click("#guideCC");
+  assert.equal(await page.getAttribute("#guideCC", "aria-pressed"), "true");
+  const seek = (t) =>
+    page.locator("#missionScrub").evaluate((input, value) => {
+      input.value = value;
+      input.dispatchEvent(new Event("input"));
+    }, t);
+  const waitForSpeakers = (...names) =>
+    page.waitForFunction((expected) => {
+      const rows = document.querySelectorAll("#guideSpeakers span");
+      return rows.length === expected.length &&
+        expected.every((name, i) => rows[i].textContent === name);
+    }, names);
+  await seek(3.8);
+  await waitForSpeakers("Jack King", "Neil Armstrong");
+  assert.deepEqual(await page.locator("#guideSpeakers small").allTextContents(), [
+    "NASA PAO", "CAPCOM",
+  ]);
+  await page.waitForFunction(() =>
+    document.querySelector("#guideSubtitles").textContent.includes("Neil Armstrong — Roger. Clock."),
+  );
+  assert.match(await page.textContent("#guideSubtitles"), /Jack King — Liftoff/);
+  await shot("guide-overlap");
+  await seek(4.5);
+  await waitForSpeakers("Jack King");
+  assert.doesNotMatch(await page.textContent("#guideSubtitles"), /Armstrong/);
+  await seek(199194.8);
+  await waitForSpeakers("Buzz Aldrin");
+  assert.match(await page.textContent("#guideSubtitles"), /loose now/);
+  await seek(199195.7);
+  await waitForSpeakers("Paused");
+  assert.equal(await page.textContent("#guideSubtitles"), "");
+  await seek(199196.6);
+  await waitForSpeakers("Neil Armstrong");
+  assert.match(await page.textContent("#guideSubtitles"), /Can you see that/);
+  await seek(282473);
+  await waitForSpeakers("Flight Director", "Michael Collins");
+  const overlap = await page.textContent("#guideSubtitles");
+  assert.match(overlap, /Flight Director — GNC, Flight/);
+  assert.match(overlap, /Michael Collins — Oh, we're about/);
+  await page.setViewportSize({ width: 390, height: 740 });
+  await shot("guide-side-channel");
+  assert(await page.locator("#guide").evaluate((el) => el.scrollWidth <= el.clientWidth));
+  for (const el of await page.locator("#guideSpeakers span, #guideSubtitles").all()) {
+    assert(await el.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return node.contains(document.elementFromPoint(rect.x + 5, rect.y + 5));
+    }));
+  }
+  await page.setViewportSize({ width: 1360, height: 850 });
+  await seek(430.65);
+  await waitForSpeakers("Neil Armstrong");
+  await seek(429);
+  await waitForSpeakers("Bruce McCandless");
+  assert.match(await page.textContent("#guideSubtitles"), /outboard cut-off/);
+  await seek(401835.5);
+  await waitForSpeakers("Neil Armstrong");
+  assert.equal(await page.textContent("#guideSubtitles"), "Okay?");
+  await seek(401836.3);
+  await waitForSpeakers("Buzz Aldrin");
+  assert.equal(await page.textContent("#guideSubtitles"), "Okay.");
+  await page.click("#guideCC");
+  await waitForSpeakers("Paused");
   await page.selectOption("#phaseJump", "lift");
   await page.waitForFunction(
     () =>
       Math.abs(document.querySelector("#guideFilm").currentTime - 30.63) < 0.2,
   );
   assert.equal(await page.inputValue("#broadcastCamera"), "pad");
+  await page.click("#guideCC");
+  await page.waitForFunction(() => document.querySelector("#guideSubtitles").textContent.includes("engines running"));
+  await page.click("#guideCC");
   await page.click("#playReplay");
   await page.waitForFunction(() =>
     window.tracks.some((t) => t.volume < 0.3 && !t.paused),
   );
+  await waitForSpeakers("Jack King", "Neil Armstrong");
+  assert(await page.isHidden("#guideSubtitles"));
+  await page.click("#guideCC");
   await page.click("#guideNext");
   await page.waitForSelector("#guideWatch");
   await shot("crowdguide");
-  const seek = (t) =>
-    page.locator("#missionScrub").evaluate((input, value) => {
-      input.value = value;
-      input.dispatchEvent(new Event("input"));
-    }, t);
   // Exercise the player callbacks without making the suite depend on YouTube.
   await page.evaluate(() => {
     window.YT = {
@@ -133,6 +381,8 @@ try {
       document.querySelector("#guideVoice").innerText.includes("Jay Foster") &&
       window.tracks.some((t) => t.volume < 0.3 && !t.paused),
   );
+  assert.equal(await page.textContent("#guideChannel"), "Interview");
+  assert(await page.isHidden("#guideSubtitles"));
   await page.click("#guideNext");
   await page.waitForFunction(
     () =>
@@ -152,7 +402,41 @@ try {
   );
   await page.click("#guideSound");
   await page.waitForFunction(() => window.tracks.every((t) => t.paused));
+  await seek(369962.5);
+  const waitForVoice = (channel, speaker) =>
+    page.waitForFunction(
+      ([channel, speaker]) =>
+        document.querySelector("#guideChannel").textContent === channel &&
+        document.querySelector("#guideSpeaker").textContent === speaker,
+      [channel, speaker],
+    );
+  const waitForLine = (phrase) =>
+    page.waitForFunction(
+      (text) => document.querySelector("#guideSubtitles").textContent.includes(text),
+      phrase,
+    );
+  await waitForLine("The Eagle has landed");
+  assert(await page.isVisible("#guideSubtitles"));
+  assert(await page.evaluate(() => window.tracks.every((t) => t.paused)));
+  await page.click("#guideCC");
+  assert(await page.isHidden("#guideSubtitles"));
+  await waitForVoice("CAPCOM", "Muted");
   await page.click("#guideSound");
+  await page.click("#guideCC");
+  await seek(369962.5);
+  await waitForVoice("CAPCOM", "Neil Armstrong");
+  await waitForLine("The Eagle has landed");
+  await shot("guide-subtitles");
+  await seek(369966);
+  await waitForVoice("CAPCOM", "Charlie Duke");
+  await waitForLine("Roger, Tranquility");
+  await seek(369954);
+  await waitForVoice("CAPCOM", "Listening");
+  assert.equal(await page.textContent("#guideSubtitles"), "");
+  await seek(703094);
+  await waitForVoice("Recovery", "Swim 1");
+  await waitForLine("Splashdown");
+  assert.equal(subtitleRequests, 1);
   await page.selectOption("#phaseJump", "step");
   await page.waitForFunction(
     () =>
@@ -161,11 +445,14 @@ try {
   );
   await page.selectOption("#missionRate", "-1");
   await page.waitForFunction(() => window.tracks.every((t) => t.paused));
+  assert.equal(await page.textContent("#guideSpeaker"), "Audio at 1×");
+  assert.equal(await page.textContent("#guideSubtitles"), "");
   await page.selectOption("#guideChapters", "18");
   await page.waitForFunction(
     () => document.querySelector("#guidePhoto").naturalWidth > 0,
   );
   await page.setViewportSize({ width: 640, height: 740 });
+  await waitForLine("reminder");
   await shot("smallguide");
   await page.setViewportSize({ width: 1360, height: 850 });
   await page.selectOption("#guideChapters", "29");
@@ -176,6 +463,7 @@ try {
   await page.waitForFunction(() =>
     window.tracks.some((t) => t.src.endsWith("707138.mp3") && !t.paused),
   );
+  await waitForVoice("NASA PAO", "Apollo Control");
   await seek(events.end - 1.5);
   await page.waitForFunction(
     () =>
@@ -198,6 +486,8 @@ try {
   await page.waitForSelector("#guideHighlights");
   assert(await page.isVisible("#eventGuide"));
   assert(await page.isHidden("#apolloGuide"));
+  assert(await page.isHidden("#guideCC"));
+  assert(await page.isHidden("#guideSubtitles"));
   assert(await page.isVisible("#broadcastControls"));
   assert(await page.getByRole("checkbox", { name: "Auto-Switch Cameras" }).isVisible());
   assert.deepEqual(errors, []);

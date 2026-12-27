@@ -1,6 +1,7 @@
 @import "@fontsource-variable/inter/index.css";
 @import "@fontsource/ibm-plex-mono/latin-500.css";
 :root {
+  --ribbon-height: 16px;
   --drawer-width: 308px;
   --drawer-motion: 240ms cubic-bezier(.22, .8, .32, 1);
   --cyan: #55e0ff;
@@ -19,7 +20,7 @@
 }
 #ui {
   position: fixed;
-  inset: 0;
+  inset: 0 0 calc(var(--ribbon-height) / var(--scale, 1));
   container-type: size;
   zoom: var(--scale, 1);
   pointer-events: none;
@@ -58,6 +59,9 @@ body {
   margin: 0;
   overflow: hidden;
 }
+body:has(> #windowRibbon.suppressed) {
+  --ribbon-height: 0px;
+}
 #scaledSpace {
   pointer-events: none;
 }
@@ -75,7 +79,8 @@ body {
   cursor: grabbing;
 }
 body.ui-hidden > :not(#space, #scaledSpace, #loading),
-#loading ~ #ui {
+#loading ~ #ui,
+#loading ~ #windowRibbon {
   visibility: hidden;
 }
 body.ui-hidden #space {
@@ -211,7 +216,8 @@ h1 svg,
   color: #d0d7df;
   background: #d0d7df14;
 }
-#live[data-status="REPLAY"] {
+#live[data-status="REPLAY"],
+#live[data-status="LOOPING"] {
   color: var(--cyan);
   background: #24c4fc16;
 }
@@ -234,6 +240,10 @@ h1 svg,
 }
 #dateBtn svg {
   width: 15px;
+}
+/* Keep play and pause still as fast playback cycles through September. */
+#date {
+  min-width: 12ch;
 }
 #date,
 #clock {
@@ -949,7 +959,7 @@ header {
 }
 #viewMenu {
   position: fixed;
-  inset: 0 0 0 auto;
+  inset: 0 0 calc(var(--ribbon-height) / var(--menu-scale, 1)) auto;
   zoom: var(--menu-scale, 1);
   width: min(var(--drawer-width), calc(100vw / var(--menu-scale, 1)));
   padding: 0 19px 20px;
@@ -1129,12 +1139,24 @@ kbd {
   color: var(--cyan);
 }
 #profiler {
-  width: min(314px, calc(100cqw - 2 * var(--pad)));
-  font-size: clamp(9px, 3.1cqw, 12px);
+  width: min(336px, calc(100cqw - 2 * var(--pad)));
+  font-size: clamp(9px, 2.85cqw, 12px);
+  max-height: calc(100cqh - 2 * var(--pad) - 100px);
+  overflow: auto;
+  scrollbar-width: thin;
 }
 @container (min-width: 410px) {
-  #profiler {
+  #profiler:not(.placed) {
     margin-right: 58px;
+    max-width: calc(100cqw - 2 * var(--pad) - 58px);
+  }
+}
+@container (max-width: 590px) and (min-height: 450px) {
+  #performanceHud {
+    top: calc(var(--pad) + 100px);
+  }
+  #profiler {
+    max-height: calc(100cqh - 2 * var(--pad) - 144px);
   }
 }
 @container (max-height: 450px) {
@@ -1159,6 +1181,12 @@ kbd {
 #profiler :is(td, th):first-child {
   text-align: left;
 }
+#profiler :is(td, th) + :is(td, th) {
+  padding-left: .4em;
+}
+#frameTotal {
+  border-bottom: 1px solid var(--line);
+}
 #frameRows tr {
   background: linear-gradient(to right, #55e0ff24 var(--share), transparent var(--share));
 }
@@ -1167,6 +1195,41 @@ kbd {
 }
 #frameNote {
   margin-top: 6px;
+}
+#frameRecorder {
+  position: sticky;
+  bottom: 0;
+  background: #06101d;
+  margin-top: 8px;
+  padding: 8px 4px 2px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+#frameRecorder button {
+  min-width: 7em;
+  min-height: 28px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  color: var(--cyan);
+}
+#frameRecorder button:disabled {
+  color: #8ba0b4;
+  cursor: default;
+  background: transparent;
+}
+#frameRecord::before {
+  content: "";
+  width: .7em;
+  height: .7em;
+  border-radius: 50%;
+  background: #ff8079;
+}
+#frameRecord[aria-pressed="true"]::before {
+  border-radius: 1px;
 }
 #viewOptions input[type="checkbox"] {
   appearance: none;

@@ -2,8 +2,11 @@ import { apollo11, events } from "../spacecraft/apollo-events.mjs";
 import {
   archive,
   chapters,
+  countdownSpeakerAt,
+  countdownSubtitleAt,
   radioAt,
-  speakerAt,
+  radioChannelAt,
+  radioVoicesAt,
 } from "../spacecraft/apollo-guide.mjs";
 import { flight16Video } from "../camera/starship-broadcast.mjs";
 import { followEvent } from "./replay.js";
@@ -109,7 +112,11 @@ function track(element) {
     clear: () => sync(undefined, 0, false),
     failed: () => source && (element.error || blocked),
     active: () =>
-      source && !element.paused && element.readyState >= 2 && !element.seeking,
+      source &&
+      !element.paused &&
+      !element.ended &&
+      !element.seeking &&
+      element.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA,
   };
 }
 
@@ -217,7 +224,10 @@ export function missionGuide(current, setTime, rate) {
     highlights = $("guideHighlights");
   const film = $("guideFilm"),
     photo = $("guidePhoto"),
-    voice = $("guideVoice");
+    voice = $("guideVoice"),
+    speakers = $("guideSpeakers"),
+    cc = $("guideCC"),
+    subtitle = $("guideSubtitles");
   const radio = new Audio(),
     commentary = new Audio();
   const loop = track(radio),
@@ -227,6 +237,9 @@ export function missionGuide(current, setTime, rate) {
   const highlightChoices = new Map();
   let tour, activeMission;
   let calls,
+    subtitles,
+    captionsOn = false,
+    loadingSubtitles = false,
     muted = false,
     shown,
     previousTime,
@@ -330,6 +343,26 @@ export function missionGuide(current, setTime, rate) {
     previousTime = undefined;
   }
   $("guideClose").onclick = close;
+  cc.onclick = async () => {
+    captionsOn = !captionsOn;
+    cc.setAttribute("aria-pressed", String(captionsOn));
+    cc.title = captionsOn ? "Hide comms subtitles" : "Show comms subtitles";
+    subtitle.hidden = !captionsOn;
+    subtitle.textContent = "";
+    if (!captionsOn || subtitles || loadingSubtitles) return;
+    loadingSubtitles = true;
+    try {
+      const response = await fetch(archive + "subtitles.json");
+      if (!response.ok) throw new Error(response.statusText);
+      subtitles = await response.json();
+    } catch {
+      // The audio and speaker index remain usable. Toggle CC to retry.
+      subtitles = null;
+    } finally {
+      loadingSubtitles = false;
+    }
+  };
+
   function startApollo() {
     if (!calls)
       fetch(archive + "radio.json")
@@ -337,7 +370,9 @@ export function missionGuide(current, setTime, rate) {
         .then((data) => {
           calls = data;
         })
-        .catch(() => {});
+        .catch(() => {
+          calls = null;
+        });
     const t = elapsed(current());
     if (t < 90 || t >= events.end) playChapter(0);
     else if (highlights.checked) {
@@ -389,6 +424,26 @@ export function missionGuide(current, setTime, rate) {
       photo.alt = title;
       photo.hidden = false;
     } else if (media) film.hidden = false;
+  }
+
+  function showSpeakers(voices, channel, status) {
+    const rows = speakers.children;
+    const count = Math.max(1, voices.length);
+    while (rows.length > count) speakers.lastElementChild.remove();
+    while (rows.length < count) {
+      const row = document.createElement("div");
+      row.append(document.createElement("small"), document.createElement("span"));
+      speakers.append(row);
+    }
+    for (let i = 0; i < count; i++) {
+      const [source, name] = rows[i].children;
+      const current = voices[i]?.channel ?? channel;
+      const heading = current === voices[i - 1]?.channel ? "" : current;
+      const label = voices[i]?.speaker ?? status;
+      if (source.textContent !== heading) source.textContent = heading;
+      if (name.textContent !== label) name.textContent = label;
+    }
+    voice.classList.toggle("speaking", voices.length > 0);
   }
 
   function frame(date, mission, live) {
@@ -456,45 +511,76 @@ export function missionGuide(current, setTime, rate) {
       audible,
     );
     // Voice-over gets priority. Bring up the radio again as soon as it ends.
-    const volume = speaking || narration.active() ? 0.16 : 1;
+    const narrating = narration.active();
+    const volume = speaking || narrating ? 0.16 : 1;
     if (radio.volume !== volume) radio.volume = volume;
     if (audio && (audible || radio.getAttribute("src") === audio.src))
       loop.sync(audio.src, t - audio.start, audible);
     else loop.clear();
 
-    const speaker = !audible
-      ? ""
-      : speaking
-        ? "Jay Foster"
-        : narration.active()
-          ? "Jack King"
-          : loop.active()
-            ? speakerAt(calls, t)
-            : "";
-    const label =
-      speaker ||
-      (muted
-        ? "Muted"
-        : !speed
-          ? "Paused"
-          : !playing
-            ? "Audio at 1×"
-            : loop.failed() || narration.failed()
-              ? "Audio unavailable"
-              : audio || countdown
-                ? "Mission audio"
-                : "Radio quiet");
-    if (voice.lastElementChild.textContent !== label) {
-      voice.lastElementChild.textContent = label;
-      voice.classList.toggle("speaking", !!speaker);
+    // Each recording has its own clock, including the quieter radio
+    // underneath the countdown or interview. Muted and paused CC follows
+    // the replay clock because the media elements are stopped.
+    const readAlong = captionsOn && ((muted && playing) || !speed);
+    const interviewing = speaking || restart;
+    const receiving = audible && loop.active();
+    const radioTime = receiving ? audio.start + radio.currentTime : t;
+    const voices = [];
+    let channel = audio ? radioChannelAt(radioTime) : "";
+    if (interviewing) {
+      channel = "Interview";
+      if (audible && speaking) voices.push({ channel, speaker: "Jay Foster" });
     }
+    if (countdown && !interviewing) {
+      channel = "NASA PAO";
+      if (narrating || readAlong) {
+        const position = narrating ? commentary.currentTime : t + 30;
+        const speaker = countdownSpeakerAt(position);
+        if (speaker) voices.push({
+          channel,
+          speaker,
+          subtitle: countdownSubtitleAt(position),
+        });
+      }
+    }
+    if (audio && (receiving || readAlong)) {
+      voices.push(...radioVoicesAt(calls, radioTime, captionsOn ? subtitles : undefined));
+    }
+
+    if (captionsOn) {
+      const lines = voices.filter((v) => v.subtitle);
+      const hide = interviewing && !lines.length;
+      if (subtitle.hidden !== hide) subtitle.hidden = hide;
+      let text = lines.map((v) =>
+        voices.length > 1 ? v.speaker + " — " + v.subtitle : v.subtitle,
+      ).join("\n");
+      if (!text && audio && !countdown && !hide) {
+        if (subtitles === null || calls === null) text = "Subtitles unavailable";
+        else if (loadingSubtitles || !calls) text = "Loading subtitles…";
+      }
+      if (subtitle.textContent !== text) subtitle.textContent = text;
+    }
+    const status = muted
+      ? "Muted"
+      : !speed
+        ? "Paused"
+        : !playing
+          ? "Audio at 1×"
+          : loop.failed() || narration.failed()
+            ? "Audio unavailable"
+            : channel
+              ? "Listening"
+              : "Radio quiet";
+    showSpeakers(voices, channel, status);
   }
   function start(mission) {
     if (!panel.hidden) return close();
     activeMission = mission;
     highlights.checked = highlightChoices.get(mission) ?? true;
     const apollo = mission === apollo11;
-    for (const id of ["apolloGuide", "guideSound", "guideVoice", "apolloNavigation"])
+    for (const id of [
+      "apolloGuide", "guideCC", "guideSound", "guideVoice", "apolloNavigation",
+    ])
       $(id).hidden = !apollo;
     for (const id of ["eventGuide", "eventExplanation", "eventHint"])
       $(id).hidden = apollo;

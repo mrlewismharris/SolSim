@@ -2,7 +2,7 @@
 
 Explore the solar system in 3D from your browser. Start at the ISS in real time, track satellites or replay a mission from launch to recovery.
 
-[User guide](https://mrlewismharris.github.io/SolSim/) · [Quick start](#quick-start) · [Missions](#missions) · [Roadmap](roadmap.md) · [Changelog](changelog.md)
+[User guide](https://mrlewismharris.github.io/SolSim/) · [Quick start](#quick-start) · [Learn](#learn) · [Missions](#missions) · [Roadmap](roadmap.md) · [Changelog](changelog.md)
 
 ![Sunlight flares beside the ISS as a green aurora arcs over Earth's horizon](docs/media/iss-aurora.jpg)
 
@@ -29,6 +29,30 @@ go run .
 Open [localhost:8080](http://localhost:8080). For a different port, use `go run . -addr 127.0.0.1:8081`.
 
 On Windows, you can run `.\run.ps1` from the cloned folder to install dependencies, build and start SolSim.
+
+## Learn
+
+Open **☰ → Learn**, choose a topic and select **Start Lesson**. Explore auroras, constellations and the zodiac, axial precession, orbital mechanics, gravity assists, seasons or eclipses.
+
+Use **Back** and **Next** to move between demonstrations. Switch between **Diagram** and **Photo** to compare illustrations with real images. In **Experiment**, try changing an orbit’s altitude or passing Jupiter on the opposite side. **Reset demonstration** restores the view.
+
+### Explore the equinox ages
+
+Open **Sky → Constellations** and select the age name at the top to pause at the March equinox. The gold line traces the Sun’s annual path. Short marks show constellation boundaries.
+
+From 2026, **‹** takes you to the start of the age of Pisces in 68 BC. Press it again there for the start of Aries. From Pisces, **›** advances to Aquarius in AD 2598. These dates are [model estimates](docs/sources.md#learn-and-equinox-ages).
+
+To compare a specific year, open the date in the top bar, choose **AD** or **BC**, enter a date and select **View March equinox for this year**. The simulation clock loops from 6001 BC to AD 8000.
+
+## Calendar
+
+Open **☰ → Calendar** to browse upcoming events or choose a month from 1900 to 2299. Times are UTC.
+
+- **Launches** · Follow a countdown, check for schedule changes and open available webcasts. **Replays** includes recent recordings and SolSim’s simulated missions.
+- **Eclipses, conjunctions and meteor showers** · Choose **View in sky** to pause at the event from a suggested location. Press Space to play at 1×. Try the total solar eclipse on 12 August 2026.
+- **Reminders** · Set an alert on a future event. Keep SolSim open to receive it. Countdowns and reminders use real time, independent of simulation speed.
+
+The [launch feed](docs/sources.md) supplies schedules and status updates. Live vehicle telemetry is unavailable. Sky events and built-in replays work without the feed.
 
 ## Missions
 

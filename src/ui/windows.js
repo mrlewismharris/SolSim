@@ -34,7 +34,7 @@ export function setupWindows() {
     const x = clampLeft(left, area, rect.width) / scale;
     preferredLeft.set(panel, x);
     panel.style.left = x + "px";
-    panel.style.top = clamp(top, innerHeight - rect.height) / scale + "px";
+    panel.style.top = clamp(top, area.bottom - rect.height) / scale + "px";
   }
   function constrain() {
     const area = ui.getBoundingClientRect();
@@ -45,8 +45,8 @@ export function setupWindows() {
       const scale = panel.currentCSSZoom || rect.width / panel.offsetWidth;
       const left = clampLeft(preferredLeft.get(panel) * scale, area, rect.width);
       panel.style.left = left / scale + "px";
-      if (rect.bottom > innerHeight)
-        panel.style.top = Math.max(0, innerHeight - rect.height) / scale + "px";
+      if (rect.bottom > area.bottom)
+        panel.style.top = Math.max(0, area.bottom - rect.height) / scale + "px";
     }
   }
   const bounds = new ResizeObserver(constrain);
@@ -97,12 +97,13 @@ export function setupWindows() {
       }
       if (resize) {
         const scale = panel.currentCSSZoom || rect.width / panel.offsetWidth;
+        const area = ui.getBoundingClientRect();
         const width = Math.min(
-          ui.getBoundingClientRect().right - rect.left,
+          area.right - rect.left,
           Math.max(180 * scale, rect.width + dx),
         );
         const height = Math.min(
-          innerHeight - rect.top,
+          area.bottom - rect.top,
           Math.max(100 * scale, rect.height + dy),
         );
         panel.style.width = width / scale + "px";

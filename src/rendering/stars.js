@@ -85,7 +85,7 @@ const points = new T.Points(
   }),
 );
 points.frustumCulled = false;
-const equatorialToWorld = new T.Matrix3();
+export const equatorialToWorld = new T.Matrix3();
 const ofDate = new T.Matrix3();
 
 export function updateStarFrame(date, rotation, sidereal) {

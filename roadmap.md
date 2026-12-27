@@ -4,20 +4,10 @@
 
 ## Features
 
-The **Main menu** opens from the hamburger button to the left of Undo and Redo. Use it to open Explore Missions, Solar system, Sky and targets, Settings, Keybindings or About SolSim. Search still finds individual missions.
-
-### Top priorities
+### Exploration
 
 | Feature | Description | Priority |
 | --- | --- | --- |
-| GPU profiling and frame rate optimisation | Extend the [frame profiler](src/ui/profiler.js) with whole-frame GPU timing and peak costs alongside the existing per-pass averages. Identify expensive rendering passes and optimise them. Compare frame rates and frame-time spikes before and after changes in orbit, at launch and during re-entry. Show when GPU timing is unavailable. | High |
-
-### Calendar, learning and exploration
-
-| Feature | Description | Priority |
-| --- | --- | --- |
-| Launch and astronomical events calendar | Open Calendar from the main menu. Combine live launch tracking, countdowns, schedule changes and optional reminders with eclipses, conjunctions and meteor showers. Filter by event type. Follow a launch from countdown to replay, or jump to an astronomical event’s time and suggested viewing location. Distinguish estimated trajectories from live tracking data. | Medium |
-| Interactive Learn mode | Open **Learn** from the main menu. Browse illustrated lessons on auroras, constellations and the zodiac, axial precession, orbital mechanics, gravity assists, seasons and eclipses. **Start Lesson** opens a step-by-step guide with narration, diagrams, photographs and Back and Next controls. Move the simulation to each demonstration and let learners change the time, camera or orbit to explore the effect. | Medium |
 | First-person spacecraft views | Look through the ISS Cupola, Apollo command module windows or spacecraft-mounted cameras. Let users look around and return to the exterior view. | Medium |
 | Launch site exploration | Explore launch complexes at ground level. Visit viewing platforms, inspect pad hardware and watch liftoff from a chosen vantage point. | Medium |
 | Space debris toggle | Show or hide tracked debris and spent rocket stages. Filter by object type, altitude and size where data is available. | Medium |
@@ -51,11 +41,6 @@ The **Main menu** opens from the hamburger button to the left of Undo and Redo. 
 | Settings search and submenus | Search settings by name or keyword and jump straight to the matching control. Group related options into collapsible submenus and keep **Low quality** at the top for quick access. | Medium |
 | Search action tooltips | Explain **Go to** (change the viewing subject), **Focus** (track the target from the current subject) and **Zoom to** (move in for a close-up) on hover and keyboard focus. | Medium |
 | Recent searches and selections | Show recent queries and clicked results when Search opens. Keep a short history in a first-party cookie with controls to clear or disable it. Avoid accounts, tracking identifiers and server-side history storage. | Medium |
-
-### Available graphics settings
-
-- **3D resolution** scales the scene independently of the interface. At 100% it uses native resolution. The 720p, 1080p, 1440p, 2160p and 8K shortcuts preserve the browser’s aspect ratio. Values above 100% enable supersampling. Choose a stretch filter for the final image.
-- **Low quality** sets 3D resolution to 75% and disables clouds, auroras, shadows and other costly effects. It defaults on when the browser reports at most 4 GB of device memory or four logical processors. Turning it off restores individual settings.
 
 ## Missions
 

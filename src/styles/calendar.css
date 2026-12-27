@@ -1,0 +1,258 @@
+#calendarDialog {
+  --muted: #9ab3cc;
+  --divider: #91bde129;
+  --panel: #0b1c2e;
+  --scale-cal: var(--menu-scale, 1);
+  container: cal / size;
+  zoom: var(--scale-cal);
+  width: min(1030px, 96vw / var(--scale-cal));
+  height: min(748px, 94dvh / var(--scale-cal));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  color: #f2f8ff;
+  background: #071420;
+  border: 1px solid #91bde14a;
+  border-radius: 18px;
+  box-shadow: 0 32px 110px #000a;
+  overflow: hidden;
+  font-size: 14px;
+}
+#calendarDialog[open] { display: flex; flex-direction: column; }
+#calendarDialog::backdrop { background: #01070f9e; }
+#calendarDialog [hidden] { display: none; }
+#calendarDialog :is(button,select,input,a):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: -2px;
+}
+#calendarDialog :is(button,select,input) { font-weight: 550; }
+#calendarDialog button:disabled { opacity: .52; cursor: default; }
+#calendarDialog :is(select,input) { padding: 8px; color: #d7e8fa; background: #172b40; }
+#calendarDialog a { color: var(--cyan); text-decoration: none; }
+#calendarDialog a:hover { text-decoration: underline; }
+#calendarDialog svg, #calendarAlerts svg { width: 17px; height: 17px; stroke-width: 1.8; flex: none; }
+#calendarDialog [data-type="launch"] { --type: #ffb87a; }
+#calendarDialog [data-type="eclipse"] { --type: #c4a6ff; }
+#calendarDialog [data-type="conjunction"] { --type: #61deff; }
+#calendarDialog [data-type="meteor"] { --type: #64e4bb; }
+#calendarDialog [data-type="all"] { --type: #d0e5f8; }
+.calendarHead, #calendarTitle, .calendarViews, #calendarFilters, .calListHead,
+.calFooter, .calMonthBar, .calActions, .calRemind, .calFacts > div, .calArtLabel {
+  display: flex;
+  align-items: center;
+}
+.calendarHead {
+  padding: 18px 22px 16px;
+  gap: 18px;
+  justify-content: space-between;
+}
+#calendarTitle { gap: 12px; margin: 0; font-size: 24px; letter-spacing: -.7px; font-weight: 630; }
+#calendarTitle svg { width: 24px; height: 24px; color: var(--cyan); }
+.calendarViews { gap: 3px; padding: 4px; border: 1px solid var(--divider); border-radius: 11px; background: #030d19; }
+.calendarViews button { padding: 9px 15px; font-size: 13px; color: #acc1d7; border-radius: 7px; }
+.calendarViews button[aria-pressed="true"] { color: #effbff; background: #1a3853; }
+#reminderCount { font: 12px var(--mono); color: var(--cyan); }
+.calIcon { width: 34px; height: 34px; color: #c1d8eb; flex: none; }
+#closeCalendar { background: #192a3c; margin-left: 90px; }
+#closeCalendar:hover { color: var(--cyan); }
+#calendarFilters { padding: 0 22px 17px; gap: 8px; flex-wrap: wrap; }
+#calendarFilters button {
+  padding: 8px 13px;
+  font-size: 13px;
+  color: #c7d7e8;
+  border-radius: 100px;
+  border: 1px solid var(--divider);
+  gap: 7px;
+}
+#calendarFilters svg { color: var(--type); width: 16px; height: 16px; }
+#calendarFilters button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--type) 12%, transparent);
+  border-color: color-mix(in srgb, var(--type) 59%, transparent);
+  color: var(--type);
+}
+.calendarBody {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 46% 54%;
+  min-height: 0;
+  border-block: 1px solid var(--divider);
+}
+.calSchedule, .calPreview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.calSchedule { background: #050f1c; border-right: 1px solid var(--divider); }
+.calListHead {
+  flex: none;
+  justify-content: space-between;
+  height: 46px;
+  padding: 0 23px;
+  font: 12px var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+#clearDay, #calToday, #backToEvents, #calendarDialog .calMore { color: var(--cyan); font: 550 13px "Inter Variable", sans-serif; }
+#calendarEvents, #calendarDetail {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #46668470 transparent;
+  flex: 1;
+}
+#calendarEvents { padding: 0 11px 12px; }
+.calRow {
+  width: 100%;
+  min-height: 70px;
+  justify-content: flex-start;
+  padding: 12px 10px;
+  text-align: left;
+  gap: 13px;
+  border: 1px solid transparent;
+  margin-bottom: 3px;
+}
+.calRow[aria-pressed="true"] { border-color: #49d4f88c; background: #0b2b40; }
+.calRow > svg { color: #57728e; margin-left: auto; }
+.calRow[aria-pressed="true"] > svg { color: var(--cyan); }
+.calStamp { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; flex: 0 0 33px; text-align: center; color: var(--muted); }
+.calStamp b { color: white; display: block; font: 600 19px "Inter Variable", sans-serif; letter-spacing: -.5px; }
+.calSymbol { display: grid; place-items: center; flex: 0 0 35px; height: 35px; border-radius: 50%;
+  color: var(--type); background: color-mix(in srgb, var(--type) 12%, transparent); }
+.calRowInfo { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.calRowInfo strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 580; font-size: 14px; }
+.calRowInfo small { color: var(--muted); line-height: 1.4; font-size: 12px; font-variant-numeric: tabular-nums; }
+.calMoved, .calChange { color: #ffca90; font-size: 12px; }
+.calChange { padding-top: 9px; }
+.calBlank .calSchedule { grid-column: 1 / -1; border-right: none; }
+.calBlank :is(.calPreview, .calListHead) { display: none; }
+.calMissing { margin: 12px; color: var(--muted); }
+.calEmpty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100%; padding: 26px; text-align: center;
+}
+.calEmpty strong { font-size: 20px; }
+.calEmpty p { max-width: 30ch; line-height: 1.5; margin-block: 8px 18px; color: var(--muted); }
+#calendarDialog .calEmpty > svg { width: 36px; height: 36px; margin-bottom: 15px; color: var(--cyan); }
+.calEmpty button { color: var(--cyan); padding: 10px; }
+#calendarMonth { margin: 10px 20px 0; padding-bottom: 8px; border-bottom: 1px solid var(--divider); }
+.calMonthBar { justify-content: space-between; margin-bottom: 10px; }
+#calendarDialog #calMonth, #calendarDialog #calYear { background: #0c1e30; }
+#calYear { width: 78px; font-variant-numeric: tabular-nums; }
+#calToday { padding: 9px; }
+#calendarGrid { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; gap: 2px; }
+#calendarGrid > span { padding: 5px 0; color: var(--muted); font-size: 12px; }
+#calendarGrid button {
+  flex-direction: column;
+  gap: 4px;
+  height: clamp(30px, 5.3cqh, 41px);
+  padding: 4px 0 1px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #c6d4e5;
+}
+#calendarGrid button[aria-current] { color: var(--cyan); border: 1px solid #55e0ff66; }
+#calendarGrid button[aria-pressed="true"] { color: white; background: #175171; }
+.calDots { height: 4px; display: flex; gap: 3px; }
+.calDots i { width: 4px; height: 4px; border-radius: 50%; background: var(--type); }
+#backToEvents { display: none; align-self: flex-start; }
+#calendarDetail { padding: 20px 24px; outline: none; }
+.calPreview { background: linear-gradient(160deg, #0e2035, #081522); }
+.calArt {
+  position: relative;
+  height: clamp(114px, 22cqh, 172px);
+  isolation: isolate;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #061222;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 17px 19px;
+}
+.calArt img, .calArt canvas, .calArt::after {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2;
+}
+.calArt::after { content: ""; z-index: -1; background: linear-gradient(70deg, #02101ef2, #02101e80 42%, transparent 70%); }
+.calArtLabel { gap: 7px; color: var(--type); font-size: 13px; font-weight: 600; text-shadow: 0 1px 4px #030d19; }
+.calCountdown { font: 500 clamp(20px, 2.7cqw, 28px) var(--mono); letter-spacing: -.04em; line-height: 1.2; }
+.calCountdown:empty { display: none; }
+.calEvent h3 { font-size: 23px; line-height: 1.23; letter-spacing: -.5px; font-weight: 620; margin: 17px 0 13px; overflow-wrap: anywhere; }
+.calFacts { display: grid; gap: 8px; font-size: 13px; color: #d3e5f7; line-height: 1.45; }
+.calFacts > div { gap: 10px; align-items: flex-start; }
+.calFacts svg { color: #90aeca; margin-top: 1px; }
+.calFacts small { color: var(--muted); margin-left: 9px; font-size: 12px; }
+.calActions, .calRemind { gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+.calActions button, .calRemind button, #calendarDialog .calActions a {
+  background: #1a334b; color: #eff8ff; font-weight: 600; font-size: 13px;
+  min-height: 38px; display: inline-flex; justify-content: center; align-items: center;
+  gap: 7px; border-radius: 8px; padding: 9px 14px;
+}
+#calendarDialog .calPrimary { background: var(--cyan); color: #04131d; }
+#calendarDialog .calActive { background: #123d4e; color: var(--cyan); }
+.calActions :is(button,a):hover, .calRemind button:hover { filter: brightness(1.15); }
+.calEvent p { color: #bbcee1; font-size: 13px; line-height: 1.6; margin: 12px 0; white-space: pre-line; overflow-wrap: anywhere; }
+.calEvent p.calUpdate { border-left: 2px solid #f4af68; padding-left: 10px; color: #e2d2b9; }
+#calendarDialog .calMore { display: inline; padding: 0; }
+.calRemind { border-top: 1px solid var(--divider); padding-top: 14px; }
+.calRemind small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+#calendarDialog .calRemind select { height: 38px; font-size: 13px; }
+.calNotes { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.calNotes a { margin-left: 8px; display: inline-flex; align-items: center; gap: 3px; }
+#calendarDialog .calNotes svg { width: 13px; height: 13px; }
+.calFooter { color: var(--muted); font-size: 12px; padding: 4px 21px; gap: 7px; }
+#calendarFeed::before { content: ""; display: inline-block; background: #66d9ac; width: 7px; height: 7px; margin-right: 9px; border-radius: 50%; }
+#calendarFeed[data-stale=true]::before { background: #ffb479; }
+.calUTC { margin-left: auto; white-space: nowrap; }
+#calendarMessage { position: absolute; inset: auto 12px 12px; pointer-events: none; padding: 13px; border-radius: 10px; text-align: center; background: #183c54; color: white; }
+#calendarAlerts {
+  position: fixed; z-index: 12; left: 50%; transform: translateX(-50%);
+  top: 96px; width: min(430px, 93vw); display: grid; gap: 8px;
+  max-height: 50dvh; overflow-y: auto;
+}
+#calendarDialog[open] ~ #calendarAlerts { visibility: hidden; }
+.calAlert { display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 12px;
+  border: 1px solid #76dcff70; background: #0c2338f5; box-shadow: 0 6px 28px #0006; }
+.calAlertOpen { padding: 7px 9px; text-align: left; flex: 1; min-width: 0; color: var(--cyan); font-size: 12px; justify-content: flex-start; }
+.calAlertOpen > span { min-width: 0; }
+.calAlertOpen strong { margin-top: 4px; display: block; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+.calFollowTime { font-family: var(--mono); }
+
+@container cal (max-width: 760px) {
+  .calendarHead { flex-wrap: wrap; gap: 12px; padding: 12px; }
+  #calendarTitle { font-size: 21px; }
+  #closeCalendar { margin-left: auto; }
+  .calendarViews { order: 1; width: 100%; gap: 1px; justify-content: space-between; }
+  .calendarViews button { padding: 8px 3px; font-size: clamp(11px, 3.4cqw, 14px); flex: auto; gap: 4px; }
+  #calendarFilters { padding: 0 12px 12px; gap: 5px; }
+  #calendarFilters button { font-size: 12px; padding: 6px 8px; gap: 5px; }
+  #calendarFilters svg { width: 13px; height: 13px; }
+  .calendarBody { display: flex; }
+  .calSchedule { width: 100%; border: none; }
+  .calPreview, .calReading .calSchedule, .calReading #calendarFilters { display: none; }
+  .calReading .calPreview { display: flex; width: 100%; }
+  #backToEvents { display: flex; padding: 13px; }
+  #calendarDetail { padding: 0 15px 16px; }
+  .calListHead { padding: 0 14px; height: 40px; }
+  #calendarMonth { margin: 9px 9px 0; }
+  #calendarEvents { padding-inline: 5px; }
+  .calRow { gap: 9px; padding-inline: 8px; }
+  .calMonthBar { gap: 3px; }
+  #calendarDialog #calMonth { min-width: 0; width: 36%; }
+  #calToday { padding: 4px; }
+  .calFooter { padding-inline: 12px; font-size: 11px; }
+}
+@container cal (max-height: 630px) {
+  .calSchedule { overflow-y: auto; display: block; }
+  #calendarEvents { overflow: visible; }
+  .calendarHead { padding-block: 7px; }
+  .calFooter { padding-block: 0; }
+  #calendarFilters { padding-bottom: 7px; }
+}
+@media (max-width: 650px) {
+  #calendarDialog { --scale-cal: min(1, var(--menu-scale,1)); }
+  #calendarAlerts { top: 126px; }
+}

@@ -221,28 +221,34 @@ export const chapters = [
   caption,
 }));
 
-// NASA Mission Control recorder 1, CAPCOM left, from Apollo in Real Time.
-// Recorder changes overlap. Prefer the newer tape and preserve actual gaps.
+// NASA Mission Control recorder 1, CAPCOM left (14) or right (15).
+// Use the feed with better coverage of the calls on each reel. In
+// particular, T884a has only noise on the left feed.
+// Recorder changes overlap. The optional last column is the handover
+// time when a feed starts partway through a reel. Seeks always use the
+// original tape start, including after a change of channel.
 const tapes = [
-  [-14403, 46265, "869", "U"],
-  [46004, 106694, "872", "L"],
-  [106280, 156750, "874", "U"],
-  [156647, 216618, "876", "L"],
-  [216312, 277166, "879", "U"],
-  [276624, 337369, "882", "L"],
-  [337014, 365816, "884a", "U"],
-  [363510, 391144, "884b", "U"],
-  [390165, 446370, "886", "L"],
-  [446322, 506626, "888", "U"],
-  [506285, 566468, "890", "L"],
-  [566088, 625555, "648", "U"],
-  [626793, 687200, "650", "L"],
-  [686664, 709368, "652", "U"],
+  [-14403, 27000, "869", "U", 14],
+  [-14403, 46265, "869", "U", 15, 27000],
+  [46004, 106694, "872", "L", 15],
+  [106280, 156750, "874", "U", 14],
+  [156647, 216618, "876", "L", 15],
+  [216312, 277166, "879", "U", 15],
+  [276624, 337369, "882", "L", 15],
+  [337014, 365816, "884a", "U", 15],
+  [363510, 391144, "884b", "U", 14],
+  [390165, 446370, "886", "L", 14, 390215],
+  [446322, 506626, "888", "U", 14],
+  [506285, 566468, "890", "L", 15],
+  [566088, 625555, "648", "U", 15],
+  [626793, 687200, "650", "L", 15],
+  [686664, 709368, "652", "U", 14],
 ];
 
 export const archive = import.meta.env?.BASE_URL
   ? import.meta.env.BASE_URL + "apollo/guide/"
   : "/apollo/guide/";
+const recoveryStart = 702898; // 187 seconds before recovery.mp3
 const excerpts = [
   [0, 91, "ascent"],
   [369900, 76, "contact"],
@@ -265,18 +271,80 @@ export function radioAt(t, chapter) {
       return null;
     return { src: archive + chapter.start + ".mp3", start: chapter.start };
   }
-  const tape = tapes.findLast(([start, end]) => start <= t && t < end);
+  // The CAPCOM monitor carries other commentary over the recovery net.
+  // Use the full recording that the three recovery excerpts come from.
+  if (t >= recoveryStart) {
+    return {
+      start: recoveryStart,
+      src: "https://apollojournals.org/afj/ap11fj/audio/a11_1951503.mp3",
+    };
+  }
+  const tape = tapes.findLast(
+    ([start, end, , , , handover = start]) => handover <= t && t < end,
+  );
   if (!tape) return null;
-  const [start, , id, side] = tape;
+  const [start, , id, side, channel] = tape;
   return {
     start,
-    src: `https://media.apolloinrealtime.org/A11/MOCR_audio/T${id}_defluttered_mp3_16/defluttered_A11_T${id}_HR1${side}_CH14.mp3`,
+    src: `https://media.apolloinrealtime.org/A11/MOCR_audio/T${id}_defluttered_mp3_16/defluttered_A11_T${id}_HR1${side}_CH${channel}.mp3`,
   };
 }
 
-export function speakerAt(index, t) {
-  if (!index) return "";
+// Seconds into countdown.mp3. Jack King's commentary overlaps the start
+// of ascent.mp3, so keep its pauses separate from the air-to-ground cues.
+const countdownSpeech = [
+  [0.3, 1.8, "30 seconds and counting."],
+  [4.3, 7.6, "Astronauts report it feels good. T-minus 25 seconds."],
+  [10.7, 12.2, "20 seconds and counting."],
+  [14.6, 17.8, "T-minus 15 seconds. Guidance is internal."],
+  [17.8, 21.7, "12, 11, 10, 9…"],
+  [21.7, 25.5, "Ignition sequence starts. 6, 5…"],
+  [25.5, 30, "4, 3, 2, 1…"],
+  [30, 32.8, "Zero. All engines running."],
+  [32.8, 35.1, "Liftoff! We have a liftoff!"],
+  [35.1, 38.6, "32 minutes past the hour. Liftoff on Apollo 11."],
+];
+
+export function countdownSubtitleAt(seconds) {
+  const cue = countdownSpeech.find(
+    ([start, end]) => start <= seconds && seconds < end,
+  );
+  return cue?.[2] ?? "";
+}
+
+export function countdownSpeakerAt(seconds) {
+  return countdownSubtitleAt(seconds) ? "Jack King" : "";
+}
+
+// The primary loop carries both ends of the conversation. Individual calls can
+// override the label when a side loop is audible.
+export function radioChannelAt(t) {
+  return t >= recoveryStart ? "Recovery" : "CAPCOM";
+}
+
+// The replay clock uses milliseconds. Round after adding the offset so a
+// seek to an exact boundary doesn't leave the previous word on screen.
+function cueTime(start, offset) {
+  return Math.round((start + offset) * 1000) / 1000;
+}
+
+// Index the latest end reached through each row. A brief interruption can
+// finish well before an earlier call, even after multiple intervening calls.
+const endsByTape = new WeakMap();
+
+export function radioVoicesAt(index, t, subtitles) {
+  if (!index) return [];
   const { calls, names } = index;
+  let ends = endsByTape.get(calls);
+  if (!ends) {
+    let latest = -Infinity;
+    ends = calls.map(([start, duration]) => {
+      latest = Math.max(latest, cueTime(start, duration));
+      return latest;
+    });
+    endsByTape.set(calls, ends);
+  }
+
   let low = 0,
     high = calls.length;
   while (low < high) {
@@ -284,7 +352,26 @@ export function speakerAt(index, t) {
     if (calls[mid][0] <= t) low = mid + 1;
     else high = mid;
   }
-  if (!low) return "";
-  const [start, duration, who] = calls[low - 1];
-  return t < start + duration ? names[who] : "";
+
+  // Read newest first to keep one caption per person, then display in
+  // speaking order so an interruption doesn't move the original speaker.
+  const voices = [];
+  for (let i = low - 1; i >= 0 && ends[i] > t; i--) {
+    const [start, duration, who, channel = radioChannelAt(t)] = calls[i];
+    if (t >= cueTime(start, duration)) continue;
+    const speaker = names[who];
+    if (voices.some((v) => v.speaker === speaker)) continue;
+    const voice = { channel, speaker };
+    // Each short phrase has its own audio boundaries. Simultaneous
+    // starts use the speaker index to distinguish the two captions.
+    const cue = subtitles?.[start] ?? subtitles?.[start + "/" + who];
+    if (cue) {
+      voice.subtitle =
+        typeof cue === "string"
+          ? cue
+          : cue.findLast(([offset]) => cueTime(start, offset) <= t)[1];
+    }
+    voices.push(voice);
+  }
+  return voices.reverse();
 }

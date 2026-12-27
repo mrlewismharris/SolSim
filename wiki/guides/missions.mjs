@@ -70,7 +70,7 @@ export default [
   ]}],
   ["playback", "control", "Replay playback", "Change the speed or freeze a mission in progress.", "phase", [
     "Use the middle play or pause button under the mission clock.",
-    "Choose a rate beside the buttons. Try *0.25×* for separation or *1,000×* for a long coast.",
+    "Choose a rate beside the buttons. Try *0.25×* for separation or *1k×* for a long coast.",
     "Select a negative rate to [reverse]. Check *T+* as it counts down.",
     "Choose *1×* for guide sound and video. Use [restart|Restart] to return to launch."
   ]],

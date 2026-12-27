@@ -3,6 +3,7 @@ import moons from "../../data/moons.json";
 import { auroraUniforms } from "./planet-aurora.js";
 import emission from "../shaders/planet-aurora.glsl?raw";
 import shader from "../shaders/surface.glsl?raw";
+import rayleigh from "../shaders/rayleigh.glsl?raw";
 
 // Planetocentric latitude and east longitude, in degrees.
 export const sites = {
@@ -77,15 +78,47 @@ const overlay = new T.Mesh(
  gl_Position=vec4(position.xy,0.,1.);
  ray=transpose(mat3(viewMatrix))*(inverse(projectionMatrix)*vec4(position.xy,0.,1.)).xyz;
  }`,
-    fragmentShader: emission + shader,
+    fragmentShader: emission + rayleigh + shader,
   }),
 );
 overlay.frustumCulled = false;
+
+// Attenuate the sky behind the surface in one pass, including stars, rings
+// and telescope discs. Terrain, clouds and the UI keep their own colours.
+const column = { value: 0 };
+const zenith = { value: new T.Vector3() };
+const extinction = new T.Mesh(overlay.geometry, new T.ShaderMaterial({
+  uniforms: { column, zenith },
+  transparent: true,
+  blending: T.MultiplyBlending,
+  premultipliedAlpha: true,
+  depthTest: false,
+  depthWrite: false,
+  vertexShader: overlay.material.vertexShader,
+  fragmentShader: rayleigh + `
+    varying vec3 ray;
+    uniform float column;
+    uniform vec3 zenith;
+    void main() {
+      float h = dot(normalize(ray), zenith);
+      gl_FragColor = vec4(transmission(column * extraAirMass(h)), 1.);
+    }`,
+}));
+extinction.frustumCulled = false;
+
+export function renderTransmission(renderer, camera, up, strength) {
+  if (!strength) return;
+  column.value = strength;
+  zenith.value.copy(up);
+  renderer.render(extinction, camera);
+}
+
 let surfaceBody;
 export function surfaceFrame(view, orientation, radius, sky) {
   if (surfaceBody !== view.body) {
     surfaceBody = view.body;
     Object.assign(uniforms, auroraUniforms(surfaceBody, sky));
+    uniforms.airColumn = sky.airColumn;
   }
   uniforms.planetFrame.value.setFromMatrix4(new T.Matrix4().makeRotationFromQuaternion(orientation)).transpose();
   const [, lat, lon] = view.surfaceSite;

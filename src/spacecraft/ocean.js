@@ -64,9 +64,9 @@ export function recoveryOcean(ship = true) {
                    *sin(d*2.2+1.57)*exp(-.32*d*d)*smoothstep(1.4,2.6,r);
         }
         #endif
-        vec4 world=modelMatrix*vec4(local,1.);
-        eye=transpose(mat3(modelMatrix))*(cameraPosition-world.xyz);
-        gl_Position=projectionMatrix*viewMatrix*world;
+        vec4 view=modelViewMatrix*vec4(local,1.);
+        eye=-transpose(mat3(modelViewMatrix))*view.xyz;
+        gl_Position=projectionMatrix*view;
       }
     `,
     fragmentShader:
@@ -79,16 +79,17 @@ export function recoveryOcean(ship = true) {
         q+=dot(q,q.yzx+33.33);
         return fract((q.x+q.y)*q.z);
       }
-      float noise(vec2 p){
+      float noise(vec2 p, float footprint){
         vec2 i=floor(p), f=fract(p);
         f=f*f*(3.-2.*f);
-        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+        float v=mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+        return mix(v,.5,smoothstep(.35,1.2,footprint));
       }
       void main(){
         vec2 p=local.xz;
         float pixel=max(length(dFdx(p)),length(dFdy(p)));
         vec2 drift=vec2(.42,.16)*seconds;
-        vec2 warp=vec2(noise(p*.13-drift*.1),noise(p*.19+drift*.08));
+        vec2 warp=vec2(noise(p*.13-drift*.1,pixel*.13),noise(p*.19+drift*.08,pixel*.19));
         vec3 sea=waves(p+warp*1.25,pixel,23);
         vec3 n=normalize(vec3(-sea.y,1.,-sea.z));
         vec3 view=normalize(eye), reflected=reflect(-view,n);
@@ -96,20 +97,23 @@ export function recoveryOcean(ship = true) {
         float sun=max(0.,dot(reflected,sunDir));
         float sky=smoothstep(-.18,.75,reflected.y);
         vec3 skyColor=mix(vec3(.76,.88,.96),vec3(.19,.49,.79),sky);
-        float ripple=noise((p-drift)*1.9);
+        float ripple=noise((p-drift)*1.9,pixel*1.9);
         float diffuse=max(0.,dot(n,sunDir));
         vec3 water=mix(vec3(.014,.115,.18),vec3(.025,.34,.41),clamp(.38+.22*sea.x+.56*(diffuse-sunDir.y),0.,1.));
         vec3 color=mix(water,skyColor,sqrt(fresnel));
-        color+=vec3(1.,.95,.83)*(1.6*pow(sun,490.)+.19*pow(sun,36.));
+        // Broaden the reflected disc where the reflection direction varies
+        // across a pixel, conserving its energy instead of flashing white.
+        vec3 dx=dFdx(reflected), dy=dFdy(reflected);
+        float width=1.+490.*(dot(dx,dx)+dot(dy,dy))/12.;
+        color+=vec3(1.,.95,.83)*(1.6*pow(sun,490./width)/width+.19*pow(sun,36.));
         // Broken foam around the hull and wind-blown whitecaps.
         vec2 q=abs(p)-vec2(26.,44.5);
         float hull=${ship ? "length(max(q,0.))+min(max(q.x,q.y),0.)" : "100."};
         color*=.6+.4*smoothstep(0.,5.,hull);
         float wash=1.-smoothstep(0.,.7+3.2*warp.x,hull);
         float crest=smoothstep(.65,1.25,sea.x+.28*warp.y)*smoothstep(.18,.72,warp.x);
-        crest*=.5+.5*noise(p*.72-drift);
-        float froth=mix(ripple,.5,smoothstep(.2,.8,pixel));
-        float foam=smoothstep(.83,1.28,froth+.52*crest+.83*wash);
+        crest*=.5+.5*noise(p*.72-drift,pixel*.72);
+        float foam=smoothstep(.83,1.28,ripple+.52*crest+.83*wash);
         #ifdef SPLASHDOWN
         float radius=length(p);
         if(seconds>0. && seconds<22.){
@@ -119,7 +123,7 @@ export function recoveryOcean(ship = true) {
           float rim=(1.-smoothstep(.35,1.7,wave))*(1.-smoothstep(1.,9.,seconds));
           float churn=(1.-smoothstep(1.8,min(front+1.,8.+.42*seconds),r))
                      *(1.-smoothstep(1.,21.,seconds));
-          float bubbles=.6*froth+.4*noise(p*.78-drift*.7);
+          float bubbles=.6*ripple+.4*noise(p*.78-drift*.7,pixel*.78);
           foam=max(foam,smoothstep(0.,.14,seconds)*smoothstep(.63,1.14,bubbles+max(churn,rim)*.74));
         }
         color*=.72+.28*smoothstep(1.6,3.5,radius+max(-seconds,0.)*5.);

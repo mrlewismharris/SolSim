@@ -9,6 +9,9 @@ import { falconAvailable, falconCamera, falconCameras } from "../camera/falcon-b
 import { flight16Available, flight16Camera, flight16Cameras } from "../camera/starship-broadcast.mjs";
 import "../styles/replay.css";
 const $ = (id) => document.getElementById(id);
+function setText(element, value) {
+  if (element.textContent !== value) element.textContent = value;
+}
 // Starlink shots also depend on which stage the replay is following.
 const broadcasts = {
   "56287": { camera: falconCamera, available: falconAvailable, options: falconCameras },
@@ -32,13 +35,14 @@ function cameraOptions(mission) {
   }
   label.parentElement.title = griffin
     ? "Follow estimated ground and onboard shots through Griffin separation"
-    : "Follow the NASA launch footage from Pad 39A through first stage separation";
+    : "Follow the Apollo 11 launch and lunar EVA";
   select.title = griffin
     ? "Select an estimated camera. Available angles change with the flight phase."
-    : "Select a ground camera from arrival at Pad 39A through first stage separation";
+    : "Choose a launch camera or follow the astronauts during the moonwalk";
   if (!griffin) {
     for (const [id, station] of Object.entries(broadcastStations))
       select.add(new Option(station.label, id));
+    select.add(new Option("Lunar EVA · follow crew", "eva"));
     return;
   }
   const ground = document.createElement("optgroup"), onboard = document.createElement("optgroup");
@@ -59,18 +63,16 @@ export function broadcastControls(view, choose) {
   auto.onchange = () => choose(auto.checked ? "auto" : "");
   return (mission, flight) => {
     const { camera, available, options } = broadcasts[mission.id];
-    const state = options ? flight : flight?.t;
+    // A lunar EVA camera needs the local Eagle frame, unavailable while
+    // tracking Columbia in orbit.
+    const state = options ? flight : flight?.eagle ? undefined : flight?.t;
     const id = camera(view.broadcast, state);
     let disabled = true;
-    if (mission.id === "apollo11") {
-      disabled = !available(state);
-    } else {
-      for (const option of select.options) {
-        if (!option.value) continue;
-        const enabled = available(state, option.value);
-        if (enabled) disabled = false;
-        if (option.disabled === enabled) option.disabled = !enabled;
-      }
+    for (const option of select.options) {
+      if (!option.value) continue;
+      const enabled = available(state, option.value);
+      if (enabled) disabled = false;
+      if (option.disabled === enabled) option.disabled = !enabled;
     }
     auto.checked = view.broadcast === "auto" || view.broadcast === "staging";
     if (select.disabled !== disabled) select.disabled = disabled;
@@ -135,8 +137,21 @@ export function replayControls(m, exit, current, setTime, rate) {
       "doi",
       "pdi",
       "touch",
+      "porch",
+      "ladder",
       "step",
+      "sample",
+      "secondStep",
+      "plaque",
+      "tripod",
+      "wind",
       "flag",
+      "mobility",
+      "seismic",
+      "laser",
+      "littleWest",
+      "windEnd",
+      "inside",
       "ascent",
       "tpi",
       "redock",
@@ -208,9 +223,12 @@ export function replayControls(m, exit, current, setTime, rate) {
   $("missionSite").textContent = m.site + " · " + m.name;
   return function frame(date, state, orbit) {
     const t = (+date - m.start) / 1000;
-    $("playReplay").textContent = rate() ? "Ⅱ" : "▶";
-    $("playReplay").title = rate() ? "Pause" : "Play";
-    $("missionRate").value = $("rate").value;
+    const playing = !!rate();
+    const play = $("playReplay");
+    setText(play, playing ? "Ⅱ" : "▶");
+    const title = playing ? "Pause" : "Play";
+    if (play.title !== title) play.title = title;
+    const time = clock(t);
     const index = m.events.findLastIndex((row) => row[1] <= t);
     if (index !== last || previousDock !== $("missionDock").value) {
       previousDock = $("missionDock").value;
@@ -235,7 +253,7 @@ export function replayControls(m, exit, current, setTime, rate) {
     if (apollo) {
       const min = t < e.terminal ? e.pad : t < -120 ? e.terminal : -120;
       if (+scrub.min !== min) scrub.min = min;
-      scrub.setAttribute("aria-valuetext", clock(t));
+      if (scrub.getAttribute("aria-valuetext") !== time) scrub.setAttribute("aria-valuetext", time);
     }
     // Keep fine launch scrubbing until the payloads have cleared the rocket.
     if (!lunar) {
@@ -243,7 +261,7 @@ export function replayControls(m, exit, current, setTime, rate) {
       if (+scrub.max !== max) scrub.max = max;
     }
     scrub.value = t;
-    $("missionTime").textContent = clock(t);
+    setText($("missionTime"), time);
     if (!lunar && t > e.end && orbit && !state) {
       const ended = orbit.pos.absent;
       $("flightStage").textContent = ended ? "Replay ended" : "In orbit";
@@ -275,7 +293,7 @@ export function replayControls(m, exit, current, setTime, rate) {
       $("flightHeight").textContent = $("flightSpeed").textContent = "";
       return;
     }
-    $("flightStage").textContent = starship ? state.stage : lunar
+    setText($("flightStage"), starship ? state.stage : lunar
       ? state.stage + (state.local ? " · Moon" : "")
       : state.booster
         ? "Booster recovery"
@@ -283,7 +301,7 @@ export function replayControls(m, exit, current, setTime, rate) {
           ? "Falcon 9"
           : t >= e.deploy
             ? state.payload.name
-            : "Upper stage";
+            : "Upper stage");
     if (state.landingMotion && state.altitude < 1) {
       const rover =
         state.stage === "FLIP"
@@ -298,7 +316,7 @@ export function replayControls(m, exit, current, setTime, rate) {
         (state.speed * 1000).toFixed(rover ? 3 : 2) + " m/s";
       return;
     }
-    $("flightHeight").textContent = state.altitude.toFixed(2) + " km";
-    $("flightSpeed").textContent = (state.speed * 3600).toFixed(0) + " km/h";
+    setText($("flightHeight"), state.altitude.toFixed(2) + " km");
+    setText($("flightSpeed"), (state.speed * 3600).toFixed(0) + " km/h");
   };
 }

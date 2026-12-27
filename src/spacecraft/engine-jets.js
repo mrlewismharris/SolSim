@@ -16,6 +16,16 @@ void main(){
   gl_Position = projectionMatrix*view;
 }`;
 
+// Three sees the unit cylinder, but jetVertex stretches each instance down
+// the thrust axis. Bound both end caps so offscreen heat skips its canvas copy.
+function updateBounds(mesh) {
+  const { extent, nozzle, spread } = mesh.material.uniforms;
+  const rim = nozzle.value * 1.55 + extent.value * spread.value;
+  // Keep the centre at the nozzle. Three also uses it to sort transparent
+  // meshes. Include the flare anchor even for a jet clipped by the pad.
+  mesh.boundingSphere.radius = Math.max(nozzle.value * 3, Math.hypot(extent.value, rim));
+}
+
 export function createJets(turbulence) {
   // Noise advection repeats at 32 s in vacuum, 128 s for the booster.
   const clock = { value: 0 };
@@ -29,6 +39,7 @@ export function createJets(turbulence) {
     ambient.value = Math.exp(-Math.max(0, altitude) / 7.5);
   }
   const volume = new T.CylinderGeometry(1, 1, 1, 32);
+  const heatVolumes = [];
   // One refracting volume per engine cluster. Draw after the flames and
   // smoke, with the scene depth still available to occlude the hot air.
   function heat(parent, y, radius) {
@@ -48,14 +59,16 @@ export function createJets(turbulence) {
     const rise = radius * .85;
     haze.position.y = y + rise;
     haze.visible = false;
-    haze.frustumCulled = false;
+    haze.boundingSphere = new T.Sphere();
     haze.renderOrder = 2;
-    haze.onBeforeRender = captureForHeat;
+    heatVolumes.push(haze);
+    haze.onBeforeRender = (renderer, scene, camera) => captureForHeat(renderer, camera, heatVolumes);
     parent.add(haze);
     return (power, clearance) => {
       strength.value = power * Math.sqrt(ambient.value);
       extent.value = rise + Math.min(clearance, radius * (3 + 12 * power));
       haze.visible = !lowQuality?.checked && strength.value > .035 && clearance > 0;
+      if (haze.visible) updateBounds(haze);
     };
   }
   function jet(parent, x, y, z, radius, index, profile, direction) {
@@ -101,7 +114,7 @@ export function createJets(turbulence) {
         shine,
         !profile || !!profile.merlin,
       );
-    mesh.frustumCulled = false; // the vertex shader expands the unit cylinder
+    mesh.boundingSphere = new T.Sphere();
     parent.add(mesh);
     const axis = new T.Vector3(-z, 0, x).normalize();
     return (power, length, expansion, limit = Infinity, cant = 0) => {
@@ -112,6 +125,7 @@ export function createJets(turbulence) {
       u.spread.value = expansion;
       u.reach.value = length * (0.24 + 0.76 * power);
       u.extent.value = Math.min(limit, u.reach.value);
+      updateBounds(mesh);
       shine.value = power * Math.min(1, u.extent.value / (radius * 1.5));
     };
   }

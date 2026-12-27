@@ -6,8 +6,10 @@ import "../styles/engines.css";
 const panel = document.getElementById("engineStatus");
 
 // The ground track shares this corner and disappears on small screens.
+export let trackVisible = false;
 new ResizeObserver(([entry]) => {
-  const height = entry.borderBoxSize[0]?.blockSize ?? entry.target.offsetHeight;
+  const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
+  trackVisible = height > 0;
   panel.style.setProperty("--track-height", height + "px");
 }).observe(document.getElementById("map"));
 

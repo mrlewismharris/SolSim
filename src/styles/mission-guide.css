@@ -61,6 +61,29 @@ body[data-mission-dock="bottom"] #guide {
 #guide button:disabled {
   opacity: 0.4;
 }
+#guide #guideCC {
+  font-weight: 700;
+}
+#guide #guideCC[aria-pressed="true"] {
+  background: var(--cyan);
+  color: #062237;
+}
+#guideSubtitles {
+  display: grid;
+  align-items: center;
+  margin-top: 10px;
+  min-height: 4.8em;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #010810;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 #guide svg {
   width: 15px;
   height: 15px;
@@ -134,9 +157,22 @@ body[data-mission-dock="bottom"] #guide {
 #guideVoice {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  min-height: 31px;
   font-size: 12px;
+  line-height: 1.35;
   color: #99b1c7;
+}
+#guideSpeakers small {
+  display: block;
+  color: #b5f3ff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+#guideSpeakers div + div small:not(:empty) {
+  margin-top: 4px;
 }
 #guideVoice.speaking {
   color: #75edbe;
@@ -155,6 +191,17 @@ body[data-mission-dock="bottom"] #guide {
 #guide #eventBack,
 #guide #eventForward {
   font-size: 20px;
+}
+/* At phone widths the timeline floats over the scene. Keep the names
+   and captions in front of it, on the side opposite the dock. */
+@media (max-width: 799px) {
+  body.apollo:is([data-mission-dock="left"], [data-mission-dock="right"]) #guide {
+    z-index: 8;
+  }
+  body.apollo[data-mission-dock="right"] #guide:not(.placed) {
+    left: 8px;
+    right: auto;
+  }
 }
 @container (max-width: 735px) {
   #guide {

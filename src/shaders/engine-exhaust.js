@@ -1,3 +1,6 @@
+// Also used to bound the screen pixels copied for refraction.
+export const heat = { cutoff: .005, full: .18, amplitude: .009, fine: .57 };
+
 export default /* glsl */ `
 // Integrate a moving density field through each expanding exhaust jet.
 // Local coordinates are metres with positive Y pointing downstream.
@@ -11,7 +14,7 @@ uniform sampler2D frameCopy;
 uniform mat4 projectionMatrix;
 uniform float strength;
 
-vec4 refraction(vec3 d, float path) {
+vec4 refraction(vec3 d, float path, float angularSize) {
   // Estimate the length and centre of the hot part of this sight line.
   // Feather the boundaries, including the ends when looking up the bells.
   float column = 0., moment = 0.;
@@ -36,9 +39,8 @@ vec4 refraction(vec3 d, float path) {
   vec2 fine = textureLod(turbulence, (q*vec3(57.,32.,57.) + 3.*eddy
     - vec3(0.,26.,0.)*seconds)/32., 0.).xy - .5;
   vec2 size = vec2(textureSize(frameCopy, 0));
-  float angularSize = nozzle * gl_FragCoord.w * projectionMatrix[1][1];
-  float amplitude = .009 * size.y * smoothstep(.005,.18,angularSize);
-  vec2 shift = (eddy.xy + .57*fine) * amplitude * strength * mask;
+  float amplitude = ${heat.amplitude} * size.y * smoothstep(${heat.cutoff},${heat.full},angularSize);
+  vec2 shift = (eddy.xy + ${heat.fine}*fine) * amplitude * strength * mask;
   vec2 uv = clamp(gl_FragCoord.xy + shift, vec2(.5), size-.5)/size;
   return vec4(texture2D(frameCopy, uv).rgb, mask);
 }
@@ -191,6 +193,11 @@ vec4 entryPlasma(vec3 d, float path) {
 #endif
 
 void main() {
+#ifdef HEAT
+  // Skip cone intersection and ray integration when the shift is zero.
+  float angularSize = nozzle * gl_FragCoord.w * projectionMatrix[1][1];
+  if (angularSize <= ${heat.cutoff}) discard;
+#endif
   vec3 d = normalize(sight);
   float r = nozzle * 1.55 + entry.y * spread;
   float dr = d.y * spread;
@@ -209,7 +216,7 @@ void main() {
   if (distanceInGas <= 0.) discard;
 
 #ifdef HEAT
-  gl_FragColor = refraction(d, distanceInGas);
+  gl_FragColor = refraction(d, distanceInGas, angularSize);
 #elif defined(RAPTOR) || defined(MERLIN)
   gl_FragColor = clusterJet(d, distanceInGas);
 #elif defined(VACUUM)

@@ -78,35 +78,59 @@ const extract = pass(`
   }
 `);
 const blur = pass(scatter);
-const composite = pass(
-  `
-  varying vec2 st;
-  uniform sampler2D glare, source;
+const bloomShader = `
+  uniform sampler2D glare;
   uniform float strength;
-  void main(){
-    vec3 c=texture2D(source,st).rgb;
+  vec3 bloomGlow(vec2 uv, vec3 c){
     // A bright blue sky still has room for warm scattered light.
     float gain=1.-.82*smoothstep(.78,1.,max(c.r,min(c.g,c.b)));
-    vec3 glow=texture2D(glare,st).rgb*gain*strength;
+    vec3 glow=texture2D(glare,uv).rgb*gain*strength;
     // Roll off each channel near white to keep the plume visible at high gain.
     vec3 room=max(1.-c,vec3(.001));
-    gl_FragColor=vec4(room*(1.-exp(-glow/room)),1.);
+    return room*(1.-exp(-glow/room));
+  }
+`;
+const composite = pass(
+  bloomShader + `
+  varying vec2 st;
+  uniform sampler2D source;
+  void main(){
+    gl_FragColor=vec4(bloomGlow(st,texture2D(source,st).rgb),1.);
   }
 `,
   true,
 );
+
+// Keep the Three.js filter intact. Add glare to its output in the same draw,
+// using the unfiltered frame for highlight extraction and gain as before.
+const combined = new FXAAPass();
+combined.renderToScreen = true;
+combined.material.depthTest = combined.material.depthWrite = false;
+combined.uniforms.glare = uniforms.glare;
+combined.uniforms.strength = uniforms.strength;
+combined.material.fragmentShader = `
+  #define main filterEdges
+  ${combined.material.fragmentShader}
+  #undef main
+  ${bloomShader}
+  void main(){
+    filterEdges();
+    gl_FragColor.rgb+=bloomGlow(vUv,texture2D(tDiffuse,vUv).rgb);
+  }
+`;
 
 export function renderEffects(renderer, camera, { profile, solar = false, system = false }) {
   // Drain this frame's engine samples even with the effect switched off.
   uniforms.launchPower.value = resolveEmitter(uniforms.emitter.value);
   uniforms.strength.value = system ? 0 : amount.valueAsNumber / 100;
   if (!antialias.checked && !uniforms.strength.value) return;
-  profile?.phase(antialias.checked ? "FXAA" : "Bloom", true);
+  profile?.phase("Frame copy", true);
   const { x, y } = renderer.getDrawingBufferSize(size);
   if (!x || !y) return;
   if (!effectsSize.equals(size)) {
     effectsSize.copy(size);
     fxaa.setSize(x, y);
+    combined.setSize(x, y);
     const w = Math.ceil(x / 4),
       h = Math.ceil(y / 4);
     highlights.setSize(w, h);
@@ -116,16 +140,22 @@ export function renderEffects(renderer, camera, { profile, solar = false, system
   // Smooth the image before adding diffuse glare. Both passes sample the
   // same original pixels so FXAA cannot dim the highlights feeding bloom.
   captureFrame(renderer);
-  if (antialias.checked) {
+  if (!uniforms.strength.value) {
+    profile?.phase("FXAA", true);
     fxaa.render(renderer, null, { texture: source.value });
-    if (!uniforms.strength.value) return;
-    profile?.phase("Bloom", true);
+    return;
   }
+  profile?.phase("Bloom extract", true);
   uniforms.solar.value = solar;
   renderer.setRenderTarget(highlights);
   renderer.render(extract, camera);
+  profile?.phase("Bloom blur", true);
   renderer.setRenderTarget(glare);
   renderer.render(blur, camera);
-  renderer.setRenderTarget(null);
-  renderer.render(composite, camera);
+  profile?.phase(antialias.checked ? "FXAA + bloom" : "Bloom composite", true);
+  if (antialias.checked) combined.render(renderer, null, { texture: source.value });
+  else {
+    renderer.setRenderTarget(null);
+    renderer.render(composite, camera);
+  }
 }

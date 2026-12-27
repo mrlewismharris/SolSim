@@ -117,7 +117,7 @@ function serviceHardware(pad, mast) {
     for (let k = 1; k <= 10; k++) {
       const h = k * 5.8;
       box(mast, 0, h + .85, s * 1.39, 2.9, .065, .06, rail);
-      for (const x of [-1.35, 0, 1.35]) box(mast, x, h + .5, s * 1.39, .06, .86, .06, rail);
+      for (const x of [-1.35, 0, 1.35]) box(mast, x, h + .5, s * 1.39, .06, .86, .05, rail);
     }
     strut(mast, v(-1.4, 5, s), v(-4.4, 1, s), .28, black);
     for (let k = 0; k < 5; k++) {
@@ -129,12 +129,13 @@ function serviceHardware(pad, mast) {
     box(pad, 0, 5.8, s * 10, 23, .35, 2.4, steel);
     for (const h of [6.45, 6.96]) box(pad, 0, h, s * 11, 23, .08, .08, rail);
     for (let k = -11; k <= 11; k += 2) {
-      box(pad, k, 6.4, s * 11, .08, 1.2, .08, rail);
+      box(pad, k, 6.4, s * 11, .08, 1.2, .065, rail);
       box(pad, k, 3, s * 10, .28, 6, .28, steel);
     }
     for (const x of [78, 79, 80]) {
-      strut(pad, v(s * x, .82, -42), v(s * x, .82, 34), .33, pipe);
-      strut(pad, v(s * x, .82, -42), v(s * 8, .82, -42), .33, pipe);
+      const bend = -42 - (x - 78);
+      strut(pad, v(s * x, .82, bend), v(s * x, .82, 34), .33, pipe);
+      strut(pad, v(s * x, .82, bend), v(s * 8, .82, bend), .33, pipe);
     }
     for (const z of [-1, 1]) {
       for (let i = 0; i < 9; i++)
@@ -143,6 +144,37 @@ function serviceHardware(pad, mast) {
     }
   }
 }
+
+// Paint flush markings into the surface itself. Mip filtering keeps thin
+// lines stable at a distance without a second surface competing for depth.
+function paintSurface(part, w, h, colorAt) {
+  const pixels = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const color = colorAt(x, y), i = 4 * (x + y * w);
+    pixels[i] = color >> 16;
+    pixels[i + 1] = color >> 8;
+    pixels[i + 2] = color;
+    pixels[i + 3] = 255;
+  }
+  const map = new T.DataTexture(pixels, w, h);
+  map.colorSpace = T.SRGBColorSpace;
+  map.generateMipmaps = true;
+  map.minFilter = T.LinearMipmapLinearFilter;
+  map.magFilter = T.LinearFilter;
+  map.anisotropy = 8;
+  map.needsUpdate = true;
+  part.material = part.material.clone();
+  part.material.color.setHex(0xffffff);
+  part.material.map = map;
+  return map;
+}
+
+function paintTop(part, w, h, colorAt) {
+  const { normal, uv } = part.geometry.attributes;
+  for (let i = 0; i < uv.count; i++) if (normal.getY(i) < 1) uv.setXY(i, .2, .2);
+  return paintSurface(part, w, h, colorAt);
+}
+
 function platform(landing) {
   const g = new T.Group();
   if (landing) {
@@ -152,32 +184,26 @@ function platform(landing) {
     g.userData.ocean = ocean.material.uniforms;
     const deck = group(g);
     g.userData.deck = deck;
-    box(deck, 0, -2, 0, 52, 4, 89, black);
-    for (const r of [5, 16, 20]) {
-      const ring = mesh(
-        deck,
-        new T.RingGeometry(r - 0.45, r, 96),
-        r === 16 ? orange : white,
-        0,
-        0.025,
-        0,
-      );
-      ring.rotation.x = -Math.PI / 2;
-    }
+    const barge = box(deck, 0, -2, 0, 52, 4, 89, black);
+    paintTop(barge, 520, 890, (x, y) => {
+      const d = Math.hypot(x + .5 - 260, y + .5 - 445) / 10;
+      if (d > 15.55 && d < 16) return orange;
+      if ((d > 4.55 && d < 5) || (d > 19.55 && d < 20)) return white;
+      return black;
+    });
     for (const s of [-1, 1])
       for (const j of [-1, 1]) {
         box(deck, s * 21, 1, j * 40, 6, 2, 6, steel);
         box(deck, s * 24, 2, j * 39, 0.2, 6, 0.2, orange);
       }
   } else {
-    box(g, 0, 0.01, 0, 180, 0.2, 160, 0x929590);
-    for (let i = -8; i <= 8; i++) {
-      box(g, i * 10, 0.112, 0, 0.055, 0.002, 160, steel);
-      box(g, 0, 0.112, i * 10, 180, 0.002, 0.055, steel);
-    }
-    for (const side of [-1, 1])
-      box(g, side * 7, 0.27, 0, 0.2, 0.03, 458, orange);
-    box(g, 0, 0.13, 0, 16, 0.25, 458, steel);
+    const apron = box(g, 0, 0.01, 0, 180, 0.2, 160, 0x929590);
+    const seams = paintTop(apron, 180, 180, (x, y) => !x || !y ? steel : 0x929590);
+    seams.wrapS = seams.wrapT = T.RepeatWrapping;
+    seams.repeat.set(18, 16);
+    seams.offset.setScalar(.5 / 180);
+    const track = box(g, 0, 0.13, 0, 16, 0.25, 458, steel);
+    paintTop(track, 320, 1, x => Math.abs(Math.abs(x + .5 - 160) - 140) < 2 ? orange : steel);
     for (const s of [-1, 1]) {
       box(g, 0, 3, s * 6, 20, 6, 6, steel);
       box(g, 0, 6.5, s * 4.6, 20, 1, 6, black);
@@ -318,7 +344,6 @@ function rocket(m) {
   // The vacuum nozzle nests inside this open interstage until separation.
   mesh(booster, new T.CylinderGeometry(1.83, 1.83, 6.5, 48, 1, true), black, 0, -3.25, 0);
   mesh(booster, new T.CylinderGeometry(1.85, 1.85, .1, 48, 1, true), steel, 0, -.3, 0);
-  mesh(booster, new T.RingGeometry(1.75, 1.83, 48), steel, 0, 0, 0).rotation.x = Math.PI / 2;
   tube(booster, -41, 1.1, 1.82, black, 1.83);
   for (const y of [-40, -38, -33, -26, -16, -8, -6.5])
     tube(booster, y, 0.1, 1.85, steel);
@@ -341,7 +366,8 @@ function rocket(m) {
     fins.push(fin);
     for (let j = 0; j <= 7; j++) {
       box(fin, 0, 0.95, j * 0.2 - 0.7, 0.13, 1.9, 0.045, steel);
-      box(fin, 0, j * 0.27, 0, 0.13, 0.045, 1.45, steel);
+      // Inset the crossbars so the lattice has a single face at each joint.
+      box(fin, 0, j * 0.27, 0, 0.11, 0.045, 1.45, steel);
     }
   }
   // Aft and reverse cameras see the inside of the bell as well as its ribs.
@@ -368,28 +394,29 @@ function rocket(m) {
   const vacuum = jet(upper, 0, vacuumExit, 0, 1.42, 0, {
     fringe: [1, .44, .19], brightness: falcon9 ? .18 : 1.62, flare: .62,
   });
-  tube(upper, 7, 14, 1.83, white);
+  // Place the flag on the curved tank wall. Start the UV seam on the back
+  // of the stage and keep the end caps clear of the painted region.
+  const tank = mesh(upper, new T.CylinderGeometry(1.83, 1.83, 14, 48, 1, false, Math.PI),
+    white, 0, 7, 0);
+  const { normal, uv } = tank.geometry.attributes;
+  for (let i = 0; i < uv.count; i++) if (normal.getY(i)) uv.setXY(i, 0, 0);
+  paintSurface(tank, 672, 840, (x, y) => {
+    if (x < 292 || x >= 380 || y < 598 || y >= 650) return white;
+    if (x < 330 && y >= 622) return 0x204374;
+    return Math.floor((y - 598) / 4) % 2 ? white : 0xad2633;
+  });
+  tank.material.side = T.FrontSide;
   tube(upper, 13.8, 0.42, 1.9, black);
   tube(upper, 14.3, 0.7, 1.82, steel, 1.5);
   for (const y of [0.22, 4, 9, 13.35]) tube(upper, y, 0.1, 1.84, steel);
-  // US flag and service lines.
-  for (let i = 0; i < 13; i++)
-    box(
-      upper,
-      0,
-      10 + i * 0.065,
-      1.832,
-      1.52,
-      0.066,
-      0.025,
-      i % 2 ? white : 0xad2633,
-    );
-  box(upper, -0.43, 10.6, 1.85, 0.65, 0.45, 0.03, 0x204374);
   box(upper, -1.82, 7, 0, 0.14, 13, 0.16, steel);
   for (const s of [-1, 1]) {
     const half = group(upper, 0, 14, 0);
     // The lathe starts at +Z and sweeps through +X for the positive half.
-    shells.push({ half, side: s });
+    // The two cut faces share a plane until the fairing opens.
+    const seam = group(half);
+    seam.visible = false;
+    shells.push({ half, side: s, seam });
     const profile = [
       [1.84, 0],
       [2.6, 1.7],
@@ -414,7 +441,7 @@ function rocket(m) {
     }
     const edge = new T.ShapeGeometry(new T.Shape([...profile, ...lining]));
     for (const side of [-1, 1])
-      mesh(half, edge, steel, 0, 0, 0).rotation.y = side * Math.PI / 2;
+      mesh(seam, edge, steel, 0, 0, 0).rotation.y = side * Math.PI / 2;
     const lip = new T.RingGeometry(1.78, 1.84, 40, 1, start, Math.PI);
     mesh(half, lip, steel, 0, 0, 0).rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
   }
@@ -433,7 +460,8 @@ function rocket(m) {
 // Install after Heavy's capped side boosters have been cloned. Only the
 // centre core has an open interstage facing the vacuum engine.
 export function falconSeparation({ root, booster, upper, vacuum, extension }) {
-  interstageInterior(booster, 0, 1.74, -6.1, 1.74, 0.5);
+  // The lining already includes the top lip, extending to the shell radius.
+  interstageInterior(booster, 0, 1.75, -6.1, 1.74, 0.5);
   const light = new T.PointLight(0xff7722, 0, 55);
   light.name = "Falcon engine spill";
   root.add(light);
@@ -509,7 +537,7 @@ export function createFalcon(m) {
     }
   });
   const wings = craft.stack.map(sat => sat.children[0].children.filter(o => o.isGroup));
-  return function draw(renderer, camera, state, orientation, light) {
+  return function draw(renderer, camera, state, orientation, light, profile) {
     const { t, e, altitude, booster } = state;
     const pose = falconPose(state);
     const phase = t - e.split,
@@ -539,9 +567,10 @@ export function createFalcon(m) {
     craft.fins.forEach(
       (g) => (g.rotation.z = -1.56 * smooth(t, e.split + 6, e.split + 13)),
     );
-    craft.shells.forEach(({ half: g, side: sign }) => {
+    craft.shells.forEach(({ half: g, side: sign, seam }) => {
       const age = Math.max(0, t - e.fairing);
       g.visible = age < 11;
+      seam.visible = age > 0;
       g.rotation.z = -sign * age * 0.39;
       g.position.set(sign * age * 2.4, 14 - age * age * 0.45, 0);
     });
@@ -615,7 +644,9 @@ export function createFalcon(m) {
     }
     local.position.copy(pose.focus).negate();
     exhaust(camera, light, t, altitude, night, e.ignite);
+    profile?.phase("Shadow setup");
     updateModelShadow(renderer, sun, local, 77, t);
+    profile?.phase("Launch", true);
     renderer.render(scene, camera);
     return scene;
   };

@@ -25,6 +25,7 @@ func main() {
 	http.HandleFunc("/api/tle", cache.serve)
 	http.HandleFunc("/api/starlink-v3", cache.serveV3)
 	http.HandleFunc("/api/orbit-info", cache.info)
+	http.HandleFunc("GET /api/launches", newLaunchCache(dir).serve)
 	http.Handle("/", http.FileServer(http.Dir("dist")))
 	log.Println("SolSim running at http://" + *addr)
 	log.Fatal(http.ListenAndServe(*addr, nil))

@@ -154,10 +154,14 @@ export default [
   ]],
   ["speed", "time", "Playback speed", "Slow a separation or fast-forward through a long coast.", "time", [
     "Select the rate beside play. Try *0.25×* for slow motion or *100×* for an orbit.",
+    "In [solar-system|Solar system], try *10k×* to watch Earth spin or *1m×* to see it orbit the Sun.",
     "Press `.` to go faster and `,` to step down.",
     "While paused, these keys set the next speed. Resume with `Space`.",
     "Choose *1×* for guided audio and [highlights]. Use [live] to catch up to now."
-  ]],
+  ], {"Fast playback": [
+    "The speed labels use *k* for thousand, *m* for million, *b* for billion and *t* for trillion. The maximum is *100t×*.",
+    "The clock loops from 6001 BC to AD 8000. At very high speeds, entire orbits can pass between frames."
+  ]}],
   ["reverse", "time", "Reverse playback", "Watch an event unfold backwards.", "clock", [
     "Open the rate list. Choose *−1×* or press `,` until the rate is negative.",
     "Press play if paused. Check that the clock counts down.",
@@ -166,11 +170,12 @@ export default [
   ]],
   ["date", "time", "Date and time", "Go to a precise moment using the UTC clock.", "time", [
     "Select the date in the top bar.",
-    "Enter the date and time in *UTC*. The field follows your browser’s date format.",
-    "Select *Go*. The simulation pauses at that instant.",
-    "Use `Space` to play. For Apollo in 1969, use [apollo|its replay] instead."
+    "Choose *AD* or *BC*. Enter the date and time in *UTC*. AD uses your browser’s date format. For BC use *YYYY-MM-DD HH:MM:SS*.",
+    "Select *Go* to pause at that instant or *View March equinox for this year* to [ages|compare the Sun against the stars].",
+    "Use `Space` to play. For Apollo 11 mission events, open [apollo|its replay]."
   ], {"Date limits": [
-    "The date field runs from 20 November 1998 to 31 December 2100.",
+    "Playback runs from 1 January 6001 BC to 31 December AD 8000. The clock shows *LOOPING* after crossing either boundary.",
+    "AD 1 follows 1 BC directly. The separate [calendar] covers 1900–2299.",
     "Satellite positions become less reliable far from the [about|orbit data date]."
   ]}],
   ["step", "time", "Ten-minute jumps", "Check where a satellite was or where it goes next.", "time", [

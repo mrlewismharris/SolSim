@@ -81,6 +81,16 @@ for (const [t, id, n, m] of [...checks, ...checks.toReversed()]) {
     const flags = node.material?.defines;
     if (flags?.MERLIN && !flags.MERGED) jets.push(node);
     if (flags?.VACUUM) vacuum.push(node);
+    if (node.visible && (flags?.MERLIN || flags?.VACUUM || flags?.HEAT)) {
+      const { extent, nozzle, spread } = node.material.uniforms;
+      // The shader expands the shared cylinder independently for each engine.
+      assert.ok(node.frustumCulled && node.boundingSphere);
+      assert.equal(node.boundingSphere.center.lengthSq(), 0, "sort transparent jets by nozzle");
+      for (const h of [0, extent.value]) {
+        const rim = new Vector3(nozzle.value * 1.55 + h * spread.value, -h, 0);
+        assert.ok(node.boundingSphere.distanceToPoint(rim) < 1e-6);
+      }
+    }
   });
   assert.equal(jets.length, 9);
   assert.equal(vacuum.length, 1);

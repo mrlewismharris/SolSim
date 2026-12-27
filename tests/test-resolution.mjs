@@ -30,17 +30,20 @@ try {
     assert.equal(await page.locator("#stretchFilter").inputValue(), "low");
     assert.equal(await page.locator("#bloomAmount").inputValue(), "0");
     assert.equal(await page.evaluate(() =>
-      ["lowCloud", "midCloud", "highCloud", "aurora", "cloudShadows", "lightning", "windDrift", "fxaa",
+      ["lowCloud", "midCloud", "highCloud", "aurora", "rayleigh", "cloudShadows", "lightning", "windDrift", "fxaa",
         "resolution", "stretchFilter", "bloomAmount", "lowOpacity", "midOpacity", "highOpacity"]
         .every(id => {
           const c = document.getElementById(id);
           return c.disabled && !c.checked && (c.labels[0] ?? c).closest(".settingRow").querySelector(".resetSetting").disabled;
         }) && !document.querySelector("#resolutionPresets button:enabled")), true);
   };
+  const rayleigh = page.locator("#rayleigh");
   await checkLow();
   assert.deepEqual((await sizes())[0], [540, 304, 480, 270]);
   await low.evaluate(el => el.click());
   assert.deepEqual((await sizes())[0], [720, 405, 480, 270]);
+  assert.ok(await rayleigh.isChecked());
+  await rayleigh.evaluate(el => el.click());
   await page.evaluate(() => document.querySelector("#viewBtn").click());
   const filter = page.locator("#stretchFilter");
   assert.equal(await filter.isDisabled(), true);
@@ -91,12 +94,16 @@ try {
   await low.evaluate(el => el.click());
   assert.equal(await filter.inputValue(), "nearest");
   assert.equal(await page.locator("#aurora").isChecked(), true);
+  assert.equal(await rayleigh.isChecked(), false);
   assert.equal(await page.locator("#lowOpacity").isEnabled(), true);
   assert.deepEqual((await sizes())[0], [720, 540, 400, 300]);
   await page.reload();
   await page.waitForFunction(() => document.querySelector("#space").width === 720);
   assert.equal(await filter.inputValue(), "nearest");
   await page.evaluate(() => document.querySelector("#viewBtn").click());
+  assert.equal(await rayleigh.isChecked(), false);
+  await page.evaluate(() => document.querySelector('#viewMenu [title="Reset Rayleigh scattering to default"]').click());
+  assert.ok(await rayleigh.isChecked());
   await page.evaluate(() => document.querySelector('#viewMenu [title="Reset 3D resolution to default"]').click());
   assert.deepEqual((await sizes())[0], [600, 450, 400, 300]);
   assert.equal(await page.locator("#scaledSpace").isHidden(), true);

@@ -18,6 +18,7 @@ const options = [
   ["Ground controls", "#observer", true],
   ["ISS marker", "#target", true],
   ["Info & fullscreen", "#info,#full", true],
+  ["Hotkey ribbon", "#windowRibbon", true],
   ["Network activity", "#traffic", false],
   ["FPS counter", "#fps", false],
   ["Frame profiler", "#profiler", false],
@@ -96,28 +97,19 @@ const levels = [
     preview();
   };
 });
-const drift = $("windDrift");
-const shadows = $("cloudShadows");
-const aurora = $("aurora");
-const lightning = $("lightning");
-lightning.defaultChecked = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const atmosphere = ["windDrift", "cloudShadows", "aurora", "rayleigh", "lightning"].map($);
+$("lightning").defaultChecked = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 function loadAtmosphereSettings() {
   for (const reset of levels) reset();
-  drift.checked = !lowQuality.checked && saved.windDrift !== false;
-  shadows.checked = !lowQuality.checked && saved.cloudShadows !== false;
-  aurora.checked = !lowQuality.checked && saved.aurora !== false;
-  lightning.checked = !lowQuality.checked && (saved.lightning ?? lightning.defaultChecked);
+  for (const toggle of atmosphere)
+    toggle.checked = !lowQuality.checked && (saved[toggle.id] ?? toggle.defaultChecked);
 }
-lightning.onchange = () => {
-  saved.lightning = lightning.checked;
-  persist();
-};
-drift.onchange = shadows.onchange = aurora.onchange = () => {
-  saved.aurora = aurora.checked;
-  saved.windDrift = drift.checked;
-  saved.cloudShadows = shadows.checked;
-  persist();
-};
+for (const toggle of atmosphere) {
+  toggle.onchange = () => {
+    saved[toggle.id] = toggle.checked;
+    persist();
+  };
+}
 function loadFollow() {
   $("followISS").checked = saved.followISS === true;
 }
@@ -325,7 +317,7 @@ for (const control of menu.querySelectorAll("input, select")) {
 // Apply overrides to the effective controls only. Keep the user's individual
 // settings intact for switching back, history restoration and future sessions.
 const qualityControls = [
-  resolution, stretch, fxaa, $("bloomAmount"), drift, shadows, aurora, lightning,
+  resolution, stretch, fxaa, $("bloomAmount"), ...atmosphere,
   ...menu.querySelectorAll("#cloudLevels input"),
 ];
 function loadQuality() {

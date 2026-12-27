@@ -54,7 +54,7 @@ export default [
   ["settings", null, "Settings and shortcuts", "Make the controls easier to read, move or hide.", "interface", [
     "Press `S` or open *☰ → Settings*.",
     "Adjust [ui-size|UI size], choose [panels|visible panels] or [windows|move a window].",
-    "Try [keys|Keybindings] to change a shortcut.",
+    "Toggle windows from the [ribbon|bottom ribbon]. Change shortcuts in [keys|Keybindings].",
     "For a clear screen, [hide|hide the interface] or enter [fullscreen].",
     "Use a circular arrow to [defaults|reset one setting]."
   ], {"Also in Settings": [
@@ -74,6 +74,7 @@ export default [
     "Use the row’s reset arrow for automatic behaviour on different screen sizes."
   ], {"Choose what to show": [
     "[panel-controls|Toolbars and camera hints] — Sky, Zoom, views, clock and ground controls.",
+    "[ribbon|Hotkey ribbon] — hide the bottom strip and keep using shortcuts.",
     "[labels] and [marker] — names on the scene and the station in the sky.",
     "[telemetry|telemetry], [track], [orbit-lines] and [relay] — spacecraft data.",
     "Move or resize [windows] if panels overlap."
@@ -115,6 +116,20 @@ export default [
     "Select the corners again or press `Esc` to exit.",
     "Missing the button? Enable *Settings → Panels & overlays → Info & fullscreen*."
   ]],
+  ["ribbon", "settings", "Window shortcuts", "Show or hide a window from the black strip at the bottom.", "ribbon", [
+    "Click *Telemetry* or press its underlined letter, `T`.",
+    "Light grey means visible. Darker grey means hidden.",
+    "Click or press the same key again to switch back.",
+    "On a small screen, swipe along the strip for more windows.",
+    "To hide the strip, turn off *Settings → Panels & overlays → Hotkey ribbon*. Shortcuts still work."
+  ], {"Custom keys": [
+    "[keys|Change a shortcut] to update the strip.",
+    "If the key isn’t in the name, look for it in brackets.",
+    "No shortcut? Click the name."
+  ], "Extra controls": [
+    "Choose [ground|Ground] for *Ground controls*.",
+    "Start a [missions|mission] for *Mission control*."
+  ]}],
   ["keys", "settings", "Keyboard shortcuts", "Find an action or give it a new key.", "keys", [
     "Open *☰ → Keybindings* or choose the keyboard icon.",
     "Search by action or key. Try *zoom*.",
@@ -122,6 +137,7 @@ export default [
     "If it’s taken, choose another. Press `Esc` to cancel.",
     "Changes save in this browser. Close the window to try the key."
   ], {"More controls": [
+    "Check the [ribbon|bottom ribbon] for window shortcuts.",
     "You can [clear-keys|clear or restore shortcuts] at any time.",
     "Check [gestures|Fixed controls] for mouse and keyboard gestures."
   ]}],
@@ -194,11 +210,19 @@ export default [
     "Press `F` again to hide the reading."
   ]],
   ["profiler", "performance", "Frame profiler", "Find which parts of the scene take the most time.", "profiler", [
-    "Turn on *Settings → Performance → Frame profiler*.",
-    "Wait for samples. Read milliseconds per frame at the top. Lower is quicker.",
-    "*CPU* shows average processor time. *Peak* shows a high point. *GPU* shows graphics time when supported.",
-    "Compare a busy launch with a quiet orbit. Large rows show where time goes."
-  ]],
+    "Press `R` or turn on *Settings → Performance → Frame profiler*.",
+    "Read the average and peak frame interval at the top. At 60 FPS, each frame has about 16.7 ms.",
+    "*Total* shows CPU and GPU averages and peaks. The eight busiest stages appear below.",
+    "*Clouds & shadows* shows the separate cloud pass when active. *Earth & clouds* includes compositing those clouds or drawing them directly. *FXAA + bloom* applies both effects in one final draw.",
+    "GPU timers sample whole frames and individual passes on alternate samples. Passes can overlap, so use *Total* for frame cost. A dash means no measurement."
+  ], {
+    "Record a stutter": [
+      "Choose *Record*, repeat the movement or replay, then choose *Stop* and *Save .txt*. Save before starting another recording or reloading.",
+      "Recording stops at 3,600 frames or when you close the profiler or switch tabs. Reopen the panel to save the log.",
+      "Find a slow frame number near the top of the file. Look up that frame for every stage, draw counts, camera and replay time. CPU timings still work if GPU timing is unavailable.",
+      "A large gap can include waiting for the display, GPU work or other browser tasks. Compare the same scene after changing one setting. Recording itself can slow rendering."
+    ]
+  }],
   ["traffic", "performance", "Network activity", "Check whether orbit data or imagery is loading.", "traffic", [
     "Enable *Settings → Performance → Network activity*.",
     "Zoom toward Earth. Look for activity in *Imagery*.",
@@ -210,6 +234,7 @@ export default [
     "Press `S`. Turn off *Low quality* to unlock atmosphere effects.",
     "Scroll to *Atmosphere*. Choose [clouds|cloud layers], [wind|wind] and [shadows|shadows].",
     "Try [lightning] on the night side or [aurora|auroras] near a pole.",
+    "Use [rayleigh] to watch a blood moon during a lunar eclipse.",
     "Scroll further to [imagery] for close-up surface images."
   ]],
   ["clouds", "atmosphere", "Cloud layers", "Reveal Earth under low, middle and high clouds.", "atmosphere", [
@@ -242,6 +267,16 @@ export default [
     "Compare the view with the switch off.",
     "All eight planets use simulated colours. Some stand for invisible light."
   ]],
+  ["rayleigh", "atmosphere", "Rayleigh scattering", "Watch Earth’s shadow turn the Moon copper red during a total lunar eclipse.", "blood-moon", [
+    "Turn off [low]. Under *Settings → Atmosphere*, tick *Rayleigh scattering*. Hide the [clouds|cloud layers] for a clear view.",
+    "On Earth, select [ground|Ground] and set your [coordinates] to latitude *35* and longitude *−100*.",
+    "Set the [date] to *14 March 2025, 06:59 UTC*. In *Sky*, choose *Moon* as the camera target and select [zoom-to|Zoom to].",
+    "Jump back to *05:40 UTC* to see the shadow partway across the Moon.",
+    "Try *16 March 2025, 02:42 UTC* from the same spot. The rising Moon looks warmer because its light travels through more air."
+  ], {"Other worlds": [
+    "Look for the same horizon effect from [surfaces|a world with an atmosphere]. Airless sites like the Moon have no local haze.",
+    "SolSim estimates colours from the light path and the parent planet’s shadow. Low quality temporarily switches the effect off."
+  ]}],
   ["imagery", "atmosphere", "Earth imagery", "Choose a source for close-up views of Earth.", "imagery", [
     "Press `S`. Scroll to *Earth imagery*. Open the provider list.",
     "*Auto* tries government imagery first. *Government only* excludes MapTiler.",

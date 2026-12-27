@@ -18,6 +18,7 @@ try {
   const choose = (name) => p.click('#missionList button[value="' + name + '"]');
   const snap = (name) => p.screenshot({ path: "screenshots/missions-" + name + ".jpg" });
   const trigger = p.getByRole("button", { name: "Main menu", exact: true });
+  const userGuide = p.getByRole("button", { name: "User Guide", exact: true });
   for (const width of [390, 1280]) {
     await p.setViewportSize({ width, height: 820 });
     const menu = await trigger.boundingBox();
@@ -27,10 +28,21 @@ try {
     await p.waitForFunction(() => Math.abs(document.querySelector("#mainMenu").getBoundingClientRect().left) < 1);
     assert.equal(await p.getAttribute("#menuBtn", "aria-expanded"), "true");
     assert.ok(await p.locator("#mainMenu").evaluate(el => el.scrollWidth <= el.clientWidth));
+    assert.ok(await userGuide.isVisible());
     await p.keyboard.press("Escape");
     await p.waitForSelector("#mainMenu", { state: "hidden" });
     assert.equal(await p.evaluate(() => document.activeElement.id), "menuBtn");
   }
+  const guideURL = "https://mrlewismharris.github.io/SolSim/";
+  const simURL = p.url();
+  await p.context().route(guideURL, route => route.fulfill({ contentType: "text/html", body: "User Guide" }));
+  await trigger.click();
+  const [guideTab] = await Promise.all([p.waitForEvent("popup"), userGuide.click()]);
+  await guideTab.waitForURL(guideURL);
+  assert.equal(await guideTab.evaluate(() => window.opener), null);
+  await guideTab.close();
+  assert.equal(p.url(), simURL);
+  assert.ok(await p.isHidden("#mainMenu"));
   await p.click("#globalSearch");
   await p.locator("#searchFilters").getByLabel("All", { exact: true }).uncheck();
   await p.fill("#globalSearch", "unknown");

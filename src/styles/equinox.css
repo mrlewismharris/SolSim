@@ -1,0 +1,37 @@
+#ageBar {
+  position: absolute;
+  top: calc(var(--pad) + 58px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  border-radius: 15px;
+  z-index: 2;
+  background: #071524ed;
+}
+#ageBar button { min-height: 42px; padding: 2px 10px; }
+#ageBar :is(#previousAge,#nextAge) {
+  width: 36px;
+  font: 26px/1 "Inter Variable", sans-serif;
+  color: var(--cyan);
+  background: #96cbff11;
+}
+#ageBar :is(#previousAge,#nextAge):hover { background: #96cbff33; }
+#ageBar button:disabled { opacity: .32; cursor: default; }
+#ageEquinox { flex-direction: column; gap: 3px; min-width: 172px; }
+#ageName { font-weight: 620; }
+#ageSun { font-size: 12px; color: #ffcc89; }
+#timePanel { width: min(390px, 96cqw); max-height: calc(100cqh - var(--pad) - 65px); overflow: auto; }
+#timePanel #showEquinox { width: 100%; margin: 0 0 10px; color: var(--cyan); }
+#timePanel #when { padding-inline: 6px; }
+#timePanel #whenEra { padding-inline: 5px; }
+@container (max-width: 720px) {
+  #ageBar { top: calc(var(--pad) + 92px); }
+  #ageBar button { min-height: 35px; }
+  #ageBar :is(#previousAge,#nextAge) { width: 35px; }
+  #ageBar:not([hidden]) ~ #skyPanel { top: calc(var(--pad) + 145px); max-height: calc(100cqh - var(--pad) - 165px); }
+  #timePanel { padding: 13px; }
+  #timeForm { flex-wrap: wrap; }
+  #timePanel #when { flex-basis: 172px; }
+}

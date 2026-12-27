@@ -87,6 +87,9 @@ function dustMaterial(map, blend) {
       .replace(
         "#include <map_fragment>",
         `
+      #ifdef USE_MAP
+        diffuseColor.rgb *= texture2D(map, vMapUv).r;
+      #endif
       vec2 p = vNormalMapUv * 240.0;
       mat2 turn = mat2(.8,.6,-.6,.8);
       vec3 s0 = texture2D(normalMap,p/10.7).rga;
@@ -178,6 +181,35 @@ function fragment(random, detail) {
   return stone;
 }
 
+// Bake the soft contacts into the soil. Flat decals sliced through crater
+// slopes and fought the terrain for depth as the camera pulled away.
+function stoneContacts() {
+  const n = 2048, span = 120; // All stones lie within 57 m of the origin.
+  const pixels = new Uint8Array(n * n).fill(255);
+  const map = new T.DataTexture(pixels, n, n, T.RedFormat);
+  map.repeat.setScalar(240 / span);
+  map.offset.setScalar((1 - map.repeat.x) / 2);
+  map.generateMipmaps = true;
+  map.minFilter = T.LinearMipmapLinearFilter;
+  map.magFilter = T.LinearFilter;
+  map.anisotropy = 4;
+  map.needsUpdate = true;
+  function stamp(x, z, size) {
+    const u = (0.5 + x / span) * n - 0.5;
+    const v = (0.5 - z / span) * n - 0.5;
+    const radius = 1.7 * size * n / span;
+    // Spread sub-texel pebbles over one texel, preserving total darkness.
+    const r = Math.max(1, radius);
+    const strength = 0.44 * (radius / r) ** 2;
+    for (let j = Math.ceil(v - r); j <= v + r; j++)
+      for (let i = Math.ceil(u - r); i <= u + r; i++) {
+        const d = ((i - u) ** 2 + (j - v) ** 2) / (r * r);
+        pixels[j * n + i] *= 1 - strength * (1 - smoothstep(d, 0.09, 1));
+      }
+  }
+  return { map, stamp };
+}
+
 function scatter(parent, random, heightAt, map, site) {
   const material = new T.MeshLambertMaterial({
     vertexColors: true,
@@ -195,21 +227,7 @@ function scatter(parent, random, heightAt, map, site) {
     largeShapes = 8,
     largeCount = 205,
     chipCount = 950;
-  // Soft contact outside the close-range shadow frustum.
-  const contact = new T.InstancedMesh(
-    new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-    new T.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      vertexShader:
-        "varying vec2 p;void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}",
-      fragmentShader:
-        "varying vec2 p;void main(){gl_FragColor=vec4(.045,.04,.04,.44*(1.-smoothstep(.09,1.,dot(p,p))));}",
-    }),
-    largeShapes * largeCount + (shapeCount - largeShapes) * chipCount,
-  );
-  parent.add(contact);
-  let count = 0;
+  const contact = stoneContacts();
   const rock = new T.Object3D(),
     color = new T.Color();
   // Keep pebbles concentrated around the traverses, with clear wheel paths.
@@ -251,7 +269,7 @@ function scatter(parent, random, heightAt, map, site) {
             z >= 0 ? Math.abs(x) - 1.15 : Infinity,
             x >= 0 ? Math.abs(z) - 0.29 : Infinity,
           )
-        : Infinity;
+        : site.trail?.clearance(x, z) ?? Infinity;
       const clearance = Math.min(path, Math.hypot(x, z) - site.clearRadius);
       const radius = fine
         ? 0.003 + 0.025 * random() ** 4
@@ -262,12 +280,8 @@ function scatter(parent, random, heightAt, map, site) {
         smoothstep(clearance, 0, radius + 0.23),
       );
       const y = heightAt(x, z);
-      rock.position.set(x, y + 0.0006, z);
-      rock.rotation.set(0, 0, 0);
-      rock.scale.setScalar(size * 3.4);
-      rock.updateMatrix();
-      contact.setMatrixAt(count++, rock.matrix);
-      rock.position.y = y + size * thickness * 0.03;
+      contact.stamp(x, z, size);
+      rock.position.set(x, y + size * thickness * 0.03, z);
       rock.scale.set(size, size * thickness, size * aspect);
       rock.rotation.set(
         (random() - 0.5) * 0.65,
@@ -285,6 +299,7 @@ function scatter(parent, random, heightAt, map, site) {
       parent.add(batch);
     }
   }
+  return contact.map;
 }
 
 // Metres in the landing frame, with Y up. Sites use independent deterministic
@@ -318,9 +333,11 @@ export function regolith(parent, site) {
       ? y(0) * (1 - a - b) + y(1) * a + y(stride) * b
       : y(stride + 1) * (a + b - 1) + y(1) * (1 - b) + y(stride) * (1 - a);
   }
+  if (site.trail) ground.material.map = site.trail.map;
+  site.onTerrain?.(heightAt);
   const rocks = new T.Group();
   parent.add(rocks);
-  scatter(rocks, random, heightAt, map, site);
+  ground.material.aoMap = scatter(rocks, random, heightAt, map, site);
   return rocks;
 }
 

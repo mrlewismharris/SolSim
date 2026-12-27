@@ -4,7 +4,33 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-26 · Illustrated SolSim user guide on GitHub Pages
+## 2026-12-27 · Interactive lessons, event calendar, lunar EVA and rendering improvements
+
+### Major changes
+
+- **Added** seven illustrated Learn lessons with guided demonstrations, adjustable orbits and interactive Jupiter flybys.
+- **Added** a launch and sky calendar with countdowns, schedule updates, reminders, webcast and replay links, and suggested views for eclipses, conjunctions and meteor showers.
+- **Added** axial precession and March equinox views with constellation boundaries and controls for jumping to the start of the current, previous or next age.
+- **Added** planet rotation in Solar system view, playback speeds up to 100t× and a looping clock from 6001 BC to AD 8000.
+- **Added** Rayleigh scattering for atmospheric colour near the horizon and copper-red lunar eclipses.
+- **Added** an Apollo 11 EVA camera, independent crew routes, articulated suits, lunar hops, bootprints and dust that follow the replay clock in both directions.
+- **Added** optional English subtitles for Apollo 11 radio and countdown commentary, including separate lines for overlapping calls.
+- **Added** whole-frame GPU timing, peak CPU and GPU costs and downloadable frame logs with stage timings, draw counts, graphics settings and replay times.
+- **Modified** Earth rendering to share cloud lighting and shadows across nearby pixels. Combined FXAA and bloom, culled offscreen exhaust and limited heat refraction to visible plumes using a shared framebuffer copy.
+- **Modified** the Apollo landing site to match the reconstructed traverse. Animated sampling, photography, equipment deployment and retrieval.
+- **Modified** camera depth precision, surface filtering, mesh assembly and contact shadows across mission replays.
+- **Removed** duplicate landing gear and overlapping launch, staging and recovery surfaces. Moved flush markings into filtered textures.
+
+### Minor changes
+
+- **Added** a customisable window shortcut ribbon, EVA phase jumps and illustrated guides for the new controls.
+- **Added** tests for lessons, calendar data, launch feeds, equinox navigation, planetary motion, rendering, profiler recordings, EVA playback and subtitle timing.
+- **Modified** distant-date Pluto calculations to interpolate orbital samples for faster viewing.
+- **Modified** Apollo 11 speaker and channel labels, subtitle timing, CAPCOM feeds and recovery audio alignment. Kept overlapping calls readable on narrow screens.
+- **Modified** the Starlink 6-2 ground camera to clear the hangar and reduced map layout work during replay.
+- **Removed** completed feature descriptions from the roadmap.
+
+## 2026-12-26 · Illustrated SolSim user guide on GitHub Pages · [`65e95d9`](https://github.com/mrlewismharris/solsim/commit/65e95d9b7922c2b0dab849e371e31c0e7880ce64)
 
 ### Major changes
 

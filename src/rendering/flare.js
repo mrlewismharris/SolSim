@@ -152,7 +152,7 @@ export function renderFlare(renderer, camera, sky, scene, planetary) {
   source.y -= camera.projectionMatrix.elements[9];
   const edge = Math.max(Math.abs(source.x) / camera.aspect, Math.abs(source.y));
   if (edge > 1.12) return;
-  let altitude = 1, visible = 1, angle = solarRadius;
+  let altitude = 1, visible = 1, angle = sky.solarDisc.value.x;
   if (planetary) {
     // Planet meshes cast their own silhouettes. Scale glare by apparent
     // size so a distant, subpixel Sun still produces a faint highlight.

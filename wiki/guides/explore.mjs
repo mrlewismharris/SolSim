@@ -16,10 +16,38 @@ export default [
   ["menu", "start", "Main menu", "Open a flight, change views or find a setting.", "menu", [
     "Select *☰* at the top left, beside the history arrows.",
     "Choose [missions|Explore Missions] for a replay.",
+    "Choose [learn] for an interactive lesson.",
+    "Open [calendar] for launches, eclipses, conjunctions and meteor showers.",
     "Choose [solar-system|Solar system] for the whole system or [sky|Sky and targets] for one object.",
     "Open [settings], [keys|Keybindings] or [about|About SolSim] near the bottom.",
+    "Select *User Guide* to open this wiki in a new tab.",
     "Press `Esc` or click outside to close."
   ]],
+  ["learn", "menu", "Learn", "Try a guided experiment in the simulation.", "learn", [
+    "Open *☰ → Learn*. Choose a topic, read the outline and select *Start Lesson*.",
+    "Switch between *Diagram* and *Photo*. The orbital mechanics and gravity assist lessons have an interactive *Experiment*.",
+    "Collapse the guide for a wider view. Drag, zoom or press `Space` to play. Expand the guide and select *Reset demonstration* to restore the view.",
+    "Use *Back* and *Next* to change steps. Select the lesson title to browse other topics or *×* to close."
+  ], {
+    "Experiments to try": [
+      "In *Orbital mechanics*, raise *Altitude*. How do the speed and time for one orbit change?",
+      "In *Gravity assists*, choose *Pass behind* and then *Pass ahead*. Compare the spacecraft’s speed relative to the Sun before and after each pass.",
+      "In *Axial precession*, use the [ages|age controls] to compare March equinoxes thousands of years apart."
+    ]
+  }],
+  ["calendar", "menu", "Calendar", "Follow a launch or watch a sky event from a suggested location.", "calendar", [
+    "Open *☰ → Calendar*. Choose *Upcoming* or pick a year, month and day in *Month*. Times are UTC.",
+    "Use the filters to show launches, eclipses, conjunctions or meteor showers.",
+    "Try *August 2026 → 12 → Total solar eclipse*. Choose *View in sky* to pause at the peak. Press `Space` to play at 1×.",
+    "Use [history|Undo] to go back to your previous view."
+  ], {
+    "Launches and reminders": [
+      "Select *Follow launch* to keep its countdown or status visible when you close Calendar. Click the banner to reopen the flight. The × stops following.",
+      "Look for webcast links and recordings when available. *Replays* also includes [missions|simulated flights]. Launch Library 2 supplies schedule and status updates. Flight paths are estimates or reconstructions.",
+      "Choose a lead time and select *Remind me*. Keep SolSim open to see the alert. It uses real time even when the simulation is paused.",
+      "Open *Reminders* to change or remove an alert. This browser saves your choices."
+    ]
+  }],
   ["history", "start", "Undo and redo", "Step back through a change without losing your place.", "toolbar", [
     "Use *‹* beside the main menu to undo.",
     "Use *›* to redo. Grey arrows mean there are no more steps.",
@@ -198,8 +226,21 @@ export default [
     "Open *Sky*. Tick *Constellations*.",
     "Search for *Orion* or *Southern Cross*. Select the constellation result.",
     "Choose *Zoom to* to fit the pattern. Its sky culture turns on automatically.",
+    "Select the age name at the top to [ages|see the Sun at the March equinox].",
     "Compare [cultures] or untick *Constellations* to hide the lines."
   ]],
+  ["ages", "constellations", "Equinox ages", "See how axial precession moves the March equinox through the zodiac.", "ages", [
+    "Open *Sky* and tick *Constellations*. The bar at the top shows the equinox age and the Sun’s constellation on the current date.",
+    "Select the age name between the arrows to pause at that year’s March equinox. The dashed gold line marks the ecliptic, the Sun’s annual path across the sky.",
+    "Look for short marks where the path crosses constellation boundaries. Zoom in near a mark to see which side holds the Sun’s centre.",
+    "Select *‹* to return to the start of this age. Select *‹* again there to reach the previous age. Select *›* to go to the start of the next age."
+  ], {
+    "Compare three March equinoxes": [
+      "Open [date|Simulation time]. Choose *BC*, enter *0200-03-01 00:00:00* and select *View March equinox for this year*. The Sun is in Aries.",
+      "Switch to *AD* and try 2026 and 2326. Both equinoxes fall in Pisces. From 2026, *‹* takes you to the first Pisces equinox in 68 BC. From there, *›* takes you to the first Aquarius equinox in AD 2598.",
+      "SolSim starts each age at the first March equinox with the Sun’s centre inside a new constellation. The dates are model estimates. The clock starts partway through the age of Gemini."
+    ]
+  }],
   ["cultures", "constellations", "Sky cultures", "Compare different ways of connecting the same stars.", "cultures", [
     "Open *Sky → Sky cultures*.",
     "Tick Modern Western, Chinese, Norse or Hawaiian starlines.",

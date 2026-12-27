@@ -337,6 +337,7 @@
 #imagerySettings small { display: block; margin: 7px 0; color: #b6c9db; }
 #imageryCredits {
   position: fixed;
+  margin-bottom: var(--ribbon-height);
   bottom: 2px;
   left: 4px;
   z-index: 5;

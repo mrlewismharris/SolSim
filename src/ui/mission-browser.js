@@ -3,7 +3,7 @@ import { normalize, satelliteById } from "./subjects.js";
 import "../styles/mission-browser.css";
 
 const $ = (id) => document.getElementById(id);
-const details = {
+export const missionDetails = {
   apollo11: {
     program: "Apollo",
     image: "/apollo/guide/AS11-40-5903.jpg",
@@ -33,7 +33,7 @@ const clean = (text) => normalize(text).replace(/[-–]/g, " ").trim();
 const entries = missions.map((mission) => {
   const year = new Date(mission.start).getUTCFullYear();
   const era = Math.floor(year / 10) * 10 + "s";
-  const info = details[mission.id];
+  const info = missionDetails[mission.id];
   const terms = clean([info.program, mission.title, mission.name, mission.vehicle,
     mission.motion, mission.site, mission.id === "starlink313" ? "Super Heavy B23 S43 Starlink 31-3 SpaceX" : "", year, era].join(" "));
   return { mission, ...info, year, era, terms };
@@ -67,8 +67,11 @@ export function setupMissionBrowser(launch) {
     refresh();
   }
   function search() {
-    const words = clean(input.value).split(/\s+/);
-    const results = entries.filter(({ terms }) => words.every((word) => terms.includes(word)));
+    const query = clean(input.value);
+    const words = query.split(/\s+/);
+    // A mission number can also match digits in another flight's year.
+    const exact = entries.find(entry => clean(entry.mission.title) === query);
+    const results = exact ? [exact] : entries.filter(({ terms }) => words.every((word) => terms.includes(word)));
     list.replaceChildren();
     for (const entry of results) {
       const button = document.createElement("button");

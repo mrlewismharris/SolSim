@@ -70,6 +70,9 @@ export function coastalFlats(pad) {
         vec2 d=abs(p+vec2(52.,40.))-vec2(123.,99.);
         float dist=length(max(d,0.))+min(max(d.x,d.y),0.);
         float grit=fract(52.982*fract(dot(floor(p*3.),vec2(.0671,.0058))));
+        // Average the gravel as its 1/3 m cells shrink below a pixel.
+        vec2 footprint=fwidth(p)*3.;
+        grit=mix(grit,.5,smoothstep(.35,1.,max(footprint.x,footprint.y)));
         float edge=1.-smoothstep(1.,32.,dist+grit*4.);
         color=mix(color,vec3(.32,.28,.205)*(.85+grit*.22),edge*.7);
         float mist=smoothstep(240.,2100.,r);

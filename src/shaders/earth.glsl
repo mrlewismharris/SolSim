@@ -4,18 +4,20 @@ uniform vec2 currentOrigin, previousOrigin;
 uniform vec2 currentEyeTile, previousEyeTile;
 uniform vec2 currentInset, previousInset;
 uniform vec3 groundOrigin;
+uniform vec2 coastEye;
 uniform float currentColumns, previousColumns, tileMix;
 uniform int currentLayer, previousLayer;
 uniform sampler2D currentMap, previousMap, currentWater, previousWater;
 uniform bool currentHasMask, previousHasMask;
 uniform sampler2D dayMap,nightMap,clouds,moonMap,waterMap;
 uniform vec3 eye,sun,moon,lunarEye,lunarFace,lunarPole;
-uniform bool ground,clearSky,nearMoon;
+uniform bool ground,clearSky,nearMoon,auroraLesson;
 uniform float earthHeight;
 uniform float launchSky;
 uniform bool coastalLaunch,capeReady,texas,pacific,pressForeground;
 uniform sampler2D surfaceDetail;
-uniform float moonRadius;
+uniform float moonRadius,airColumn;
+uniform vec2 solarDisc;
 uniform sampler2D sunMap;
 const float pi=3.14159265;
 vec2 uv(vec3 n){
@@ -29,16 +31,26 @@ vec3 sky(vec3 ray){
   vec3 q=(ray-moon)/moonRadius;
   vec3 n=q-moon*sqrt(max(0.,1.-dot(q,q)));
   color=texture2D(moonMap,uv(vec3(dot(n,l),dot(n,cross(l,moon)),dot(n,-moon)))).rgb*(.23+1.6*max(0.,dot(n,sun)));
+  color*=eclipseLight(n,sun);
  }
  float s=length(ray-sun);
  float aa=max(.00002,fwidth(s)*.6);
- if(m<moonRadius)return color;
- if(s<.00465+aa){
+ if(m<moonRadius)return color*(1.-.86*solarDisc.y);
+ if(solarDisc.y>0. && m<moonRadius*4.){
+   // Streamers radiate from the Sun, occluded by the near edge of the Moon.
+   vec3 east=normalize(cross(sun,vec3(0.,1.,0.)));
+   float a=atan(dot(ray,cross(east,sun)),dot(ray,east));
+   float h=m/moonRadius-1.;
+   float rays=.7+.16*sin(a*9.+sin(a*6.))+.09*sin(a*33.)+.05*cos(a*91.);
+   float corona=.76*exp(-55.*h)+rays*(.59*exp(-8.*h)+.23*exp(-2.6*h));
+   color+=vec3(.87,.94,1.)*corona*solarDisc.y;
+ }
+ if(s<solarDisc.x+aa){
    vec3 tangent=normalize(cross(sun,vec3(0.,1.,0.)));
-   vec3 q=(ray-sun)/.00465;
+   vec3 q=(ray-sun)/solarDisc.x;
    float z=sqrt(max(0.,1.-dot(q,q)));
    vec3 disk=texture2D(sunMap,uv(vec3(dot(q,tangent),dot(q,cross(tangent,sun)),z))).rgb;
-   color+=(disk*vec3(1.18,1.09,.94)+vec3(.12,.075,.025))*(.58+.57*z)*(1.-smoothstep(.00465-aa,.00465+aa,s));
+   color+=(disk*vec3(1.18,1.09,.94)+vec3(.12,.075,.025))*(.58+.57*z)*(1.-smoothstep(solarDisc.x-aa,solarDisc.x+aa,s));
  }
  return color;
 }
@@ -223,6 +235,7 @@ float shellDistance(float b,float altitude){
  float delta=altitude*(12742.+altitude);
  return delta/(sqrt(b*b+delta)+b);
 }
+#ifndef FILTERED_CLOUDS
 float cloudShadow(vec3 n,float pixel){
  float light=dot(n,sun);
  if(!cloudShadows || light<=0.)return 0.;
@@ -242,6 +255,7 @@ float cloudShadow(vec3 n,float pixel){
  }
  return smoothstep(0.,.085,light)*(1.-transmission);
 }
+#endif
 float shellRoot(float h,float altitude){
  return sqrt(max(0.,h+altitude*(12742.+altitude)));
 }
@@ -354,6 +368,21 @@ vec4 groundChannel(vec3 ray){
  return vec4(vec3(.72,.81,1.)*energy,range);
 }
 
+#ifdef FILTERED_CLOUDS
+uniform sampler2D cloudLight,cloudMask;
+// The sky is empty on both sides of the geometric horizon until the
+// upward cloud fade starts. Normalize only the ground samples at the limb.
+float cloudShadow(vec3 n,float pixel){
+ vec2 mask=texture2D(cloudMask,screen*.5+.5).rg;
+ return mask.r/max(mask.g,.0001);
+}
+vec4 cloudLayer(vec3 ray,float b,float h,bool fromBelow,inout vec4 bolt){
+ vec2 st=screen*.5+.5;
+ vec4 deck=texture2D(cloudLight,st);
+ float coverage=fromBelow?1.:texture2D(cloudMask,st).g;
+ return vec4(deck.rgb/max(deck.a,.00001),min(1.,deck.a/max(coverage,.0001)));
+}
+#else
 vec4 cloudLayer(vec3 ray,float b,float h,bool fromBelow,inout vec4 bolt){
  float trans=1.;
  vec3 scattering=vec3(0.);
@@ -406,6 +435,7 @@ vec4 cloudLayer(vec3 ray,float b,float h,bool fromBelow,inout vec4 bolt){
  }
  return vec4(scattering/max(.00001,1.-trans),1.-trans);
 }
+#endif
 // Below the imagery resolution, model illustrative relief in a local
 // tangent plane (kilometres). Keep the observation point at zero elevation.
 float relief(vec2 p){
@@ -434,9 +464,15 @@ vec3 groundDelta(vec3 displacement){
  return vec3(lon,-lat,-merc)/(2.*pi);
 }
 
-vec3 planet(vec3 ray, float h, float b, vec4 bolt){
+float earthIntersection(float b){
+ return earthHeight>0.?b*b-earthHeight*(12742.+earthHeight):6371.*6371.-dot(eye,eye)+b*b;
+}
+float earthRange(float b,float h){
  // Rationalized near root retains metre precision down to the surface.
- float range=earthHeight>0.?earthHeight*(12742.+earthHeight)/(-b+sqrt(h)):-b-sqrt(h);
+ return earthHeight>0.?earthHeight*(12742.+earthHeight)/(-b+sqrt(h)):-b-sqrt(h);
+}
+vec3 planet(vec3 ray, float h, float b, vec4 bolt){
+ float range=earthRange(b,h);
  vec3 n=normalize(eye+ray*range);
  vec2 st=uv(n);
  // Keep texture derivatives continuous across the date line.
@@ -458,14 +494,21 @@ vec3 planet(vec3 ray, float h, float b, vec4 bolt){
  // Sentinel-2 true colour, including the photographed water. The
  // EPSG:4326 patch fades into the streamed atlas over its outer 3 km.
  if(coastalLaunch && capeReady){
-  vec2 delta=vec2((st.x-.5)*360.,(st.y-.5)*180.)-vec2(-80.5774,28.5619);
-  vec2 patchUV=.5+delta/vec2(.4096,.36864);
-  // USGS Web Mercator export, 49.152 km across at Pad 2.
-  if(texas){
-    vec2 ll=(st-.5)*vec2(6.2831853,3.14159265);
-    vec2 site=radians(vec2(-97.154444,25.996167));
-    patchUV=.5+vec2(ll.x-site.x,asinh(tan(ll.y))-asinh(tan(site.y)))*(6378.137*cos(site.y)/49.152);
+  // Keep the regional photos on the same camera-relative grid as the
+  // high-resolution insets. Global UVs jump by metres near the pad.
+  vec2 offset;
+  if(localAtlas){
+    offset=coastEye+2.*pi*vec2(delta.x,texas?-delta.z:-delta.y);
+  }else{
+    vec2 ll=(st-.5)*vec2(2.*pi,pi);
+    if(texas){
+      vec2 site=radians(vec2(-97.154444,25.996167));
+      offset=vec2(ll.x-site.x,asinh(tan(ll.y))-asinh(tan(site.y)));
+    }else offset=ll-radians(vec2(-80.5774,28.5619));
   }
+  // USGS Web Mercator export, 49.152 km across at Pad 2.
+  vec2 patchUV=.5+(texas ? offset*(6378.137*cos(radians(25.996167))/49.152)
+                         : offset/radians(vec2(.4096,.36864)));
   float edge=max(abs(patchUV.x-.5),abs(patchUV.y-.5));
   float weight=(1.-surface.aerial)*(1.-smoothstep(.415,.5,edge));
   if(texas){
@@ -517,9 +560,34 @@ vec3 planet(vec3 ray, float h, float b, vec4 bolt){
  color=mix(color,haze,.84*edge*mix(.045,1.,day));
  return color+vec3(.28,.44,.5)*pow(edge,5.)*mix(.045,1.,day);
 }
+vec3 viewRay(){
+ return normalize(mat3(cam)*(inv*vec4(screen,1.,1.)).xyz);
+}
+#ifdef CLOUD_PREPASS
+layout(location=1) out vec4 shadowMask;
+void main(){
+ vec3 ray=viewRay();
+ float b=dot(eye,ray), h=earthIntersection(b);
+ bool hit=b<0. && h>=0.;
+ vec4 deck=vec4(0.), bolt=vec4(0.);
+ float shadow=0.;
+ if(hit){
+  deck=cloudLayer(ray,b,h,false,bolt);
+  if(deck.a<=.999){
+   float range=earthRange(b,h);
+   shadow=cloudShadow(normalize(eye+ray*range),range*2.*inv[1][1]/viewportHeight);
+  }
+ }else if(earthHeight>0. && earthHeight<60. && dot(ray,normalize(eye))>.01){
+  deck=cloudLayer(ray,b,h,true,bolt);
+ }
+ // Premultiply before interpolation so clear texels don't darken thin clouds.
+ gl_FragColor=vec4(deck.rgb*deck.a,deck.a);
+ shadowMask=vec4(shadow,float(hit),0.,1.);
+}
+#else
 #include <aurora>
 void main(){
- vec3 ray=normalize(mat3(cam)*(inv*vec4(screen,1.,1.)).xyz);
+ vec3 ray=viewRay();
  vec3 color=sky(ray);
  // Alpha controls how much of the stellar background this ray obscures.
  float opacity=length(ray-moon)<moonRadius || length(ray-sun)<.0049 ? 1. : 0.;
@@ -538,7 +606,7 @@ void main(){
    vec3 rock=texture2D(moonMap,uv(local)).rgb;
    vec2 q=local.zy*1737.4;
    float rough=.32*waves(q*2.)+.26*waves(q*22.)+.22*waves(q*160.)+.17*waves(q*800.);
-   color=rock*(.12+1.55*sqrt(max(0.,dot(n,sun))))*(1.+rough);
+   color=rock*(.12+1.55*sqrt(max(0.,dot(n,sun))))*(1.+rough)*eclipseLight(n,sun);
    opacity=1.;
    if(length(eye)>400000. || dot(eye,ray)>=0. || d<length(eye)-6371.){
      gl_FragColor=vec4(color,1.);return;
@@ -547,6 +615,8 @@ void main(){
  }
  if(clearSky){gl_FragColor=vec4(color,opacity);return;}
  vec3 up=normalize(eye);
+ // The Moon and Sun are drawn here, in front of the other sky objects.
+ if(airColumn>0. && opacity>0.)color*=transmission(airColumn*extraAirMass(dot(ray,up)));
  // At the 12 m press station, rays this far below horizontal hit the
  // opaque part of the bank or water. Skip the terrain and cloud sampling.
  if(pressForeground && dot(ray,up)<-.004) discard;
@@ -559,7 +629,11 @@ void main(){
   float a=dot(ray,up);
   float day=smoothstep(-.2,.1,dot(sun,up));
   vec3 blue=mix(vec3(.69,.84,.96),vec3(.07,.36,.75),sqrt(max(0.,a)));
-  color=mix(color,blue+color*.3,day)+vec3(.07,.14,.24)*exp(-abs(a)*6.);
+  // At night the wavelength-dependent attenuation replaces most of
+  // the grey horizon veil, leaving the colours of low targets visible.
+  float veil=1.-.88*airColumn*(1.-day);
+  if(airColumn>0.)blue=daySky(blue,a,dot(sun,up),dot(ray,sun),airColumn);
+  color=mix(color,blue+color*.3,day)+vec3(.07,.14,.24)*exp(-abs(a)*6.)*veil;
   vec3 east=normalize(cross(vec3(0.,1.,0.),up)+vec3(0.,0.,.000001));
   float x=atan(dot(ray,east),dot(ray,cross(up,east)));
   float hills=.015*sin(12.*x)+.008*cos(39.*x)+.004*sin(134.*x)+.002*cos(356.*x)+.001*sin(830.*x);
@@ -568,12 +642,13 @@ void main(){
   float waterline=coastalLaunch ? -sqrt(max(0.,1.-6371.*6371./dot(eye,eye))) : -.019;
   if(coastalLaunch)ridge=waterline;
   float skyline=coastalLaunch ? waterline : max(ridge,hills+.009);
-  opacity=max(opacity,max(day,1.-smoothstep(skyline,.12,a)));
+  float haze=a>=skyline ? veil*(1.-smoothstep(skyline,.12,a)) : 1.;
+  opacity=max(opacity,max(day,haze));
   if(a>=ridge){
    color+=lights*smoothstep(.015,.15,a)*(1.-day);
    float b=dot(eye,ray);
    vec4 localBolt=bolt;
-   vec4 deck=cloudLayer(ray,b,6371.*6371.-dot(eye,eye)+b*b,true,localBolt);
+   vec4 deck=auroraLesson ? vec4(0.) : cloudLayer(ray,b,6371.*6371.-dot(eye,eye)+b*b,true,localBolt);
    float alpha=deck.a*smoothstep(.01,.15,a);
    color=mix(color,deck.rgb,alpha)+localBolt.rgb;
    opacity+=alpha*(1.-opacity);
@@ -620,7 +695,7 @@ void main(){
  }
  {
   float b=dot(eye,ray);
-  float h=earthHeight>0.?b*b-earthHeight*(12742.+earthHeight):6371.*6371.-dot(eye,eye)+b*b;
+  float h=earthIntersection(b);
   if(b<0.&&h>=0.){
    color=planet(ray,h,b,bolt);
    opacity=1.;
@@ -641,6 +716,7 @@ void main(){
   float day=smoothstep(-.2,.1,dot(sun,up));
   float air=exp(-earthHeight*.12*sqrt(max(0.,a)))*(1.-smoothstep(5.,60.,earthHeight))*day;
   vec3 blue=mix(vec3(.67,.81,.94),vec3(.06,.33,.78),sqrt(max(0.,a)));
+  if(airColumn>0.)blue=daySky(blue,a,dot(sun,up),dot(ray,sun),airColumn);
   // Softer haze over the Gulf in the Flight 16 ground cameras.
   if(texas && coastalLaunch) blue=mix(vec3(.71,.83,.94),vec3(.24,.49,.7),sqrt(max(0.,a)));
   color=mix(color,blue+color*.35,air);
@@ -692,4 +768,4 @@ void main(){
  }
  gl_FragColor=mix(vec4(color,opacity),localSky,panorama);
 }
-
+#endif

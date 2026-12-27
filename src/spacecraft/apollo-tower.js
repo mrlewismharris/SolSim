@@ -25,11 +25,14 @@ export function umbilicalTower(frame, finishes) {
   for (let level = 0; level < 380; level += level < 60 ? 30 : 20) {
     const y = level * ft,
       h = (level < 60 ? 30 : 20) * ft;
-    plate(tower, 0, y + 0.09, 0, 10.7, 0.18, 10.7, dark);
+    // Keep one continuous underside below the beams and post ends.
+    plate(tower, 0, y + 0.06, 0, 10.7, 0.24, 10.7, dark);
     for (const s of [-1, 1]) {
       for (const t of [-1, 1]) {
-        plate(tower, s * 4.8, y + h / 2, t * 4.8, 0.64, h, 0.64, red);
-        plate(tower, s * 4.8, y + 0.55, t * 4.8, 0.84, 1.1, 0.84, oxide);
+        // Each post starts at the top of its foot, above the edge beams.
+        const x = s * 4.8, z = t * 4.8;
+        plate(tower, x, y + (h + 1.1) / 2, z, 0.64, h - 1.1, 0.64, red);
+        plate(tower, x, y + 0.64, z, 0.84, 0.92, 0.84, oxide);
       }
       // Split K bracing on the broad faces, alternating diagonals at the ends.
       const a = level % 40 ? 4.8 : -4.8;
@@ -43,7 +46,7 @@ export function umbilicalTower(frame, finishes) {
           red,
         );
       plate(tower, 0, y + 0.28, s * 5.12, 10.6, 0.56, 0.36, red);
-      plate(tower, s * 5.12, y + 0.28, 0, 0.36, 0.56, 10.6, red);
+      plate(tower, s * 5.12, y + 0.28, 0, 0.36, 0.56, 9.88, red);
       for (const dy of [0.82, 1.32])
         plate(tower, 0, y + dy, s * 5.22, 10.5, 0.065, 0.065, red);
       for (let x = -5; x <= 5; x += 2)
@@ -90,7 +93,7 @@ export function umbilicalTower(frame, finishes) {
       const x = 10 - (i * (10 + reach)) / 16,
         y = (i % 2) * 2.65;
       girder(jib, v(x, y, z), v(x - (10 + reach) / 16, 2.65 - y, z), 0.22, red);
-      if (!(i % 2)) plate(jib, x, 2.65, 0, 0.18, 0.18, 2.6, oxide);
+      if (z > 0 && !(i % 2)) plate(jib, x, 2.65, 0, 0.18, 0.18, 2.6, oxide);
     }
     rod(jib, v(-22, 0, z * 0.4), v(-22, -3, z * 0.4), 0.042, dark);
   }
@@ -129,9 +132,11 @@ export function serviceArms(mobile, frame, { red, oxide, ivory, steel, dark }) {
     for (const z of [-2.14, 0.44])
       plate(frame, -10.8, y + 0.65, z, 0.48, 6.4, 0.38, red);
     rod(arm, v(0, -0.8, 0), v(0, 2.15, 0), 0.36, steel);
-    plate(arm, length / 2, 0, 0, length, 0.25, 2.08, red);
+    // Terminate the deck and handrails inside the end fitting.
+    const span = length - 0.12;
+    plate(arm, span / 2, 0, 0, span, 0.25, 2.08, red);
     for (const z of [-0.96, 0.96]) {
-      plate(arm, length / 2, 1.78, z, length, 0.21, 0.19, red);
+      plate(arm, span / 2, 1.78, z, span, 0.21, 0.19, red);
       for (let j = 0; j < 4; j++) {
         const h = (j % 2) * 1.78;
         girder(
@@ -142,7 +147,7 @@ export function serviceArms(mobile, frame, { red, oxide, ivory, steel, dark }) {
           red,
         );
       }
-      rod(arm, v(0, 0.54, z), v(length, 0.54, z), 0.115, steel);
+      rod(arm, v(0, 0.54, z), v(span, 0.54, z), 0.115, steel);
     }
     if (crew) {
       plate(arm, length - 1.5, 1.35, 0, 3, 2.7, 3.1, ivory);

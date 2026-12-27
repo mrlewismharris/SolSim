@@ -142,6 +142,7 @@ pan 109:59:28 TV panorama
 tripod 110:02:53 TV camera positioned
 wind 110:03:20 Solar wind experiment
 flag 110:09:43 US flag planted
+mobility 110:13:15 Lunar mobility tests
 call 110:16:30 Presidential call
 callEnd 110:18:21 Call ends
 bulk 110:20:06 Bulk sample collection
@@ -151,6 +152,7 @@ bay 110:53:38 Science bay opens
 seismic 110:55:42 Seismometer deployed
 laser 111:03:57 Retroreflector deployed
 data 111:08:39 Seismic data received
+littleWest 111:10:55 Traverse to Little West crater
 rocks 111:11:00 Documented samples
 windEnd 111:20:00 Solar wind foil retrieved
 inside 111:29:39 Aldrin inside

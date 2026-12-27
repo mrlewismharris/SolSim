@@ -1,4 +1,5 @@
 import { MathUtils, Vector3 } from "three";
+import { evaPose, sites } from "../spacecraft/apollo-eva.js";
 import { events } from "../spacecraft/apollo-events.mjs";
 import { bells, pad39A, trenchDepth } from "../spacecraft/apollo-launch.mjs";
 
@@ -48,14 +49,75 @@ const cuts = [
   [10, "cape"],
   [63, "patrick"],
 ];
-export const broadcastAvailable = (t) =>
-  t >= events.arrive && t < events.split + 5;
+export function broadcastAvailable(t, id) {
+  if (t >= events.porch && t < events.inside2) return !id || id === "eva";
+  return t >= events.arrive && t < events.split + 5 && id !== "eva";
+}
 export function broadcastCamera(mode, t) {
-  if (!mode || !broadcastAvailable(t)) return "";
+  if (!mode || !broadcastAvailable(t, mode === "auto" ? "" : mode)) return "";
+  if (t >= events.porch) return "eva";
   return mode === "auto" ? cuts.findLast(([start]) => t >= start)[1] : mode;
 }
 
-export function broadcastFrame(id, { t, point, up }, aspect) {
+// Reconstructed close-ups, independent of the archived TV feed in the guide.
+// Follow the activity in the landing frame. Sample either side of the clock
+// to smooth individual strides without carrying camera state through seeks.
+function evaFrame({ t, point, forward, up, right, landingSite }, aspect) {
+  const e = events;
+  const during = (start, end) => t >= start && t < end;
+  const pilot = during(e.ladder2, e.secondStep + 70) ||
+    during(e.wind - 20, e.wind + 23) || during(e.mobility - 12, e.call) ||
+    during(e.gear - 180, e.bay - 75) || during(e.seismic - 64, e.laser - 95) ||
+    during(e.laser + 78, e.littleWest) || during(e.windEnd - 80, e.inside);
+  const actor = +pilot;
+  const subject = evaPose(t, actor);
+  let x = 0, z = 0;
+  for (const dt of [-.56, -.28, 0, .28, .56]) {
+    const p = evaPose(t + dt, actor) ?? subject;
+    x += p.x / 5;
+    z += p.z / 5;
+  }
+  const base = landingSite.offset.y;
+  const target = new Vector3(x, base + .92, z);
+  const offset = new Vector3(x, 0, z).normalize().applyAxisAngle(new Vector3(0, 1, 0), .77);
+  offset.multiplyScalar(4.85);
+  offset.y = 1.18;
+  let span = 3.45;
+  if (subject.climb > 0 || during(e.step, e.examine + 37) ||
+      during(e.secondStep, e.secondStep + 46)) {
+    // A fixed sight line keeps the footpad in view through the rung test.
+    const high = smoothstep(subject.y, .85, 2.8);
+    target.set(4.19 - high, base + 1.23 + high * 2.3, -.95);
+    offset.set(1.28, .69, -4.12);
+    span = 3.47;
+  } else if (during(e.flag - 86, e.flag + 100) || during(e.call, e.callEnd)) {
+    target.set(sites.flag.x, base + 1.13, sites.flag.z);
+    offset.set(-2.1, .74, -5.1);
+    span = 3.82;
+  } else if (during(e.pan - 18, e.tripod + 6)) {
+    offset.set(-3.7, 1.04, -2.65);
+  } else if (during(e.sample - 11, e.sample + 120)) {
+    offset.set(-2.6, 1.33, 3.9);
+  } else if (during(e.wind - 20, e.wind + 23) || during(e.windEnd - 42, e.windEnd + 11)) {
+    offset.set(-3.25, .83, 3.23);
+  } else if (during(e.littleWest, e.littleWest + 192)) {
+    offset.set(-2.6, 1.55, -5.2);
+    span = 4.45;
+  }
+  const world = v => forward.clone().multiplyScalar(v.x)
+    .addScaledVector(up, v.y).addScaledVector(right, v.z);
+  const position = world(offset.clone().add(target));
+  const range = offset.length();
+  const tangent = span / (2 * range * Math.min(1, aspect / 1.12));
+  return {
+    position, target: world(target), range, tangent, up, ground: true,
+    eye: point.clone().addScaledVector(position, .001),
+  };
+}
+
+export function broadcastFrame(id, flight, aspect) {
+  if (id === "eva") return evaFrame(flight, aspect);
+  const { t, point, up } = flight;
   const station = broadcastStations[id];
   // Earth and sky use geocentric km. Launch hardware uses metres with
   // the origin moving with the rocket. Subtract before going to the GPU.

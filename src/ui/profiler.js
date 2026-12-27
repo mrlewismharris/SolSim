@@ -1,161 +1,141 @@
-const fps = document.getElementById("fps");
-const panel = document.getElementById("profiler");
-const summary = document.getElementById("frameSummary");
-const rows = document.getElementById("frameRows");
-const note = document.getElementById("frameNote");
+import { FrameProfile } from "./frame-timing.mjs";
+import { cost, frameLog, summarize } from "./frame-log.mjs";
 
-class FrameProfile {
-  gl = document.getElementById("space").getContext("webgl2");
-  timer = this.gl.getExtension("EXT_disjoint_timer_query_webgl2");
-  pending = [];
-  nextSample = 0;
-  stages = new Map();
-  cpu = 0;
-  count = 0;
+const $ = id => document.getElementById(id);
+const canvas = $("space");
+const fps = $("fps");
+const panel = $("profiler");
+const summary = $("frameSummary");
+const rows = $("frameRows");
+const note = $("frameNote");
+const record = $("frameRecord");
+const download = $("frameDownload");
+const count = $("frameCount");
+const limit = 3600;
 
-  stage(name) {
-    if (!this.stages.has(name))
-      this.stages.set(name, { name, total: 0, peak: 0, gpu: 0, samples: 0 });
-    return this.stages.get(name);
-  }
-
-  discard() {
-    for (const { query } of this.pending) this.gl.deleteQuery(query);
-    this.pending.length = 0;
-  }
-
-  begin(now) {
-    // Sample complete sets of passes. Never wait for the GPU or build a backlog.
-    const { gl, timer, pending } = this;
-    if (timer && pending.length) {
-      const last = pending.at(-1).query;
-      const ready = gl.getQueryParameter(last, gl.QUERY_RESULT_AVAILABLE);
-      if (gl.getParameter(timer.GPU_DISJOINT_EXT)) this.discard();
-      else if (ready) {
-        for (const { name, query } of pending) {
-          const stage = this.stage(name);
-          stage.gpu += gl.getQueryParameter(query, gl.QUERY_RESULT) / 1e6;
-          stage.samples++;
-        }
-        this.discard();
-      }
-    }
-    this.sample = timer && !pending.length && now >= this.nextSample;
-    if (this.sample) this.nextSample = now + 100;
-    this.start = this.mark = performance.now();
-    this.name = "Orbit & mission";
-  }
-
-  phase(name, draw = false) {
-    const { gl, timer } = this;
-    if (this.query) {
-      gl.endQuery(timer.TIME_ELAPSED_EXT);
-      this.pending.push({ name: this.name, query: this.query });
-      this.query = null;
-    }
-    const now = performance.now();
-    const stage = this.stage(this.name);
-    const elapsed = now - this.mark;
-    stage.total += elapsed;
-    stage.peak = Math.max(stage.peak, elapsed);
-    this.name = name;
-    this.mark = now;
-    if (draw && this.sample) {
-      this.query = gl.createQuery();
-      if (this.query) gl.beginQuery(timer.TIME_ELAPSED_EXT, this.query);
-    }
-  }
-
-  end() {
-    this.phase(null);
-    this.cpu += this.mark - this.start;
-    this.count++;
-  }
-
-  publish(interval) {
-    const stages = [...this.stages.values()];
-    for (const s of stages) {
-      s.avg = s.total / this.count;
-      s.gpuAvg = s.samples ? s.gpu / s.samples : 0;
-      // CPU and GPU can overlap, so rank by the larger cost.
-      s.cost = Math.max(s.avg, s.gpuAvg);
-    }
-    stages.sort((a, b) => b.cost - a.cost);
-    summary.textContent =
-      interval.toFixed(1) +
-      " ms/frame · " +
-      (this.cpu / this.count).toFixed(1) +
-      " ms CPU";
-    rows.replaceChildren(
-      ...stages.slice(0, 8).map((s) => {
-        const row = document.createElement("tr");
-        row.style.setProperty(
-          "--share",
-          (100 * s.cost) / (stages[0].cost || 1) + "%",
-        );
-        for (const value of [
-          s.name,
-          s.avg.toFixed(2),
-          s.peak.toFixed(2),
-          s.samples ? s.gpuAvg.toFixed(2) : "—",
-        ]) {
-          row.insertCell().textContent = value;
-        }
-        return row;
-      }),
-    );
-    note.textContent =
-      "CPU avg / peak · " +
-      (this.timer ? "GPU sampled avg" : "GPU timing unavailable");
-    window.solSimProfile = {
-      frameMs: interval,
-      cpuMs: this.cpu / this.count,
-      frames: this.count,
-      stages: stages.map((s) => ({
-        name: s.name,
-        cpuMs: s.avg,
-        cpuPeakMs: s.peak,
-        gpuMs: s.samples ? s.gpuAvg : null,
-        gpuSamples: s.samples,
-      })),
-    };
-    this.stages.clear();
-    this.cpu = this.count = 0;
-  }
+function cells(row, stage) {
+  row.replaceChildren();
+  row.insertCell().textContent = stage.name;
+  for (const ms of [stage.cpuMs, stage.cpuPeakMs, stage.gpuMs, stage.gpuPeakMs])
+    row.insertCell().textContent = ms == null ? "—" : ms.toFixed(2);
 }
 
-let profile,
-  start,
-  intervals = 0;
+function publish(frames) {
+  if (!frames.length) return;
+  const stats = summarize(frames);
+  stats.gpuAvailable = !!profile.timer;
+  window.solSimProfile = stats;
+  summary.textContent = stats.frameMs.toFixed(1) + " ms/frame · " +
+    stats.framePeakMs.toFixed(1) + " ms peak";
+  cells($("frameTotal"), stats);
+  rows.replaceChildren(
+    ...stats.stages.slice(0, 8).map(stage => {
+      const row = document.createElement("tr");
+      row.style.setProperty("--share", 100 * cost(stage) / (cost(stats.stages[0]) || 1) + "%");
+      cells(row, stage);
+      return row;
+    }),
+  );
+  note.textContent = profile.timer
+    ? `GPU samples · ${stats.gpuSamples} totals · ${stats.gpuPassSamples} breakdowns`
+    : "GPU timing unavailable";
+}
+
+const toggles = ["lowQuality", "fxaa", "lowCloud", "midCloud", "highCloud",
+  "cloudShadows", "rayleigh", "windDrift", "aurora", "lightning"].map($);
+function graphics() {
+  return `Render ${canvas.width}x${canvas.height} | bloom ${$("bloomAmount").value}% | enabled ` +
+    (toggles.filter(el => el.checked).map(el => el.id).join(", ") || "none");
+}
+
+let profile, start, capture;
+let intervals = 0;
+let recording = false, finishing = false;
+
+function controls() {
+  const n = capture.frames.length;
+  record.disabled = finishing;
+  record.textContent = recording ? "Stop" : "Record";
+  record.setAttribute("aria-pressed", String(recording));
+  record.title = recording ? "Stop recording" :
+    `Start a new capture of up to ${limit} frames. Replaces the previous log.`;
+  download.disabled = !n || recording || finishing;
+  count.textContent = finishing ? "Finishing…" :
+    n === limit ? limit + " · full" : n + (n === 1 ? " frame" : " frames");
+}
+
+function stop(reason) {
+  recording = false;
+  capture.reason = reason;
+  finishing = !!profile && capture.frames.length > 0;
+  controls();
+}
+
+record.onclick = () => {
+  if (recording) return stop("stopped");
+  capture = { started: new Date().toISOString(), frames: [] };
+  recording = true;
+  controls();
+};
+download.onclick = () => {
+  const file = new Blob([frameLog(capture)], { type: "text/plain;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = "solsim-frames-" + capture.started.replaceAll(":", "-") + ".txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+
 function reset() {
   profile?.discard();
   profile = start = undefined;
   intervals = 0;
+  // There may be no next animation callback. Preserve the partial log.
+  if (recording || finishing) stop("interrupted");
   delete window.solSimProfile;
   fps.textContent = "— FPS";
   summary.textContent = "Sampling…";
+  $("frameTotal").replaceChildren();
   rows.replaceChildren();
   note.textContent = "";
 }
 document.addEventListener("visibilitychange", reset);
-const observer = new MutationObserver(reset);
-for (const element of [fps, panel])
-  observer.observe(element, { attributeFilter: ["hidden"] });
+canvas.addEventListener("webglcontextlost", reset);
+canvas.addEventListener("webglcontextrestored", reset);
+new MutationObserver(reset).observe(panel, { attributeFilter: ["hidden"] });
 
 export function beginFrame(now) {
-  if (panel.hidden && fps.hidden) return;
-  if (!panel.hidden) profile ??= new FrameProfile();
+  if (panel.hidden && fps.hidden) {
+    start = undefined;
+    intervals = 0;
+    return;
+  }
+  if (!panel.hidden) profile ??= new FrameProfile(canvas.getContext("webgl2"));
+  profile?.poll(now);
+  if (finishing && !profile.pending.some(batch => batch.frame.number)) {
+    finishing = false;
+    controls();
+  }
   if (start === undefined) start = now;
-  else {
-    intervals++;
-    if (now - start >= 750) {
-      const interval = (now - start) / intervals;
-      if (!fps.hidden) fps.textContent = (1000 / interval).toFixed(1) + " FPS";
-      profile?.publish(interval);
-      start = now;
-      intervals = 0;
+  else intervals++;
+  if (now - start >= 750) {
+    const interval = (now - start) / intervals;
+    if (!fps.hidden) fps.textContent = (1000 / interval).toFixed(1) + " FPS";
+    if (profile) publish(profile.takeReady());
+    start = now;
+    intervals = 0;
+  }
+  if (!profile) return;
+  const frame = profile.begin(now, recording);
+  if (recording) {
+    frame.settings = graphics();
+    frame.number = capture.frames.push(frame);
+    if (frame.number === limit) stop("frame limit reached");
+    else if (frame.number === 1 || now - capture.updated >= 250) {
+      capture.updated = now;
+      count.textContent = frame.number + (frame.number === 1 ? " frame" : " frames");
     }
   }
-  profile?.begin(now);
+  profile.phase("Frame setup");
   return profile;
 }

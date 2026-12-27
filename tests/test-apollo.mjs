@@ -198,6 +198,10 @@ try {
     ["lift", "pad"],
     ["split", "patrick"],
     ["park", ""],
+    ["step", "eva"],
+    ["mobility", "eva"],
+    ["littleWest", "eva"],
+    ["ascent", ""],
     ["ignite", "deck"],
   ]) {
     await page.selectOption("#phaseJump", phase);

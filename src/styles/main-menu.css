@@ -93,6 +93,7 @@
   color: white;
 }
 #mainMenu #exploreMissions:hover { border-color: var(--cyan); }
-#exploreMissions svg:last-child { margin-left: auto; }
+#exploreMissions svg:last-child,
+#userGuide svg:last-child { margin-left: auto; }
 #mainMenu #exploreMissions svg { color: var(--cyan); }
 #mainMenu hr { margin: 12px; border: none; border-top: 1px solid var(--line); }

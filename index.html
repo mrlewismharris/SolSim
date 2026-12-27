@@ -34,13 +34,75 @@
       <button id="exploreMissions" aria-haspopup="dialog" aria-controls="missionBrowser" autofocus>
         <i data-lucide="rocket"></i>Explore Missions<i data-lucide="arrow-right"></i>
       </button>
+      <button id="openLearn" aria-haspopup="dialog" aria-controls="learnDialog"><i data-lucide="graduation-cap"></i>Learn</button>
+      <button id="openCalendar" aria-haspopup="dialog" aria-controls="calendarDialog"><i data-lucide="calendar-days"></i>Calendar</button>
       <button data-open="systemButton"><i data-lucide="globe-2"></i><span>Solar system</span></button>
       <button data-open="skyBtn"><i data-lucide="telescope"></i>Sky and targets</button>
       <hr />
       <button data-open="viewBtn"><i data-lucide="sliders-horizontal"></i>Settings</button>
       <button data-open="keybindingsBtn" aria-haspopup="dialog"><i data-lucide="keyboard"></i>Keybindings</button>
+      <button id="userGuide" title="Open the user guide in a new tab">
+        <i data-lucide="book-open"></i>User Guide<i data-lucide="arrow-up-right"></i>
+      </button>
       <button data-open="info" aria-haspopup="dialog"><i data-lucide="info"></i>About SolSim</button>
     </dialog>
+    <dialog id="learnDialog" aria-labelledby="learnTitle">
+      <div class="learnHeading">
+        <h2 id="learnTitle"><i data-lucide="graduation-cap"></i>Learn</h2>
+        <button id="closeLearn" aria-label="Close Learn"><i data-lucide="x"></i></button>
+      </div>
+      <div class="learnLayout">
+        <div id="learnTopics" role="group" aria-label="Lessons"></div>
+        <div id="learnPreview">
+          <button id="learnAll">‹ All lessons</button>
+          <div id="learnHero"></div>
+          <h3 id="lessonTitle"></h3>
+          <p id="lessonSummary"></p>
+          <ol id="lessonOutline"></ol>
+          <button id="startLesson"><i data-lucide="play"></i>Start Lesson</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="calendarDialog" aria-labelledby="calendarTitle">
+      <div class="calendarHead">
+        <h2 id="calendarTitle"><i data-lucide="calendar-days"></i>Calendar</h2>
+        <div class="calendarViews" role="group" aria-label="Calendar view">
+          <button data-view="upcoming" autofocus>Upcoming</button>
+          <button data-view="month">Month</button>
+          <button data-view="replays">Replays</button>
+          <button data-view="reminders">Reminders<span id="reminderCount" hidden></span></button>
+        </div>
+        <button id="closeCalendar" class="calIcon" aria-label="Close calendar" title="Close (Esc)"><i data-lucide="x"></i></button>
+      </div>
+      <div id="calendarFilters" role="group" aria-label="Event type"></div>
+      <div class="calendarBody">
+        <div class="calSchedule">
+          <div id="calendarMonth" hidden>
+            <div class="calMonthBar">
+              <button id="prevMonth" class="calIcon" aria-label="Previous month"></button>
+              <select id="calMonth" aria-label="Month"></select>
+              <input id="calYear" type="number" min="1900" max="2299" aria-label="Year">
+              <button id="nextMonth" class="calIcon" aria-label="Next month"></button>
+              <button id="calToday">Today</button>
+            </div>
+            <div id="calendarGrid" role="group" aria-label="Days of month"></div>
+          </div>
+          <div class="calListHead"><span id="calendarRange"></span><button id="clearDay" hidden>Show whole month</button></div>
+          <div id="calendarEvents" role="group" aria-label="Events"></div>
+        </div>
+        <div class="calPreview">
+          <button id="backToEvents">Event list</button>
+          <div id="calendarDetail" tabindex="-1" aria-label="Event details" role="region"></div>
+        </div>
+      </div>
+      <div class="calFooter">
+        <span id="calendarFeed" role="status"></span>
+        <button id="refreshLaunches" class="calIcon" title="Refresh launch schedule" aria-label="Refresh launch schedule"></button>
+        <span class="calUTC">All times UTC</span>
+      </div>
+      <div id="calendarMessage" role="status" hidden></div>
+    </dialog>
+    <div id="calendarAlerts" aria-live="polite" aria-relevant="additions" aria-label="Calendar updates"></div>
     <section id="viewMenu" class="glass" hidden aria-label="Settings">
       <h2>Settings <kbd>S</kbd>
         <button id="closeView" aria-label="Close settings" title="Close (Esc)">×</button>
@@ -113,6 +175,9 @@
         /></label>
         <label title="Simulated auroras on all eight planets. Enhanced colours show ultraviolet and infrared emissions. Mercury’s violet glow represents surface X-rays."
           >Planetary auroras<input type="checkbox" id="aurora" checked
+        /></label>
+        <label title="Warm the Sun, moons and planets near the horizon and show copper tones during lunar eclipses"
+          >Rayleigh scattering<input type="checkbox" id="rayleigh" checked
         /></label>
         <label
           >Cloud shadows<input type="checkbox" id="cloudShadows" checked
@@ -197,10 +262,22 @@
           <h1>Frame profiler</h1>
           <div id="frameSummary">Sampling…</div>
           <table>
-            <thead><tr><th>Stage · ms</th><th>CPU</th><th>Peak</th><th>GPU</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Stage · ms</th>
+                <th title="Average CPU time per frame">CPU</th><th aria-label="CPU peak">Peak</th>
+                <th title="Average GPU time per sample">GPU</th><th aria-label="GPU peak">Peak</th>
+              </tr>
+              <tr id="frameTotal"></tr>
+            </thead>
             <tbody id="frameRows"></tbody>
           </table>
-          <div id="frameNote"></div>
+          <div id="frameNote" title="Whole frames and individual passes are timed on alternate samples. Pass timings can overlap."></div>
+          <div id="frameRecorder">
+            <button type="button" id="frameRecord" title="Record up to 3600 frames" aria-pressed="false">Record</button>
+            <span id="frameCount">0 frames</span>
+            <button type="button" id="frameDownload" disabled>Save .txt</button>
+          </div>
         </div>
       </div>
       <section
@@ -297,6 +374,13 @@
           <i data-lucide="maximize"></i>
         </button>
       </header>
+      <section class="glass" id="ageBar" aria-label="Equinox ages" hidden>
+        <button id="previousAge" aria-label="Previous age">‹</button>
+        <button id="ageEquinox" title="View this year’s March equinox from Earth">
+          <strong id="ageName"></strong><span id="ageSun"></span>
+        </button>
+        <button id="nextAge" aria-label="Next age">›</button>
+      </section>
       <section class="glass" id="skyPanel" hidden aria-label="Sky controls">
         <h1><i data-lucide="telescope"></i>Viewing and targets</h1>
         <button id="closeSky" aria-label="Close sky controls">×</button>
@@ -405,9 +489,35 @@
           <div class="tvRoute" hidden></div>
         </div>
       </div>
+      <section class="glass" id="learnGuide" aria-label="Lesson guide" hidden>
+        <div class="learnTop">
+          <button id="learnLibrary" title="All lessons"><i data-lucide="graduation-cap"></i><span></span></button>
+          <button id="foldLesson" aria-label="Collapse lesson" aria-expanded="true"><i data-lucide="chevron-down"></i></button>
+          <button id="exitLesson" aria-label="Close lesson"><i data-lucide="x"></i></button>
+        </div>
+        <div id="learnBody">
+          <div id="learnSteps" role="group" aria-label="Lesson steps"></div>
+          <h3 id="learnStepTitle" aria-live="polite"></h3>
+          <p id="learnText"></p>
+          <div id="learnTools">
+            <button id="learnDiagram">Diagram</button>
+            <button id="learnPhoto">Photo</button>
+          </div>
+          <div id="learnVisual"></div>
+          <div id="learnPicture" hidden></div>
+          <div id="learnTry"></div>
+          <button id="repeatDemo"><i data-lucide="rotate-ccw"></i>Reset demonstration</button>
+        </div>
+        <div class="lessonActions">
+          <button id="lessonBack">Back</button>
+          <span id="learnProgress"></span>
+          <button id="lessonNext">Next</button>
+        </div>
+      </section>
       <section id="guide" class="glass" hidden aria-label="Guided mission">
         <div class="guideRow">
           <h1>Guided mission</h1>
+          <button id="guideCC" aria-label="Comms subtitles" aria-pressed="false" aria-controls="guideSubtitles" title="Show comms subtitles" hidden>CC</button>
           <button id="guideSound" title="Mute guide audio" aria-label="Mute guide audio"><i data-lucide="volume-2"></i><i data-lucide="volume-x"></i></button>
           <button id="guideClose" title="End guided mission" aria-label="End guided mission"><i data-lucide="x"></i></button>
         </div>
@@ -431,9 +541,15 @@
           <button id="guideWatch" hidden>Watch Jay Foster &middot; NASA on YouTube</button>
           <a href="https://www.youtube.com/watch?v=EBnZZw3Ko7c" target="_blank" rel="noopener" id="guideLink" hidden>Open interview on YouTube &#8599;</a>
         </div>
+        <div id="guideSubtitles" lang="en" hidden></div>
         </div>
         <div class="guideRow" id="guideOptions">
-          <div id="guideVoice" title="Approximate speaker from the mission transcripts"><i data-lucide="mic"></i><span></span></div>
+          <div id="guideVoice" title="Audio channels and estimated speakers or call signs">
+            <i data-lucide="mic"></i>
+            <div id="guideSpeakers">
+              <div><small id="guideChannel"></small><span id="guideSpeaker"></span></div>
+            </div>
+          </div>
           <label title="Skip gaps between guided events at 1× speed"><input id="guideHighlights" type="checkbox" checked/> Highlights</label>
           <small id="eventHint" hidden>Skip gaps at 1×</small>
         </div>
@@ -528,10 +644,13 @@
             type="datetime-local"
             required
             step="1"
-            min="1998-11-20T00:00"
-            max="2100-12-31T23:59:59"
-          /><button class="primary">Go</button>
+            min="0001-01-01T00:00"
+            max="8000-12-31T23:59:59"
+          />
+          <select id="whenEra" aria-label="Year era"><option>AD</option><option>BC</option></select>
+          <button class="primary">Go</button>
         </form>
+        <button id="showEquinox">View March equinox for this year</button>
         <div class="row">
           <button id="back">−10 min</button
           ><button id="ahead">+10 min</button>
@@ -542,7 +661,7 @@
         </div>
         <button class="primary" id="now">Return to live</button>
         <small
-          >Positions far from the orbit epoch are approximate.
+          >Playback loops from 6001 BC to AD 8000. Distant dates and satellite orbits are estimates.
           <span id="epoch"></span
         ></small>
       </section>
@@ -687,6 +806,7 @@
         </p>
       </dialog>
     </div>
+    <div id="windowRibbon" role="group" aria-label="Window shortcuts"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

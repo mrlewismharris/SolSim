@@ -1,18 +1,21 @@
 import { setupKeybindings, shortcutTitle } from "./ui/keybindings.js";
 import { record } from "./ui/history.js";
+import { setupEquinox, writeTime } from "./ui/equinox.js";
+import { playbackTime, speedLabel, speeds } from "./ui/playback.mjs";
 import { beginFrame } from "./ui/profiler.js";
-import { beginOrbit, departure, dragGlobe, zoomGlobe } from "./camera/view-flight.js";
-import { updateEngineDisplay } from "./ui/engine-display.js";
+import { beginOrbit, departure, dragGlobe, zoomGlobe, earthZoom } from "./camera/view-flight.js";
+import { trackVisible, updateEngineDisplay } from "./ui/engine-display.js";
 import { apolloPower } from "./spacecraft/apollo-burns.js";
 import { falconPower } from "./spacecraft/falcon-flight.js";
 import { raptorState } from "./spacecraft/raptors.js";
 import { falconRecovery } from "./camera/falcon-broadcast.mjs";
 import { flight16Subjects } from "./camera/starship-broadcast.mjs";
 import { cameraMotion, response } from "./camera/smoothing.js";
+import { setupLearn } from "./ui/learn.js";
 import { setupMainMenu } from "./ui/main-menu.js";
 import { setupGlobalSearch } from "./ui/global-search.js";
 import { starlink313, release313 } from "./spacecraft/starship-flight.js";
-import { starlink62, payloadMission, payloadOrbit, replayLimit, times } from "./spacecraft/missions.js";
+import { missions, starlink62, payloadMission, payloadOrbit, replayLimit, times } from "./spacecraft/missions.js";
 import { payloadFor, isStarlink } from "./spacecraft/starlink.js";
 import { nearbyStarlinks } from "./spacecraft/starlink-links.js";
 import { missionGuide } from "./ui/mission-guide.js";
@@ -58,6 +61,8 @@ import {
   Rocket,
   Menu,
   ArrowRight,
+  ArrowUpRight,
+  BookOpen, GraduationCap,
   Search,
   Crosshair,
   Navigation,
@@ -70,6 +75,7 @@ import {
   selectedSatellite,
   satelliteTargets,
   setupTargets,
+  focusSkyEvent,
   focusApollo,
   isTracking,
   stopTracking,
@@ -112,6 +118,8 @@ const icons = {
   Rocket,
   Menu,
   ArrowRight,
+  ArrowUpRight,
+  BookOpen, GraduationCap,
   Search,
   Crosshair,
   Navigation,
@@ -426,8 +434,10 @@ missionDock.onchange = () => {
   document.body.dataset.missionDock = missionDock.value;
 };
 function toggleMission(show) {
-  if (show) document.body.dataset.missionDock = missionDock.value;
-  else delete document.body.dataset.missionDock;
+  if (show) {
+    learn.close();
+    document.body.dataset.missionDock = missionDock.value;
+  } else delete document.body.dataset.missionDock;
   $("mission").hidden = !show;
   $("launchSelected").setAttribute("aria-expanded", String(show));
   document.body.classList.toggle("mission-open", show);
@@ -835,7 +845,62 @@ function chooseSubject(item, teleport) {
   } else change("third");
   $("closeSky").click();
 }
-const refreshMissions = setupMainMenu(launchMission);
+function visitSkyEvent(event) {
+  const { lat, lon, location } = event;
+  const time = event.viewTime ?? event.time;
+  if (![lat, lon, time].every(Number.isFinite) || Math.abs(lat) > 90 || Math.abs(lon) > 180)
+    return false;
+  rememberView();
+  if (!$("guide").hidden) $("guideClose").click();
+  $("dismissPick").click();
+  $("closeSky").click();
+  selectOrbit({});
+  view.lock = $("lock").checked = false;
+  site(lat, lon, location);
+  change("ground");
+  setTime(time, 0);
+  // The first Play should show the event, even after a high-speed orbit tour.
+  selectSpeed(1);
+  if (event.type === "aurora") {
+    view.skyEvent = event;
+    view.pitch = 14;
+    view.yaw = lat > 0 ? 0 : 180;
+    $("hint").textContent = "Simulated aurora · Drag to look around";
+  } else if (event.type === "launch") {
+    view.skyEvent = event;
+    view.pitch = 35;
+    $("hint").textContent = "Launch site · Sky view only · Drag to look around";
+  } else focusSkyEvent(event);
+  return true;
+}
+
+function replayCalendarMission(id) {
+  const mission = missions.find(item => item.id === id);
+  if (!mission || (mission === starlink62 && !satelliteById(id))) return false;
+  launchMission(mission);
+  return true;
+}
+
+function demonstrate(example) {
+  if (example.type !== "camera") return visitSkyEvent(example);
+  if (!$("guide").hidden) $("guideClose").click();
+  $("dismissPick").click();
+  chooseSubject(example.body ? { name: example.body, body: example.body } : { name: "ISS" });
+  if (example.mode && example.mode !== "third") change(example.mode);
+  setTime(example.time ?? Date.now(), 0);
+  selectSpeed(example.speed ?? 1);
+  if (example.body === "Earth") {
+    view.earthLat = 0;
+    view.earthLon = 85;
+    targetZoom = view.zoom = earthZoom(16000 / Math.min(1, innerWidth / innerHeight));
+  } else if (example.body) {
+    view.yaw = example.yaw;
+    view.pitch = example.pitch;
+  }
+  showZoom();
+}
+const learn = setupLearn(demonstrate);
+const refreshMissions = setupMainMenu(launchMission, visitSkyEvent, replayCalendarMission, learn.open);
 const refreshSearch = setupGlobalSearch(view, chooseSubject, launchMission, () => {
   if (view.system) toggleSystem();
 });
@@ -984,6 +1049,7 @@ function cameraSnapshot() {
     orbitRange: view.orbitRange,
     thirdRotation: view.thirdRotation?.clone(),
     broadcast: view.broadcast,
+    skyEvent: view.skyEvent,
     orbitPivot: orbitPivot && { ...orbitPivot, point: orbitPivot.point?.clone() },
   };
   const offset = view.offset.clone();
@@ -1029,11 +1095,12 @@ followShip.onchange = () => {
   view.broadcast = "";
   record(() => () => followShip.click());
 };
+const speedMenus = [$("rate"), $("quickRate"), $("missionRate")];
 let resumeSpeed = 1;
 function clockSnapshot() {
   const t = current(), speed = rate, realTime = live, selected = resumeSpeed;
   return () => {
-    $("rate").value = resumeSpeed = selected;
+    resumeSpeed = selected;
     setTime(realTime ? Date.now() : t, speed, realTime);
   };
 }
@@ -1041,8 +1108,10 @@ let live = true,
   base,
   anchor,
   rate = 1;
-const current = () =>
-  live ? Date.now() : base + (performance.now() - anchor) * rate;
+const readClock = () => live
+  ? { time: Date.now(), looped: false }
+  : playbackTime(base, (performance.now() - anchor) * rate);
+const current = () => readClock().time;
 function playback() {
   const icon = rate ? "pause" : "play";
   const speed = speedLabel(rate || resumeSpeed);
@@ -1052,13 +1121,14 @@ function playback() {
     button.setAttribute("aria-label", action);
     button.innerHTML = '<i data-lucide="' + icon + '"></i>';
   }
-  $("quickRate").value = resumeSpeed;
+  for (const menu of speedMenus) menu.value = resumeSpeed;
   createIcons({ icons });
 }
-function updateTimeStatus(time) {
+function updateTimeStatus(time, looped = false) {
   const button = $("live");
   let status = "LIVE";
   if (!rate) status = "PAUSED";
+  else if (looped) status = "LOOPING";
   else if (!live) status = time > Date.now() ? "PREDICTION" : "REPLAY";
   if (button.dataset.status === status) return;
   button.dataset.status = status;
@@ -1068,33 +1138,25 @@ function updateTimeStatus(time) {
 function setTime(t, speed, isLive = false) {
   record(clockSnapshot, sliderGroup);
   lastUpdate = -Infinity;
-  base = t;
+  base = playbackTime(t).time;
   anchor = performance.now();
   rate = speed;
   live = isLive;
-  if (speed) $("rate").value = resumeSpeed = speed;
-  updateTimeStatus(t);
-  $("when").value = new Date(t).toISOString().slice(0, 19);
+  if (speed) resumeSpeed = speed;
+  updateTimeStatus(base);
+  writeTime(base);
   playback();
 }
-const speeds = [
-  -100000, -10000, -1000, -100, -10, -1, 0.25, 1, 5, 10, 20,
-  100, 1000, 10000, 100000,
-];
-const speedLabel = (speed) => speed.toLocaleString("en-US") + "×";
-for (const speed of speeds) {
-  const percent = (speed * 100).toLocaleString("en-US") + "%";
-  $("rate").add(new Option(speedLabel(speed) + " (" + percent + ")", speed));
-  $("quickRate").add(new Option(speedLabel(speed), speed));
-  $("missionRate").add(new Option(speedLabel(speed), speed));
+for (const menu of speedMenus) {
+  for (const speed of speeds) menu.add(new Option(speedLabel(speed), speed));
+  menu.value = resumeSpeed;
 }
-$("rate").value = 1;
 $("dateBtn").onclick = () => {
-  $("when").value = new Date(current()).toISOString().slice(0, 19);
+  writeTime(current());
   $("timePanel").hidden = !$("timePanel").hidden;
 };
 document.addEventListener("pointerdown", (e) => {
-  if (!e.target.closest("#timePanel,.time")) $("timePanel").hidden = true;
+  if (!e.target.closest('#timePanel,.time,[data-shortcut="dateBtn"]')) $("timePanel").hidden = true;
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") $("timePanel").hidden = true;
@@ -1118,16 +1180,11 @@ setupKeybindings({
 function selectSpeed(speed) {
   if (rate) return setTime(current(), speed);
   record(clockSnapshot);
-  $("rate").value = resumeSpeed = speed;
+  resumeSpeed = speed;
   playback();
 }
 $("quickRate").onchange = (event) => selectSpeed(+event.target.value);
-$("timeForm").onsubmit = (e) => {
-  e.preventDefault();
-  const time = Date.parse($("when").value + "Z");
-  setTime(time, 0);
-  $("timePanel").hidden = true;
-};
+const updateAge = setupEquinox(current, setTime, visitSkyEvent, view);
 $("live").onclick = $("now").onclick = () => {
   setTime(Date.now(), 1, true);
   $("timePanel").hidden = true;
@@ -1135,7 +1192,7 @@ $("live").onclick = $("now").onclick = () => {
 $("back").onclick = () => setTime(current() - 600000, rate);
 $("ahead").onclick = () => setTime(current() + 600000, rate);
 $("quickPlayback").onclick = $("pause").onclick = () =>
-  setTime(current(), rate ? 0 : +$("rate").value);
+  setTime(current(), rate ? 0 : resumeSpeed);
 $("rate").onchange = (e) => setTime(current(), +e.target.value);
 
 const guide = missionGuide(current, setTime, () => rate);
@@ -1452,24 +1509,27 @@ function frame(now) {
   if (!strength || (!view.system && (isTracking() || view.lock || view.broadcast))) motion.clear();
   else motion.advance(dt, strength);
   animateZoom(now, dt, strength);
-  const date = new Date(current());
+  const { time, looped } = readClock();
+  const date = new Date(time);
   // Keep the final surface view when accelerated playback reaches the goal.
-  if (view.subject?.mission === griffin1 && rate > 0 && !live) {
+  if (!view.system && view.subject?.mission === griffin1 && rate > 0 && !live) {
     const end = griffin1.start + griffinEvents.end * 1000;
-    if (+date >= end && base <= end) {
+    if (base <= end && (looped || time >= end)) {
       setTime(end, 0);
       date.setTime(end);
     }
   }
-  if (!live && rate) updateTimeStatus(+date);
+  if (!live && rate) updateTimeStatus(time, looped);
+  updateAge(date, now);
   if (view.system) {
-    updateText($("clock"), date.toISOString().slice(11, 19));
-    updateText($("date"), formatDate.format(date));
+    updateText($("clock"), date.toISOString().slice(-13, -5));
+    updateText($("date"), formatDate.format(date) + (date.getUTCFullYear() < 1 ? " BC" : ""));
     renderSystem(date, view.system, $("systemLines").checked, profile);
-    profile?.end();
+    profile?.end(date, view, rate);
     requestAnimationFrame(frame);
     return;
   }
+  profile?.phase("Mission guide");
   const payloadFlight = payloadMission(payloadFor(view.subject));
   guide.frame(date, payloadFlight ?? view.subject?.mission, live);
   const flight16 = payloadFlight === starlink313;
@@ -1484,6 +1544,7 @@ function frame(now) {
     $("followBooster").checked = subjects.booster;
     followShip.checked = subjects.ship;
   }
+  profile?.phase("Orbit & mission");
   const state = orbit(date);
   if (payloadFlight || state.pos.lunarMission) {
     const flight = state.pos.flight;
@@ -1495,8 +1556,11 @@ function frame(now) {
     vehicle.engines = vehicle.starship ? raptorState(vehicle.t, vehicle.e)
       : state.pos.mission === apollo11 ? apolloPower(vehicle.t) : falconPower(vehicle);
   }
+  profile?.phase("Engine display");
   updateEngineDisplay(state.pos.absent ? null : vehicle);
+  profile?.phase("Starlink updates");
   starlinkFrame(date, state);
+  profile?.phase("Mission UI");
   if (state.pos.mission === apollo11) {
     const flight = state.pos.flight;
     if (!flight.eagle) followColumbia = false;
@@ -1505,12 +1569,13 @@ function frame(now) {
   }
   if (!$("mission").hidden) updateMission(date, state.pos.flight, state);
   geo = state.geo;
+  profile?.phase("Target orbit");
   const el = render(date, state.pos, geo, rate, targetOrbit(date), profile);
   profile?.phase("Telemetry");
   if (now - lastUpdate > 150) {
     lastUpdate = now;
-    updateText($("clock"), date.toISOString().slice(11, 19));
-    updateText($("date"), formatDate.format(date));
+    updateText($("clock"), date.toISOString().slice(-13, -5));
+    updateText($("date"), formatDate.format(date) + (date.getUTCFullYear() < 1 ? " BC" : ""));
     const hideWarning = !view.subject?.parent && !view.subject?.replayOnly &&
       (!!state.pos.flight || Math.abs(+date - epoch) < 3 * 86400000);
     updateText($("warning"), view.subject?.replayOnly
@@ -1551,17 +1616,18 @@ function frame(now) {
     if (el != null)
       updateText(
         $("elevation"),
-        (el < 0 ? "Below horizon" : "Elevation") + " · " + el.toFixed(2) + "°",
+        (view.skyEvent ? "ISS · " : "") + (el < 0 ? "Below horizon" : "Elevation") +
+          " · " + el.toFixed(2) + "°",
       );
   }
-  if (state.pos.mission === apollo11 && !state.pos.absent && $("map").offsetWidth) {
+  if (state.pos.mission === apollo11 && !state.pos.absent && trackVisible) {
     profile?.phase("Mission track");
     drawApolloGlobe(state.pos.flight, now);
-  } else if (!state.pos.lunarMission && $("map").offsetWidth) {
+  } else if (!state.pos.lunarMission && trackVisible) {
     profile?.phase("Ground track");
     map(date, state);
   }
-  profile?.end();
+  profile?.end(date, view, rate, vehicle);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

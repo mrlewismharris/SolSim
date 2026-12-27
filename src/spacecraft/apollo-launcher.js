@@ -132,8 +132,8 @@ export function mobileLauncher(parent, camera) {
     rod(tank, v(x, y + 23, z), v(x, y + 25, z), 2.1, steel);
     for (let i = 0; i < 10; i++) {
       const angle = (i * Math.PI) / 5;
-      const foot = v(x + 7.7 * Math.cos(angle), y, z + 7.7 * Math.sin(angle));
-      rod(tank, foot, foot.clone().add(v(0, 8, 0)), 0.47, steel);
+      const foot = v(x + 7.7 * Math.cos(angle), y + 0.6, z + 7.7 * Math.sin(angle));
+      rod(tank, foot, foot.clone().add(v(0, 7.4, 0)), 0.47, steel);
     }
     panel(tank, x - 15, y + 3, z + 7, 7, 5, 16, siding);
     wire(
@@ -179,16 +179,16 @@ export function mobileLauncher(parent, camera) {
     plate(frame, 0, -3.8, s * opening, 13.8, 7.8, 0.22, dark);
     plate(frame, s * opening, -3.8, 0, 0.22, 7.8, 13.8, dark);
     for (const y of [-7.4, -3.8, -0.5]) {
-      plate(frame, -5.5, y, s * 20.55, 49, 0.28, 0.28, dark);
-      plate(frame, -5.5 + s * 24.55, y, 0, 0.28, 0.28, 41, dark);
+      plate(frame, -5.5, y, s * 20.55, 49.38, 0.28, 0.28, dark);
+      plate(frame, -5.5 + s * 24.55, y, 0, 0.28, 0.28, 40.82, dark);
     }
     for (let i = -6; i <= 6; i++) {
-      plate(frame, -5.5 + 4 * i, -3.8, s * 20.6, 0.22, 7.6, 0.36, steel);
+      plate(frame, -5.5 + 4 * i, -3.8, s * 20.6, 0.22, 7.4, 0.36, steel);
       if (Math.abs(i) <= 5)
-        plate(frame, -5.5 + s * 24.6, -3.8, 4 * i, 0.36, 7.6, 0.22, steel);
+        plate(frame, -5.5 + s * 24.6, -3.8, 4 * i, 0.36, 7.4, 0.22, steel);
     }
     // Side galleries and ventilated service bays.
-    plate(frame, -5.5, -3.8, s * 21, 49, 0.18, 1.2, steel);
+    plate(frame, -5.5, -3.8, s * 21, 49.6, 0.18, 1.2, steel);
     plate(frame, -5.5, -2.75, s * 21.5, 49, 0.09, 0.09, yellow);
     for (let i = 0; i <= 24; i++)
       plate(frame, -29.5 + i * 2, -3.25, s * 21.5, 0.08, 1, 0.08, yellow);
@@ -263,8 +263,11 @@ export function mobileLauncher(parent, camera) {
     }
     bank.geometry.computeVertexNormals();
     panel(pad, s * (trench + 0.29), -19.31, 0, 0.64, 9.98, 119, deck);
-    plate(pad, s * 9.64, -14.23, 0, 0.18, 0.14, 119, yellow);
-    plate(pad, s * 7.9, -23.62, -16, 0.36, 0.34, 105.2, steel);
+    // Only the pedestals at x = 10.5 cross the trench stripe.
+    const stripes = s > 0 ? [[-35, 49], [0, 15], [35, 49]] : [[0, 119]];
+    for (const [z, length] of stripes)
+      plate(pad, s * 9.64, -14.23, z, 0.18, 0.14, length, yellow);
+    plate(pad, s * 7.9, -23.62, -16, 0.36, 0.34, 105, steel);
     // A rolling, refractory-faced flame deflector splits the exhaust
     // north and south. Fit both skirts to the rails at the trench floor.
     for (let i = 1; i < profile.length; i++) {
@@ -345,7 +348,8 @@ export function mobileLauncher(parent, camera) {
     for (const z of [-16, 0, 16]) {
       const x = -5.5 + s * 19;
       plate(pad, x, -13.9, z, 5, 0.8, 5, dark);
-      rod(pad, v(x, -13.5, z), v(x, -7.6, z), 1.8, steel, 1.28);
+      // Seat the column inside its cap instead of sharing the bearing face.
+      rod(pad, v(x, -13.5, z), v(x, -8, z), 1.8, steel, 1.28);
       plate(pad, x, -8, z, 3.6, 0.8, 3.6, oxide);
     }
     for (const t of [-1, 1]) {
@@ -356,8 +360,9 @@ export function mobileLauncher(parent, camera) {
         plate(crawler, x, 0.225 - crawlerHeight, z + i, 8.3, 0.45, 0.82, deck);
       for (let i = -2; i <= 2; i++) {
         const axle = v(x + s * 4.1, -11.3, z + i * 2.3);
-        rod(crawler, axle, axle.clone().add(v(s * 0.32, 0, 0)), 1.09, steel);
-        rod(crawler, axle, axle.clone().add(v(s * 0.42, 0, 0)), 0.59, dark);
+        const rim = axle.clone().add(v(s * 0.32, 0, 0));
+        rod(crawler, axle, rim, 1.09, steel);
+        rod(crawler, rim, axle.clone().add(v(s * 0.42, 0, 0)), 0.59, dark);
       }
       plate(crawler, x, -8.3, z, 9, 1.4, 13, steel);
     }
@@ -365,7 +370,7 @@ export function mobileLauncher(parent, camera) {
   plate(pad, 0, 0.25 - trenchDepth, 0, trench * 2, 0.5, 137.2, dark);
   // The trench rises to meet the southern crawlerway. Its north end
   // stays open to grade. Both lanes descend the 5% ramp to the perimeter.
-  panel(pad, 0, -19, 52.6, trench * 2, 0.5, 33.4, deck).rotation.x =
+  panel(pad, 0, -19, 52.6, trench * 2 + 0.2, 0.5, 33.4, deck).rotation.x =
     -Math.atan2(9.45, 32);
   const ramp = panel(pad, 0, -19.275, 168.6, 50, 9.95, 200, concrete);
   const vertices = ramp.geometry.attributes.position;
@@ -387,7 +392,7 @@ export function mobileLauncher(parent, camera) {
   for (let z = -16; z <= 16; z += 8) {
     plate(pad, -73, -21.3, z, 0.4, 3.6, 6, dark);
     for (let j = 0; j < 6; j++)
-      plate(pad, -73.3, -22.7 + j * 0.55, z, 0.42, 0.18, 6, steel);
+      plate(pad, -73.3, -22.7 + j * 0.55, z, 0.42, 0.18, 5.8, steel);
   }
   plate(crawler, -5.5, -9.3, 0, 36, 3.3, 30, siding);
   bake(crawler);

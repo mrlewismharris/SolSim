@@ -78,7 +78,7 @@ function create(renderer, camera) {
   // Prefilter the reflection probe before drawing the shadowed scene.
   // Otherwise its first use can inherit the sky pass's texture units.
   renderer.compile(lander.getObjectByProperty("material", materials.alloy), camera, scene);
-  return (renderer, camera, state, orientation, sun) => {
+  return (renderer, camera, state, orientation, sun, profile) => {
     const { e, t, altitude, pitch, surface, local, stack } = state;
     const power = state.engines ?? falconPower(state);
     heavy.setTime(t, altitude);
@@ -112,9 +112,10 @@ function create(renderer, camera) {
       // separate, the centre engine cluster is still firing between them.
       separationLight(power.core[0] * smooth(t, e.sideCut - 1, e.sideSep),
         power.upper[0], 36);
-      for (const { half, side } of heavy.shells) {
+      for (const { half, side, seam } of heavy.shells) {
         const dt = Math.max(0, t - e.fairing);
         half.visible = dt < 15;
+        seam.visible = dt > 0;
         half.position.set(side * 2.45 * dt, 14 - 0.39 * dt * dt, 0);
         half.rotation.z = -side * dt * 0.33;
       }
@@ -157,7 +158,9 @@ function create(renderer, camera) {
       }
       updateLander(state, power.lander);
     }
+    profile?.phase("Shadow setup");
     updateModelShadow(renderer, light, world, span, t);
+    profile?.phase("Griffin-1", true);
     renderer.render(scene, camera);
     return scene;
   };

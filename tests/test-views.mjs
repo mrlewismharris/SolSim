@@ -17,7 +17,9 @@ const server = await createServer({
 await server.listen();
 const browser = await chromium.launch({
   channel: process.platform === "win32" ? "msedge" : undefined,
-  args: ["--enable-unsafe-swiftshader"],
+  args: process.platform === "darwin"
+    ? ["--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"]
+    : ["--enable-unsafe-swiftshader"],
 });
 try {
   const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -40,10 +42,18 @@ try {
   );
   await p.goto(server.resolvedUrls.local[0]);
   await p.waitForSelector("#loading", { state: "detached" });
-  const speeds = [-100000, -10000, -1000, -100, -10, -1, .25, 1, 5, 10, 20, 100, 1000, 10000, 100000];
+  const speeds = [
+    -1e5, -1e4, -1e3, -100, -10, -1, .25, 1, 5, 10, 20, 100,
+    1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14,
+  ];
+  const labels = [
+    "-100k", "-10k", "-1k", "-100", "-10", "-1", "0.25", "1", "5", "10", "20", "100",
+    "1k", "10k", "100k", "1m", "10m", "100m", "1b", "10b", "100b", "1t", "10t", "100t",
+  ];
   for (const selector of ["#rate", "#missionRate", "#quickRate"]) {
     assert.deepEqual(await p.locator(selector + " option").evaluateAll(
       (options) => options.map(o => Number(o.value))), speeds);
+    assert.deepEqual(await p.locator(selector + " option").allTextContents(), labels.map(n => n + "×"));
   }
   await p.click("#quickPlayback");
   await p.selectOption("#quickRate", "-10");
@@ -57,10 +67,12 @@ try {
   await p.click("#dateBtn");
   await p.selectOption("#rate", "10000");
   await p.keyboard.press(".");
-  assert.equal(await p.innerText("#quickRate option:checked"), "100,000×");
+  assert.equal(await p.innerText("#quickRate option:checked"), "100k×");
+  await p.keyboard.press(".");
+  assert.equal(await p.innerText("#quickRate option:checked"), "1m×");
   await p.selectOption("#rate", "-10000");
   await p.keyboard.press(",");
-  assert.equal(await p.innerText("#quickRate option:checked"), "-100,000×");
+  assert.equal(await p.innerText("#quickRate option:checked"), "-100k×");
   await p.selectOption("#rate", "1");
   await p.click("#dateBtn");
   await p.evaluate(async () => {
@@ -394,6 +406,7 @@ try {
   await p.click("#skyBtn");
   await action("Apollo 11", "Go to Apollo 11");
   await p.click("#playReplay");
+  await p.selectOption("#missionDock", "bottom");
   await p.waitForFunction(() => sim.pickFrame().orbitModel?.getObjectByName("saturn"));
   // Both phases were inside the old timed gap in Columbia's visibility.
   for (const t of [events.undock + 201, events.redock - 421, events.undock + 201]) {
@@ -409,7 +422,7 @@ try {
       return csm.visible && Math.max(Math.abs(centre.x), Math.abs(centre.y), Math.abs(centre.z)) <= 1;
     }), `Columbia should be in frame at ${t}`);
   }
-  // Click the actual hardware in the default 1280 × 800 replay framing.
+  // Click the actual hardware in the 1280 × 800 bottom-docked replay framing.
   // The information panel must also work with Wikipedia requests blocked.
   for (const [phase, x, y, name] of [
     ["arrive", 631, 394, "Saturn V · S-IC"],
@@ -418,7 +431,7 @@ try {
     ["park", 592, 261, "Saturn V · S-IVB"],
     ["loi", 657, 316, "Columbia · Service module"],
     ["flag", 642, 278, "Eagle · Ascent stage"],
-    ["flag", 467, 352, "Neil Armstrong"],
+    ["flag", 562, 530, "Neil Armstrong"],
     ["splash", 640, 493, "Columbia"],
   ]) {
     await p.selectOption("#phaseJump", phase);

@@ -266,7 +266,7 @@ async function describe(item) {
 let click;
 function position() {
   if (card.hidden || card.classList.contains("placed")) return;
-  const width = $("ui").getBoundingClientRect().width;
+  const { width, height } = $("ui").getBoundingClientRect();
   const scale = width / $("ui").clientWidth;
   const { width: w, height: h } = card.getBoundingClientRect();
   const obstacles = [
@@ -280,8 +280,8 @@ function position() {
   const dock = zoom.width && zoom.left > w + 24 ? zoom.left - w - 12 : right;
   const positions = [dock, 12, (width - w) / 2];
   for (const x of positions)
-    for (const y of [(innerHeight - h) / 2, innerHeight - h - 12, 12, 90]) {
-      if (y + h > innerHeight) continue;
+    for (const y of [(height - h) / 2, height - h - 12, 12, 90]) {
+      if (y + h > height) continue;
       const overlap = (r) =>
         Math.max(0, Math.min(x + w, r.right) - Math.max(x, r.left)) *
         Math.max(0, Math.min(y + h, r.bottom) - Math.max(y, r.top));

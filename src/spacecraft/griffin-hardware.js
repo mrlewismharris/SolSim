@@ -23,13 +23,10 @@ export function bake(root) {
     if (node.isMesh) {
       const geometry = node.geometry;
       if (!batches.has(node.material)) batches.set(node.material, []);
-      batches
-        .get(node.material)
-        .push(
-          (geometry.index ? geometry.toNonIndexed() : geometry).applyMatrix4(
-            matrix,
-          ),
-        );
+      // Mesh.clone() shares geometry. Bake each copy in its own frame so
+      // moving one face cannot move every other copy onto the same plane.
+      const copy = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+      batches.get(node.material).push(copy.applyMatrix4(matrix));
     }
     for (const child of node.children) collect(child, matrix);
   }
@@ -37,7 +34,7 @@ export function bake(root) {
   root.clear();
   for (const [material, parts] of batches) {
     const mesh = new T.Mesh(mergeGeometries(parts), material);
-    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.castShadow = mesh.receiveShadow = !material.isMeshBasicMaterial;
     root.add(mesh);
   }
   return root;

@@ -21,6 +21,90 @@ export function shortcutTitle(title, id) {
   return key ? title + " (" + display(key) + ")" : title;
 }
 
+// Use the same actions as the shortcut editor, including the Settings checkboxes.
+const windowShortcuts = [
+  ["panel:#telemetry", "T"],
+  ["panel:#map", "G"],
+  ["launchSelected", "M", "#mission"],
+  ["panel:#observer", "O"],
+  ["skyBtn", "K", "#skyPanel"],
+  ["panel:nav", "V"],
+  ["panel:#zoom", "Z"],
+  ["panel:.time", "L", ".time", "Clock"],
+  ["dateBtn", "D", "#timePanel"],
+  ["panel:#traffic", "N"],
+  ["fpsToggle", "F"],
+  ["panel:#profiler", "R"],
+  ["viewBtn", "S", "#viewMenu"],
+];
+
+function setupRibbon(actions) {
+  const ribbon = $("windowRibbon");
+  const items = windowShortcuts.map(([id, key, selector, shortName]) => {
+    const action = actions.find(a => a.id === id);
+    action.initial = key;
+    const panel = document.querySelector(selector || action.target.dataset.panel);
+    const button = document.createElement("button");
+    const name = shortName || action.label;
+    button.dataset.shortcut = id;
+    button.setAttribute("aria-label", name);
+    if (panel.id) button.setAttribute("aria-controls", panel.id);
+    button.onclick = event => {
+      // Only the forwarded click should reach the drawer's outside-click handler.
+      event.stopPropagation();
+      action.run();
+      if (event.detail) button.blur();
+    };
+    ribbon.append(button);
+    return { action, panel, button, name };
+  });
+  ribbon.addEventListener("wheel", event => {
+    if (!event.deltaX && !event.ctrlKey) ribbon.scrollLeft += event.deltaY;
+  }, { passive: true });
+
+  // Layout, camera mode and undo can all change visibility without a click.
+  function syncVisibility() {
+    for (const { action, panel, button } of items) {
+      if (panel.id === "observer") button.hidden = panel.hidden;
+      if (panel.id === "mission") button.hidden = !action.target.getClientRects().length;
+      const visible = !panel.hidden && panel.getClientRects().length > 0 &&
+        getComputedStyle(panel).visibility === "visible";
+      if (button.ariaPressed !== String(visible)) button.ariaPressed = String(visible);
+    }
+  }
+  const sizes = new ResizeObserver(syncVisibility);
+  for (const { panel } of items) sizes.observe(panel);
+  sizes.observe($("launchSelected"));
+  const changes = new MutationObserver(syncVisibility);
+  // Removing the loading screen reveals the UI without resizing its panels.
+  changes.observe(document.body, { childList: true, attributeFilter: ["class"] });
+  changes.observe($("observer"), { attributeFilter: ["hidden"] });
+  changes.observe($("viewMenu"), { attributeFilter: ["hidden"] });
+  syncVisibility();
+
+  return function refreshRibbon() {
+    for (const { action, button, name } of items) {
+      const key = bindings.get(action.id);
+      button.title = shortcutTitle(action.label, action.id);
+      button.textContent = name;
+      if (!key) {
+        button.removeAttribute("aria-keyshortcuts");
+        continue;
+      }
+      button.setAttribute("aria-keyshortcuts", key);
+      const index = key.length === 1 ? name.toUpperCase().indexOf(key) : -1;
+      const mark = document.createElement("strong");
+      if (index >= 0) {
+        mark.textContent = name[index];
+        button.replaceChildren(name.slice(0, index), mark, name.slice(index + 1));
+      } else {
+        mark.textContent = display(key);
+        button.prepend("[", mark, "] ");
+      }
+    }
+  };
+}
+
 export function setupKeybindings({ move, zoom, speed, playback }) {
   const dialog = $("keybindings"), list = $("keyList"), filter = $("keyFilter");
   const actions = [];
@@ -39,7 +123,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
   add("Time", "pause", "Play / pause", "Space");
   add("Time", "faster", "Increase simulation speed", ".", () => speed(1));
   add("Time", "slower", "Decrease simulation speed", ",", () => speed(-1));
-  controls("Time", { dateBtn: "Date and time", back: "Back 10 minutes", ahead: "Forward 10 minutes", live: "Return to live" });
+  controls("Time", { dateBtn: "Date and time", openCalendar: "Calendar", back: "Back 10 minutes", ahead: "Forward 10 minutes", live: "Return to live" });
 
   add("Camera", "plus", "Zoom in", "Shift+.", e => zoom(true, e.repeat));
   add("Camera", "minus", "Zoom out", "Shift+,", e => zoom(false, e.repeat));
@@ -67,7 +151,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
     $("globalSearch").focus();
     $("globalSearch").select();
   });
-  add("Interface", "viewBtn", "Settings", "S");
+  add("Interface", "viewBtn", "Settings");
   add("Interface", "interface", "Hide / show interface", "H", () => document.body.classList.toggle("ui-hidden"));
   controls("Interface", { menuBtn: "Main menu", keybindingsBtn: "Keybindings", skyBtn: "Sky", info: "About SolSim",
     full: "Toggle fullscreen", undo: "Undo", redo: "Redo" });
@@ -85,7 +169,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
   }
   controls("Object details", { pickView: "Go to object", pickGoto: "Zoom to object",
     pickLock: "Focus object", teleport: "Teleport", dismissPick: "Close details" }, true);
-  controls("Missions", { exploreMissions: "Explore missions" });
+  controls("Missions", { exploreMissions: "Explore missions", openLearn: "Learn" });
   for (const button of document.querySelectorAll("#apolloTrack button[value]")) {
     add("Missions", "follow" + button.value, "Follow " + button.value, "", () => {
       if (button.getClientRects().length) button.click();
@@ -95,6 +179,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
     previousEvent: "Previous event", nextEvent: "Next event", playReplay: "Play / pause replay",
     autoBroadcast: "Auto-Switch Cameras", followBooster: "Follow booster recovery",
     guideStart: "Guided mission", guideSound: "Mute / unmute guide", guideHighlights: "Highlights",
+    guideCC: "Comms subtitles",
     guideInclude: "Include spectator interview", guideWatch: "Watch spectator interview",
     guidePrev: "Previous chapter", guideNext: "Next chapter", eventBack: "Previous guided event",
     eventForward: "Next guided event", guideClose: "End guided mission", exitReplay: "Hide timeline" }, true);
@@ -103,15 +188,17 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
     if (input.id === "smoothCamera") continue;
     const name = input.closest("label").textContent.trim().replace(/\s+/g, " ");
     add(input.dataset.panel ? "Panels and overlays" : "Visual settings",
-      input.id || "panel:" + input.dataset.panel, name, input.id === "fpsToggle" ? "F" : "", undefined, input);
+      input.id || "panel:" + input.dataset.panel, name, "", undefined, input);
   }
 
+  const refreshRibbon = setupRibbon(actions);
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storage)); } catch {}
   const status = $("keyStatus");
   const hint = "Select a shortcut, then press a key or combination.";
   let recording;
   function refresh() {
+    refreshRibbon();
     for (const { id, label, button, clear, target } of actions) {
       const key = bindings.get(id);
       button.textContent = display(key) || "Unbound";
@@ -266,7 +353,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
     if (!key) return;
     const action = actions.find(a => bindings.get(a.id) === key);
     if (!action) return;
-    if (e.key === " " && e.target.id === "menuBtn") return;
+    if (e.key === " " && e.target.closest("#menuBtn,#windowRibbon button")) return;
     if (e.target.closest("input,select,#globalBox,#matches,#subjectMatches") &&
         (e.key.startsWith("Arrow") || e.key === " ")) return;
     e.preventDefault();

@@ -18,6 +18,8 @@ The badge beside the title describes the flight path. Each timeline badge descri
 
 16 July 1969, 13:32 UTC. **Jump to phase** for rollout, launch, lunar landing, EVA, ascent, docking and splashdown. Camera follows Eagle after undocking.
 
+For the [moonwalk](apollo-guide.md#lunar-eva), follow **Eagle**, enable **Auto-Switch Cameras** and jump to **Foot of ladder** or **Lunar mobility tests**.
+
 Between undocking and redocking, select **Eagle** or **Columbia** in Mission track to follow that spacecraft. Choose **Focus** beside the other craft to frame both. A dashed marker shows its direction when the Moon blocks the view. Click the active **Focus** again, drag or zoom to release.
 
 Timing — [NASA SP-4029, Apollo by the Numbers](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf#page=115), [NASA’s rollout record](https://www.flickr.com/photos/nasacommons/47100795144/) and [Apollo Flight Journal](https://apollojournals.org/afj/ap11fj/27day9-entry.html).
@@ -28,7 +30,11 @@ Descent — [Apollo Lunar Surface Journal](https://www.nasa.gov/wp-content/uploa
 
 Open **Apollo 11 → Mission control → Guided mission**. Starting near launch rewinds to T−30 seconds for the original countdown. **Highlights** plays 30 chapters at 1× and skips the gaps. Turn it off for continuous mission time. Use the chapter menu or the arrows to jump, or drag the window by its title to move it.
 
-The guide plays archival films, photographs and radio recordings. The microphone shows the likely speaker from the transcripts. Call durations are approximate and the control room loop includes other voices. Pause, reverse and speeds other than 1× silence the recordings. During the countdown, tick **Include spectator interview** to queue the optional [NASA interview with Jay Foster](https://www.youtube.com/watch?v=EBnZZw3Ko7c) recorded decades later. You can also start it from the spectators card. Playing it lowers the radio volume.
+The guide plays archival films, photographs and radio recordings. Beside the microphone, each channel label appears above the active speakers’ names or call signs. When voices overlap, each name stays visible until that person’s call ends. **CAPCOM** covers both Houston and the astronauts. Flight controllers, tracking stations, recovery crews and public affairs commentary have separate labels. The guide shows **Listening** between identified calls. Pause, reverse and speeds other than 1× silence the recordings.
+
+Select **CC** beside the sound button for English subtitles. Long calls advance phrase by phrase. The subtitles follow the conversation at 1×, even when muted. When people speak at once, each subtitle starts with the speaker’s name. Pause to read a line or drag the timeline to another call. Select **CC** again to hide them. The guide marks unclear speech and gaps in the transcript. Static and overlapping voices can make some timings uncertain.
+
+During the countdown, tick **Include spectator interview** to queue the optional [NASA interview with Jay Foster](https://www.youtube.com/watch?v=EBnZZw3Ko7c) recorded decades later. You can also start it from the spectators card. Playing it lowers the radio volume.
 
 Chapter material is bundled locally. Between chapters, the guide streams the CAPCOM loop from [Apollo in Real Time](https://apolloinrealtime.org/11/) where available. The interview requires YouTube. See [archive sources and timing notes](apollo-guide.md).
 

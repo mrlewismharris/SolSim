@@ -65,8 +65,8 @@ export function assemblyBuilding(
       for (const t of [-1, 1]) {
         wall(x, 17.4, z + t * 28.45, 12, 34.8, 10.6);
         wall(x, 86.9, z + t * 22.65, 12, 104.2, 22.2);
-        plate(hall, x + s * 6, 86.9, z + t * 11.8, 1.6, 104.2, 0.72, steel);
-        plate(hall, x + s * 6, 17.4, z + t * 23.25, 1.6, 34.8, 0.7, steel);
+        plate(hall, x + s * 6, 86.9, z + t * 11.8, 1.6, 104, 0.72, steel);
+        plate(hall, x + s * 6, 17.4, z + t * 23.25, 1.6, 34.6, 0.7, steel);
         if (open) {
           for (let y = 38; y < 139; y += 9)
             plate(hall, x - 2, y, z + t * 10, 8, 0.7, 3, steel);
@@ -94,7 +94,9 @@ export function assemblyBuilding(
       plate(hall, x + s * 6, 139, z, 2, 1.2, 25, ivory);
     }
     const z = -33.75 + s * 67.5;
-    wall(-79, 80, z, 158, 160, 0.7);
+    // End caps start at the edge of the high bay, leaving the outer
+    // cladding flush without doubling the wall at the corners.
+    wall(-79, 80, z + s * 0.175, 158, 160, 0.35);
     for (let i = 0; i < 10; i++)
       plate(hall, -146.5 + 15 * i, 161.3, z - s * 6, 9, 2, 6, steel);
     // High-bay ventilation louvres and roof fascia.
@@ -114,7 +116,7 @@ export function assemblyBuilding(
         );
     }
     for (const y of [7, 36, 68, 108, 140]) {
-      plate(hall, -79, y, z + s * 0.4, 158, 0.65, 0.45, steel);
+      plate(hall, -79, y, z + s * 0.4, 157.8, 0.65, 0.45, steel);
       plate(hall, x + s * 6, y, -33.75, 0.8, 0.65, 11, steel);
     }
   }
@@ -125,17 +127,17 @@ export function assemblyBuilding(
     const x = -138 + i * 16.8;
     plate(hall, x, 65.6, 79, 8, 2.4, 64, steel);
     plate(hall, x, 67, 79, 8.2, 0.4, 64, ivory);
-    plate(hall, x, 9, 117.4, 11, 18, 0.6, steel);
+    plate(hall, x, 9, 117.475, 11, 18, 0.45, steel);
   }
   // Concrete threshold and the twin crawlerway lanes.
-  plate(hall, -15, 0.06, -10, 310, 0.12, 200, concrete);
+  plate(hall, -15, 0.02, -10, 310, 0.2, 200, concrete);
   for (const z of [-12.5, 12.5]) plate(hall, 85, 0.17, z, 192, 0.1, 13, deck);
 
   // Four firing rooms facing the pads, with projecting sunshades and
   // the enclosed footbridge back to the assembly building.
   plate(control, 14, 11, 73, 52, 4, 4, ivory);
   for (const x of [0, 16, 32]) plate(control, x, 4.5, 73, 1.5, 9, 3.5, steel);
-  plate(control, 14, 11, 73, 52, 1.6, 4.2, dark);
+  plate(control, 14, 11, 73, 51.8, 1.6, 4.2, dark);
   plate(control, 64, 9, 94, 52, 18, 108, ivory);
   for (const y of [4, 8, 17.9]) plate(control, 64, y, 94, 53, 0.5, 109, steel);
   for (let i = 0; i < 4; i++) {

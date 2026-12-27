@@ -16,7 +16,7 @@ export const diagrams = {
   visibility: [[51,60,"focus","Unlock"],[92,69,"visibility","Sight line"],[72,76,"through","Reveal"]],
   interface: [[65,27,"low","Quality"],[79,59,"ui-size","Scale"],[53,85,"history","History"]],
   graphics: [[85,27,"resolution","Size"],[84,61,"filter","Filter"],[58,74,"fxaa","Edges"],[87,85,"bloom","Glow"]],
-  atmosphere: [[60,16,"lightning","Flashes"],[66,24,"aurora","Auroras"],[62,32,"shadows","Shadows"],[68,45,"wind","Wind"],[76,62,"clouds","Layers"]],
+  atmosphere: [[60,14,"lightning","Flashes"],[66,21,"aurora","Auroras"],[61,28,"rayleigh","Scattering"],[62,35,"shadows","Shadows"],[68,47,"wind","Wind"],[62,60,"clouds","Layers"]],
   observer: [[83,31,"location","Location"],[64,58,"iss-lock","Lock"]],
   station: [[85,21,"station","Signal"],[84,78,"teleport","Visit"],[48,90,"focus","Aim"]],
   subtitles: [[82,15,"subtitles","CC"],[94,56,"archive","Film"],[92,68,"audio","Transcript"],[84,86,"chapters","Chapter"]],

@@ -6,16 +6,26 @@ const treated = new WeakSet();
 export function hardwareDetail(noise) {
   return ({ material, isInstancedMesh }) => {
     if (!material?.isMeshStandardMaterial || isInstancedMesh || treated.has(material)
-        || material.normalMap || material.alphaTest || material.emissiveMap) return;
+        || material.alphaTest || material.emissiveMap) return;
     treated.add(material);
 
     // Preserve the Saturn stage clipping and ice shaders. The depth and
     // shadow passes keep their original clipping-only materials.
     const compile = material.onBeforeCompile;
     const key = material.customProgramCacheKey();
-    material.customProgramCacheKey = () => key + "/hardware-grain";
+    material.customProgramCacheKey = () => key + "/hardware-finish";
     material.onBeforeCompile = (shader, renderer) => {
       compile.call(material, shader, renderer);
+      // Three filters the geometric normal. Include the variance introduced
+      // by foil, bump maps and paint grain in the squared GGX roughness too.
+      shader.fragmentShader = shader.fragmentShader.replace("#include <lights_physical_fragment>", `
+        vec3 perturbation = normal - nonPerturbedNormal;
+        vec3 sx = dFdx(perturbation), sy = dFdy(perturbation);
+        float variance = min(.12, (dot(sx,sx) + dot(sy,sy)) / 12.);
+        float alpha = roughnessFactor * roughnessFactor;
+        roughnessFactor = sqrt(sqrt(alpha * alpha + variance));
+        #include <lights_physical_fragment>`);
+      if (material.normalMap) return;
       shader.uniforms.finishNoise = noise;
       shader.vertexShader = "varying vec3 finishPos;\n" + shader.vertexShader.replace(
         "#include <begin_vertex>", `
