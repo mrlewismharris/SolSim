@@ -2,9 +2,24 @@
 
 ## Before every commit
 
-Update `changelog.md` and include it in the same commit, even for small fixes, documentation or asset changes.
+Review the staged changes. Update and include **both** `roadmap.md` and `changelog.md` in every commit, including small fixes, documentation and asset changes. Update **What's New** only for changes relevant to users.
 
-1. Review the staged changes and add one entry at the top of the history, below the introduction. If an entry already exists for the pending commit, update it in place.
+### Roadmap
+
+Keep the relevant feature, mission or satellite entries in `roadmap.md` current. Reflect completed work, changes in status and remaining work. Preserve unrelated entries and table formatting.
+
+### Changelog
+
+1. Add one entry at the top of the history in `changelog.md`, below the introduction. If an entry already exists for the pending commit, update it in place.
 2. Use the heading `## YYYY-MM-DD · Short summary`. When the previous entry lacks a commit link, append its linked short hash using the full commit ID from Git.
 3. Write concise, note-style bullets under `### Major changes` and `### Minor changes`. Within each section, order bullets by **Added**, **Modified**, then **Removed**. Omit empty sections and categories.
-4. Stage `changelog.md` and check the final staged diff. Confirm the entry covers the changes being committed and excludes unrelated work. If the staged changes change, revise and stage the entry again before committing.
+
+### What's New
+
+- Review `updates` in `src/ui/whats-new.js` before every commit. Describe only what users can see or do, such as new features, playable missions and fixes they will notice. Skip internal refactors, tests, tooling and repository housekeeping. If nothing affects users, leave the list and timestamp unchanged.
+- Write short, user-facing bullets under the appropriate headings, such as `Features`, `Missions` and `Fixes`. Keep one entry per UTC date, newest first. Merge same-day changes into the existing entry.
+- Set the newest entry's `published` value to the current UTC date and time in ISO 8601 format, including the trailing `Z`, whenever you add user-facing news. Advance it even for a second update on the same day so the unread dot reappears.
+
+### Final check
+
+Stage the roadmap, changelog and any applicable What's New update with the changes they describe. Review the final staged diff for completeness and unrelated work. If the staged changes change, repeat the review and revise and stage the affected files before committing.

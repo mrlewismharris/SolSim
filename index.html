@@ -43,10 +43,20 @@
       <hr />
       <button data-open="viewBtn"><i data-lucide="sliders-horizontal"></i>Settings</button>
       <button data-open="keybindingsBtn" aria-haspopup="dialog"><i data-lucide="keyboard"></i>Keybindings</button>
+      <button id="openWhatsNew" aria-haspopup="dialog" aria-controls="whatsNewDialog">
+        <i data-lucide="newspaper"></i>What's New<span id="whatsNewDot" role="img" aria-label="Unread updates" hidden></span>
+      </button>
       <button id="userGuide" title="Open the user guide in a new tab">
         <i data-lucide="book-open"></i>User Guide<i data-lucide="arrow-up-right"></i>
       </button>
       <button data-open="info" aria-haspopup="dialog"><i data-lucide="info"></i>About SolSim</button>
+    </dialog>
+    <dialog id="whatsNewDialog" class="glass" aria-labelledby="whatsNewTitle">
+      <div class="whatsNewHeading">
+        <h2 id="whatsNewTitle"><i data-lucide="newspaper"></i>What's New</h2>
+        <button id="closeWhatsNew" aria-label="Close What's New"><i data-lucide="x"></i></button>
+      </div>
+      <div id="whatsNewList" tabindex="0" role="region" aria-label="Updates by date"></div>
     </dialog>
     <dialog id="learnDialog" aria-labelledby="learnTitle">
       <div class="learnHeading">

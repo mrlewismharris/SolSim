@@ -286,577 +286,579 @@ Open **Ground track → Range log** to compare the climb with 17 optical positio
 
 ## Test Flights, Inner Atmospheric, Failed, and Scrubbed Missions
 
-| Flight or programme | Date | Type | Milestone or outcome |
-| --- | --- | --- | --- |
-| **[Wright Flyer](https://www.nps.gov/articles/firstflight.htm)** | 1903-12-17 | Flight test | The Wright brothers made the first sustained, controlled, powered aeroplane flights |
-| **[Starship SN15](https://www.spacex.com/launches/starship-sn15-flight-test)** | 2021-05-05 | Landing test | First successful high-altitude Starship flight from launch through landing at Boca Chica |
-| **[Montgolfier balloon over Paris](https://www.guinnessworldrecords.com/world-records/385167-first-free-manned-balloon-flight)** | 1783-11-21 | Balloon | Jean-François Pilâtre de Rozier and the Marquis d’Arlandes made the first untethered human flight |
-| **[Bell X-1 · sound barrier](https://www.nasa.gov/aeronautics/first-generation-x-1/)** | 1947-10-14 | Record | Chuck Yeager reached Mach 1.06 at 43,000 feet in the first confirmed supersonic flight |
-| **[Blériot XI](https://www.rafmuseum.org.uk/blog/louis-bl-riot-and-the-first-channel-crossing/)** | 1909-07-25 | Crossing | Louis Blériot made the first aeroplane crossing of the English Channel, landing at Dover |
-| **[Goddard’s first liquid-fuelled rocket](https://www.nasa.gov/history/95-years-ago-goddards-first-liquid-fueled-rocket/)** | 1926-03-16 | Rocket test | Robert Goddard’s rocket flew for 2.5 seconds and landed in a cabbage field in Auburn, Massachusetts |
-| **[SR-71 Blackbird · speed record](https://www.af.mil/News/Article-Display/Article/909026/sr-71-pilots-crew-relive-absolute-speed-record/)** | 1976-07-28 | Record | Eldon Joersz and George Morgan averaged 2,193 mph on the record course |
-| **[Alcock and Brown’s Vickers Vimy](https://blog.sciencemuseum.org.uk/the-first-non-stop-transatlantic-flight/)** | 1919-06-14 | Crossing | First non-stop flight across the Atlantic, from Newfoundland to Ireland |
-| **[X-15 · Flight 91](https://www.nasa.gov/reference/x-15/)** | 1963-08-22 | Suborbital | Joe Walker set the programme’s altitude record at 354,200 feet, about 108 km |
-| **[Vanguard TV-3](https://www.nasa.gov/history/sputnik/chronology.html)** | 1957-12-06 | Launch failure | The US satellite launcher rose briefly and exploded on the pad |
-| **[Spirit of St. Louis](https://www.guinnessworldrecords.com/world-records/first-solo-transatlantic-flight)** | 1927-05-20 | Crossing | Charles Lindbergh made the first solo non-stop flight across the Atlantic, from New York to Paris |
-| **[V-1 · ground launch](https://www.si.edu/object/nasm_A19720633000)** | 1942-12-24 | Flight test | First ground launch of the Fieseler Fi 103 flying bomb at Peenemünde-West |
-| **[Enterprise · free flight 1](https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.56.htm)** | 1977-08-12 | Glide test | Fred Haise and Gordon Fullerton glided to touchdown after release from the Boeing 747 carrier |
-| **[N1 5L](https://www.nasa.gov/history/50-years-ago-national-goal-nears-fulfillment/)** | 1969-07-03 | Launch failure | The second Soviet Moon rocket fell back onto its launch pad at Baikonur |
-| **[New Shepard NS-2](https://www.blueorigin.com/missions/ns-2)** | 2015-11-23 | Suborbital | The booster returned from above 100 km to land upright in West Texas |
-| **[A-12 OXCART · Black Shield](https://www.cia.gov/stories/story/oxcart-vs-blackbird-do-you-know-the-difference/)** | 1967-05-31 | Reconnaissance | Mele Vojvodich left Okinawa in heavy rain for the first A-12 mission over North Vietnam |
-| **[Soyuz T-10-1](https://ntrs.nasa.gov/api/citations/20200004673/downloads/20200004673.pdf#page=10)** | 1983-09-26 | Pad abort | The escape tower pulled two cosmonauts clear of a burning rocket |
-| **[Artemis I · first attempt](https://www.nasa.gov/blogs/missions/2022/08/29/launch-attempt-scrubbed/)** | 2022-08-29 | Scrub | Teams could not confirm that all four main engines had cooled sufficiently |
-| **[Apollo 18 and 19](https://www.nasa.gov/history/50-years-ago-preparations-for-apollo-14-15-and-16/)** | 1970-09-02 | Cancelled mission | NASA cut the original flights 15 and 19, then renumbered 16–18 as 15–17 |
-| **[X-20 Dyna-Soar](https://www.nro.gov/Portals/65/documents/foia/declass/mol/6.pdf#page=1)** | 1963-12-10 | Cancelled programme | The US Air Force switched from a piloted space glider to an orbiting laboratory |
-| [Gusmão’s model balloon](https://www.gov.br/esg/pt-br/composicao/divisao-de-memoria-institucional-e-biblioteca-dmib/copy_of_memoria-institucional/patronos-do-caepe-ate-2024.pdf#page=19) | 1709-08-08 | Balloon | Gusmão demonstrated a small paper balloon before the Portuguese court in Lisbon |
-| [Montgolfier No. 4](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=1) | 1783-06-04 | Balloon | The Montgolfier brothers launched an uncrewed hot-air balloon in Annonay |
-| [Charlière No. 1](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=1) | 1783-08-27 | Balloon | An uncrewed hydrogen balloon drifted from Paris to Gonesse |
-| [Le Réveillon](https://en.chateauversailles.fr/discover/history/key-dates/first-hot-air-balloon-flight) | 1783-09-19 | Balloon | A sheep, a duck and a cockerel flew from Versailles |
-| [Tethered ascent in Paris](https://www.guinnessworldrecords.com/world-records/first-manned-flight) | 1783-10-15 | Balloon | A Montgolfier balloon lifted a person above Réveillon’s workshop |
-| [Charlière No. 2](https://library.si.edu/exhibition/fantastic-worlds/age-of-the-aeronaut) | 1783-12-01 | Balloon | Jacques Charles and Nicolas-Louis Robert made the first crewed hydrogen balloon flight |
-| [Le Gustave](https://www.guinnessworldrecords.com/world-records/381512-first-female-passenger-in-a-balloon) | 1784-06-04 | Balloon | Élisabeth Thible became the first woman to fly in a free balloon over Lyon |
-| [La Caroline](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=2) | 1784-07-15 | Balloon | An elongated balloon tested steering between Saint-Cloud and Meudon |
-| [Blanchard and Jeffries](https://www.bbml.org.uk/the-collection/collection-item/the-first-channel-crossing-by-air-1785/) | 1785-01-07 | Crossing | First English Channel crossing by air, from Dover to France in a hydrogen balloon |
-| [Rozier’s hybrid balloon](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=3) | 1785-06-15 | Failed crossing | Pilâtre de Rozier and Pierre Romain died attempting the Channel crossing from France |
-| [Blanchard’s Philadelphia ascent](https://www.faa.gov/blog/clearedfortakeoff/first-flight-america) | 1793-01-09 | Balloon | Jean-Pierre Blanchard made the first crewed balloon flight in the United States |
-| [Garnerin’s descent](https://www.guinnessworldrecords.com/world-records/381515-first-parachute-jump-from-a-balloon) | 1797-10-22 | Parachute | André-Jacques Garnerin made a parachute descent from a balloon over Paris |
-| [Giffard dirigible](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=5) | 1852-09-24 | Airship | Henri Giffard flew his steam-powered airship from Paris towards Trappes |
-| [Enterprise](https://siarchives.si.edu/blog/civil-war-reconnaissance-takes-flight) | 1861-06-18 | Balloon | Thaddeus Lowe demonstrated aerial reconnaissance above Washington, DC |
-| [Mammoth](https://www.metoffice.gov.uk/research/library-and-archive/archive-hidden-treasures/james-glaisher) | 1862-09-05 | Balloon | James Glaisher lost consciousness at altitude and Henry Coxwell brought the balloon down |
-| [Le Neptune](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=6) | 1870-09-23 | Balloon | Claude-Jules Duruof carried mail out of besieged Paris |
-| [La France](https://www.museeairespace.fr/aller-plus-haut/collections/nacelle-du-dirigeable-la-france/) | 1884-08-09 | Airship | Renard and Krebs brought their electric airship back to its starting point at Chalais-Meudon |
-| [Langley Aerodrome No. 5](https://www.si.edu/object/langley-aerodrome-number-5%3Anasm_A19050001000) | 1896-05-06 | Flight test | Langley’s steam-powered model flew without a pilot and landed on water |
-| [Otto Lilienthal’s final glide](https://www.deutsches-museum.de/en/flugwerft-schleissheim/exhibition/early-aviation/lilienthal-gleiter) | 1896-08-09 | Glider | The German gliding pioneer suffered fatal injuries during a test flight |
-| [Zeppelin LZ 1](https://blog.nationalmuseum.ch/en/2020/07/zeppelin-flight/) | 1900-07-02 | Airship | Count Zeppelin’s first rigid airship lifted off over Lake Constance |
-| [Wright glider at Kitty Hawk](https://www.wright-brothers.org/Information_Desk/Help_with_Homework/Help_with_Homework_Intro/Timeline%201899-1905.pdf#page=3) | 1900-10-22 | Glider | Wilbur Wright made short piloted glides over the dunes |
-| [Langley quarter-scale Aerodrome](https://www.si.edu/object/langley-quarter-scale-aerodrome%3Anasm_A19050003000) | 1901-06-18 | Flight test | Two flights tested a miniature petrol-powered version of Langley’s aircraft |
-| [Santos-Dumont No. 6](https://www.fai.org/page/fai-individual-discipline-awards) | 1901-10-19 | Airship | Alberto Santos-Dumont rounded the Eiffel Tower to win the Deutsch prize |
-| [Great Aerodrome, first attempt](https://sirismm.si.edu/EADpdfs/NASM.XXXX.0494.pdf#page=11) | 1903-10-07 | Failed test | Charles Manly and Langley’s full-size machine fell into the Potomac on launch |
-| [Great Aerodrome, second attempt](https://sirismm.si.edu/EADpdfs/NASM.XXXX.0494.pdf#page=11) | 1903-12-08 | Failed test | The rebuilt aircraft broke apart on its second catapult launch |
-| [Wright Flyer II](https://www.loc.gov/collections/wilbur-and-orville-wright-papers/articles-and-essays/the-wilbur-and-orville-wright-timeline-1846-to-1948/1901-to-1910/) | 1904-09-20 | Flight test | Wilbur Wright flew a complete circle over Huffman Prairie |
-| [Wright Flyer III](https://www.nps.gov/daav/learn/historyculture/huffman-prairie-flying-field.htm) | 1905-10-05 | Flight test | Wilbur Wright covered more than 24 miles in circuits over Huffman Prairie |
-| [Santos-Dumont 14-bis](https://www.gov.br/cbpf/pt-br/divulgacao-cientifica/livros/santosdumont.pdf#page=15) | 1906-10-23 | Flight test | A 60 m flight at Bagatelle in Paris won the Archdeacon prize |
-| [14-bis distance trials](https://www.gov.br/cbpf/pt-br/divulgacao-cientifica/livros/santosdumont.pdf#page=12) | 1906-11-12 | Record | Santos-Dumont flew 220 m in 21 seconds at Bagatelle |
-| [Farman’s closed circuit](https://fai.org/sites/default/files/documents/cia-hof-santos-dumont-alberto.pdf#page=18) | 1908-01-13 | Record | Henri Farman flew a 1 km circuit in France |
-| [Silver Dart](https://parks.canada.ca/culture/designation/evenement-event/premier-vol-first-flying) | 1909-02-23 | Flight test | Canada’s first powered aeroplane flight took off from the ice of Baddeck Bay |
-| [London to Manchester](https://www.rafmuseum.org.uk/documents/ALD-London/London%20to%20Manchester%20air%20race%20part%20two%20FINAL%20-%20Louis.pdf#page=1) | 1910-04-27 | Air race | Louis Paulhan beat Claude Grahame-White in a Farman biplane |
-| [The Wright brothers together](https://www.nps.gov/articles/timeline-of-aviation-history-in-our-national-parks.htm) | 1910-05-25 | Flight test | Orville and Wilbur shared an aeroplane for the only time |
-| [Chávez’s Alpine flight](https://www.swissinfo.ch/eng/sci-tech/village-recalls-record-flight-on-flimsy-wings/28407836) | 1910-09-23 | Crossing | Jorge Chávez crossed the Alps by aeroplane but crashed on landing in Italy |
-| [Dayton to Columbus](https://www.ohiohistory.org/ohio-aviation-firsts-first-air-cargo-shipment/) | 1910-11-07 | Cargo | A Wright aeroplane carried silk from Dayton to Columbus, Ohio |
-| [Allahabad air post](https://www.guinnessworldrecords.com/world-records/106718-first-airmail-flight) | 1911-02-18 | Airmail | Henri Pequet carried official airmail from Allahabad to Naini in India |
-| [Vin Fiz](https://sirismm.si.edu/EADpdfs/NASM.2007.0002.pdf#page=3) | 1911-09-17 | Crossing | Calbraith Rodgers set out from New York to cross the United States by aeroplane |
-| [Harriet Quimby’s Blériot](https://www.faa.gov/sites/faa.gov/files/about/history/pioneers/Harriet_Quimby.pdf#page=2) | 1912-04-16 | Crossing | Quimby became the first woman to pilot an aeroplane across the English Channel |
-| [Garros’s Morane-Saulnier](https://www.fai.org/news/centenary-first-flight-across-mediterranean-sea-roland-garros) | 1913-09-23 | Crossing | First non-stop Mediterranean flight, from Fréjus to Bizerte |
-| [St Petersburg–Tampa Airboat Line](https://www.iata.org/en/about/history/force-for-good/flying-100-years) | 1914-01-01 | Airliner | A scheduled passenger service opened across Tampa Bay in Florida |
-| [Eduardo Newbery](https://www.argentina.gob.ar/node/417875) | 1916-06-24 | Balloon | Bradley and Zuloaga flew over the Andes from Santiago to near Uspallata |
-| [Curtiss NC-4](https://www.guinnessworldrecords.com/world-records/first-transatlantic-flight) | 1919-05-08 | Crossing | First flight across the Atlantic, in stages from New York via Newfoundland and the Azores |
-| [R34](https://www.nms.ac.uk/discover-catalogue/stowaways-and-cats-the-first-transatlantic-flight-from-britain-to-the-united-states) | 1919-07-02 | Airship | The airship crossed the Atlantic westbound from Scotland to Long Island |
-| [Vickers Vimy G-EAOU](https://www.nfsa.gov.au/collection/item/ross-smith-flight-london-australia-london-take) | 1919-11-12 | Crossing | Ross and Keith Smith and their crew flew from England to Australia in stages |
-| [Lisbon to Rio de Janeiro](https://cultura.marinha.pt/en/museumarinha_web/exposicoes_web/pavilhao-galeotas/Pages/aviacao-naval-travessia-aerea-atlantico.aspx) | 1922-03-30 | Crossing | Coutinho and Cabral used three seaplanes to complete the first South Atlantic air crossing |
-| [Bessie Coleman at Curtiss Field](https://womenshistory.si.edu/blog/pilot-bessie-coleman-lands-newest-quarter) | 1922-09-03 | Air display | Coleman made her US air show debut on Long Island |
-| [Douglas World Cruisers](https://www.guinnessworldrecords.com/world-records/first-circumnavigation-by-aircraft) | 1924-04-06 | Circumnavigation | Two Douglas seaplanes completed the first flight around the world in stages from Seattle |
-| [Norge](https://www.visitsvalbard.com/en/about-svalbard/history-and-culture/historical-expeditions) | 1926-05-11 | Airship | The airship left Ny-Ålesund for Alaska and passed over the North Pole the next day |
-| [Junkers W 33 Bremen](https://www.askaboutireland.ie/reading-room/environment-geography/transport/the-flight-of-the-bremen/) | 1928-04-12 | Crossing | First non-stop westbound Atlantic crossing by aeroplane, from Ireland to Greenly Island |
-| [Southern Cross](https://www.awm.gov.au/visit/exhibitions/fiftyaustralians/28) | 1928-05-31 | Crossing | Charles Kingsford Smith’s crew crossed the Pacific from California to Australia in stages |
-| [Lippisch Ente](https://www.nasa.gov/history/95-years-ago-first-human-rocket-powered-aircraft-flight/) | 1928-06-11 | Flight test | Fritz Stamer made the first piloted flight in a rocket-powered aircraft |
-| [Friendship](https://www.si.edu/object/nasm_A19640152000) | 1928-06-17 | Crossing | Amelia Earhart crossed the Atlantic as a passenger from Newfoundland to Wales |
-| [Cierva C.8L-II](https://vertipedia.vtol.org/milestones/getMilestone/milestoneID/43) | 1928-09-18 | Rotorcraft | An autogyro made the first rotorcraft crossing of the English Channel |
-| [Graf Zeppelin](https://www.fai.org/sites/default/files/documents/rpt_r_round_the_world.pdf#page=1) | 1929-08-07 | Airship | The airship set off from Lakehurst on a round-the-world flight |
-| [Opel RAK.1](https://www.nasa.gov/history/95-years-ago-first-human-rocket-powered-aircraft-flight/) | 1929-09-30 | Flight test | Fritz von Opel demonstrated a rocket plane in public and landed hard after 75 seconds |
-| [Floyd Bennett](https://www.faa.gov/sites/faa.gov/files/about/history/people/Ford_Trimotor.pdf#page=2) | 1929-11-28 | Polar flight | Richard Byrd and his crew flew a Ford Trimotor over the South Pole |
-| [Amy Johnson’s Jason](https://blog.sciencemuseum.org.uk/wonderful-miss-johnson/) | 1930-05-05 | Crossing | Johnson became the first woman to fly solo from England to Australia |
-| [Piccard and Kipfer](https://www.fai.org/news/fai-celebrates-90th-anniversary-auguste-piccard-breaking-stratospheric-barrier) | 1931-05-27 | Balloon | A sealed gondola carried the two balloonists into the stratosphere from Augsburg |
-| [Winnie Mae with Harold Gatty](https://www.si.edu/object/nasm_A19360030000) | 1931-06-23 | Circumnavigation | Wiley Post and his navigator flew around the world in under nine days |
-| [Miss Veedol](https://www.thisdayinaviation.com/3-5-october-1931/) | 1931-10-04 | Crossing | First non-stop Pacific flight, from Japan to Washington state with a belly landing |
-| [Earhart’s Lockheed Vega 5B](https://www.guinnessworldrecords.com/world-records/first-flight-across-the-atlantic-solo-female-) | 1932-05-20 | Crossing | First solo non-stop Atlantic flight by a woman, from Newfoundland to Northern Ireland |
-| [Piccard and Cosyns](https://www.fai.org/news/fai-celebrates-90th-anniversary-auguste-piccard-breaking-stratospheric-barrier) | 1932-08-18 | Balloon | A second stratospheric ascent broke Piccard’s own altitude record |
-| [Earhart’s US crossing](https://www.si.edu/object/nasm_A19670093000) | 1932-08-24 | Crossing | Earhart flew solo non-stop from Los Angeles to Newark |
-| [Boeing 247](https://www.boeing.com/content/dam/boeing/v2/company/history/pdf/Boeing_Products.pdf#page=39) | 1933-02-08 | Airliner | First flight of Boeing’s all-metal twin-engine airliner |
-| [Houston–Mount Everest expedition](https://www.guinnessworldrecords.com/world-records/first-flight-over-everest) | 1933-04-03 | Record | Two open-cockpit biplanes made the first flights over Everest |
-| [Winnie Mae solo](https://timeandnavigation.si.edu/navigating-air/early-air-navigators/two-men-in-a-hurry/winnie-mae) | 1933-07-15 | Circumnavigation | Wiley Post left New York on the first solo flight around the world |
-| [MacRobertson Trophy](https://guides.slv.vic.gov.au/velvet/macrobertson) | 1934-10-20 | Air race | Scott and Campbell Black won the England–Melbourne race in a DH.88 Comet |
-| [Earhart’s Pacific flight](https://www.guinnessworldrecords.com/world-records/first-flight-from-hawaii-to-north-america) | 1935-01-11 | Crossing | Amelia Earhart flew solo from Honolulu to Oakland without stopping |
-| [Douglas Sleeper Transport](https://www.si.edu/object/nasm_A19530075000) | 1935-12-17 | Airliner | The sleeper version of the DC-3 made its maiden flight |
-| [Supermarine Spitfire](https://www.rafmuseum.org.uk/blog/the-first-flight-of-the-spitfire/) | 1936-03-05 | Flight test | Joseph Summers took prototype K5054 on its maiden flight |
-| [Beryl Markham’s Vega Gull](https://collections.ingenium.ca/en/id/CAVM-14456/) | 1936-09-04 | Crossing | Markham flew solo westbound from England and landed in Nova Scotia |
-| [Jean Batten’s Percival Gull](https://nzhistory.govt.nz/jean-batten-reaches-auckland-after-epic-solo-flight) | 1936-10-05 | Crossing | Batten flew solo from England to New Zealand in stages |
-| [Hindenburg · final crossing](https://www.airships.net/hindenburg/disaster/) | 1937-05-03 | Airship | The airship left Frankfurt for Lakehurst, where it caught fire on arrival on 6 May |
-| [Earhart’s Lockheed Electra](https://text-message.blogs.archives.gov/2017/07/12/the-japanese-governments-offer-of-assistance-to-help-find-amelia-earhart-july-1937/) | 1937-07-02 | Lost flight | Amelia Earhart and Fred Noonan disappeared en route from Lae to Howland Island |
-| [Yankee Clipper](https://www.panam.org/explorations/first-mail-yankee-clipper) | 1939-05-20 | Airmail | Pan American opened its transatlantic flying boat mail service |
-| [Heinkel He 176](https://www.nasa.gov/history/95-years-ago-first-human-rocket-powered-aircraft-flight/) | 1939-06-20 | Flight test | First flight of an aircraft powered solely by a liquid-fuel rocket |
-| [Heinkel He 178](https://landesmuseum-mv.de/en/exhibit/model-of-a-heinkel-he-178-turbo-jet-aeroplane/) | 1939-08-27 | Flight test | First turbojet-powered flight at Rostock |
-| [Sikorsky VS-300](https://news.lockheedmartin.com/2014-09-12-Igor-Sikorsky-s-VS-300-Helicopter-Transformed-Aviation-75-Years-Ago) | 1939-09-14 | Rotorcraft | Igor Sikorsky tested his helicopter in a low tethered hover |
-| [Gloster E.28/39](https://www.rafmuseum.org.uk/documents/research/RAF-Historical-Society-Journals/Journal-39.pdf#page=20) | 1941-05-15 | Flight test | Britain’s experimental jet W4041/G made its maiden flight |
-| [Messerschmitt Me 262](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196266/messerschmitt-me-262a-schwalbe/) | 1942-07-18 | Flight test | The Me 262 flew on jet power alone for the first time |
-| [Boeing XB-29](https://www.museumofflight.org/exhibits-and-events/aircraft/boeing-b-29-superfortress) | 1942-09-21 | Flight test | The first Superfortress prototype took off from Boeing Field in Seattle |
-| [Bell XP-59A Airacomet](https://www.aftc.af.mil/Portals/55/Documents/Historian/E-Books/Ad%20Inexplorata.pdf#page=69) | 1942-10-01 | Flight test | America’s first turbojet aircraft lifted off during a taxi test at Rogers Dry Lake |
-| [A4 / V-2 at Peenemünde](https://en.wikipedia.org/wiki/MW_18014) | 1942-10-03 | Rocket test | An early high-altitude test flight over the Baltic Sea |
-| [V-1 · glide test](https://scholarworks.indianapolis.iu.edu/bitstreams/489f278a-5cb5-45c3-b855-12332fed69c8/download#page=31) | 1942-10-28 | Flight test | A Focke-Wulf Fw 200 dropped an unpowered Fieseler Fi 103 prototype |
-| [V-1 · air launch](https://www.si.edu/object/nasm_A19720633000) | 1942-12-10 | Flight test | A Focke-Wulf Fw 200 released the powered Fi 103 at Peenemünde |
-| [Lockheed XP-80](https://www.aftc.af.mil/Portals/55/Documents/Historian/E-Books/Ad%20Inexplorata.pdf#page=69) | 1944-01-08 | Flight test | First flight of the Shooting Star prototype |
-| [V-2 MW 18014](https://en.wikipedia.org/wiki/MW_18014) | 1944-06-20 | Rocket test | Vertical test from Peenemünde to well above 100 km |
-| [Bell X-1 · first glide](https://www.nasa.gov/aeronautics/first-generation-x-1/) | 1946-01-19 | Flight test | Jack Woolams glided to Pinecastle Field after release from a B-29 |
-| [White Sands V-2](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1946-04-16 | Rocket test | First launch of a captured V-2 at the New Mexico range |
-| [V-2 camera flight](https://www.nasa.gov/history/20-years-ago-first-image-of-earth-from-mars-and-other-postcards-of-home/) | 1946-10-24 | Research | First photographs of Earth from space, taken on 35 mm film |
-| [Bell X-1 · first powered flight](https://www.nasa.gov/aeronautics/first-generation-x-1/) | 1946-12-09 | Flight test | Chalmers Goodlin reached Mach 0.79 in the second aircraft |
-| [V-2 fruit fly flight](https://www.nasa.gov/space-science-and-astrobiology-at-ames/interesting-fact-of-the-month-current/interesting-fact-of-the-month-2023/) | 1947-02-20 | Research | Fruit flies returned alive by parachute after a cosmic radiation experiment |
-| [White Sands V-2 deviation](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1947-05-29 | Launch failure | A wayward test flight ended near Ciudad Juárez in Mexico |
-| [Hughes H-4 Hercules](https://www.evergreenmuseum.org/exhibit/the-spruce-goose/) | 1947-11-02 | Flight test | The Spruce Goose made its only flight over Long Beach harbour |
-| [Bumper 1](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1948-05-13 | Rocket test | A V-2 carried an unfilled WAC Corporal to test stage separation |
-| [Bumper 2](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1948-08-19 | Launch failure | A fuel supply problem cut the booster flight short |
-| [Bumper 3](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1948-09-30 | Launch failure | The upper stage exploded just before separation |
-| [Bumper 4](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1948-11-01 | Launch failure | The V-2 tail section broke up during the climb |
-| [Bumper 5](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1949-02-24 | Rocket test | The WAC Corporal upper stage sent back temperature data from a record 244 miles up |
-| [Lucky Lady II](https://www.pope.af.mil/News/Article-Display/Article/242821/historian-highlights-lucky-lady-ii/) | 1949-02-26 | Circumnavigation | A Boeing B-50 made the first non-stop flight around the world with aerial refuelling |
-| [Bumper 6](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1949-04-21 | Launch failure | The upper stage stayed attached when the booster cut out early |
-| [V-2 · Albert II](https://www.nasa.gov/history/a-brief-history-of-animals-in-space/) | 1949-06-14 | Research | The rhesus monkey reached space but died on impact |
-| [De Havilland Comet](https://www.baesystems.com/heritage/page/de-havilland-dh-106-comet-1-and-2) | 1949-07-27 | Airliner | First flight of the prototype jet airliner |
-| [Bumper 8](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1950-07-24 | Rocket test | First rocket launch from Cape Canaveral, ahead of Bumper 7 |
-| [Bumper 7](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1950-07-29 | Rocket test | Final two-stage Bumper test at Cape Canaveral |
-| [Bell X-5 · first flight](https://www3.nasa.gov/specials/armstrong-milestones/) | 1951-06-20 | Flight test | Debut of the experimental jet with variable wing sweep |
-| [Bell X-5 · wing sweep](https://www3.nasa.gov/specials/armstrong-milestones/) | 1951-07-27 | Flight test | Jean Ziegler changed the angle of the wings in flight for the first time |
-| [Aerobee · Yorick](https://www.nasa.gov/history/a-brief-history-of-animals-in-space/) | 1951-09-20 | Research | Recovery of a monkey and 11 mice after a high-altitude flight |
-| [BOAC Comet](https://www.rafmuseum.org.uk/our-collection/supporting-research/archive-exhibitions/comet-enters-service/) | 1952-05-02 | Airliner | The first commercial jet airliner service left London for Johannesburg |
-| [F-86 Sabre · Jacqueline Cochran](https://www.nationalww2museum.org/war/articles/aviation-pioneer-jacqueline-cochran) | 1953-05-18 | Record | First woman to break the sound barrier |
-| [Douglas D-558-II Skyrocket](https://www3.nasa.gov/specials/armstrong-milestones/) | 1953-11-20 | Record | Scott Crossfield became the first pilot to exceed Mach 2 |
-| [Douglas X-3 Stiletto](https://www3.nasa.gov/specials/armstrong-milestones/) | 1954-10-27 | Research | Joe Walker’s jet suddenly pitched and yawed during a roll |
-| [Pencil rocket](https://www.isas.jaxa.jp/e/japan_s_history/) | 1955-04-12 | Rocket test | Japan’s first space research rocket flew horizontally at Kokubunji |
-| [Lockheed U-2 · Article 341](https://www.cia.gov/legacy/museum/artifact/piece-of-metal-from-u-2-article-341/) | 1955-08-01 | Flight test | Tony LeVier unexpectedly lifted off during a taxi test in Nevada |
-| [U-2 · first Soviet overflight](https://www.cia.gov/resources/csi/static/U2-Russian-Officer-Remembers.pdf#page=2) | 1956-07-04 | Reconnaissance | The CIA began U-2 overflights of the Soviet Union from Wiesbaden |
-| [Bell X-2 · Frank Everest](https://www.nasa.gov/aeronautics/bell-x-2/) | 1956-07-23 | Record | Frank Everest reached Mach 2.87 during a study of aerodynamic heating |
-| [Bell X-2 · Iven Kincheloe](https://www.nasa.gov/image-article/bell-x-2-46-674-ramp-with-b-50-crew/) | 1956-09-07 | Record | High-altitude ascent to 126,200 feet |
-| [Bell X-2 · Mach 3](https://www3.nasa.gov/specials/armstrong-milestones/) | 1956-09-27 | Record | Mel Apt became the first pilot to exceed Mach 3 and died in the ensuing crash |
-| [Bell X-1E](https://www3.nasa.gov/specials/armstrong-milestones/) | 1957-10-08 | Research | Joe Walker took the last X-1 variant to its top speed of Mach 2.24 |
-| [Bell X-1B](https://www3.nasa.gov/specials/armstrong-milestones/) | 1957-11-27 | Research | Flight test of the reaction controls intended for the X-15 |
-| [Vanguard TV-3BU](https://www.nasa.gov/history/sputnik/chronology.html) | 1958-02-05 | Launch failure | The backup vehicle also failed to put a satellite in orbit |
-| [Thor-Able Reentry 1](https://www.nasa.gov/history/a-brief-history-of-animals-in-space/) | 1958-04-23 | Launch failure | First Mouse in Able experiment lost shortly after launch |
-| [Mirage III A 01 · first flight](https://www.dassault-aviation.com/en/passion/aircraft/military-dassault-aircraft/mirage-iii/) | 1958-05-12 | Flight test | Roland Glavany took off from Melun-Villaroche in the French prototype |
-| [F-104A Starfighter](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/198067/lockheed-f-104c-starfighter/) | 1958-05-18 | Record | A speed run set a world record of 1,404 mph |
-| [Pioneer 0 · Able 1](https://science.nasa.gov/mission/pioneer-0-able1/) | 1958-08-17 | Launch failure | The first US lunar attempt ended 74 seconds into ascent |
-| [Luna · first impact attempt](https://science.nasa.gov/moon/missions/) | 1958-09-23 | Launch failure | The first Soviet attempt to hit the Moon failed during launch |
-| [Luna · second impact attempt](https://science.nasa.gov/moon/missions/) | 1958-10-11 | Launch failure | Another launch failure on the same day as the US Pioneer 1 flight |
-| [Mirage III A · Mach 2](https://timeline.dassault-aviation.com/en/magic-years/) | 1958-10-24 | Record | Roland Glavany took the French delta-wing aircraft to Mach 2 |
-| [Jet Clipper America](https://www.panam.org/images/FirstPerson/1958-First-Jet-to-Paris-1.pdf#page=1) | 1958-10-26 | Airliner | Pan Am launched Boeing 707 service from New York to Paris |
-| [Luna · third impact attempt](https://science.nasa.gov/moon/missions/) | 1958-12-04 | Launch failure | Last unsuccessful launch before Luna 1 flew past the Moon |
-| [Jupiter · Gordo](https://www.nasa.gov/history/a-brief-history-of-animals-in-space/) | 1958-12-13 | Suborbital | Search crews never found the squirrel monkey’s capsule in the Atlantic |
-| [Avro CF-105 Arrow](https://www.canada.ca/en/air-force/services/aircraft/cf-105.html?wbdisable=true) | 1959-02-20 | Cancelled programme | Canada ended the interceptor project before the Iroquois-powered sixth aircraft flew |
-| [Jupiter · Able and Baker](https://www.nasa.gov/history/a-brief-history-of-animals-in-space/) | 1959-05-28 | Suborbital | Both monkeys survived the flight and recovery at sea |
-| [X-15 · first glide](https://www3.nasa.gov/specials/armstrong-milestones/) | 1959-06-08 | Flight test | Scott Crossfield glided to a landing after release from a B-52 |
-| [Mercury Little Joe 1](https://www.nasa.gov/wp-content/uploads/static/history/SP-4001/p2a.htm) | 1959-08-21 | Pad anomaly | The escape rocket fired 31 minutes before the scheduled launch |
-| [Mercury Big Joe 1](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1959-09-09 | Suborbital | An Atlas sent a test capsule over the Atlantic to test its heat shield |
-| [X-15 · first powered flight](https://www.nasa.gov/history/x15/chrono.html) | 1959-09-17 | Flight test | The second X-15 flew under rocket power |
-| [Mercury Little Joe 6](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1959-10-04 | Rocket test | First flight of the booster with a dummy Mercury capsule |
-| [Mercury Little Joe 1A](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1959-11-04 | Abort test | Capsule recovered, but the escape missed peak aerodynamic load |
-| [Mercury Little Joe 2](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1959-12-04 | Abort test | Sam the rhesus monkey rode through a high-altitude escape |
-| [F-104C Starfighter](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/198067/lockheed-f-104c-starfighter/) | 1959-12-14 | Record | A climb to 103,395 feet set a jet altitude record |
-| [Mercury Little Joe 1B](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1960-01-21 | Abort test | Miss Sam returned from a low-altitude escape trial at Wallops Island |
-| [Blue Streak](https://hansard.parliament.uk/Commons/1960-04-13/debates/0479656f-729e-41e2-9aa1-ae61f36b1cc0/Long-RangeBallisticMissile%28BlueStreak%29) | 1960-04-13 | Cancelled programme | Britain dropped the rocket’s military role and considered a satellite launcher |
-| [U-2 · Francis Gary Powers](https://www.cia.gov/legacy/museum/artifact/u-2-model-used-by-francis-gary-powers/) | 1960-05-01 | Reconnaissance | Soviet forces shot down Powers near Sverdlovsk |
-| [Mercury Beach Abort](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1960-05-09 | Abort test | The escape tower pulled a capsule clear from ground level |
-| [Mercury–Atlas 1](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1960-07-29 | Launch failure | The rocket broke up during ascent before the re-entry test |
-| [Excelsior III](https://www.holloman.af.mil/News/Display/Article/318811/anniversary-of-a-record-jump/) | 1960-08-16 | Parachute | Joe Kittinger jumped from a balloon more than 31 km above New Mexico |
-| [Hawker P.1127 · tethered hover](https://collection.sciencemuseumgroup.org.uk/objects/co30012/hawker-p-1127-vstol-experimental-aircraft-aircraft-aeroplanes-research-aircraft-vertical-take-off-and-landing-aircraft-prototypes) | 1960-10-21 | Flight test | The Harrier precursor lifted off vertically on tethers |
-| [Mercury Little Joe 5](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v2.pdf#page=56) | 1960-11-08 | Abort test | The escape and tower jettison motors fired early |
-| [X-15 · XLR99 debut](https://www.nasa.gov/history/x15/chrono.html) | 1960-11-15 | Flight test | First flight with the new rocket engine |
-| [Hawker P.1127 · free hover](https://dunsfoldairfield.org/p-1127/) | 1960-11-19 | Flight test | Prototype XP831 hovered without tethers for the first time |
-| [Mercury–Redstone 1](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1960-11-21 | Launch failure | The rocket settled back on the pad before the escape tower flew off alone |
-| [Mercury–Redstone 1A](https://www.nasa.gov/history/SP-4001/app4.htm) | 1960-12-19 | Suborbital | The refurbished capsule completed the ballistic flight |
-| [Mercury–Redstone 2](https://www.nasa.gov/history/a-brief-history-of-animals-in-space/) | 1961-01-31 | Suborbital | Ham became the first chimpanzee in space |
-| [Mercury–Atlas 2](https://www.nasa.gov/history/SP-4001/app4.htm) | 1961-02-21 | Suborbital | A steep re-entry tested the heat shield and capsule structure |
-| [X-15 · Mach 4](https://www3.nasa.gov/specials/armstrong-milestones/) | 1961-03-07 | Record | Bob White took the aircraft beyond four times the speed of sound |
-| [Mercury Little Joe 5A](https://www.nasa.gov/history/SP-4001/app4.htm) | 1961-03-18 | Abort test | A second attempt to test escape at peak aerodynamic pressure fell short |
-| [Mercury–Redstone BD](https://www.nasa.gov/history/mercury-redstone-launch-vehicle/) | 1961-03-24 | Rocket test | Booster development flight between Ham’s test and Alan Shepard’s launch |
-| [Mercury–Atlas 3](https://www.nasa.gov/history/SP-4001/app4.htm) | 1961-04-25 | Launch abort | The capsule escaped a failed orbital launch and flew again on Mercury–Atlas 4 |
-| [Mercury Little Joe 5B](https://www.nasa.gov/history/SP-4001/app4.htm) | 1961-04-28 | Abort test | The refitted 5A capsule completed the escape test |
-| [Freedom 7](https://www.nasa.gov/history/may-5-1961-alan-shepard-becomes-the-first-american-in-space/) | 1961-05-02 | Scrub | Bad weather delayed Alan Shepard’s first launch attempt by three days |
-| [X-15 · Mach 5](https://www3.nasa.gov/specials/armstrong-milestones/) | 1961-06-23 | Record | Bob White crossed the hypersonic threshold |
-| [Liberty Bell 7](https://www.nasa.gov/mission/mercury-redstone-4-liberty-bell-7/) | 1961-07-19 | Scrub | Weather stopped Gus Grissom’s countdown ten minutes before launch |
-| [X-15 · 200,000 feet](https://www3.nasa.gov/specials/armstrong-milestones/) | 1961-10-11 | Record | Bob White took the rocket plane above 60 km |
-| [Saturn I SA-1](https://www.nasa.gov/history/60-years-ago-first-launch-of-a-saturn-rocket/) | 1961-10-27 | Suborbital | First Saturn flight, with only the first stage powered |
-| [X-15 · Mach 6](https://www.nasa.gov/history/x15/chrono.html) | 1961-11-09 | Record | The X-15 reached six times the speed of sound for the first time |
-| [Friendship 7](https://www.nasa.gov/history/60-years-ago-john-glenn-the-first-american-to-orbit-the-earth-aboard-friendship-7/) | 1962-01-27 | Scrub | Thick cloud halted the count with John Glenn already aboard |
-| [X-15 · Neil Armstrong](https://www3.nasa.gov/specials/armstrong-milestones/) | 1962-04-20 | Flight test | The longest X-15 flight lasted 12 minutes 28 seconds |
-| [Saturn I SA-2](https://www.nasa.gov/wp-content/uploads/static/history/alsj/apsr-jsc-09423.pdf#page=25) | 1962-04-25 | Suborbital | Project Highwater released water from dummy stages to form an artificial cloud |
-| [A-12 OXCART · first test flight](https://www.cia.gov/legacy/museum/exhibit/a-12-oxcart/) | 1962-04-26 | Flight test | The CIA’s secret successor to the U-2 took off at Groom Lake |
-| [A-12 OXCART · official test](https://www.cia.gov/stories/story/ten-fascinating-cia-missions) | 1962-04-30 | Flight test | First official test flight in the Nevada desert |
-| [A-12 OXCART · supersonic flight](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=58) | 1962-05-04 | Flight test | The A-12 broke the sound barrier for the first time |
-| [X-15 · 300,000 feet](https://www3.nasa.gov/specials/armstrong-milestones/) | 1962-07-17 | Record | Bob White qualified for US astronaut wings on the X-15’s first climb above 300,000 feet |
-| [Mariner 1](https://science.nasa.gov/mission/mariner-1/) | 1962-07-22 | Launch failure | Range safety ended the first US attempt to reach Venus |
-| [U-2 · Cuban Missile Crisis](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/197542/cuban-missile-crisis/) | 1962-10-14 | Reconnaissance | U-2 photographs revealed Soviet missile sites in Cuba |
-| [X-15 · Mud Lake](https://www3.nasa.gov/specials/armstrong-milestones/) | 1962-11-09 | Flight test | Jack McKay made an emergency landing in Nevada after engine failure |
-| [Saturn I SA-3](https://www.nasa.gov/wp-content/uploads/static/history/alsj/apsr-jsc-09423.pdf#page=25) | 1962-11-16 | Suborbital | A second Highwater experiment released water at a higher altitude |
-| [Saturn I SA-4](https://www.nasa.gov/wp-content/uploads/static/history/alsj/apsr-jsc-09423.pdf#page=26) | 1963-03-28 | Suborbital | One engine shut down deliberately to test flight on the remaining seven |
-| [Faith 7](https://ntrs.nasa.gov/api/citations/19880016045/downloads/19880016045.pdf#page=153) | 1963-05-14 | Scrub | Ground equipment and a tracking problem in Bermuda delayed Gordon Cooper’s flight |
-| [Mercury-Atlas 10 · Freedom 7 II](https://www.nasa.gov/history/mercury-seven-astronaut-biographies/) | 1963-06-12 | Cancelled mission | NASA chose Gemini over a proposed three-day Mercury flight for Shepard |
-| [X-15 · Flight 90](https://www.nasa.gov/wp-content/uploads/2021/04/88211main_h-1622.pdf#page=169) | 1963-07-19 | Suborbital | Joe Walker crossed the 100 km Kármán line and reached 347,800 feet |
-| [A-12 OXCART · Mach 3](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=58) | 1963-07-20 | Flight test | The A-12 reached three times the speed of sound for the first time |
-| [Lockheed YF-12A](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=58) | 1963-08-07 | Flight test | First flight of the interceptor variant of the A-12 |
-| [M2-F1 · first free flight](https://www.nasa.gov/image-article/flight-research-pilots-73/) | 1963-08-16 | Lifting body | Milt Thompson released the wingless glider from its tow plane |
-| [Véronique · Félicette](https://www.nasa.gov/history/a-brief-history-of-animals-in-space/) | 1963-10-18 | Research | The first cat in space returned to Earth by parachute |
-| [Apollo Pad Abort 1](https://ntrs.nasa.gov/api/citations/19750013242/downloads/19750013242.pdf#page=471) | 1963-11-07 | Abort test | First Apollo escape trial at White Sands |
-| [Nike-Apache at Thumba](https://www.isro.gov.in/FAQ.html) | 1963-11-21 | Sounding rocket | First launch from India’s equatorial rocket range |
-| [X-15 · Flight 100](https://www.nasa.gov/wp-content/uploads/2021/04/88211main_h-1622.pdf#page=169) | 1964-01-28 | Flight test | Robert Rushworth reached Mach 5.34 on the hundredth flight |
-| [Spirit of Columbus](https://www.si.edu/object/archives/sova-nasm-xxxx-1011) | 1964-03-19 | Circumnavigation | Jerrie Mock became the first woman to fly solo around the world |
-| [F-104G Starfighter · Jacqueline Cochran](https://www.aflcmc.af.mil/NEWS/Article-Display/Article/3766090/this-week-in-aflcmc-history-6-12-may-2024/) | 1964-05-11 | Record | First woman to exceed Mach 2 |
-| [Apollo A-001](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v2.pdf#page=57) | 1964-05-13 | Abort test | Little Joe II carried a test capsule through a transonic escape |
-| [XB-70 Valkyrie · first flight](https://www.nasa.gov/wp-content/uploads/2021/09/124162main_fs-031-dfrc.pdf#page=7) | 1964-09-21 | Flight test | Al White and Joe Cotton flew the first prototype |
-| [LLRV-1 · first flight](https://www.nasa.gov/history/60-years-ago-the-first-flight-of-the-lunar-landing-research-vehicle/) | 1964-10-30 | Flight test | Joe Walker lifted off at Edwards in the Lunar Landing Research Vehicle |
-| [Lunar Landing Research Vehicle](https://www3.nasa.gov/specials/armstrong-milestones/) | 1964-10-30 | Flight test | Joe Walker made the first flight of NASA’s lunar landing simulator |
-| [Apollo A-002](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v2.pdf#page=57) | 1964-12-08 | Abort test | Escape at peak aerodynamic pressure |
-| [Gemini 2](https://www.nasa.gov/centers-and-facilities/johnson/60-years-ago-uncrewed-gemini-2-paves-the-way-for-the-first-crewed-mission/) | 1964-12-09 | Pad abort | The uncrewed Titan II shut down a second after ignition |
-| [SR-71 Blackbird · first flight](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/198054/lockheed-sr-71a/) | 1964-12-22 | Flight test | The two-seat reconnaissance aircraft made its maiden flight |
-| [BAC TSR-2](https://www.rafmuseum.org.uk/documents/collections/84-A-1171-TSR-2-XR220.pdf#page=2) | 1965-04-06 | Cancelled programme | Britain announced cancellation as crews prepared XR220 for its maiden flight |
-| [Lockheed YF-12A · speed record](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/195733/1965-thompson-trophy/) | 1965-05-01 | Record | The Blackbird interceptor variant set a world speed record of 2,062 mph |
-| [Apollo A-003](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v2.pdf#page=57) | 1965-05-19 | Abort test | An actual booster failure triggered the escape system |
-| [Apollo Pad Abort 2](https://ntrs.nasa.gov/api/citations/19750013242/downloads/19750013242.pdf#page=471) | 1965-06-29 | Abort test | Second launch escape trial from ground level |
-| [XB-70 Valkyrie · Mach 3](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4539.pdf#page=32) | 1965-10-14 | Flight test | The first prototype reached its design cruise speed |
-| [Gemini VI](https://www.nasa.gov/mission/gemini-vi/) | 1965-10-25 | Cancelled mission | Loss of the Agena target ended the original docking plan |
-| [Gemini VI-A](https://www.nasa.gov/history/sts-41d-and-the-first-space-shuttle-launch-pad-abort/) | 1965-12-12 | Pad abort | Wally Schirra kept the crew aboard when the Titan II shut down after ignition |
-| [Apollo A-004](https://ntrs.nasa.gov/api/citations/19750013242/downloads/19750013242.pdf#page=471) | 1966-01-20 | Abort test | Final Little Joe II test of the Apollo escape system |
-| [Apollo AS-201](https://www.nasa.gov/history/55-years-ago-apollo-as-201-test-flight/) | 1966-02-26 | Suborbital | First Saturn IB flight tested the command and service modules |
-| [M-21 and D-21 · first release](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=59) | 1966-03-05 | Flight test | A modified Blackbird launched the D-21 drone in flight |
-| [Gemini IX](https://www.nasa.gov/mission/gemini-ix/) | 1966-05-17 | Scrub | Stafford and Cernan stayed on the pad after their Agena failed to reach orbit |
-| [Gemini IX-A](https://www.nasa.gov/mission/gemini-ix/) | 1966-06-01 | Scrub | Ground equipment failed after the replacement docking target reached orbit |
-| [XB-70 Valkyrie · collision](https://www.nasa.gov/wp-content/uploads/2021/09/124162main_fs-031-dfrc.pdf#page=7) | 1966-06-08 | Flight test | A mid-air collision destroyed the second prototype |
-| [M2-F2 · first glide](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1966-07-12 | Lifting body | Milt Thompson flew the heavy lifting body after release from a B-52 |
-| [M-21 and D-21 · final test](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=59) | 1966-07-30 | Flight test | The drone collided with its carrier aircraft after separation, killing one crew member |
-| [Apollo AS-202](https://ntrs.nasa.gov/api/citations/19750013242/downloads/19750013242.pdf#page=472) | 1966-08-25 | Suborbital | A second Saturn IB re-entry trial brought the command module down in the Pacific |
-| [Gemini XI · first attempt](https://ntrs.nasa.gov/api/citations/19880016045/downloads/19880016045.pdf#page=172) | 1966-09-09 | Scrub | A small leak in the Titan’s oxidiser tank forced a delay |
-| [Gemini XI · second attempt](https://ntrs.nasa.gov/api/citations/19880016045/downloads/19880016045.pdf#page=172) | 1966-09-10 | Scrub | A suspected autopilot fault held up Conrad and Gordon again |
-| [HL-10 · first flight](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1966-12-22 | Lifting body | Bruce Peterson took the Northrop prototype on its first glide |
-| [Apollo 1 · AS-204](https://www.nasa.gov/mission/apollo-1/) | 1967-01-27 | Ground test | Gus Grissom, Ed White and Roger Chaffee died in a cabin fire during a countdown test |
-| [LLRV-1 · Neil Armstrong](https://www.nasa.gov/history/astronaut-armstrong-survives-llrv-crash/) | 1967-03-27 | Training | Armstrong’s first practice flight in the lunar landing simulator |
-| [M2-F2 · landing accident](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1967-05-10 | Lifting body | Bruce Peterson survived a crash at the end of the 16th glide |
-| [A-12 OXCART · Pacific crossing](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=43) | 1967-05-22 | Ferry flight | The first A-12 left for Kadena on a non-stop flight across the Pacific |
-| [Sikorsky HH-3E Atlantic flight](https://www.thisdayinaviation.com/31-may-1-june-1967/) | 1967-05-31 | Rotorcraft | Two helicopters crossed from New York to Paris non-stop with aerial refuelling |
-| [X-15A-2 · speed record](https://www.nasa.gov/reference/x-15/) | 1967-10-03 | Record | Pete Knight reached Mach 6.7, about 4,520 mph |
-| [X-15 · Michael Adams](https://www.nasa.gov/aeronautics/x-15/) | 1967-11-15 | Flight test | Adams recovered from a spin but died in the subsequent dive |
-| [Rohini RH-75](https://www.isro.gov.in/FAQ.html) | 1967-11-20 | Sounding rocket | First flight of an Indian-built sounding rocket |
-| [A-12 OXCART · BX6847](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=59) | 1968-01-26 | Reconnaissance | The first A-12 overflight of North Korea located the captured USS Pueblo |
-| [SR-71 Blackbird · first mission](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=59) | 1968-03-21 | Reconnaissance | First operational SR-71 flight over North Vietnam |
-| [A-12 OXCART · BX6858](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=59) | 1968-05-06 | Reconnaissance | The 29th and last Black Shield mission flew over North Korea |
-| [LLRV-1 · emergency ejection](https://www.nasa.gov/history/astronaut-armstrong-survives-llrv-crash/) | 1968-05-06 | Training | Neil Armstrong ejected from the lunar landing simulator moments before impact |
-| [A-12 OXCART · retirement](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=59) | 1968-06-21 | Ferry flight | The last A-12 flight delivered the aircraft to storage in California |
-| [X-15 · Flight 199](https://www.nasa.gov/history/x15/chrono.html) | 1968-10-24 | Flight test | The final flight closed the X-15 programme |
-| [Tupolev Tu-144](https://www.nasa.gov/wp-content/uploads/2021/09/120315main_FS-062-DFRC.pdf#page=2) | 1968-12-31 | Airliner | Maiden flight of the Soviet supersonic airliner prototype |
-| [Boeing 747 RA001](https://www.museumofflight.org/exhibits-and-events/aircraft/boeing-747-121) | 1969-02-09 | Airliner | The prototype jumbo jet began flight testing |
-| [N1 3L](https://russianspaceweb.com/n1.html) | 1969-02-21 | Launch failure | The first N1 lunar rocket test ended about 69 seconds after liftoff |
-| [Concorde 001](https://www.baesystems.com/en-uk/story/remembering-concorde) | 1969-03-02 | Airliner | The first Concorde prototype took off from Toulouse |
-| [Concorde 002](https://www.baesystems.com/en-uk/story/remembering-concorde) | 1969-04-09 | Airliner | Brian Trubshaw flew the British prototype from Filton to Fairford |
-| [X-24A · first glide](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1969-04-17 | Lifting body | Jerauld Gentry tested the three-finned lifting body without power |
-| [Manned Orbiting Laboratory](https://www.nasa.gov/history/55-years-ago-manned-orbiting-laboratory-cancellation/) | 1969-06-10 | Cancelled programme | The US cancelled its crewed reconnaissance station before astronauts flew aboard |
-| [Black Arrow R0](https://wightaviationmuseum.org.uk/black-arrow-history/) | 1969-06-28 | Launch failure | The British launcher lost steering on its first test at Woomera |
-| [Concorde 001 at Mach 1](https://aerospacebristol.org/news/2024/9/30/on-this-day-concorde-001-broke-through-the-sound-barrier-for-the-first-time) | 1969-10-01 | Flight test | Concorde 001 exceeded the speed of sound for the first time |
-| [YF-12A · NASA debut](https://www.nasa.gov/wp-content/uploads/2021/09/fs-047-dfrc-04-20-20.pdf#page=3) | 1969-12-11 | Research | First joint NASA and US Air Force research flight of aircraft 935 |
-| [Apollo 20](https://www.nasa.gov/history/50-years-ago-nasa-cancels-apollo-20-mission/) | 1970-01-04 | Cancelled mission | NASA cancelled a Moon landing to free a Saturn V for Skylab |
-| [HL-10 · speed record](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1970-02-18 | Lifting body | Peter Hoag reached Mach 1.86, the fastest flight in the lifting body series |
-| [HL-10 · altitude record](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1970-02-27 | Lifting body | Bill Dana climbed to 90,303 feet, the highest flight in the series |
-| [Black Arrow R1](https://wightaviationmuseum.org.uk/black-arrow-history/) | 1970-03-04 | Suborbital | A two-stage flight from Woomera carried a dummy payload |
-| [X-24A · powered flight](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1970-03-19 | Lifting body | Jerauld Gentry made the first rocket-powered flight of the X-24A |
-| [M2-F3 · first glide](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1970-06-02 | Lifting body | Bill Dana tested the rebuilt M2-F2 with a third fin |
-| [Black Arrow R2](https://wightaviationmuseum.org.uk/black-arrow-history/) | 1970-09-02 | Launch failure | The first orbital attempt failed to deliver the Orba satellite |
-| [Boeing 2707 SST](https://www.jec.senate.gov/reports/92nd%20Congress/Federal%20Transportation%20Policy%20-%20The%20SST%20Again%20%28594%29.pdf#page=5) | 1971-03-24 | Cancelled programme | The US Senate voted to stop federal funding for a supersonic airliner |
-| [N1 6L](https://russianspaceweb.com/n1.html) | 1971-06-27 | Launch failure | The third N1 carried mock lunar spacecraft and failed after 50 seconds |
-| [Black Arrow](https://hansard.parliament.uk/Commons/1971-07-29/debates/7a5b7413-e7b6-4192-bf92-5780a7586700/NationalSpaceTechnologyProgramme) | 1971-07-29 | Cancelled programme | Britain announced that the upcoming satellite launch would be the rocket’s last |
-| [Airbus A300B1](https://www.airbus.com/en/about-us/our-history) | 1972-10-28 | Airliner | The first Airbus prototype took to the air |
-| [N1 7L](https://russianspaceweb.com/n1.html) | 1972-11-23 | Launch failure | The last N1 flew for about 107 seconds, longer than its predecessors |
-| [M2-F3 · speed record](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1972-12-13 | Lifting body | Bill Dana took the M2-F3 to its top speed of Mach 1.6 |
-| [M2-F3 · final flight](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1972-12-20 | Lifting body | John Manke set the aircraft’s altitude record of 71,500 feet |
-| [Concorde eclipse chase](https://images.cnrs.fr/en/photo/19930001_0643) | 1973-06-30 | Research | Concorde 001 followed the Moon’s shadow over Africa during a total solar eclipse |
-| [X-24B · first glide](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1973-08-01 | Lifting body | John Manke tested the reshaped X-24 without power |
-| [X-24B · powered flight](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1973-11-15 | Lifting body | John Manke flew the X-24B under rocket power for the first time |
-| [SR-71 Blackbird · New York to London](https://www.nasa.gov/wp-content/uploads/2023/04/1974.pdf#page=171) | 1974-09-01 | Record | Atlantic crossing in 1 hour 56 minutes |
-| [SR-71 Blackbird · London to Los Angeles](https://www.nasa.gov/wp-content/uploads/2023/04/1974.pdf#page=171) | 1974-09-13 | Record | The westbound record flight took 3 hours 47 minutes |
-| [X-24B · speed record](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1974-10-25 | Lifting body | Mike Love reached Mach 1.75 in the redesigned lifting body |
-| [F-15 Streak Eagle](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/197972/mcdonnell-douglas-f-15-streak-eagle/%20/mcdonnell-douglas-f-15-streak-eagle/) | 1975-02-01 | Record | The stripped-down aircraft climbed to 30 km in under three and a half minutes |
-| [Soyuz 18a](https://www.nasa.gov/wp-content/uploads/2023/03/entry-landing-mishap-technical-brief-ochmo.pdf#page=6) | 1975-04-05 | Launch abort | A staging failure forced a steep ballistic return with two cosmonauts aboard |
-| [X-24B · altitude record](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1975-05-22 | Lifting body | John Manke reached 74,100 feet |
-| [X-24B · runway landing](https://www3.nasa.gov/specials/armstrong-milestones/) | 1975-08-05 | Lifting body | John Manke glided to a concrete runway at Edwards, demonstrating a future Shuttle landing technique |
-| [X-24B · final powered flight](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1975-09-23 | Lifting body | Bill Dana flew the last rocket-powered sortie in NASA’s lifting body series |
-| [Concorde enters service](https://aerospacebristol.org/news/2025/1/24/supersonic-travel-became-reality-49-years-ago) | 1976-01-21 | Airliner | British Airways flew to Bahrain and Air France to Rio via Dakar |
-| [SR-71 Blackbird · altitude record](https://www.af.mil/About-Us/The-Book/Devices/igphoto/2000587008/) | 1976-07-28 | Record | A separate record flight reached 85,069 feet in level flight |
-| [Enterprise · first ferry test](https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.56.htm) | 1977-02-18 | Captive flight | First flight of the uncrewed shuttle prototype atop its Boeing 747 carrier |
-| [Enterprise · first crewed test](https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.56.htm) | 1977-06-18 | Captive flight | Fred Haise and Gordon Fullerton flew aboard the attached orbiter |
-| [Gossamer Condor](https://www.si.edu/exhibitions/gossamer-condor-event-exhib-5075) | 1977-08-23 | Human power | A pedal-powered flight around a figure of eight won the first Kremer Prize |
-| [Enterprise · free flight 2](https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.56.htm) | 1977-09-13 | Glide test | Joe Engle and Richard Truly took their first turn at a free landing |
-| [Enterprise · free flight 3](https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.56.htm) | 1977-09-23 | Glide test | Last approach with the streamlined tail cone fitted |
-| [Enterprise · free flight 4](https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.56.htm) | 1977-10-12 | Glide test | First approach with simulated main engines in place of the tail cone |
-| [Enterprise · free flight 5](https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.56.htm) | 1977-10-26 | Glide test | Haise and Fullerton closed the series with a two-minute glide |
-| [Aeroflot Tu-144](https://www.nasa.gov/wp-content/uploads/2021/09/120315main_FS-062-DFRC.pdf#page=2) | 1977-11-01 | Airliner | Supersonic passenger service began between Moscow and Alma-Ata |
-| [Have Blue](https://www.holloman.af.mil/News/Display/Article/317620/december-1st-is-an-historic-day-for-stealth-fighters/) | 1977-12-01 | Flight test | Secret flight of the stealth demonstrator over Nevada |
-| [Quo Vadis](https://www.fai.org/sites/default/files/documents/rpt_08_1976-1983.pdf#page=3) | 1978-01-27 | Balloon | A hot-air balloon crossed the Andes from Río Blanco to Argentina |
-| [Double Eagle II](https://www.wagmtv.com/2023/08/11/45th-anniversary-first-successful-transatlantic-balloon-flight/) | 1978-08-11 | Balloon | First Atlantic balloon crossing, from Presque Isle in Maine to France |
-| [Gossamer Albatross](https://www.nasa.gov/image-article/gossamer-albatross/) | 1979-06-12 | Human power | First human-powered flight across the English Channel |
-| [STS-1 · Columbia](https://www.nasa.gov/history/40-years-ago-the-countdown-begins-for-sts-1-first-launch-attempt-scrubbed/) | 1981-04-10 | Scrub | A software problem stopped the first Space Shuttle launch attempt |
-| [F-117A Nighthawk](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/198056/lockheed-f-117a-nighthawk/) | 1981-06-18 | Flight test | First flight of the F-117A stealth aircraft |
-| [Solar Challenger](https://www.si.edu/exhibitions/solar-challenger%3Aevent-exhib-3493) | 1981-07-07 | Solar power | Solar cells powered an English Channel crossing |
-| [STS-2 · Columbia](https://www.nasa.gov/mission/sts-2/) | 1981-11-04 | Scrub | A countdown hold revealed high oil pressure in two auxiliary power units |
-| [Double Eagle V](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=10) | 1981-11-10 | Balloon | First Pacific balloon crossing, from Japan to California |
-| [STS-41D · Discovery](https://www.nasa.gov/history/sts-41d-and-the-first-space-shuttle-launch-pad-abort/) | 1984-06-26 | Pad abort | The first Shuttle pad abort stopped Discovery’s maiden flight four seconds before liftoff |
-| [Rosie O’Grady](https://www.guinnessworldrecords.com/world-records/first-solo-atlantic-crossing-in-a-helium-balloon) | 1984-09-14 | Balloon | Joe Kittinger made the first solo Atlantic balloon crossing, from Maine to Italy |
-| [Boeing 720 · Controlled Impact Demonstration](https://www3.nasa.gov/specials/armstrong-milestones/) | 1984-12-01 | Research | NASA deliberately crash-landed a remotely piloted airliner to study post-crash fires |
-| [Grumman X-29 · first flight](https://www.nasa.gov/aeronautics/nasa-aircraft/x-29-demonstrator/) | 1984-12-14 | Flight test | Debut of the forward-swept-wing demonstrator |
-| [STS-51F · Challenger](https://www.nasa.gov/history/sts-41d-and-the-first-space-shuttle-launch-pad-abort/) | 1985-07-12 | Pad abort | A slow coolant valve triggered a shutdown after all three main engines lit |
-| [Grumman X-29 · Mach 1](https://www3.nasa.gov/specials/armstrong-milestones/) | 1985-12-13 | Flight test | The X-29 reached the speed of sound for the first time |
-| [STS-61C · booster warning](https://www.nasa.gov/mission/sts-61c/) | 1985-12-19 | Scrub | A false hydraulic warning stopped Columbia’s countdown at 14 seconds |
-| [STS-61C · oxygen loss](https://www.nasa.gov/mission/sts-61c/) | 1986-01-06 | Scrub | An accidental loss of liquid oxygen halted the retry at 31 seconds |
-| [STS-61C · landing sites](https://www.nasa.gov/mission/sts-61c/) | 1986-01-07 | Scrub | Bad weather closed emergency landing options in Spain and Senegal |
-| [STS-51L · wind delay](https://sma.nasa.gov/sma-disciplines/accllp/challenger) | 1986-01-27 | Scrub | Strong winds ruled out launch after crews resolved a mechanical problem |
-| [STS-51L · Challenger](https://www.nasa.gov/mission/sts-51L/) | 1986-01-28 | Launch failure | Challenger broke apart 73 seconds after liftoff, killing all seven crew members |
-| [Shuttle-Centaur](https://www.nasa.gov/history/SP-4219/Chapter15.html) | 1986-06-19 | Cancelled programme | NASA dropped the Shuttle upper stage intended for Galileo and Ulysses |
-| [Dutch Viking](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=11) | 1986-08-31 | Balloon | A hybrid balloon crossed the Atlantic from Newfoundland to the Netherlands |
-| [Rutan Voyager](https://www.si.edu/object/nasm_A19880548000) | 1986-12-14 | Circumnavigation | Dick Rutan and Jeana Yeager flew around the world non-stop without refuelling |
-| [Airbus A320](https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a320-family) | 1987-02-22 | Airliner | Maiden flight of the fly-by-wire single-aisle jet |
-| [F/A-18 HARV](https://www3.nasa.gov/specials/armstrong-milestones/) | 1987-04-02 | Research | First flight of NASA’s high-angle-of-attack research aircraft |
-| [Virgin Atlantic Flyer](https://www.bbml.org.uk/timeline/) | 1987-07-02 | Balloon | The first hot-air balloon across the Atlantic ditched in the Irish Sea |
-| [MIT Daedalus 88](https://news.mit.edu/2008/daedalus-0422) | 1988-04-23 | Human power | Kanellos Kanellopoulos pedalled from Crete to just off Santorini |
-| [Aloha Airlines 243](https://www.ntsb.gov/investigations/Pages/DCA88MA054.aspx) | 1988-04-28 | Emergency | The crew landed the 737 on Maui after part of the upper fuselage tore away |
-| [Buran · flight 1K1](https://www.buran-energia.com/bourane-buran/bourane-versvol-1erVol.php) | 1988-10-29 | Scrub | A fault stopped the Soviet spaceplane’s first countdown with 51 seconds to go |
-| [Grumman X-29 · second aircraft](https://www.nasa.gov/aeronautics/nasa-aircraft/x-29-demonstrator/) | 1989-05-23 | Flight test | The second demonstrator began flight testing |
-| [B-2 Spirit](https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104482/b-2-spirit/) | 1989-07-17 | Flight test | Maiden flight of the stealth flying wing |
-| [F-15 · self-repairing flight controls](https://www3.nasa.gov/specials/armstrong-milestones/) | 1989-12-12 | Research | First test flight of a system designed to compensate for failed control surfaces |
-| [STS-36 · Atlantis](https://www.nasa.gov/mission/sts-36/) | 1990-02-25 | Scrub | A range safety computer malfunction stopped the classified launch |
-| [SR-71 Blackbird · delivery to the Smithsonian](https://www.si.edu/object/nasm_A19920072000) | 1990-03-06 | Record | Los Angeles to Washington, DC in 1 hour 4 minutes 20 seconds |
-| [STS-31 · Discovery](https://www.nasa.gov/mission/sts-31/) | 1990-04-10 | Scrub | A faulty valve delayed Hubble’s ride to orbit with four minutes to go |
-| [X-31 · first flight](https://www3.nasa.gov/specials/armstrong-milestones/) | 1990-10-11 | Flight test | The joint US and German programme began flight testing |
-| [Pacific Flyer](https://www.fai.org/sites/default/files/documents/rpt_p_pacific_ocean.pdf#page=1) | 1991-01-16 | Balloon | Per Lindstrand and Richard Branson crossed the Pacific by hot-air balloon from Japan to Canada |
-| [Star Flyer I and II](https://www.guinnessworldrecords.com/world-records/63133-hot-air-balloon-first-flight-over-mount-everest) | 1991-10-21 | Balloon | Two hot-air balloons flew over the summit of Everest |
-| [The Earth We Love](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=12) | 1992-04-23 | Balloon | Masahiko Fujita crossed the Bering Strait from Russia to Alaska |
-| [Hermes](https://api.parliament.uk/historic-hansard/written-answers/1992/nov/26/european-space-agency) | 1992-11-10 | Cancelled programme | European ministers replaced the spaceplane project with a three-year study |
-| [STS-55 · Columbia](https://www.nasa.gov/history/sts-41d-and-the-first-space-shuttle-launch-pad-abort/) | 1993-03-22 | Pad abort | An engine pressure reading halted the count three seconds before launch |
-| [X-31 · Herbst manoeuvre](https://www3.nasa.gov/specials/armstrong-milestones/) | 1993-04-29 | Flight test | The second X-31 turned through 180 degrees after stalling |
-| [Buran](https://www.fplib.org/partners/mwade/craft/buran.htm) | 1993-06-30 | Cancelled programme | Russia ended its Shuttle programme after a single uncrewed orbital flight |
-| [STS-51 · Discovery](https://www.nasa.gov/history/sts-41d-and-the-first-space-shuttle-launch-pad-abort/) | 1993-08-12 | Pad abort | A hydrogen flow sensor triggered an automatic shutdown on the third attempt |
-| [DC-X · flight 1](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1993-08-18 | Rocket hop | Delta Clipper climbed 46 m and landed vertically |
-| [DC-X · flight 2](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1993-09-11 | Rocket hop | A 92 m hop studied control close to the ground |
-| [DC-X · flight 3](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1993-09-30 | Rocket hop | A half-roll during a climb to 370 m |
-| [Boeing 777](https://www.boeing.com/features/2024/06/an-everett-icon-former-test-pilot-relives-the-first-777-flight-and-sees-a-legacy-that-keeps-soaring) | 1994-06-12 | Airliner | The twin-engine widebody made its first flight from Paine Field |
-| [DC-X · flight 4](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1994-06-20 | Rocket hop | A full propellant load and radar-guided descent |
-| [DC-X · flight 5](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1994-06-27 | Flight abort | Automatic landing after a hydrogen explosion |
-| [STS-68 · Endeavour](https://www.nasa.gov/history/30-years-ago-sts-68-the-second-space-radar-lab-mission/) | 1994-08-18 | Pad abort | The last Shuttle pad abort came just 1.8 seconds before liftoff |
-| [X-31 · loss of the first aircraft](https://www3.nasa.gov/specials/armstrong-milestones/) | 1995-01-19 | Flight test | Karl-Heinz Lang ejected after icing caused the flight computer to receive false readings |
-| [DC-X · flight 6](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1995-05-16 | Rocket hop | First climb above 1 km after repairs |
-| [DC-X · flight 7](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1995-06-12 | Rocket hop | First use of attitude thrusters to tilt the vehicle in flight |
-| [DC-X · flight 8](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1995-07-12 | Rocket hop | A turnaround manoeuvre ended with a hard landing that cracked the outer shell |
-| [MD-11 · thrust-only landing](https://www3.nasa.gov/specials/armstrong-milestones/) | 1995-08-29 | Research | NASA landed an airliner using engine power alone to steer |
-| [Jimi](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=12) | 1995-12-12 | Balloon | Bill Arras made a free balloon flight in Antarctica from Patriot Hills |
-| [Long March 3B · Intelsat 708](https://www.govinfo.gov/content/pkg/GPO-CRPT-105hrpt851/pdf/GPO-CRPT-105hrpt851-2-7.pdf#page=2) | 1996-02-15 | Launch failure | The launcher veered off course and crashed near Xichang seconds after liftoff |
-| [DC-XA · flight 1](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1996-05-18 | Rocket hop | The rebuilt Clipper caught fire during a slow landing |
-| [Ariane 5 · flight 501](https://www.esa.int/articles/about-us/directorates/science/cluster-overview) | 1996-06-04 | Launch failure | Europe’s new launcher broke up with the four Cluster spacecraft aboard |
-| [DC-XA · flight 2](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1996-06-07 | Rocket hop | A 590 m flight to measure structural loads |
-| [DC-XA · flight 3](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1996-06-08 | Rocket hop | A record 3,140 m climb just 26 hours after the previous flight |
-| [DC-XA · flight 4](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1996-07-31 | Landing failure | A landing leg failed to extend and the vehicle toppled over |
-| [Delta II · GPS IIR-1](https://spaceflightnow.com/2018/09/15/early-morning-launch-closes-book-on-delta-2-legacy/) | 1997-01-17 | Launch failure | A navigation satellite launch ended in an explosion over Cape Canaveral |
-| [X-38 · captive flight](https://www3.nasa.gov/specials/armstrong-milestones/) | 1997-07-30 | Flight test | First flight with the crew return prototype attached to its carrier aircraft |
-| [F-22 Raptor](https://www.edwards.af.mil/News/Article/394313/there-at-the-beginning-celebrating-15-years-of-f-22-flight/) | 1997-09-07 | Flight test | Paul Metz flew the first F-22 above Marietta, Georgia |
-| [SR-71 Blackbird · LASRE](https://www.nasa.gov/image-article/first-flight-of-sr-71-lasre/) | 1997-10-31 | Research | NASA’s first flight carrying the linear aerospike experiment |
-| [X-38 · first free flight](https://www3.nasa.gov/specials/armstrong-milestones/) | 1998-03-12 | Lifting body | The crew return prototype glided to a landing under a steerable parafoil |
-| [Breitling Orbiter 3](https://www.fai.org/news/10-year-anniversary-breitling-orbiter-3) | 1999-03-01 | Balloon | Bertrand Piccard and Brian Jones circled the globe non-stop by balloon |
-| [NF-15B · intelligent flight controls](https://www.nasa.gov/wp-content/uploads/2015/01/601288main_NASAsContributionsToAeronauticsVolume1-ebook.pdf#page=731) | 1999-03-19 | Research | Jim Smolka and Gerard Schkolnik flew NASA’s first test of the adaptive control system |
-| [STS-93 · Chandra](https://www.nasa.gov/mission/sts-93/) | 1999-07-20 | Scrub | A false hydrogen alarm stopped the launch seconds before engine start |
-| [STS-93 · second attempt](https://www.nasa.gov/mission/sts-93/) | 1999-07-22 | Scrub | Weather at Kennedy delayed the X-ray telescope by another day |
-| [SR-71 Blackbird · final flight](https://www.nasa.gov/image-article/sr-71-takeoff-with-afterburner/) | 1999-10-09 | Demonstration | NASA 844 made the last SR-71 flight at the Edwards air show |
-| [Lockheed Martin X-33](https://www.spaceflightnow.com/news/n0103/01x33/index2.html) | 2001-03-01 | Cancelled programme | NASA ended funding for the reusable launcher demonstrator before its first flight |
-| [Orbital X-34](https://www.spaceflightnow.com/news/n0103/01x33/index2.html) | 2001-03-01 | Cancelled programme | NASA halted the air-launched rocket plane after captive flights beneath a TriStar |
-| [GSLV-D1](https://www.spaceflightnow.com/news/n0104/09gslv/) | 2001-03-28 | Pad abort | An automatic stop caught a booster problem one second before India’s first GSLV launch |
-| [X-43A · Flight 1](https://www3.nasa.gov/specials/armstrong-milestones/) | 2001-06-02 | Flight test | NASA terminated the flight over the Pacific after the booster lost control |
-| [X-38 · final drop](https://www3.nasa.gov/specials/armstrong-milestones/) | 2001-12-13 | Lifting body | An astronaut steered the prototype remotely before an autonomous lakebed landing |
-| [Spirit of Freedom](https://www.guinnessworldrecords.com/world-records/first-circumnavigation-by-balloon-solo) | 2002-06-19 | Balloon | Steve Fossett made the first solo balloon flight around the world |
-| [X-53 Active Aeroelastic Wing](https://www3.nasa.gov/specials/armstrong-milestones/) | 2002-11-15 | Research | First test flight of the modified F/A-18A built to study wing warping |
-| [Ariane 5 ECA · flight 157](https://www.esa.int/Enabling_Support/Space_Transportation/Flight_157_postponed_a_few_days) | 2002-11-28 | Scrub | A missing signal from the pad prevented the main engine from starting |
-| [SpaceShipOne · first glide](https://scaled.com/portfolio/spaceshipone/) | 2003-08-07 | Glide test | First free flight after release from White Knight |
-| [Concorde 216](https://aerospacebristol.org/the-story-of-concorde-2) | 2003-11-26 | Airliner | The last Concorde flight took Alpha Foxtrot from Heathrow to Filton |
-| [SpaceShipOne · first powered flight](https://scaled.com/portfolio/spaceshipone/) | 2003-12-17 | Flight test | Rocket-powered climb on the centenary of the Wrights’ first flight |
-| [Hubble Servicing Mission 4](https://asd.gsfc.nasa.gov/archive/hubble/news/archive.html) | 2004-01-16 | Cancellation reversed | NASA cancelled the final repair flight, later reinstated as STS-125 |
-| [Rosetta · first attempt](https://www.esa.int/articles/about-us/directorates/science/rosetta/the-making-of-an-ariane-5-launch) | 2004-02-26 | Scrub | High winds over Kourou grounded Rosetta’s Ariane 5 |
-| [Rosetta · second attempt](https://www.esa.int/articles/about-us/directorates/science/27-february) | 2004-02-27 | Scrub | Missing insulation sent Ariane 5 back to the assembly building |
-| [X-43A · Flight 2](https://www.nasa.gov/news-release/nasa-dryden-flight-research-center-news-room-news-releases-nasas-x-43a-proves-hypersonic-scramjet-flight/) | 2004-03-27 | Research | First successful free flight of NASA’s scramjet demonstrator |
-| [SpaceShipOne · first spaceflight](https://scaled.com/portfolio/spaceshipone/) | 2004-06-21 | Suborbital | Mike Melvill crossed 100 km on the first privately funded human spaceflight |
-| [SpaceShipOne · X Prize flight 1](https://scaled.com/portfolio/spaceshipone/) | 2004-09-29 | Suborbital | First of two qualifying flights above 100 km |
-| [SpaceShipOne · X Prize flight 2](https://scaled.com/portfolio/spaceshipone/) | 2004-10-04 | Suborbital | A second trip to space in five days won the Ansari X Prize |
-| [X-43A · Flight 3](https://www3.nasa.gov/specials/armstrong-milestones/) | 2004-11-16 | Record | The last X-43A reached Mach 9.6 over the Pacific |
-| [Virgin Atlantic GlobalFlyer](https://www.si.edu/object/virgin-atlantic-global-flyer%3Anasm_A20070018000) | 2005-02-28 | Circumnavigation | Steve Fossett flew solo around the world non-stop without refuelling |
-| [Airbus A380](https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a380) | 2005-04-27 | Airliner | First flight of the full-length double-deck airliner |
-| [AS350 B3 on Everest](https://www.guinnessworldrecords.com/world-records/63069-highest-helicopter-landing) | 2005-05-14 | Rotorcraft | Didier Delsalle landed on the summit and took off again |
-| [STS-114 · Discovery](https://www.nasa.gov/mission/sts-114/) | 2005-07-13 | Scrub | A fuel sensor failed a check during the Shuttle’s return-to-flight countdown |
-| [GlobalFlyer distance record](https://www.si.edu/object/virgin-atlantic-global-flyer%3Anasm_A20070018000) | 2006-02-08 | Record | Fossett flew around the world from Florida and continued to Bournemouth |
-| [Falcon 1 · FalconSat-2](https://www.spaceflightnow.com/falcon/f1/060324failure.html) | 2006-03-24 | Launch failure | SpaceX’s first rocket fell back towards the Pacific shortly after liftoff |
-| [GSLV-F02](https://www.isro.gov.in/ISRO_EN/INSAT_4C.html) | 2006-07-10 | Launch failure | India lost the INSAT-4C communications satellite on ascent |
-| [X-48B](https://www3.nasa.gov/specials/armstrong-milestones/) | 2007-07-20 | Flight test | First flight of the scale model with a blended wing and body |
-| [US Airways 1549](https://www.ntsb.gov/investigations/Pages/DCA09MA026.aspx) | 2009-01-15 | Emergency | The crew ditched an A320 in the Hudson after bird strikes caused a near-total loss of thrust |
-| [Ares I-X · countdown](https://ntrs.nasa.gov/api/citations/20100017233/downloads/20100017233.pdf?attachment=true#page=2) | 2009-10-27 | Scrub | Ships in the range, a stuck cover and clouds cost the test rocket its launch window |
-| [Ares I-X](https://ntrs.nasa.gov/citations/20110011063) | 2009-10-28 | Rocket test | A single test flight of the Constellation programme’s crew launcher prototype |
-| [Boeing 787 Dreamliner](https://www.boeing.com/content/dam/boeing/v2/company/history/pdf/Boeing-Chronology.pdf#page=101) | 2009-12-15 | Airliner | The first 787 flew from Paine Field in Washington state |
-| [Orion Pad Abort 1](https://www.nasa.gov/mission/pad-abort-1/) | 2010-05-06 | Abort test | The escape system carried a test capsule away from a pad at White Sands |
-| [X-51A Waverider · first flight](https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104467/x-51a-waverider/) | 2010-05-26 | Research | Scramjet-powered flight off the coast of southern California |
-| [Solar Impulse HB-SIA](https://www.fai.org/news/ten-years-ago-borschberg-flew-9235m-onboard-solar-impulse) | 2010-07-07 | Solar power | André Borschberg kept a solar aircraft aloft through the night |
-| [SOFIA · first science flight](https://www3.nasa.gov/specials/armstrong-milestones/) | 2010-11-30 | Research | A telescope aboard a modified Boeing 747SP began airborne observations |
-| [GSLV-F06](https://www.isro.gov.in/ISRO_EN/mission_GSLVF06.html?timeline=timeline) | 2010-12-25 | Launch failure | India’s GSAT-5P communications satellite was lost during launch |
-| [Dragon COTS Demo 2+](https://spaceflightnow.com/falcon9/003/120519abort/) | 2012-05-19 | Pad abort | Falcon 9 shut down half a second before its first launch to the space station |
-| [X-48C · first flight](https://www.nasa.gov/aeronautics/x-48-research-all-good-things-must-come-to-an-end/) | 2012-08-07 | Flight test | The redesigned hybrid wing prototype began its test series |
-| [Grasshopper · flight 1](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2012-09-21 | Rocket hop | SpaceX’s prototype lifted 1.8 m and settled back on its legs |
-| [Red Bull Stratos](https://www.guinnessworldrecords.com/world-records/107930-first-human-to-break-the-sound-barrier-in-freefall) | 2012-10-14 | Parachute | Felix Baumgartner broke the sound barrier in free fall over New Mexico |
-| [New Shepard · pad escape](https://www.blueorigin.com/news/blue-origin-conducts-successful-pad-escape-test) | 2012-10-19 | Abort test | First test of the capsule’s escape system from the launch pad in West Texas |
-| [Grasshopper · flight 2](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2012-11-01 | Rocket hop | An eight-second hop to 5.4 m |
-| [Grasshopper · flight 3](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2012-12-17 | Rocket hop | A 40 m climb and return in under half a minute |
-| [Grasshopper · flight 4](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2013-03-07 | Rocket hop | Doubled the previous flight’s height to 80 m |
-| [X-48C · final flight](https://www.nasa.gov/aeronautics/x-48-research-all-good-things-must-come-to-an-end/) | 2013-04-09 | Flight test | Flight 122 closed the combined X-48B and X-48C series |
-| [Grasshopper · flight 5](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2013-04-17 | Rocket hop | Climb to 250 m and return in 58 seconds |
-| [X-51A Waverider · final flight](https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104467/x-51a-waverider/) | 2013-05-01 | Research | The fourth and final test met the programme’s hypersonic flight goals |
-| [AeroVelo Atlas](https://www.aerovelo.com/mission-log/2015/8/9/aerovelo-officially-awarded-ahs-sikorsky-prize) | 2013-06-13 | Human power | A 64-second flight by a pedal-powered helicopter won the Sikorsky Prize |
-| [Airbus A350-900](https://mediaassets.airbus.com/pm_38_788_788346-gucfgfdly0.pdf#page=4) | 2013-06-14 | Airliner | First flight of the A350 family |
-| [Grasshopper · flight 6](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2013-06-14 | Rocket hop | A 325 m flight tested a new navigation system |
-| [Prandtl-D](https://www3.nasa.gov/specials/armstrong-milestones/) | 2013-06-27 | Research | The experimental glider turned into a bank without a rudder |
-| [Proton-M · GLONASS](https://spaceflightnow.com/news/n1307/01proton/) | 2013-07-02 | Launch failure | The rocket toppled after liftoff with three navigation satellites |
-| [Grasshopper · flight 7](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2013-08-13 | Rocket hop | Sideways diversion and return to the launch pad |
-| [Grasshopper · flight 8](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2013-10-07 | Rocket hop | Final and highest flight, reaching 744 m above McGregor, Texas |
-| [F9R Dev1 · flight 1](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2014-04-17 | Rocket hop | Grasshopper’s successor flew to 250 m |
-| [F9R Dev1 · flight 2](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2014-05-01 | Rocket hop | First kilometre-high vertical landing test in the series |
-| [F9R Dev1 · flight 3](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2014-06-17 | Rocket hop | First grid fin test during a 1 km hop |
-| [F9R Dev1 · flight 5](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2014-08-22 | Flight failure | Flight termination destroyed the prototype over the test range |
-| [Alan Eustace’s stratospheric jump](https://www.guinnessworldrecords.com/world-records/107938-highest-freefall-parachute-jump) | 2014-10-24 | Parachute | A helium balloon lifted Eustace to more than 41 km for his parachute descent |
-| [Antares Orb-3 · countdown](https://spaceflightnow.com/2014/10/27/errant-boat-scrubs-antares-launch-from-virginia/) | 2014-10-27 | Scrub | A boat entered the exclusion zone off Virginia, delaying the Cygnus launch |
-| [Antares Orb-3](https://svs.gsfc.nasa.gov/10147) | 2014-10-28 | Launch failure | An explosion at Wallops destroyed the Cygnus cargo flight shortly after liftoff |
-| [VSS Enterprise](https://www.ntsb.gov/investigations/pages/DCA15MA019.aspx) | 2014-10-31 | Flight failure | SpaceShipTwo broke up over the Mojave Desert, killing co-pilot Michael Alsbury |
-| [Orion EFT-1](https://www.nasa.gov/news-release/orion-flight-test-nasa-tv-coverage-reset-for-friday-dec-5/) | 2014-12-04 | Scrub | Valve problems kept the Delta IV Heavy on the pad until the following day |
-| [GSLV Mk III-X · CARE](https://www.isro.gov.in/gslvmk3.html) | 2014-12-18 | Suborbital | An Indian crew module demonstrator re-entered and splashed down in the Bay of Bengal |
-| [Solar Impulse 2 world flight](https://www.fai.org/news/10th-anniversary-solar-impulse-round-the-world-flight) | 2015-03-09 | Solar power | The solar-powered circumnavigation began in Abu Dhabi |
-| [New Shepard NS-1](https://www.blueorigin.com/missions/ns-1) | 2015-04-29 | Rocket test | First development flight of the reusable suborbital system |
-| [Crew Dragon · pad abort](https://www.nasa.gov/news-release/spacex-demonstrates-astronaut-escape-system-for-crew-dragon-spacecraft-2/) | 2015-05-06 | Abort test | The capsule flew clear of the pad at Cape Canaveral and landed in the Atlantic |
-| [Falcon 9 · CRS-7](https://www.nasa.gov/blogs/spacestation/2015/06/28/spacex-crs-7-status/) | 2015-06-28 | Launch failure | The rocket broke up during a Dragon cargo launch to the space station |
-| [Solar Impulse 2 Pacific leg](https://impulse-foundation.com/exploration/solar-impulse/adventure/leg-8-nagoya-to-hawaii) | 2015-06-29 | Solar power | André Borschberg flew from Nagoya to Hawaii without stopping |
-| [Airbus E-Fan](https://flyer.co.uk/airbus-e-fan-completes-channel-flight/) | 2015-07-10 | Electric flight | The twin-motor electric aircraft crossed the Channel from Lydd to Calais |
-| [Prandtl-D No. 3](https://www3.nasa.gov/specials/armstrong-milestones/) | 2015-10-28 | Research | First flight of the enlarged glider with a 25-foot wingspan |
-| [New Shepard NS-3](https://www.blueorigin.com/missions/ns-3) | 2016-01-22 | Suborbital | The same booster flew to space and landed again |
-| [Falcon 9 · SES-9](https://spaceflightnow.com/2016/02/29/falcon-9-grounded-again-after-last-second-abort/) | 2016-02-28 | Pad abort | All nine engines started then shut down on the third attempt |
-| [New Shepard NS-4](https://www.blueorigin.com/missions/ns-4) | 2016-04-02 | Suborbital | A third flight to space on the same hardware |
-| [RLV-TD · HEX](https://www.isro.gov.in/SpaceOnWheels.html) | 2016-05-23 | Flight test | India’s winged demonstrator glided back through the atmosphere at hypersonic speed |
-| [New Shepard NS-5](https://www.blueorigin.com/missions/ns-5) | 2016-06-19 | Landing test | The capsule landed with just two of three parachutes deployed |
-| [Solar Impulse 2 Atlantic leg](https://impulse-foundation.com/exploration/solar-impulse/adventure/leg-15-new-york-to-seville) | 2016-06-20 | Solar power | Bertrand Piccard crossed from New York to Seville using solar power |
-| [Falcon 9 · Amos-6](https://spaceflightnow.com/2016/09/01/spacex-rocket-and-israeli-satellite-destroyed-in-launch-pad-explosion/) | 2016-09-01 | Ground failure | An explosion destroyed the launcher and satellite during preparations for a static fire |
-| [New Shepard NS-6](https://www.blueorigin.com/missions/ns-6) | 2016-10-05 | Abort test | In-flight capsule escape followed by a successful booster landing |
-| [MAXUS 9](https://www.esa.int/Enabling_Support/Space_Engineering_Technology/Shaping_the_Future/Supersonic_parachute_test_on_a_MAXUS_flight) | 2017-04-07 | Sounding rocket | A supersonic parachute experiment flew from Esrange in Sweden |
-| [Ariane 5 · VA239](https://spaceflightnow.com/2017/09/05/video-ariane-5-countdown-halted-after-engine-start/) | 2017-09-05 | Pad abort | The main engine shut down before booster ignition with two satellites aboard |
-| [New Shepard NS-7](https://www.blueorigin.com/missions/ns-7) | 2017-12-12 | Suborbital | First flight of Crew Capsule 2.0 |
-| [New Shepard NS-8](https://www.blueorigin.com/missions/ns-8) | 2018-04-29 | Suborbital | The NS-7 vehicle flew again and the capsule reached 107 km |
-| [ISRO crew escape system](https://www.isro.gov.in/SpaceOnWheels.html) | 2018-07-05 | Abort test | A pad abort trial at Sriharikota ended with recovery of the test capsule |
-| [Zephyr S](https://www.airbus.com/sites/g/files/jlcbta136/files/b89084d5fc46b9d30329bbb8ae900ed6_Photo-Release-UAS-25072018-ENG.pdf#page=1) | 2018-07-11 | Solar power | The uncrewed aircraft spent more than two weeks aloft after launch in Arizona |
-| [New Shepard NS-9](https://www.blueorigin.com/missions/ns-9) | 2018-07-18 | Abort test | The escape motor fired at high altitude after booster separation |
-| [Parker Solar Probe](https://science.nasa.gov/blogs/parker-solar-probe/2018/08/11/parker-solar-probe-new-launch-date-is-aug-12/) | 2018-08-11 | Scrub | A launch limit violation put Delta IV Heavy on hold until the window closed |
-| [Perlan 2](https://perlanproject.org/perlan-2-soars-above-76000-feet/) | 2018-09-02 | Glider | The glider climbed above 76,000 feet in mountain waves over Patagonia |
-| [Soyuz MS-10](https://www.nasa.gov/blogs/stationreport/2018/10/11/iss-daily-summary-report-10-11-2018/) | 2018-10-11 | Launch abort | Alexey Ovchinin and Nick Hague landed safely after a booster malfunction |
-| [VSS Unity VP-03](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=3) | 2018-12-13 | Suborbital | First Unity flight above the US 50-mile astronaut threshold |
-| [New Shepard NS-10](https://www.blueorigin.com/missions/ns-10) | 2019-01-23 | Research | Eight NASA payloads rode into microgravity |
-| [VSS Unity VF-01](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=3) | 2019-02-22 | Suborbital | Beth Moses joined two pilots to evaluate the passenger cabin |
-| [New Shepard NS-11](https://www.blueorigin.com/missions/ns-11) | 2019-05-02 | Research | Fifth flight of the same rocket, carrying 38 experiments |
-| [Orion Ascent Abort-2](https://www.nasa.gov/mission/ascent-abort-2/) | 2019-07-02 | Abort test | A supersonic escape trial off the Florida coast |
-| [Chandrayaan-2](https://www.isro.gov.in/CHANDRAYAAN%20_2_LAUNCH_RESCHEDULED.html) | 2019-07-15 | Scrub | India halted the lunar countdown after spotting a fault about an hour before launch |
-| [Starhopper · first free flight](https://www.space.com/spacex-starship-key-milestones) | 2019-07-25 | Rocket hop | The untethered prototype rose about 20 m at Boca Chica |
-| [Starhopper · final hop](https://www.space.com/spacex-starship-key-milestones) | 2019-08-27 | Rocket hop | A 150 m climb and sideways transfer to a separate landing pad |
-| [Starliner · pad abort](https://www.nasa.gov/news-release/boeings-starliner-completes-pad-abort-test-for-commercial-crew/) | 2019-11-04 | Abort test | The uncrewed capsule landed at White Sands under two main parachutes |
-| [New Shepard NS-12](https://www.blueorigin.com/missions/ns-12) | 2019-12-11 | Research | The ninth commercial payload flight carried the programme’s 100th customer |
-| [Crew Dragon · in-flight abort](https://www.nasa.gov/missions/station/commercial-crew/nasa-coverage-of-spacex-crew-dragon-launch-escape-test/) | 2020-01-19 | Abort test | Dragon separated from a Falcon 9 during ascent and splashed down safely |
-| [Crew Dragon Demo-2](https://www.nasa.gov/blogs/stationreport/2020/05/27/iss-daily-summary-report-5-27-2020/) | 2020-05-27 | Scrub | Weather delayed the first crewed Dragon launch from Florida |
-| [Starship SN5](https://www.space.com/spacex-starship-key-milestones) | 2020-08-04 | Rocket hop | A 150 m climb followed by a sideways move to the landing pad |
-| [Delta IV Heavy · NROL-44](https://spaceflightnow.com/2020/10/01/delta-4-heavy-launch-aborted-at-t-minus-7-seconds/) | 2020-08-29 | Pad abort | A pressure regulator problem halted the count after one main engine lit |
-| [Starship SN6](https://www.spacex.com/launches/starship-sn6) | 2020-09-03 | Rocket hop | Second prototype to complete the 150 m flight |
-| [New Shepard NS-13](https://www.blueorigin.com/missions/ns-13) | 2020-10-13 | Suborbital | NASA tested sensors for descent and landing on the booster’s seventh flight |
-| [Starship SN8](https://www.spacex.com/content) | 2020-12-09 | Landing failure | First high-altitude belly-flop descent ended in a hard landing |
-| [VSS Unity VF-02](https://en.wikipedia.org/wiki/VSS_Unity) | 2020-12-12 | Flight abort | The crew glided back after an aborted ignition |
-| [New Shepard NS-14](https://www.blueorigin.com/missions/ns-14) | 2021-01-14 | Suborbital | First flight of an upgraded passenger cabin ahead of crewed tests |
-| [Starship SN9](https://www.spacex.com/updates/starship-sn9-flight-test) | 2021-02-02 | Landing failure | The vehicle failed to complete its flip to vertical before impact |
-| [Starship SN10](https://www.spacex.com/content) | 2021-03-03 | Flight test | The vehicle landed upright but exploded minutes later |
-| [Starship SN11](https://www.elonx.net/list-of-starship-test-flights/) | 2021-03-30 | Flight failure | Loss during the landing manoeuvre in thick fog |
-| [New Shepard NS-15](https://www.blueorigin.com/missions/ns-15) | 2021-04-14 | Suborbital | Boarding and recovery rehearsal around an uncrewed flight |
-| [VSS Unity 21](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=3) | 2021-05-22 | Suborbital | First Unity spaceflight from Spaceport America in New Mexico |
-| [VSS Unity 22](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=3) | 2021-07-11 | Suborbital | Two pilots and four mission specialists evaluated the passenger experience |
-| [New Shepard NS-16](https://www.blueorigin.com/missions/ns-16) | 2021-07-20 | Suborbital | Wally Funk, Oliver Daemen and the Bezos brothers flew on the first crewed trip |
-| [Starliner OFT-2](https://www.nasa.gov/blogs/commercialcrew/2021/08/03/nasa-boeing-standing-down-on-aug-4-starliner-launch-attempt/) | 2021-08-03 | Scrub | Unexpected valve readings stopped the uncrewed flight to the space station |
-| [Zara Rutherford’s Shark UL](https://www.guinnessworldrecords.com/world-records/674438-youngest-person-to-circumnavigate-by-aircraft-solo-female) | 2021-08-18 | Circumnavigation | Rutherford flew west from Belgium on a solo microlight journey around the world |
-| [New Shepard NS-17](https://www.blueorigin.com/missions/ns-17) | 2021-08-26 | Research | Second flight of NASA’s lunar landing sensor experiment |
-| [Firefly Alpha · first flight](https://spaceflightnow.com/2021/09/03/fireflys-alpha-rocket-explodes-on-inaugural-test-launch/) | 2021-09-02 | Launch failure | The launcher broke up during its maiden climb from Vandenberg |
-| [Spirit of Innovation](https://www.rolls-royce.com/media/press-releases/2021/15-09-2021-rr-all-electric-spirit-of-innovation-takes-to-the-skies-for-the-first-time.aspx) | 2021-09-15 | Electric flight | Rolls-Royce began flight tests with a 400 kW electric aircraft |
-| [New Shepard NS-18](https://www.blueorigin.com/missions/ns-18) | 2021-10-13 | Suborbital | William Shatner flew with three other passengers |
-| [Spirit of Innovation speed run](https://www.rolls-royce.com/media/press-releases/2022/20-01-2022-the-spirit-of-innovation-officially-breaks-speed-record.aspx) | 2021-11-16 | Record | The electric aircraft averaged 555.9 km/h over a 3 km course |
-| [New Shepard NS-19](https://www.blueorigin.com/missions/ns-19) | 2021-12-11 | Suborbital | First six-person flight, including Alan Shepard’s daughter Laura |
-| [Mack Rutherford’s Shark](https://www.guinnessworldrecords.com/news/2022/8/mack-rutherford-becomes-youngest-pilot-to-fly-solo-around-the-world-714440) | 2022-03-23 | Circumnavigation | Rutherford set off from Bulgaria to circle the globe solo in a microlight |
-| [New Shepard NS-20](https://www.blueorigin.com/missions/ns-20) | 2022-03-31 | Suborbital | Blue Origin engineer Gary Lai flew with five other passengers |
-| [Luna 25, 26 and 27](https://www.esa.int/media-advisories/news-media/media/media-advisories/n-16-2022-redirecting-esa-programmes-in-response-to-geopolitical-crisis) | 2022-04-13 | Cancelled partnership | ESA withdrew from three planned collaborations with Russia on lunar exploration |
-| [New Shepard NS-21](https://www.blueorigin.com/news/new-shepard-ns-32-mission) | 2022-06-04 | Suborbital | Evan Dick returned to space, this time with Katya Echazarreta and four others |
-| [ExoMars 2022](https://agenceurope.eu/en/bulletin/article/12993/28/esa-council-terminates-cooperation-with-roscosmos-for-exomars-mission) | 2022-07-12 | Cancelled partnership | ESA ended the joint rover and landing platform mission with Roscosmos |
-| [New Shepard NS-22](https://www.blueorigin.com/missions/ns-22) | 2022-08-04 | Suborbital | First space travellers from Egypt and Portugal |
-| [Artemis I · second attempt](https://www.nasa.gov/blogs/artemis/2022/09/03/artemis-i-launch-attempt-scrubbed/) | 2022-09-03 | Scrub | A liquid hydrogen leak stopped core-stage fuelling |
-| [New Shepard NS-23](https://www.blueorigin.com/missions/ns-23) | 2022-09-12 | Launch abort | The escape system saved the uncrewed capsule after a booster failure |
-| [Eviation Alice](https://www.magnix.aero/detail/magnix-powers-eviation-s-all-electric-alice-aircraft-for-historic-first-flight) | 2022-09-27 | Electric flight | The electric commuter aircraft flew for eight minutes at Moses Lake, Washington |
-| [Vikram-S · Prarambh](https://www.isro.gov.in/mission_prarambh.html) | 2022-11-18 | Suborbital | Skyroot’s privately developed rocket flew from Sriharikota |
-| [GeoCarb](https://assets.science.nasa.gov/content/dam/science/esd/earth-observer/2022/EO%20Nov-Dec%202022-Color%20508_0.pdf#page=30) | 2022-11-28 | Cancelled mission | NASA announced plans to end development of the greenhouse gas observatory |
-| [ZeroAvia Dornier 228](https://zeroavia.com/do228-first-flight/) | 2023-01-19 | Flight test | A test flight at Kemble used a hydrogen-electric motor on one wing |
-| [Mitsubishi SpaceJet](https://www.mhi.com/notice/notice_230207.html) | 2023-02-07 | Cancelled programme | Mitsubishi halted development of Japan’s regional passenger jet |
-| [H3 test flight 1](https://www.jaxa.jp/press/2023/02/20230217-1_j.html) | 2023-02-17 | Pad abort | An automated check blocked booster ignition on Japan’s new launcher |
-| [Crew Dragon Crew-6](https://www.nasa.gov/blogs/crew-6/2023/03/01/nasa-spacex-move-forward-with-march-2-launch-to-space-station/) | 2023-02-27 | Scrub | An unusual reading in the ignition fluid supply halted the countdown |
-| [Juice](https://esoc.esa.int/looking-back-juice-launch-esa-mission-control) | 2023-04-13 | Scrub | Lightning risk at Kourou delayed the Jupiter probe by a day |
-| [Starship Flight 1 · countdown](https://spaceflightnow.com/2023/04/17/spacexs-starship-test-flight-delayed-until-thursday-after-valve-problem/) | 2023-04-17 | Scrub | A valve problem on Super Heavy delayed the first integrated flight |
-| [Starship Flight 1](https://www.spacex.com/launches/starship-flight-1/) | 2023-04-20 | Launch failure | First integrated flight ended before stage separation |
-| [Falcon Heavy · ViaSat-3 Americas](https://spaceflightnow.com/2023/04/28/spacex-clears-falcon-heavy-for-liftoff-after-launch-pad-lightning-strike/) | 2023-04-27 | Scrub | Lightning struck the pad tower during a storm that grounded Falcon Heavy |
-| [Falcon Heavy · ViaSat-3 retry](https://spaceflightnow.com/2023/04/28/falcon-9-falcon-heavy-o3b-mpower-viasat-americas/) | 2023-04-28 | Scrub | A last-minute stop prevented a second SpaceX launch that evening |
-| [VSS Unity 25](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=3) | 2023-05-25 | Suborbital | Six people flew the final assessment before commercial service |
-| [Galactic 01](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=4) | 2023-06-29 | Suborbital | Virgin Galactic’s first commercial flight carried an Italian research team |
-| [Ariane 5 · final flight](https://spaceflightnow.com/2023/07/04/europes-workhorse-ariane-5-rocket-to-retire-after-27-years-service/) | 2023-07-04 | Scrub | Weather delayed the European launcher’s farewell by a day |
-| [Janus](https://science.nasa.gov/blogs/janus/2023/07/11/nasa-to-store-janus-spacecraft-mission-to-study-asteroid-systems/) | 2023-07-11 | Cancelled mission | NASA ordered the twin probes stored after a delay put their asteroid targets out of reach |
-| [Galactic 02](https://investors.virgingalactic.com/news/news-details/2023/Virgin-Galactic-Broadens-Access-to-Space-with-First-Private-Astronaut-Mission-Galactic-02/default.aspx) | 2023-08-10 | Suborbital | A mother and daughter flew together on the first private astronaut service |
-| [H-IIA F47 · XRISM and SLIM](https://uk.investing.com/news/world-news/japan-suspends-launch-of-rocket-carrying-moon-lander-because-of-winds-3135919) | 2023-08-28 | Scrub | Strong winds above Tanegashima delayed a telescope and Moon lander |
-| [Galactic 03](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=4) | 2023-09-08 | Suborbital | Beth Moses accompanied three private passengers aboard Unity |
-| [Galactic 04](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=4) | 2023-10-06 | Suborbital | Namira Salim flew with Ron Rosano and Trevor Beattie |
-| [Gaganyaan TV-D1](https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2023_24_English.pdf#page=76) | 2023-10-21 | Abort test | The crew escape system separated in flight for a Bay of Bengal recovery |
-| [Galactic 05](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=4) | 2023-11-02 | Research | Alan Stern and Kellie Gerardi conducted research on board Unity |
-| [Starship Flight 2](https://www.spacex.com/launches/starship-flight-2/) | 2023-11-18 | Flight test | Hot staging separated the vehicles before both were lost |
-| [Virgin Atlantic Flight100](https://www.gov.uk/government/news/the-future-of-flight-takes-off-as-virgin-airliner-crosses-atlantic-solely-powered-by-sustainable-aviation-fuel) | 2023-11-28 | Flight test | A Boeing 787 flew from Heathrow to New York on 100% sustainable aviation fuel |
-| [New Shepard NS-24](https://www.blueorigin.com/missions/ns-24) | 2023-12-19 | Suborbital | Return to flight with research payloads after the NS-23 abort |
-| [Galactic 06](https://investors.virgingalactic.com/news/news-details/2024/Virgin-Galactic-Completes-11th-Successful-Spaceflight/default.aspx) | 2024-01-26 | Suborbital | Private astronauts occupied all four seats in Unity’s cabin for the first time |
-| [KAIROS · flight 1](https://www.investing.com/news/world-news/japans-space-one-kairos-rocket-explodes-on-inaugural-flight-3335207) | 2024-03-13 | Launch failure | Space One’s first orbital attempt ended seconds after liftoff in Japan |
-| [Starship Flight 3](https://www.spacex.com/launches/starship-flight-3/) | 2024-03-14 | Flight test | First Starship atmospheric re-entry, with contact lost during descent |
-| [Soyuz MS-25](https://www.nasa.gov/blogs/spacestation/2024/03/21/nasa-science-to-launch-on-spacexs-dragon-soyuz-crew-launch-update/) | 2024-03-21 | Scrub | A low voltage reading triggered an automatic stop at Baikonur |
-| [Boom XB-1 · first flight](https://boomsupersonic.com/news/inaugural-first-flight-xb1-supersonic-demonstrator) | 2024-03-22 | Flight test | The supersonic demonstrator made its maiden flight at Mojave |
-| [Starliner Crew Flight Test · first attempt](https://www.nasa.gov/blogs/commercialcrew/2024/05/07/nasas-boeing-crew-flight-test-targets-new-launch-date-2/) | 2024-05-06 | Scrub | An oscillating valve on the Centaur upper stage halted the countdown |
-| [New Shepard NS-25](https://www.blueorigin.com/missions/ns-25) | 2024-05-19 | Suborbital | Former US astronaut candidate Ed Dwight reached space |
-| [Starliner Crew Flight Test · second attempt](https://www.nasa.gov/blogs/spacestation/2024/06/01/nasa-boeing-crew-flight-test-launch-scrubs-saturday/) | 2024-06-01 | Scrub | A ground computer failed to enter the required launch configuration |
-| [dearMoon](https://www.space.com/japanese-billionaire-cancels-spacex-starship-moon-dearmoon-flight) | 2024-06-01 | Cancelled mission | Yusaku Maezawa called off the proposed Starship flight around the Moon with artists |
-| [Starship Flight 4](https://www.spacex.com/launches/starship-flight-4/) | 2024-06-06 | Flight test | Booster and ship both reached the water under control |
-| [Galactic 07](https://en.wikipedia.org/wiki/VSS_Unity) | 2024-06-08 | Suborbital | Final powered Unity flight of the 2024 series |
-| [New Shepard NS-26](https://www.blueorigin.com/missions/ns-26) | 2024-08-29 | Suborbital | Researcher Rob Ferl flew with five other passengers |
-| [OSAM-1](https://www.nasa.gov/mission/on-orbit-servicing-assembly-and-manufacturing-1/) | 2024-10-01 | Cancelled mission | NASA began shutting down its robotic satellite servicing and refuelling project |
-| [Starship Flight 5](https://www.spacex.com/launches/starship-flight-5/) | 2024-10-13 | Landing test | The launch tower caught the returning Super Heavy booster for the first time |
-| [New Shepard NS-27](https://www.blueorigin.com/missions/ns-27) | 2024-10-23 | Rocket test | The second vehicle cleared to carry people made its debut with 12 payloads |
-| [Starship Flight 6](https://www.spacex.com/launches/starship-flight-6/) | 2024-11-19 | Flight test | An engine restarted in space while the booster diverted to the Gulf |
-| [New Shepard NS-28](https://www.blueorigin.com/missions/ns-28) | 2024-11-22 | Suborbital | Science presenter Emily Calandrelli flew with returning passengers Sharon and Marc Hagle |
-| [KAIROS · flight 2](https://en.wikipedia.org/wiki/Space_One_KAIROS) | 2024-12-18 | Launch failure | A second attempt from Spaceport Kii ended during ascent |
-| [New Glenn NG-1](https://www.blueorigin.com/news/new-glenn-ng-1-mission) | 2025-01-13 | Scrub | Ice in a purge line halted the first attempt to launch New Glenn |
-| [Starship Flight 7](https://www.spacex.com/launches/starship-flight-7/) | 2025-01-16 | Flight failure | The tower caught the booster, but the new upper stage broke up on ascent |
-| [Boom XB-1 · Mach 1](https://boomsupersonic.com/news/boom-achieves-supersonic-flight) | 2025-01-28 | Flight test | The demonstrator broke the sound barrier for the first time |
-| [New Shepard NS-29](https://www.blueorigin.com/missions/ns-29) | 2025-02-04 | Research | Capsule rotation gave experiments about two minutes of simulated lunar gravity |
-| [New Shepard NS-30](https://www.blueorigin.com/missions/ns-30) | 2025-02-25 | Suborbital | Jesús Calleja joined returning passenger Lane Bess on the tenth crewed flight |
-| [Starship Flight 8 · countdown](https://spaceflightnow.com/launch/starship-flight-8/) | 2025-03-03 | Scrub | A Super Heavy issue stopped the countdown at Starbase |
-| [Starship Flight 8](https://www.spacex.com/launches/starship-flight-8/) | 2025-03-06 | Flight failure | A third booster catch accompanied another upper-stage loss |
-| [SPHEREx and PUNCH](https://science.nasa.gov/blogs/spherex/2025/03/10/nasas-spherex-punch-launch-scrubs-due-to-weather-data-flow-issue-2/) | 2025-03-10 | Scrub | Weather and a data flow problem held up the shared Falcon 9 launch |
-| [Crew Dragon Crew-10](https://www.nasa.gov/blogs/commercialcrew/2025/03/12/nasas-spacex-crew-10-scrubbed-due-to-ground-system-issue/) | 2025-03-12 | Scrub | A hydraulic problem in a ground support arm delayed the crew’s departure |
-| [Spectrum · Going Full Spectrum](https://isaraerospace.com/press/isar-aerospace-lifts-off-successfully-during-first-test-flight-of-orbital-launch-vehicle) | 2025-03-30 | Launch failure | Isar Aerospace’s first flight from Andøya ended after about 30 seconds |
-| [New Shepard NS-31](https://www.blueorigin.com/missions/ns-31) | 2025-04-14 | Suborbital | Six women flew together, including aerospace engineer Aisha Bowe |
-| [Starship Flight 9](https://www.spacex.com/launches/starship-flight-9/) | 2025-05-27 | Flight test | First reflight of a Super Heavy booster |
-| [New Shepard NS-32](https://www.blueorigin.com/missions/ns-32) | 2025-05-31 | Suborbital | Teacher Aymette Medina Jorge and radiologist Gretchen Green flew together |
-| [New Shepard NS-33](https://www.blueorigin.com/missions/ns-33) | 2025-06-29 | Suborbital | Allie and Carl Kuehner shared the capsule with four other passengers |
-| [New Shepard NS-34](https://www.blueorigin.com/missions/ns-34) | 2025-08-03 | Suborbital | Meteorologist Deborah Martorell joined five fellow passengers |
-| [Starship Flight 10](https://www.spacex.com/launches/starship-flight-10/) | 2025-08-26 | Flight test | Starship deployed simulated satellites before splashdown in the Indian Ocean |
-| [New Shepard NS-35](https://www.blueorigin.com/missions/ns-35) | 2025-09-18 | Research | More than 40 student, NASA and commercial payloads flew from West Texas |
-| [New Shepard NS-36](https://www.blueorigin.com/missions/ns-36) | 2025-10-08 | Suborbital | The six-person flight brought the programme to 80 individual space travellers |
-| [Starship Flight 11](https://www.spacex.com/launches/starship-flight-11/) | 2025-10-13 | Flight test | The final second-generation ship tested a banked turn during descent |
-| [X-59 Quesst · first flight](https://www.nasa.gov/aeronautics/x-59-first-supersonic-flight/) | 2025-10-28 | Flight test | NASA began testing its quiet supersonic research aircraft in flight |
-| [New Glenn NG-2 · clouds](https://spaceflightnow.com/2025/11/08/live-coverage-blue-origin-to-launch-nasas-mars-bound-escapade-mission/) | 2025-11-09 | Scrub | Clouds over Florida delayed the twin ESCAPADE Mars probes |
-| [New Glenn NG-2 · space weather](https://spaceflightnow.com/2025/11/11/live-coverage-blue-origin-targets-nov-12-new-glenn-launch-following-weekend-weather-scrub/) | 2025-11-12 | Scrub | Elevated solar activity blocked the next attempt to send ESCAPADE to Mars |
-| [New Shepard NS-37](https://www.blueorigin.com/missions/ns-37) | 2025-12-20 | Suborbital | Michaela Benthaus became the first wheelchair user to fly to space |
-| [New Shepard NS-38](https://www.blueorigin.com/missions/ns-38) | 2026-01-22 | Suborbital | Six passengers flew the first New Shepard mission of 2026 |
-| [Starship Flight 12](https://www.spacex.com/launches/starship-flight-12/) | 2026-05-22 | Flight test | First flight of the V3 ship and booster from Starbase Pad 2 |
-| [X-59 Quesst · first supersonic flight](https://www.nasa.gov/aeronautics/x-59-first-supersonic-flight/) | 2026-06-05 | Flight test | Jim Less reached Mach 1.1 on a flight from Edwards |
-| [Starship Flight 13](https://www.spacex.com/launches/starship-flight-13/) | 2026-07-24 | Flight test | The ship remained intact after a soft splashdown in the Indian Ocean |
+The Launch column shows the flight or event date, including scrubbed attempts and cancellations.
+
+| Flight or programme | Launch | Implemented | Full Mission | HQ Models | Guided Mission | Type | Milestone or outcome |
+| --- | --- | :---: | :---: | :---: | :---: | --- | --- |
+| **[Wright Flyer](https://www.nps.gov/articles/firstflight.htm)** | 1903-12-17 | | | | | Flight test | The Wright brothers made the first sustained, controlled, powered aeroplane flights |
+| **[Starship SN15](https://www.spacex.com/launches/starship-sn15-flight-test)** | 2021-05-05 | | | | | Landing test | First successful high-altitude Starship flight from launch through landing at Boca Chica |
+| **[Montgolfier balloon over Paris](https://www.guinnessworldrecords.com/world-records/385167-first-free-manned-balloon-flight)** | 1783-11-21 | | | | | Balloon | Jean-François Pilâtre de Rozier and the Marquis d’Arlandes made the first untethered human flight |
+| **[Bell X-1 · sound barrier](https://www.nasa.gov/aeronautics/first-generation-x-1/)** | 1947-10-14 | | | | | Record | Chuck Yeager reached Mach 1.06 at 43,000 feet in the first confirmed supersonic flight |
+| **[Blériot XI](https://www.rafmuseum.org.uk/blog/louis-bl-riot-and-the-first-channel-crossing/)** | 1909-07-25 | | | | | Crossing | Louis Blériot made the first aeroplane crossing of the English Channel, landing at Dover |
+| **[Goddard’s first liquid-fuelled rocket](https://www.nasa.gov/history/95-years-ago-goddards-first-liquid-fueled-rocket/)** | 1926-03-16 | | | | | Rocket test | Robert Goddard’s rocket flew for 2.5 seconds and landed in a cabbage field in Auburn, Massachusetts |
+| **[SR-71 Blackbird · speed record](https://www.af.mil/News/Article-Display/Article/909026/sr-71-pilots-crew-relive-absolute-speed-record/)** | 1976-07-28 | | | | | Record | Eldon Joersz and George Morgan averaged 2,193 mph on the record course |
+| **[Alcock and Brown’s Vickers Vimy](https://blog.sciencemuseum.org.uk/the-first-non-stop-transatlantic-flight/)** | 1919-06-14 | | | | | Crossing | First non-stop flight across the Atlantic, from Newfoundland to Ireland |
+| **[X-15 · Flight 91](https://www.nasa.gov/reference/x-15/)** | 1963-08-22 | | | | | Suborbital | Joe Walker set the programme’s altitude record at 354,200 feet, about 108 km |
+| **[Vanguard TV-3](https://www.nasa.gov/history/sputnik/chronology.html)** | 1957-12-06 | | | | | Launch failure | The US satellite launcher rose briefly and exploded on the pad |
+| **[Spirit of St. Louis](https://www.guinnessworldrecords.com/world-records/first-solo-transatlantic-flight)** | 1927-05-20 | | | | | Crossing | Charles Lindbergh made the first solo non-stop flight across the Atlantic, from New York to Paris |
+| **[V-1 · ground launch](https://www.si.edu/object/nasm_A19720633000)** | 1942-12-24 | | | | | Flight test | First ground launch of the Fieseler Fi 103 flying bomb at Peenemünde-West |
+| **[Enterprise · free flight 1](https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.56.htm)** | 1977-08-12 | | | | | Glide test | Fred Haise and Gordon Fullerton glided to touchdown after release from the Boeing 747 carrier |
+| **[N1 5L](https://www.nasa.gov/history/50-years-ago-national-goal-nears-fulfillment/)** | 1969-07-03 | | | | | Launch failure | The second Soviet Moon rocket fell back onto its launch pad at Baikonur |
+| **[New Shepard NS-2](https://www.blueorigin.com/missions/ns-2)** | 2015-11-23 | | | | | Suborbital | The booster returned from above 100 km to land upright in West Texas |
+| **[A-12 OXCART · Black Shield](https://www.cia.gov/stories/story/oxcart-vs-blackbird-do-you-know-the-difference/)** | 1967-05-31 | | | | | Reconnaissance | Mele Vojvodich left Okinawa in heavy rain for the first A-12 mission over North Vietnam |
+| **[Soyuz T-10-1](https://ntrs.nasa.gov/api/citations/20200004673/downloads/20200004673.pdf#page=10)** | 1983-09-26 | | | | | Pad abort | The escape tower pulled two cosmonauts clear of a burning rocket |
+| **[Artemis I · first attempt](https://www.nasa.gov/blogs/missions/2022/08/29/launch-attempt-scrubbed/)** | 2022-08-29 | | | | | Scrub | Teams could not confirm that all four main engines had cooled sufficiently |
+| **[Apollo 18 and 19](https://www.nasa.gov/history/50-years-ago-preparations-for-apollo-14-15-and-16/)** | 1970-09-02 | | | | | Cancelled mission | NASA cut the original flights 15 and 19, then renumbered 16–18 as 15–17 |
+| **[X-20 Dyna-Soar](https://www.nro.gov/Portals/65/documents/foia/declass/mol/6.pdf#page=1)** | 1963-12-10 | | | | | Cancelled programme | The US Air Force switched from a piloted space glider to an orbiting laboratory |
+| [Gusmão’s model balloon](https://www.gov.br/esg/pt-br/composicao/divisao-de-memoria-institucional-e-biblioteca-dmib/copy_of_memoria-institucional/patronos-do-caepe-ate-2024.pdf#page=19) | 1709-08-08 | | | | | Balloon | Gusmão demonstrated a small paper balloon before the Portuguese court in Lisbon |
+| [Montgolfier No. 4](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=1) | 1783-06-04 | | | | | Balloon | The Montgolfier brothers launched an uncrewed hot-air balloon in Annonay |
+| [Charlière No. 1](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=1) | 1783-08-27 | | | | | Balloon | An uncrewed hydrogen balloon drifted from Paris to Gonesse |
+| [Le Réveillon](https://en.chateauversailles.fr/discover/history/key-dates/first-hot-air-balloon-flight) | 1783-09-19 | | | | | Balloon | A sheep, a duck and a cockerel flew from Versailles |
+| [Tethered ascent in Paris](https://www.guinnessworldrecords.com/world-records/first-manned-flight) | 1783-10-15 | | | | | Balloon | A Montgolfier balloon lifted a person above Réveillon’s workshop |
+| [Charlière No. 2](https://library.si.edu/exhibition/fantastic-worlds/age-of-the-aeronaut) | 1783-12-01 | | | | | Balloon | Jacques Charles and Nicolas-Louis Robert made the first crewed hydrogen balloon flight |
+| [Le Gustave](https://www.guinnessworldrecords.com/world-records/381512-first-female-passenger-in-a-balloon) | 1784-06-04 | | | | | Balloon | Élisabeth Thible became the first woman to fly in a free balloon over Lyon |
+| [La Caroline](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=2) | 1784-07-15 | | | | | Balloon | An elongated balloon tested steering between Saint-Cloud and Meudon |
+| [Blanchard and Jeffries](https://www.bbml.org.uk/the-collection/collection-item/the-first-channel-crossing-by-air-1785/) | 1785-01-07 | | | | | Crossing | First English Channel crossing by air, from Dover to France in a hydrogen balloon |
+| [Rozier’s hybrid balloon](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=3) | 1785-06-15 | | | | | Failed crossing | Pilâtre de Rozier and Pierre Romain died attempting the Channel crossing from France |
+| [Blanchard’s Philadelphia ascent](https://www.faa.gov/blog/clearedfortakeoff/first-flight-america) | 1793-01-09 | | | | | Balloon | Jean-Pierre Blanchard made the first crewed balloon flight in the United States |
+| [Garnerin’s descent](https://www.guinnessworldrecords.com/world-records/381515-first-parachute-jump-from-a-balloon) | 1797-10-22 | | | | | Parachute | André-Jacques Garnerin made a parachute descent from a balloon over Paris |
+| [Giffard dirigible](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=5) | 1852-09-24 | | | | | Airship | Henri Giffard flew his steam-powered airship from Paris towards Trappes |
+| [Enterprise](https://siarchives.si.edu/blog/civil-war-reconnaissance-takes-flight) | 1861-06-18 | | | | | Balloon | Thaddeus Lowe demonstrated aerial reconnaissance above Washington, DC |
+| [Mammoth](https://www.metoffice.gov.uk/research/library-and-archive/archive-hidden-treasures/james-glaisher) | 1862-09-05 | | | | | Balloon | James Glaisher lost consciousness at altitude and Henry Coxwell brought the balloon down |
+| [Le Neptune](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=6) | 1870-09-23 | | | | | Balloon | Claude-Jules Duruof carried mail out of besieged Paris |
+| [La France](https://www.museeairespace.fr/aller-plus-haut/collections/nacelle-du-dirigeable-la-france/) | 1884-08-09 | | | | | Airship | Renard and Krebs brought their electric airship back to its starting point at Chalais-Meudon |
+| [Langley Aerodrome No. 5](https://www.si.edu/object/langley-aerodrome-number-5%3Anasm_A19050001000) | 1896-05-06 | | | | | Flight test | Langley’s steam-powered model flew without a pilot and landed on water |
+| [Otto Lilienthal’s final glide](https://www.deutsches-museum.de/en/flugwerft-schleissheim/exhibition/early-aviation/lilienthal-gleiter) | 1896-08-09 | | | | | Glider | The German gliding pioneer suffered fatal injuries during a test flight |
+| [Zeppelin LZ 1](https://blog.nationalmuseum.ch/en/2020/07/zeppelin-flight/) | 1900-07-02 | | | | | Airship | Count Zeppelin’s first rigid airship lifted off over Lake Constance |
+| [Wright glider at Kitty Hawk](https://www.wright-brothers.org/Information_Desk/Help_with_Homework/Help_with_Homework_Intro/Timeline%201899-1905.pdf#page=3) | 1900-10-22 | | | | | Glider | Wilbur Wright made short piloted glides over the dunes |
+| [Langley quarter-scale Aerodrome](https://www.si.edu/object/langley-quarter-scale-aerodrome%3Anasm_A19050003000) | 1901-06-18 | | | | | Flight test | Two flights tested a miniature petrol-powered version of Langley’s aircraft |
+| [Santos-Dumont No. 6](https://www.fai.org/page/fai-individual-discipline-awards) | 1901-10-19 | | | | | Airship | Alberto Santos-Dumont rounded the Eiffel Tower to win the Deutsch prize |
+| [Great Aerodrome, first attempt](https://sirismm.si.edu/EADpdfs/NASM.XXXX.0494.pdf#page=11) | 1903-10-07 | | | | | Failed test | Charles Manly and Langley’s full-size machine fell into the Potomac on launch |
+| [Great Aerodrome, second attempt](https://sirismm.si.edu/EADpdfs/NASM.XXXX.0494.pdf#page=11) | 1903-12-08 | | | | | Failed test | The rebuilt aircraft broke apart on its second catapult launch |
+| [Wright Flyer II](https://www.loc.gov/collections/wilbur-and-orville-wright-papers/articles-and-essays/the-wilbur-and-orville-wright-timeline-1846-to-1948/1901-to-1910/) | 1904-09-20 | | | | | Flight test | Wilbur Wright flew a complete circle over Huffman Prairie |
+| [Wright Flyer III](https://www.nps.gov/daav/learn/historyculture/huffman-prairie-flying-field.htm) | 1905-10-05 | | | | | Flight test | Wilbur Wright covered more than 24 miles in circuits over Huffman Prairie |
+| [Santos-Dumont 14-bis](https://www.gov.br/cbpf/pt-br/divulgacao-cientifica/livros/santosdumont.pdf#page=15) | 1906-10-23 | | | | | Flight test | A 60 m flight at Bagatelle in Paris won the Archdeacon prize |
+| [14-bis distance trials](https://www.gov.br/cbpf/pt-br/divulgacao-cientifica/livros/santosdumont.pdf#page=12) | 1906-11-12 | | | | | Record | Santos-Dumont flew 220 m in 21 seconds at Bagatelle |
+| [Farman’s closed circuit](https://fai.org/sites/default/files/documents/cia-hof-santos-dumont-alberto.pdf#page=18) | 1908-01-13 | | | | | Record | Henri Farman flew a 1 km circuit in France |
+| [Silver Dart](https://parks.canada.ca/culture/designation/evenement-event/premier-vol-first-flying) | 1909-02-23 | | | | | Flight test | Canada’s first powered aeroplane flight took off from the ice of Baddeck Bay |
+| [London to Manchester](https://www.rafmuseum.org.uk/documents/ALD-London/London%20to%20Manchester%20air%20race%20part%20two%20FINAL%20-%20Louis.pdf#page=1) | 1910-04-27 | | | | | Air race | Louis Paulhan beat Claude Grahame-White in a Farman biplane |
+| [The Wright brothers together](https://www.nps.gov/articles/timeline-of-aviation-history-in-our-national-parks.htm) | 1910-05-25 | | | | | Flight test | Orville and Wilbur shared an aeroplane for the only time |
+| [Chávez’s Alpine flight](https://www.swissinfo.ch/eng/sci-tech/village-recalls-record-flight-on-flimsy-wings/28407836) | 1910-09-23 | | | | | Crossing | Jorge Chávez crossed the Alps by aeroplane but crashed on landing in Italy |
+| [Dayton to Columbus](https://www.ohiohistory.org/ohio-aviation-firsts-first-air-cargo-shipment/) | 1910-11-07 | | | | | Cargo | A Wright aeroplane carried silk from Dayton to Columbus, Ohio |
+| [Allahabad air post](https://www.guinnessworldrecords.com/world-records/106718-first-airmail-flight) | 1911-02-18 | | | | | Airmail | Henri Pequet carried official airmail from Allahabad to Naini in India |
+| [Vin Fiz](https://sirismm.si.edu/EADpdfs/NASM.2007.0002.pdf#page=3) | 1911-09-17 | | | | | Crossing | Calbraith Rodgers set out from New York to cross the United States by aeroplane |
+| [Harriet Quimby’s Blériot](https://www.faa.gov/sites/faa.gov/files/about/history/pioneers/Harriet_Quimby.pdf#page=2) | 1912-04-16 | | | | | Crossing | Quimby became the first woman to pilot an aeroplane across the English Channel |
+| [Garros’s Morane-Saulnier](https://www.fai.org/news/centenary-first-flight-across-mediterranean-sea-roland-garros) | 1913-09-23 | | | | | Crossing | First non-stop Mediterranean flight, from Fréjus to Bizerte |
+| [St Petersburg–Tampa Airboat Line](https://www.iata.org/en/about/history/force-for-good/flying-100-years) | 1914-01-01 | | | | | Airliner | A scheduled passenger service opened across Tampa Bay in Florida |
+| [Eduardo Newbery](https://www.argentina.gob.ar/node/417875) | 1916-06-24 | | | | | Balloon | Bradley and Zuloaga flew over the Andes from Santiago to near Uspallata |
+| [Curtiss NC-4](https://www.guinnessworldrecords.com/world-records/first-transatlantic-flight) | 1919-05-08 | | | | | Crossing | First flight across the Atlantic, in stages from New York via Newfoundland and the Azores |
+| [R34](https://www.nms.ac.uk/discover-catalogue/stowaways-and-cats-the-first-transatlantic-flight-from-britain-to-the-united-states) | 1919-07-02 | | | | | Airship | The airship crossed the Atlantic westbound from Scotland to Long Island |
+| [Vickers Vimy G-EAOU](https://www.nfsa.gov.au/collection/item/ross-smith-flight-london-australia-london-take) | 1919-11-12 | | | | | Crossing | Ross and Keith Smith and their crew flew from England to Australia in stages |
+| [Lisbon to Rio de Janeiro](https://cultura.marinha.pt/en/museumarinha_web/exposicoes_web/pavilhao-galeotas/Pages/aviacao-naval-travessia-aerea-atlantico.aspx) | 1922-03-30 | | | | | Crossing | Coutinho and Cabral used three seaplanes to complete the first South Atlantic air crossing |
+| [Bessie Coleman at Curtiss Field](https://womenshistory.si.edu/blog/pilot-bessie-coleman-lands-newest-quarter) | 1922-09-03 | | | | | Air display | Coleman made her US air show debut on Long Island |
+| [Douglas World Cruisers](https://www.guinnessworldrecords.com/world-records/first-circumnavigation-by-aircraft) | 1924-04-06 | | | | | Circumnavigation | Two Douglas seaplanes completed the first flight around the world in stages from Seattle |
+| [Norge](https://www.visitsvalbard.com/en/about-svalbard/history-and-culture/historical-expeditions) | 1926-05-11 | | | | | Airship | The airship left Ny-Ålesund for Alaska and passed over the North Pole the next day |
+| [Junkers W 33 Bremen](https://www.askaboutireland.ie/reading-room/environment-geography/transport/the-flight-of-the-bremen/) | 1928-04-12 | | | | | Crossing | First non-stop westbound Atlantic crossing by aeroplane, from Ireland to Greenly Island |
+| [Southern Cross](https://www.awm.gov.au/visit/exhibitions/fiftyaustralians/28) | 1928-05-31 | | | | | Crossing | Charles Kingsford Smith’s crew crossed the Pacific from California to Australia in stages |
+| [Lippisch Ente](https://www.nasa.gov/history/95-years-ago-first-human-rocket-powered-aircraft-flight/) | 1928-06-11 | | | | | Flight test | Fritz Stamer made the first piloted flight in a rocket-powered aircraft |
+| [Friendship](https://www.si.edu/object/nasm_A19640152000) | 1928-06-17 | | | | | Crossing | Amelia Earhart crossed the Atlantic as a passenger from Newfoundland to Wales |
+| [Cierva C.8L-II](https://vertipedia.vtol.org/milestones/getMilestone/milestoneID/43) | 1928-09-18 | | | | | Rotorcraft | An autogyro made the first rotorcraft crossing of the English Channel |
+| [Graf Zeppelin](https://www.fai.org/sites/default/files/documents/rpt_r_round_the_world.pdf#page=1) | 1929-08-07 | | | | | Airship | The airship set off from Lakehurst on a round-the-world flight |
+| [Opel RAK.1](https://www.nasa.gov/history/95-years-ago-first-human-rocket-powered-aircraft-flight/) | 1929-09-30 | | | | | Flight test | Fritz von Opel demonstrated a rocket plane in public and landed hard after 75 seconds |
+| [Floyd Bennett](https://www.faa.gov/sites/faa.gov/files/about/history/people/Ford_Trimotor.pdf#page=2) | 1929-11-28 | | | | | Polar flight | Richard Byrd and his crew flew a Ford Trimotor over the South Pole |
+| [Amy Johnson’s Jason](https://blog.sciencemuseum.org.uk/wonderful-miss-johnson/) | 1930-05-05 | | | | | Crossing | Johnson became the first woman to fly solo from England to Australia |
+| [Piccard and Kipfer](https://www.fai.org/news/fai-celebrates-90th-anniversary-auguste-piccard-breaking-stratospheric-barrier) | 1931-05-27 | | | | | Balloon | A sealed gondola carried the two balloonists into the stratosphere from Augsburg |
+| [Winnie Mae with Harold Gatty](https://www.si.edu/object/nasm_A19360030000) | 1931-06-23 | | | | | Circumnavigation | Wiley Post and his navigator flew around the world in under nine days |
+| [Miss Veedol](https://www.thisdayinaviation.com/3-5-october-1931/) | 1931-10-04 | | | | | Crossing | First non-stop Pacific flight, from Japan to Washington state with a belly landing |
+| [Earhart’s Lockheed Vega 5B](https://www.guinnessworldrecords.com/world-records/first-flight-across-the-atlantic-solo-female-) | 1932-05-20 | | | | | Crossing | First solo non-stop Atlantic flight by a woman, from Newfoundland to Northern Ireland |
+| [Piccard and Cosyns](https://www.fai.org/news/fai-celebrates-90th-anniversary-auguste-piccard-breaking-stratospheric-barrier) | 1932-08-18 | | | | | Balloon | A second stratospheric ascent broke Piccard’s own altitude record |
+| [Earhart’s US crossing](https://www.si.edu/object/nasm_A19670093000) | 1932-08-24 | | | | | Crossing | Earhart flew solo non-stop from Los Angeles to Newark |
+| [Boeing 247](https://www.boeing.com/content/dam/boeing/v2/company/history/pdf/Boeing_Products.pdf#page=39) | 1933-02-08 | | | | | Airliner | First flight of Boeing’s all-metal twin-engine airliner |
+| [Houston–Mount Everest expedition](https://www.guinnessworldrecords.com/world-records/first-flight-over-everest) | 1933-04-03 | | | | | Record | Two open-cockpit biplanes made the first flights over Everest |
+| [Winnie Mae solo](https://timeandnavigation.si.edu/navigating-air/early-air-navigators/two-men-in-a-hurry/winnie-mae) | 1933-07-15 | | | | | Circumnavigation | Wiley Post left New York on the first solo flight around the world |
+| [MacRobertson Trophy](https://guides.slv.vic.gov.au/velvet/macrobertson) | 1934-10-20 | | | | | Air race | Scott and Campbell Black won the England–Melbourne race in a DH.88 Comet |
+| [Earhart’s Pacific flight](https://www.guinnessworldrecords.com/world-records/first-flight-from-hawaii-to-north-america) | 1935-01-11 | | | | | Crossing | Amelia Earhart flew solo from Honolulu to Oakland without stopping |
+| [Douglas Sleeper Transport](https://www.si.edu/object/nasm_A19530075000) | 1935-12-17 | | | | | Airliner | The sleeper version of the DC-3 made its maiden flight |
+| [Supermarine Spitfire](https://www.rafmuseum.org.uk/blog/the-first-flight-of-the-spitfire/) | 1936-03-05 | | | | | Flight test | Joseph Summers took prototype K5054 on its maiden flight |
+| [Beryl Markham’s Vega Gull](https://collections.ingenium.ca/en/id/CAVM-14456/) | 1936-09-04 | | | | | Crossing | Markham flew solo westbound from England and landed in Nova Scotia |
+| [Jean Batten’s Percival Gull](https://nzhistory.govt.nz/jean-batten-reaches-auckland-after-epic-solo-flight) | 1936-10-05 | | | | | Crossing | Batten flew solo from England to New Zealand in stages |
+| [Hindenburg · final crossing](https://www.airships.net/hindenburg/disaster/) | 1937-05-03 | | | | | Airship | The airship left Frankfurt for Lakehurst, where it caught fire on arrival on 6 May |
+| [Earhart’s Lockheed Electra](https://text-message.blogs.archives.gov/2017/07/12/the-japanese-governments-offer-of-assistance-to-help-find-amelia-earhart-july-1937/) | 1937-07-02 | | | | | Lost flight | Amelia Earhart and Fred Noonan disappeared en route from Lae to Howland Island |
+| [Yankee Clipper](https://www.panam.org/explorations/first-mail-yankee-clipper) | 1939-05-20 | | | | | Airmail | Pan American opened its transatlantic flying boat mail service |
+| [Heinkel He 176](https://www.nasa.gov/history/95-years-ago-first-human-rocket-powered-aircraft-flight/) | 1939-06-20 | | | | | Flight test | First flight of an aircraft powered solely by a liquid-fuel rocket |
+| [Heinkel He 178](https://landesmuseum-mv.de/en/exhibit/model-of-a-heinkel-he-178-turbo-jet-aeroplane/) | 1939-08-27 | | | | | Flight test | First turbojet-powered flight at Rostock |
+| [Sikorsky VS-300](https://news.lockheedmartin.com/2014-09-12-Igor-Sikorsky-s-VS-300-Helicopter-Transformed-Aviation-75-Years-Ago) | 1939-09-14 | | | | | Rotorcraft | Igor Sikorsky tested his helicopter in a low tethered hover |
+| [Gloster E.28/39](https://www.rafmuseum.org.uk/documents/research/RAF-Historical-Society-Journals/Journal-39.pdf#page=20) | 1941-05-15 | | | | | Flight test | Britain’s experimental jet W4041/G made its maiden flight |
+| [Messerschmitt Me 262](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196266/messerschmitt-me-262a-schwalbe/) | 1942-07-18 | | | | | Flight test | The Me 262 flew on jet power alone for the first time |
+| [Boeing XB-29](https://www.museumofflight.org/exhibits-and-events/aircraft/boeing-b-29-superfortress) | 1942-09-21 | | | | | Flight test | The first Superfortress prototype took off from Boeing Field in Seattle |
+| [Bell XP-59A Airacomet](https://www.aftc.af.mil/Portals/55/Documents/Historian/E-Books/Ad%20Inexplorata.pdf#page=69) | 1942-10-01 | | | | | Flight test | America’s first turbojet aircraft lifted off during a taxi test at Rogers Dry Lake |
+| [A4 / V-2 at Peenemünde](https://en.wikipedia.org/wiki/MW_18014) | 1942-10-03 | | | | | Rocket test | An early high-altitude test flight over the Baltic Sea |
+| [V-1 · glide test](https://scholarworks.indianapolis.iu.edu/bitstreams/489f278a-5cb5-45c3-b855-12332fed69c8/download#page=31) | 1942-10-28 | | | | | Flight test | A Focke-Wulf Fw 200 dropped an unpowered Fieseler Fi 103 prototype |
+| [V-1 · air launch](https://www.si.edu/object/nasm_A19720633000) | 1942-12-10 | | | | | Flight test | A Focke-Wulf Fw 200 released the powered Fi 103 at Peenemünde |
+| [Lockheed XP-80](https://www.aftc.af.mil/Portals/55/Documents/Historian/E-Books/Ad%20Inexplorata.pdf#page=69) | 1944-01-08 | | | | | Flight test | First flight of the Shooting Star prototype |
+| [V-2 MW 18014](https://en.wikipedia.org/wiki/MW_18014) | 1944-06-20 | | | | | Rocket test | Vertical test from Peenemünde to well above 100 km |
+| [Bell X-1 · first glide](https://www.nasa.gov/aeronautics/first-generation-x-1/) | 1946-01-19 | | | | | Flight test | Jack Woolams glided to Pinecastle Field after release from a B-29 |
+| [White Sands V-2](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1946-04-16 | | | | | Rocket test | First launch of a captured V-2 at the New Mexico range |
+| [V-2 camera flight](https://www.nasa.gov/history/20-years-ago-first-image-of-earth-from-mars-and-other-postcards-of-home/) | 1946-10-24 | | | | | Research | First photographs of Earth from space, taken on 35 mm film |
+| [Bell X-1 · first powered flight](https://www.nasa.gov/aeronautics/first-generation-x-1/) | 1946-12-09 | | | | | Flight test | Chalmers Goodlin reached Mach 0.79 in the second aircraft |
+| [V-2 fruit fly flight](https://www.nasa.gov/space-science-and-astrobiology-at-ames/interesting-fact-of-the-month-current/interesting-fact-of-the-month-2023/) | 1947-02-20 | | | | | Research | Fruit flies returned alive by parachute after a cosmic radiation experiment |
+| [White Sands V-2 deviation](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1947-05-29 | | | | | Launch failure | A wayward test flight ended near Ciudad Juárez in Mexico |
+| [Hughes H-4 Hercules](https://www.evergreenmuseum.org/exhibit/the-spruce-goose/) | 1947-11-02 | | | | | Flight test | The Spruce Goose made its only flight over Long Beach harbour |
+| [Bumper 1](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1948-05-13 | | | | | Rocket test | A V-2 carried an unfilled WAC Corporal to test stage separation |
+| [Bumper 2](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1948-08-19 | | | | | Launch failure | A fuel supply problem cut the booster flight short |
+| [Bumper 3](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1948-09-30 | | | | | Launch failure | The upper stage exploded just before separation |
+| [Bumper 4](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1948-11-01 | | | | | Launch failure | The V-2 tail section broke up during the climb |
+| [Bumper 5](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1949-02-24 | | | | | Rocket test | The WAC Corporal upper stage sent back temperature data from a record 244 miles up |
+| [Lucky Lady II](https://www.pope.af.mil/News/Article-Display/Article/242821/historian-highlights-lucky-lady-ii/) | 1949-02-26 | | | | | Circumnavigation | A Boeing B-50 made the first non-stop flight around the world with aerial refuelling |
+| [Bumper 6](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1949-04-21 | | | | | Launch failure | The upper stage stayed attached when the booster cut out early |
+| [V-2 · Albert II](https://www.nasa.gov/history/a-brief-history-of-animals-in-space/) | 1949-06-14 | | | | | Research | The rhesus monkey reached space but died on impact |
+| [De Havilland Comet](https://www.baesystems.com/heritage/page/de-havilland-dh-106-comet-1-and-2) | 1949-07-27 | | | | | Airliner | First flight of the prototype jet airliner |
+| [Bumper 8](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1950-07-24 | | | | | Rocket test | First rocket launch from Cape Canaveral, ahead of Bumper 7 |
+| [Bumper 7](https://www.nasa.gov/history/75-years-ago-first-launch-of-a-two-stage-rocket/) | 1950-07-29 | | | | | Rocket test | Final two-stage Bumper test at Cape Canaveral |
+| [Bell X-5 · first flight](https://www3.nasa.gov/specials/armstrong-milestones/) | 1951-06-20 | | | | | Flight test | Debut of the experimental jet with variable wing sweep |
+| [Bell X-5 · wing sweep](https://www3.nasa.gov/specials/armstrong-milestones/) | 1951-07-27 | | | | | Flight test | Jean Ziegler changed the angle of the wings in flight for the first time |
+| [Aerobee · Yorick](https://www.nasa.gov/history/a-brief-history-of-animals-in-space/) | 1951-09-20 | | | | | Research | Recovery of a monkey and 11 mice after a high-altitude flight |
+| [BOAC Comet](https://www.rafmuseum.org.uk/our-collection/supporting-research/archive-exhibitions/comet-enters-service/) | 1952-05-02 | | | | | Airliner | The first commercial jet airliner service left London for Johannesburg |
+| [F-86 Sabre · Jacqueline Cochran](https://www.nationalww2museum.org/war/articles/aviation-pioneer-jacqueline-cochran) | 1953-05-18 | | | | | Record | First woman to break the sound barrier |
+| [Douglas D-558-II Skyrocket](https://www3.nasa.gov/specials/armstrong-milestones/) | 1953-11-20 | | | | | Record | Scott Crossfield became the first pilot to exceed Mach 2 |
+| [Douglas X-3 Stiletto](https://www3.nasa.gov/specials/armstrong-milestones/) | 1954-10-27 | | | | | Research | Joe Walker’s jet suddenly pitched and yawed during a roll |
+| [Pencil rocket](https://www.isas.jaxa.jp/e/japan_s_history/) | 1955-04-12 | | | | | Rocket test | Japan’s first space research rocket flew horizontally at Kokubunji |
+| [Lockheed U-2 · Article 341](https://www.cia.gov/legacy/museum/artifact/piece-of-metal-from-u-2-article-341/) | 1955-08-01 | | | | | Flight test | Tony LeVier unexpectedly lifted off during a taxi test in Nevada |
+| [U-2 · first Soviet overflight](https://www.cia.gov/resources/csi/static/U2-Russian-Officer-Remembers.pdf#page=2) | 1956-07-04 | | | | | Reconnaissance | The CIA began U-2 overflights of the Soviet Union from Wiesbaden |
+| [Bell X-2 · Frank Everest](https://www.nasa.gov/aeronautics/bell-x-2/) | 1956-07-23 | | | | | Record | Frank Everest reached Mach 2.87 during a study of aerodynamic heating |
+| [Bell X-2 · Iven Kincheloe](https://www.nasa.gov/image-article/bell-x-2-46-674-ramp-with-b-50-crew/) | 1956-09-07 | | | | | Record | High-altitude ascent to 126,200 feet |
+| [Bell X-2 · Mach 3](https://www3.nasa.gov/specials/armstrong-milestones/) | 1956-09-27 | | | | | Record | Mel Apt became the first pilot to exceed Mach 3 and died in the ensuing crash |
+| [Bell X-1E](https://www3.nasa.gov/specials/armstrong-milestones/) | 1957-10-08 | | | | | Research | Joe Walker took the last X-1 variant to its top speed of Mach 2.24 |
+| [Bell X-1B](https://www3.nasa.gov/specials/armstrong-milestones/) | 1957-11-27 | | | | | Research | Flight test of the reaction controls intended for the X-15 |
+| [Vanguard TV-3BU](https://www.nasa.gov/history/sputnik/chronology.html) | 1958-02-05 | | | | | Launch failure | The backup vehicle also failed to put a satellite in orbit |
+| [Thor-Able Reentry 1](https://www.nasa.gov/history/a-brief-history-of-animals-in-space/) | 1958-04-23 | | | | | Launch failure | First Mouse in Able experiment lost shortly after launch |
+| [Mirage III A 01 · first flight](https://www.dassault-aviation.com/en/passion/aircraft/military-dassault-aircraft/mirage-iii/) | 1958-05-12 | | | | | Flight test | Roland Glavany took off from Melun-Villaroche in the French prototype |
+| [F-104A Starfighter](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/198067/lockheed-f-104c-starfighter/) | 1958-05-18 | | | | | Record | A speed run set a world record of 1,404 mph |
+| [Pioneer 0 · Able 1](https://science.nasa.gov/mission/pioneer-0-able1/) | 1958-08-17 | | | | | Launch failure | The first US lunar attempt ended 74 seconds into ascent |
+| [Luna · first impact attempt](https://science.nasa.gov/moon/missions/) | 1958-09-23 | | | | | Launch failure | The first Soviet attempt to hit the Moon failed during launch |
+| [Luna · second impact attempt](https://science.nasa.gov/moon/missions/) | 1958-10-11 | | | | | Launch failure | Another launch failure on the same day as the US Pioneer 1 flight |
+| [Mirage III A · Mach 2](https://timeline.dassault-aviation.com/en/magic-years/) | 1958-10-24 | | | | | Record | Roland Glavany took the French delta-wing aircraft to Mach 2 |
+| [Jet Clipper America](https://www.panam.org/images/FirstPerson/1958-First-Jet-to-Paris-1.pdf#page=1) | 1958-10-26 | | | | | Airliner | Pan Am launched Boeing 707 service from New York to Paris |
+| [Luna · third impact attempt](https://science.nasa.gov/moon/missions/) | 1958-12-04 | | | | | Launch failure | Last unsuccessful launch before Luna 1 flew past the Moon |
+| [Jupiter · Gordo](https://www.nasa.gov/history/a-brief-history-of-animals-in-space/) | 1958-12-13 | | | | | Suborbital | Search crews never found the squirrel monkey’s capsule in the Atlantic |
+| [Avro CF-105 Arrow](https://www.canada.ca/en/air-force/services/aircraft/cf-105.html?wbdisable=true) | 1959-02-20 | | | | | Cancelled programme | Canada ended the interceptor project before the Iroquois-powered sixth aircraft flew |
+| [Jupiter · Able and Baker](https://www.nasa.gov/history/a-brief-history-of-animals-in-space/) | 1959-05-28 | | | | | Suborbital | Both monkeys survived the flight and recovery at sea |
+| [X-15 · first glide](https://www3.nasa.gov/specials/armstrong-milestones/) | 1959-06-08 | | | | | Flight test | Scott Crossfield glided to a landing after release from a B-52 |
+| [Mercury Little Joe 1](https://www.nasa.gov/wp-content/uploads/static/history/SP-4001/p2a.htm) | 1959-08-21 | | | | | Pad anomaly | The escape rocket fired 31 minutes before the scheduled launch |
+| [Mercury Big Joe 1](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1959-09-09 | | | | | Suborbital | An Atlas sent a test capsule over the Atlantic to test its heat shield |
+| [X-15 · first powered flight](https://www.nasa.gov/history/x15/chrono.html) | 1959-09-17 | | | | | Flight test | The second X-15 flew under rocket power |
+| [Mercury Little Joe 6](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1959-10-04 | | | | | Rocket test | First flight of the booster with a dummy Mercury capsule |
+| [Mercury Little Joe 1A](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1959-11-04 | | | | | Abort test | Capsule recovered, but the escape missed peak aerodynamic load |
+| [Mercury Little Joe 2](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1959-12-04 | | | | | Abort test | Sam the rhesus monkey rode through a high-altitude escape |
+| [F-104C Starfighter](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/198067/lockheed-f-104c-starfighter/) | 1959-12-14 | | | | | Record | A climb to 103,395 feet set a jet altitude record |
+| [Mercury Little Joe 1B](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1960-01-21 | | | | | Abort test | Miss Sam returned from a low-altitude escape trial at Wallops Island |
+| [Blue Streak](https://hansard.parliament.uk/Commons/1960-04-13/debates/0479656f-729e-41e2-9aa1-ae61f36b1cc0/Long-RangeBallisticMissile%28BlueStreak%29) | 1960-04-13 | | | | | Cancelled programme | Britain dropped the rocket’s military role and considered a satellite launcher |
+| [U-2 · Francis Gary Powers](https://www.cia.gov/legacy/museum/artifact/u-2-model-used-by-francis-gary-powers/) | 1960-05-01 | | | | | Reconnaissance | Soviet forces shot down Powers near Sverdlovsk |
+| [Mercury Beach Abort](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1960-05-09 | | | | | Abort test | The escape tower pulled a capsule clear from ground level |
+| [Mercury–Atlas 1](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1960-07-29 | | | | | Launch failure | The rocket broke up during ascent before the re-entry test |
+| [Excelsior III](https://www.holloman.af.mil/News/Display/Article/318811/anniversary-of-a-record-jump/) | 1960-08-16 | | | | | Parachute | Joe Kittinger jumped from a balloon more than 31 km above New Mexico |
+| [Hawker P.1127 · tethered hover](https://collection.sciencemuseumgroup.org.uk/objects/co30012/hawker-p-1127-vstol-experimental-aircraft-aircraft-aeroplanes-research-aircraft-vertical-take-off-and-landing-aircraft-prototypes) | 1960-10-21 | | | | | Flight test | The Harrier precursor lifted off vertically on tethers |
+| [Mercury Little Joe 5](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v2.pdf#page=56) | 1960-11-08 | | | | | Abort test | The escape and tower jettison motors fired early |
+| [X-15 · XLR99 debut](https://www.nasa.gov/history/x15/chrono.html) | 1960-11-15 | | | | | Flight test | First flight with the new rocket engine |
+| [Hawker P.1127 · free hover](https://dunsfoldairfield.org/p-1127/) | 1960-11-19 | | | | | Flight test | Prototype XP831 hovered without tethers for the first time |
+| [Mercury–Redstone 1](https://www.nasa.gov/missions/project-mercury/project-mercury-uncrewed-missions/) | 1960-11-21 | | | | | Launch failure | The rocket settled back on the pad before the escape tower flew off alone |
+| [Mercury–Redstone 1A](https://www.nasa.gov/history/SP-4001/app4.htm) | 1960-12-19 | | | | | Suborbital | The refurbished capsule completed the ballistic flight |
+| [Mercury–Redstone 2](https://www.nasa.gov/history/a-brief-history-of-animals-in-space/) | 1961-01-31 | | | | | Suborbital | Ham became the first chimpanzee in space |
+| [Mercury–Atlas 2](https://www.nasa.gov/history/SP-4001/app4.htm) | 1961-02-21 | | | | | Suborbital | A steep re-entry tested the heat shield and capsule structure |
+| [X-15 · Mach 4](https://www3.nasa.gov/specials/armstrong-milestones/) | 1961-03-07 | | | | | Record | Bob White took the aircraft beyond four times the speed of sound |
+| [Mercury Little Joe 5A](https://www.nasa.gov/history/SP-4001/app4.htm) | 1961-03-18 | | | | | Abort test | A second attempt to test escape at peak aerodynamic pressure fell short |
+| [Mercury–Redstone BD](https://www.nasa.gov/history/mercury-redstone-launch-vehicle/) | 1961-03-24 | | | | | Rocket test | Booster development flight between Ham’s test and Alan Shepard’s launch |
+| [Mercury–Atlas 3](https://www.nasa.gov/history/SP-4001/app4.htm) | 1961-04-25 | | | | | Launch abort | The capsule escaped a failed orbital launch and flew again on Mercury–Atlas 4 |
+| [Mercury Little Joe 5B](https://www.nasa.gov/history/SP-4001/app4.htm) | 1961-04-28 | | | | | Abort test | The refitted 5A capsule completed the escape test |
+| [Freedom 7](https://www.nasa.gov/history/may-5-1961-alan-shepard-becomes-the-first-american-in-space/) | 1961-05-02 | | | | | Scrub | Bad weather delayed Alan Shepard’s first launch attempt by three days |
+| [X-15 · Mach 5](https://www3.nasa.gov/specials/armstrong-milestones/) | 1961-06-23 | | | | | Record | Bob White crossed the hypersonic threshold |
+| [Liberty Bell 7](https://www.nasa.gov/mission/mercury-redstone-4-liberty-bell-7/) | 1961-07-19 | | | | | Scrub | Weather stopped Gus Grissom’s countdown ten minutes before launch |
+| [X-15 · 200,000 feet](https://www3.nasa.gov/specials/armstrong-milestones/) | 1961-10-11 | | | | | Record | Bob White took the rocket plane above 60 km |
+| [Saturn I SA-1](https://www.nasa.gov/history/60-years-ago-first-launch-of-a-saturn-rocket/) | 1961-10-27 | | | | | Suborbital | First Saturn flight, with only the first stage powered |
+| [X-15 · Mach 6](https://www.nasa.gov/history/x15/chrono.html) | 1961-11-09 | | | | | Record | The X-15 reached six times the speed of sound for the first time |
+| [Friendship 7](https://www.nasa.gov/history/60-years-ago-john-glenn-the-first-american-to-orbit-the-earth-aboard-friendship-7/) | 1962-01-27 | | | | | Scrub | Thick cloud halted the count with John Glenn already aboard |
+| [X-15 · Neil Armstrong](https://www3.nasa.gov/specials/armstrong-milestones/) | 1962-04-20 | | | | | Flight test | The longest X-15 flight lasted 12 minutes 28 seconds |
+| [Saturn I SA-2](https://www.nasa.gov/wp-content/uploads/static/history/alsj/apsr-jsc-09423.pdf#page=25) | 1962-04-25 | | | | | Suborbital | Project Highwater released water from dummy stages to form an artificial cloud |
+| [A-12 OXCART · first test flight](https://www.cia.gov/legacy/museum/exhibit/a-12-oxcart/) | 1962-04-26 | | | | | Flight test | The CIA’s secret successor to the U-2 took off at Groom Lake |
+| [A-12 OXCART · official test](https://www.cia.gov/stories/story/ten-fascinating-cia-missions) | 1962-04-30 | | | | | Flight test | First official test flight in the Nevada desert |
+| [A-12 OXCART · supersonic flight](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=58) | 1962-05-04 | | | | | Flight test | The A-12 broke the sound barrier for the first time |
+| [X-15 · 300,000 feet](https://www3.nasa.gov/specials/armstrong-milestones/) | 1962-07-17 | | | | | Record | Bob White qualified for US astronaut wings on the X-15’s first climb above 300,000 feet |
+| [Mariner 1](https://science.nasa.gov/mission/mariner-1/) | 1962-07-22 | | | | | Launch failure | Range safety ended the first US attempt to reach Venus |
+| [U-2 · Cuban Missile Crisis](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/197542/cuban-missile-crisis/) | 1962-10-14 | | | | | Reconnaissance | U-2 photographs revealed Soviet missile sites in Cuba |
+| [X-15 · Mud Lake](https://www3.nasa.gov/specials/armstrong-milestones/) | 1962-11-09 | | | | | Flight test | Jack McKay made an emergency landing in Nevada after engine failure |
+| [Saturn I SA-3](https://www.nasa.gov/wp-content/uploads/static/history/alsj/apsr-jsc-09423.pdf#page=25) | 1962-11-16 | | | | | Suborbital | A second Highwater experiment released water at a higher altitude |
+| [Saturn I SA-4](https://www.nasa.gov/wp-content/uploads/static/history/alsj/apsr-jsc-09423.pdf#page=26) | 1963-03-28 | | | | | Suborbital | One engine shut down deliberately to test flight on the remaining seven |
+| [Faith 7](https://ntrs.nasa.gov/api/citations/19880016045/downloads/19880016045.pdf#page=153) | 1963-05-14 | | | | | Scrub | Ground equipment and a tracking problem in Bermuda delayed Gordon Cooper’s flight |
+| [Mercury-Atlas 10 · Freedom 7 II](https://www.nasa.gov/history/mercury-seven-astronaut-biographies/) | 1963-06-12 | | | | | Cancelled mission | NASA chose Gemini over a proposed three-day Mercury flight for Shepard |
+| [X-15 · Flight 90](https://www.nasa.gov/wp-content/uploads/2021/04/88211main_h-1622.pdf#page=169) | 1963-07-19 | | | | | Suborbital | Joe Walker crossed the 100 km Kármán line and reached 347,800 feet |
+| [A-12 OXCART · Mach 3](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=58) | 1963-07-20 | | | | | Flight test | The A-12 reached three times the speed of sound for the first time |
+| [Lockheed YF-12A](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=58) | 1963-08-07 | | | | | Flight test | First flight of the interceptor variant of the A-12 |
+| [M2-F1 · first free flight](https://www.nasa.gov/image-article/flight-research-pilots-73/) | 1963-08-16 | | | | | Lifting body | Milt Thompson released the wingless glider from its tow plane |
+| [Véronique · Félicette](https://www.nasa.gov/history/a-brief-history-of-animals-in-space/) | 1963-10-18 | | | | | Research | The first cat in space returned to Earth by parachute |
+| [Apollo Pad Abort 1](https://ntrs.nasa.gov/api/citations/19750013242/downloads/19750013242.pdf#page=471) | 1963-11-07 | | | | | Abort test | First Apollo escape trial at White Sands |
+| [Nike-Apache at Thumba](https://www.isro.gov.in/FAQ.html) | 1963-11-21 | | | | | Sounding rocket | First launch from India’s equatorial rocket range |
+| [X-15 · Flight 100](https://www.nasa.gov/wp-content/uploads/2021/04/88211main_h-1622.pdf#page=169) | 1964-01-28 | | | | | Flight test | Robert Rushworth reached Mach 5.34 on the hundredth flight |
+| [Spirit of Columbus](https://www.si.edu/object/archives/sova-nasm-xxxx-1011) | 1964-03-19 | | | | | Circumnavigation | Jerrie Mock became the first woman to fly solo around the world |
+| [F-104G Starfighter · Jacqueline Cochran](https://www.aflcmc.af.mil/NEWS/Article-Display/Article/3766090/this-week-in-aflcmc-history-6-12-may-2024/) | 1964-05-11 | | | | | Record | First woman to exceed Mach 2 |
+| [Apollo A-001](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v2.pdf#page=57) | 1964-05-13 | | | | | Abort test | Little Joe II carried a test capsule through a transonic escape |
+| [XB-70 Valkyrie · first flight](https://www.nasa.gov/wp-content/uploads/2021/09/124162main_fs-031-dfrc.pdf#page=7) | 1964-09-21 | | | | | Flight test | Al White and Joe Cotton flew the first prototype |
+| [LLRV-1 · first flight](https://www.nasa.gov/history/60-years-ago-the-first-flight-of-the-lunar-landing-research-vehicle/) | 1964-10-30 | | | | | Flight test | Joe Walker lifted off at Edwards in the Lunar Landing Research Vehicle |
+| [Lunar Landing Research Vehicle](https://www3.nasa.gov/specials/armstrong-milestones/) | 1964-10-30 | | | | | Flight test | Joe Walker made the first flight of NASA’s lunar landing simulator |
+| [Apollo A-002](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v2.pdf#page=57) | 1964-12-08 | | | | | Abort test | Escape at peak aerodynamic pressure |
+| [Gemini 2](https://www.nasa.gov/centers-and-facilities/johnson/60-years-ago-uncrewed-gemini-2-paves-the-way-for-the-first-crewed-mission/) | 1964-12-09 | | | | | Pad abort | The uncrewed Titan II shut down a second after ignition |
+| [SR-71 Blackbird · first flight](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/198054/lockheed-sr-71a/) | 1964-12-22 | | | | | Flight test | The two-seat reconnaissance aircraft made its maiden flight |
+| [BAC TSR-2](https://www.rafmuseum.org.uk/documents/collections/84-A-1171-TSR-2-XR220.pdf#page=2) | 1965-04-06 | | | | | Cancelled programme | Britain announced cancellation as crews prepared XR220 for its maiden flight |
+| [Lockheed YF-12A · speed record](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/195733/1965-thompson-trophy/) | 1965-05-01 | | | | | Record | The Blackbird interceptor variant set a world speed record of 2,062 mph |
+| [Apollo A-003](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v2.pdf#page=57) | 1965-05-19 | | | | | Abort test | An actual booster failure triggered the escape system |
+| [Apollo Pad Abort 2](https://ntrs.nasa.gov/api/citations/19750013242/downloads/19750013242.pdf#page=471) | 1965-06-29 | | | | | Abort test | Second launch escape trial from ground level |
+| [XB-70 Valkyrie · Mach 3](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4539.pdf#page=32) | 1965-10-14 | | | | | Flight test | The first prototype reached its design cruise speed |
+| [Gemini VI](https://www.nasa.gov/mission/gemini-vi/) | 1965-10-25 | | | | | Cancelled mission | Loss of the Agena target ended the original docking plan |
+| [Gemini VI-A](https://www.nasa.gov/history/sts-41d-and-the-first-space-shuttle-launch-pad-abort/) | 1965-12-12 | | | | | Pad abort | Wally Schirra kept the crew aboard when the Titan II shut down after ignition |
+| [Apollo A-004](https://ntrs.nasa.gov/api/citations/19750013242/downloads/19750013242.pdf#page=471) | 1966-01-20 | | | | | Abort test | Final Little Joe II test of the Apollo escape system |
+| [Apollo AS-201](https://www.nasa.gov/history/55-years-ago-apollo-as-201-test-flight/) | 1966-02-26 | | | | | Suborbital | First Saturn IB flight tested the command and service modules |
+| [M-21 and D-21 · first release](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=59) | 1966-03-05 | | | | | Flight test | A modified Blackbird launched the D-21 drone in flight |
+| [Gemini IX](https://www.nasa.gov/mission/gemini-ix/) | 1966-05-17 | | | | | Scrub | Stafford and Cernan stayed on the pad after their Agena failed to reach orbit |
+| [Gemini IX-A](https://www.nasa.gov/mission/gemini-ix/) | 1966-06-01 | | | | | Scrub | Ground equipment failed after the replacement docking target reached orbit |
+| [XB-70 Valkyrie · collision](https://www.nasa.gov/wp-content/uploads/2021/09/124162main_fs-031-dfrc.pdf#page=7) | 1966-06-08 | | | | | Flight test | A mid-air collision destroyed the second prototype |
+| [M2-F2 · first glide](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1966-07-12 | | | | | Lifting body | Milt Thompson flew the heavy lifting body after release from a B-52 |
+| [M-21 and D-21 · final test](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=59) | 1966-07-30 | | | | | Flight test | The drone collided with its carrier aircraft after separation, killing one crew member |
+| [Apollo AS-202](https://ntrs.nasa.gov/api/citations/19750013242/downloads/19750013242.pdf#page=472) | 1966-08-25 | | | | | Suborbital | A second Saturn IB re-entry trial brought the command module down in the Pacific |
+| [Gemini XI · first attempt](https://ntrs.nasa.gov/api/citations/19880016045/downloads/19880016045.pdf#page=172) | 1966-09-09 | | | | | Scrub | A small leak in the Titan’s oxidiser tank forced a delay |
+| [Gemini XI · second attempt](https://ntrs.nasa.gov/api/citations/19880016045/downloads/19880016045.pdf#page=172) | 1966-09-10 | | | | | Scrub | A suspected autopilot fault held up Conrad and Gordon again |
+| [HL-10 · first flight](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1966-12-22 | | | | | Lifting body | Bruce Peterson took the Northrop prototype on its first glide |
+| [Apollo 1 · AS-204](https://www.nasa.gov/mission/apollo-1/) | 1967-01-27 | | | | | Ground test | Gus Grissom, Ed White and Roger Chaffee died in a cabin fire during a countdown test |
+| [LLRV-1 · Neil Armstrong](https://www.nasa.gov/history/astronaut-armstrong-survives-llrv-crash/) | 1967-03-27 | | | | | Training | Armstrong’s first practice flight in the lunar landing simulator |
+| [M2-F2 · landing accident](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1967-05-10 | | | | | Lifting body | Bruce Peterson survived a crash at the end of the 16th glide |
+| [A-12 OXCART · Pacific crossing](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=43) | 1967-05-22 | | | | | Ferry flight | The first A-12 left for Kadena on a non-stop flight across the Pacific |
+| [Sikorsky HH-3E Atlantic flight](https://www.thisdayinaviation.com/31-may-1-june-1967/) | 1967-05-31 | | | | | Rotorcraft | Two helicopters crossed from New York to Paris non-stop with aerial refuelling |
+| [X-15A-2 · speed record](https://www.nasa.gov/reference/x-15/) | 1967-10-03 | | | | | Record | Pete Knight reached Mach 6.7, about 4,520 mph |
+| [X-15 · Michael Adams](https://www.nasa.gov/aeronautics/x-15/) | 1967-11-15 | | | | | Flight test | Adams recovered from a spin but died in the subsequent dive |
+| [Rohini RH-75](https://www.isro.gov.in/FAQ.html) | 1967-11-20 | | | | | Sounding rocket | First flight of an Indian-built sounding rocket |
+| [A-12 OXCART · BX6847](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=59) | 1968-01-26 | | | | | Reconnaissance | The first A-12 overflight of North Korea located the captured USS Pueblo |
+| [SR-71 Blackbird · first mission](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=59) | 1968-03-21 | | | | | Reconnaissance | First operational SR-71 flight over North Vietnam |
+| [A-12 OXCART · BX6858](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=59) | 1968-05-06 | | | | | Reconnaissance | The 29th and last Black Shield mission flew over North Korea |
+| [LLRV-1 · emergency ejection](https://www.nasa.gov/history/astronaut-armstrong-survives-llrv-crash/) | 1968-05-06 | | | | | Training | Neil Armstrong ejected from the lunar landing simulator moments before impact |
+| [A-12 OXCART · retirement](https://www.cia.gov/resources/csi/static/b45f5f8f5e4937963d9e9931313d84a4/Archangel-CIAs-Supersonic-A-12-Reconnaissance-Aircraft.pdf#page=59) | 1968-06-21 | | | | | Ferry flight | The last A-12 flight delivered the aircraft to storage in California |
+| [X-15 · Flight 199](https://www.nasa.gov/history/x15/chrono.html) | 1968-10-24 | | | | | Flight test | The final flight closed the X-15 programme |
+| [Tupolev Tu-144](https://www.nasa.gov/wp-content/uploads/2021/09/120315main_FS-062-DFRC.pdf#page=2) | 1968-12-31 | | | | | Airliner | Maiden flight of the Soviet supersonic airliner prototype |
+| [Boeing 747 RA001](https://www.museumofflight.org/exhibits-and-events/aircraft/boeing-747-121) | 1969-02-09 | | | | | Airliner | The prototype jumbo jet began flight testing |
+| [N1 3L](https://russianspaceweb.com/n1.html) | 1969-02-21 | | | | | Launch failure | The first N1 lunar rocket test ended about 69 seconds after liftoff |
+| [Concorde 001](https://www.baesystems.com/en-uk/story/remembering-concorde) | 1969-03-02 | | | | | Airliner | The first Concorde prototype took off from Toulouse |
+| [Concorde 002](https://www.baesystems.com/en-uk/story/remembering-concorde) | 1969-04-09 | | | | | Airliner | Brian Trubshaw flew the British prototype from Filton to Fairford |
+| [X-24A · first glide](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1969-04-17 | | | | | Lifting body | Jerauld Gentry tested the three-finned lifting body without power |
+| [Manned Orbiting Laboratory](https://www.nasa.gov/history/55-years-ago-manned-orbiting-laboratory-cancellation/) | 1969-06-10 | | | | | Cancelled programme | The US cancelled its crewed reconnaissance station before astronauts flew aboard |
+| [Black Arrow R0](https://wightaviationmuseum.org.uk/black-arrow-history/) | 1969-06-28 | | | | | Launch failure | The British launcher lost steering on its first test at Woomera |
+| [Concorde 001 at Mach 1](https://aerospacebristol.org/news/2024/9/30/on-this-day-concorde-001-broke-through-the-sound-barrier-for-the-first-time) | 1969-10-01 | | | | | Flight test | Concorde 001 exceeded the speed of sound for the first time |
+| [YF-12A · NASA debut](https://www.nasa.gov/wp-content/uploads/2021/09/fs-047-dfrc-04-20-20.pdf#page=3) | 1969-12-11 | | | | | Research | First joint NASA and US Air Force research flight of aircraft 935 |
+| [Apollo 20](https://www.nasa.gov/history/50-years-ago-nasa-cancels-apollo-20-mission/) | 1970-01-04 | | | | | Cancelled mission | NASA cancelled a Moon landing to free a Saturn V for Skylab |
+| [HL-10 · speed record](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1970-02-18 | | | | | Lifting body | Peter Hoag reached Mach 1.86, the fastest flight in the lifting body series |
+| [HL-10 · altitude record](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1970-02-27 | | | | | Lifting body | Bill Dana climbed to 90,303 feet, the highest flight in the series |
+| [Black Arrow R1](https://wightaviationmuseum.org.uk/black-arrow-history/) | 1970-03-04 | | | | | Suborbital | A two-stage flight from Woomera carried a dummy payload |
+| [X-24A · powered flight](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1970-03-19 | | | | | Lifting body | Jerauld Gentry made the first rocket-powered flight of the X-24A |
+| [M2-F3 · first glide](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1970-06-02 | | | | | Lifting body | Bill Dana tested the rebuilt M2-F2 with a third fin |
+| [Black Arrow R2](https://wightaviationmuseum.org.uk/black-arrow-history/) | 1970-09-02 | | | | | Launch failure | The first orbital attempt failed to deliver the Orba satellite |
+| [Boeing 2707 SST](https://www.jec.senate.gov/reports/92nd%20Congress/Federal%20Transportation%20Policy%20-%20The%20SST%20Again%20%28594%29.pdf#page=5) | 1971-03-24 | | | | | Cancelled programme | The US Senate voted to stop federal funding for a supersonic airliner |
+| [N1 6L](https://russianspaceweb.com/n1.html) | 1971-06-27 | | | | | Launch failure | The third N1 carried mock lunar spacecraft and failed after 50 seconds |
+| [Black Arrow](https://hansard.parliament.uk/Commons/1971-07-29/debates/7a5b7413-e7b6-4192-bf92-5780a7586700/NationalSpaceTechnologyProgramme) | 1971-07-29 | | | | | Cancelled programme | Britain announced that the upcoming satellite launch would be the rocket’s last |
+| [Airbus A300B1](https://www.airbus.com/en/about-us/our-history) | 1972-10-28 | | | | | Airliner | The first Airbus prototype took to the air |
+| [N1 7L](https://russianspaceweb.com/n1.html) | 1972-11-23 | | | | | Launch failure | The last N1 flew for about 107 seconds, longer than its predecessors |
+| [M2-F3 · speed record](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1972-12-13 | | | | | Lifting body | Bill Dana took the M2-F3 to its top speed of Mach 1.6 |
+| [M2-F3 · final flight](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1972-12-20 | | | | | Lifting body | John Manke set the aircraft’s altitude record of 71,500 feet |
+| [Concorde eclipse chase](https://images.cnrs.fr/en/photo/19930001_0643) | 1973-06-30 | | | | | Research | Concorde 001 followed the Moon’s shadow over Africa during a total solar eclipse |
+| [X-24B · first glide](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1973-08-01 | | | | | Lifting body | John Manke tested the reshaped X-24 without power |
+| [X-24B · powered flight](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1973-11-15 | | | | | Lifting body | John Manke flew the X-24B under rocket power for the first time |
+| [SR-71 Blackbird · New York to London](https://www.nasa.gov/wp-content/uploads/2023/04/1974.pdf#page=171) | 1974-09-01 | | | | | Record | Atlantic crossing in 1 hour 56 minutes |
+| [SR-71 Blackbird · London to Los Angeles](https://www.nasa.gov/wp-content/uploads/2023/04/1974.pdf#page=171) | 1974-09-13 | | | | | Record | The westbound record flight took 3 hours 47 minutes |
+| [X-24B · speed record](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1974-10-25 | | | | | Lifting body | Mike Love reached Mach 1.75 in the redesigned lifting body |
+| [F-15 Streak Eagle](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/197972/mcdonnell-douglas-f-15-streak-eagle/%20/mcdonnell-douglas-f-15-streak-eagle/) | 1975-02-01 | | | | | Record | The stripped-down aircraft climbed to 30 km in under three and a half minutes |
+| [Soyuz 18a](https://www.nasa.gov/wp-content/uploads/2023/03/entry-landing-mishap-technical-brief-ochmo.pdf#page=6) | 1975-04-05 | | | | | Launch abort | A staging failure forced a steep ballistic return with two cosmonauts aboard |
+| [X-24B · altitude record](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1975-05-22 | | | | | Lifting body | John Manke reached 74,100 feet |
+| [X-24B · runway landing](https://www3.nasa.gov/specials/armstrong-milestones/) | 1975-08-05 | | | | | Lifting body | John Manke glided to a concrete runway at Edwards, demonstrating a future Shuttle landing technique |
+| [X-24B · final powered flight](https://www.nasa.gov/aeronautics/nasa-aircraft/lifting-bodies/) | 1975-09-23 | | | | | Lifting body | Bill Dana flew the last rocket-powered sortie in NASA’s lifting body series |
+| [Concorde enters service](https://aerospacebristol.org/news/2025/1/24/supersonic-travel-became-reality-49-years-ago) | 1976-01-21 | | | | | Airliner | British Airways flew to Bahrain and Air France to Rio via Dakar |
+| [SR-71 Blackbird · altitude record](https://www.af.mil/About-Us/The-Book/Devices/igphoto/2000587008/) | 1976-07-28 | | | | | Record | A separate record flight reached 85,069 feet in level flight |
+| [Enterprise · first ferry test](https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.56.htm) | 1977-02-18 | | | | | Captive flight | First flight of the uncrewed shuttle prototype atop its Boeing 747 carrier |
+| [Enterprise · first crewed test](https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.56.htm) | 1977-06-18 | | | | | Captive flight | Fred Haise and Gordon Fullerton flew aboard the attached orbiter |
+| [Gossamer Condor](https://www.si.edu/exhibitions/gossamer-condor-event-exhib-5075) | 1977-08-23 | | | | | Human power | A pedal-powered flight around a figure of eight won the first Kremer Prize |
+| [Enterprise · free flight 2](https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.56.htm) | 1977-09-13 | | | | | Glide test | Joe Engle and Richard Truly took their first turn at a free landing |
+| [Enterprise · free flight 3](https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.56.htm) | 1977-09-23 | | | | | Glide test | Last approach with the streamlined tail cone fitted |
+| [Enterprise · free flight 4](https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.56.htm) | 1977-10-12 | | | | | Glide test | First approach with simulated main engines in place of the tail cone |
+| [Enterprise · free flight 5](https://www.nasa.gov/wp-content/uploads/static/history/SP-4012/vol3/table2.56.htm) | 1977-10-26 | | | | | Glide test | Haise and Fullerton closed the series with a two-minute glide |
+| [Aeroflot Tu-144](https://www.nasa.gov/wp-content/uploads/2021/09/120315main_FS-062-DFRC.pdf#page=2) | 1977-11-01 | | | | | Airliner | Supersonic passenger service began between Moscow and Alma-Ata |
+| [Have Blue](https://www.holloman.af.mil/News/Display/Article/317620/december-1st-is-an-historic-day-for-stealth-fighters/) | 1977-12-01 | | | | | Flight test | Secret flight of the stealth demonstrator over Nevada |
+| [Quo Vadis](https://www.fai.org/sites/default/files/documents/rpt_08_1976-1983.pdf#page=3) | 1978-01-27 | | | | | Balloon | A hot-air balloon crossed the Andes from Río Blanco to Argentina |
+| [Double Eagle II](https://www.wagmtv.com/2023/08/11/45th-anniversary-first-successful-transatlantic-balloon-flight/) | 1978-08-11 | | | | | Balloon | First Atlantic balloon crossing, from Presque Isle in Maine to France |
+| [Gossamer Albatross](https://www.nasa.gov/image-article/gossamer-albatross/) | 1979-06-12 | | | | | Human power | First human-powered flight across the English Channel |
+| [STS-1 · Columbia](https://www.nasa.gov/history/40-years-ago-the-countdown-begins-for-sts-1-first-launch-attempt-scrubbed/) | 1981-04-10 | | | | | Scrub | A software problem stopped the first Space Shuttle launch attempt |
+| [F-117A Nighthawk](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/198056/lockheed-f-117a-nighthawk/) | 1981-06-18 | | | | | Flight test | First flight of the F-117A stealth aircraft |
+| [Solar Challenger](https://www.si.edu/exhibitions/solar-challenger%3Aevent-exhib-3493) | 1981-07-07 | | | | | Solar power | Solar cells powered an English Channel crossing |
+| [STS-2 · Columbia](https://www.nasa.gov/mission/sts-2/) | 1981-11-04 | | | | | Scrub | A countdown hold revealed high oil pressure in two auxiliary power units |
+| [Double Eagle V](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=10) | 1981-11-10 | | | | | Balloon | First Pacific balloon crossing, from Japan to California |
+| [STS-41D · Discovery](https://www.nasa.gov/history/sts-41d-and-the-first-space-shuttle-launch-pad-abort/) | 1984-06-26 | | | | | Pad abort | The first Shuttle pad abort stopped Discovery’s maiden flight four seconds before liftoff |
+| [Rosie O’Grady](https://www.guinnessworldrecords.com/world-records/first-solo-atlantic-crossing-in-a-helium-balloon) | 1984-09-14 | | | | | Balloon | Joe Kittinger made the first solo Atlantic balloon crossing, from Maine to Italy |
+| [Boeing 720 · Controlled Impact Demonstration](https://www3.nasa.gov/specials/armstrong-milestones/) | 1984-12-01 | | | | | Research | NASA deliberately crash-landed a remotely piloted airliner to study post-crash fires |
+| [Grumman X-29 · first flight](https://www.nasa.gov/aeronautics/nasa-aircraft/x-29-demonstrator/) | 1984-12-14 | | | | | Flight test | Debut of the forward-swept-wing demonstrator |
+| [STS-51F · Challenger](https://www.nasa.gov/history/sts-41d-and-the-first-space-shuttle-launch-pad-abort/) | 1985-07-12 | | | | | Pad abort | A slow coolant valve triggered a shutdown after all three main engines lit |
+| [Grumman X-29 · Mach 1](https://www3.nasa.gov/specials/armstrong-milestones/) | 1985-12-13 | | | | | Flight test | The X-29 reached the speed of sound for the first time |
+| [STS-61C · booster warning](https://www.nasa.gov/mission/sts-61c/) | 1985-12-19 | | | | | Scrub | A false hydraulic warning stopped Columbia’s countdown at 14 seconds |
+| [STS-61C · oxygen loss](https://www.nasa.gov/mission/sts-61c/) | 1986-01-06 | | | | | Scrub | An accidental loss of liquid oxygen halted the retry at 31 seconds |
+| [STS-61C · landing sites](https://www.nasa.gov/mission/sts-61c/) | 1986-01-07 | | | | | Scrub | Bad weather closed emergency landing options in Spain and Senegal |
+| [STS-51L · wind delay](https://sma.nasa.gov/sma-disciplines/accllp/challenger) | 1986-01-27 | | | | | Scrub | Strong winds ruled out launch after crews resolved a mechanical problem |
+| [STS-51L · Challenger](https://www.nasa.gov/mission/sts-51L/) | 1986-01-28 | | | | | Launch failure | Challenger broke apart 73 seconds after liftoff, killing all seven crew members |
+| [Shuttle-Centaur](https://www.nasa.gov/history/SP-4219/Chapter15.html) | 1986-06-19 | | | | | Cancelled programme | NASA dropped the Shuttle upper stage intended for Galileo and Ulysses |
+| [Dutch Viking](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=11) | 1986-08-31 | | | | | Balloon | A hybrid balloon crossed the Atlantic from Newfoundland to the Netherlands |
+| [Rutan Voyager](https://www.si.edu/object/nasm_A19880548000) | 1986-12-14 | | | | | Circumnavigation | Dick Rutan and Jeana Yeager flew around the world non-stop without refuelling |
+| [Airbus A320](https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a320-family) | 1987-02-22 | | | | | Airliner | Maiden flight of the fly-by-wire single-aisle jet |
+| [F/A-18 HARV](https://www3.nasa.gov/specials/armstrong-milestones/) | 1987-04-02 | | | | | Research | First flight of NASA’s high-angle-of-attack research aircraft |
+| [Virgin Atlantic Flyer](https://www.bbml.org.uk/timeline/) | 1987-07-02 | | | | | Balloon | The first hot-air balloon across the Atlantic ditched in the Irish Sea |
+| [MIT Daedalus 88](https://news.mit.edu/2008/daedalus-0422) | 1988-04-23 | | | | | Human power | Kanellos Kanellopoulos pedalled from Crete to just off Santorini |
+| [Aloha Airlines 243](https://www.ntsb.gov/investigations/Pages/DCA88MA054.aspx) | 1988-04-28 | | | | | Emergency | The crew landed the 737 on Maui after part of the upper fuselage tore away |
+| [Buran · flight 1K1](https://www.buran-energia.com/bourane-buran/bourane-versvol-1erVol.php) | 1988-10-29 | | | | | Scrub | A fault stopped the Soviet spaceplane’s first countdown with 51 seconds to go |
+| [Grumman X-29 · second aircraft](https://www.nasa.gov/aeronautics/nasa-aircraft/x-29-demonstrator/) | 1989-05-23 | | | | | Flight test | The second demonstrator began flight testing |
+| [B-2 Spirit](https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104482/b-2-spirit/) | 1989-07-17 | | | | | Flight test | Maiden flight of the stealth flying wing |
+| [F-15 · self-repairing flight controls](https://www3.nasa.gov/specials/armstrong-milestones/) | 1989-12-12 | | | | | Research | First test flight of a system designed to compensate for failed control surfaces |
+| [STS-36 · Atlantis](https://www.nasa.gov/mission/sts-36/) | 1990-02-25 | | | | | Scrub | A range safety computer malfunction stopped the classified launch |
+| [SR-71 Blackbird · delivery to the Smithsonian](https://www.si.edu/object/nasm_A19920072000) | 1990-03-06 | | | | | Record | Los Angeles to Washington, DC in 1 hour 4 minutes 20 seconds |
+| [STS-31 · Discovery](https://www.nasa.gov/mission/sts-31/) | 1990-04-10 | | | | | Scrub | A faulty valve delayed Hubble’s ride to orbit with four minutes to go |
+| [X-31 · first flight](https://www3.nasa.gov/specials/armstrong-milestones/) | 1990-10-11 | | | | | Flight test | The joint US and German programme began flight testing |
+| [Pacific Flyer](https://www.fai.org/sites/default/files/documents/rpt_p_pacific_ocean.pdf#page=1) | 1991-01-16 | | | | | Balloon | Per Lindstrand and Richard Branson crossed the Pacific by hot-air balloon from Japan to Canada |
+| [Star Flyer I and II](https://www.guinnessworldrecords.com/world-records/63133-hot-air-balloon-first-flight-over-mount-everest) | 1991-10-21 | | | | | Balloon | Two hot-air balloons flew over the summit of Everest |
+| [The Earth We Love](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=12) | 1992-04-23 | | | | | Balloon | Masahiko Fujita crossed the Bering Strait from Russia to Alaska |
+| [Hermes](https://api.parliament.uk/historic-hansard/written-answers/1992/nov/26/european-space-agency) | 1992-11-10 | | | | | Cancelled programme | European ministers replaced the spaceplane project with a three-year study |
+| [STS-55 · Columbia](https://www.nasa.gov/history/sts-41d-and-the-first-space-shuttle-launch-pad-abort/) | 1993-03-22 | | | | | Pad abort | An engine pressure reading halted the count three seconds before launch |
+| [X-31 · Herbst manoeuvre](https://www3.nasa.gov/specials/armstrong-milestones/) | 1993-04-29 | | | | | Flight test | The second X-31 turned through 180 degrees after stalling |
+| [Buran](https://www.fplib.org/partners/mwade/craft/buran.htm) | 1993-06-30 | | | | | Cancelled programme | Russia ended its Shuttle programme after a single uncrewed orbital flight |
+| [STS-51 · Discovery](https://www.nasa.gov/history/sts-41d-and-the-first-space-shuttle-launch-pad-abort/) | 1993-08-12 | | | | | Pad abort | A hydrogen flow sensor triggered an automatic shutdown on the third attempt |
+| [DC-X · flight 1](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1993-08-18 | | | | | Rocket hop | Delta Clipper climbed 46 m and landed vertically |
+| [DC-X · flight 2](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1993-09-11 | | | | | Rocket hop | A 92 m hop studied control close to the ground |
+| [DC-X · flight 3](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1993-09-30 | | | | | Rocket hop | A half-roll during a climb to 370 m |
+| [Boeing 777](https://www.boeing.com/features/2024/06/an-everett-icon-former-test-pilot-relives-the-first-777-flight-and-sees-a-legacy-that-keeps-soaring) | 1994-06-12 | | | | | Airliner | The twin-engine widebody made its first flight from Paine Field |
+| [DC-X · flight 4](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1994-06-20 | | | | | Rocket hop | A full propellant load and radar-guided descent |
+| [DC-X · flight 5](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1994-06-27 | | | | | Flight abort | Automatic landing after a hydrogen explosion |
+| [STS-68 · Endeavour](https://www.nasa.gov/history/30-years-ago-sts-68-the-second-space-radar-lab-mission/) | 1994-08-18 | | | | | Pad abort | The last Shuttle pad abort came just 1.8 seconds before liftoff |
+| [X-31 · loss of the first aircraft](https://www3.nasa.gov/specials/armstrong-milestones/) | 1995-01-19 | | | | | Flight test | Karl-Heinz Lang ejected after icing caused the flight computer to receive false readings |
+| [DC-X · flight 6](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1995-05-16 | | | | | Rocket hop | First climb above 1 km after repairs |
+| [DC-X · flight 7](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1995-06-12 | | | | | Rocket hop | First use of attitude thrusters to tilt the vehicle in flight |
+| [DC-X · flight 8](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1995-07-12 | | | | | Rocket hop | A turnaround manoeuvre ended with a hard landing that cracked the outer shell |
+| [MD-11 · thrust-only landing](https://www3.nasa.gov/specials/armstrong-milestones/) | 1995-08-29 | | | | | Research | NASA landed an airliner using engine power alone to steer |
+| [Jimi](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=12) | 1995-12-12 | | | | | Balloon | Bill Arras made a free balloon flight in Antarctica from Patriot Hills |
+| [Long March 3B · Intelsat 708](https://www.govinfo.gov/content/pkg/GPO-CRPT-105hrpt851/pdf/GPO-CRPT-105hrpt851-2-7.pdf#page=2) | 1996-02-15 | | | | | Launch failure | The launcher veered off course and crashed near Xichang seconds after liftoff |
+| [DC-XA · flight 1](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1996-05-18 | | | | | Rocket hop | The rebuilt Clipper caught fire during a slow landing |
+| [Ariane 5 · flight 501](https://www.esa.int/articles/about-us/directorates/science/cluster-overview) | 1996-06-04 | | | | | Launch failure | Europe’s new launcher broke up with the four Cluster spacecraft aboard |
+| [DC-XA · flight 2](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1996-06-07 | | | | | Rocket hop | A 590 m flight to measure structural loads |
+| [DC-XA · flight 3](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1996-06-08 | | | | | Rocket hop | A record 3,140 m climb just 26 hours after the previous flight |
+| [DC-XA · flight 4](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4012v7.pdf#page=194) | 1996-07-31 | | | | | Landing failure | A landing leg failed to extend and the vehicle toppled over |
+| [Delta II · GPS IIR-1](https://spaceflightnow.com/2018/09/15/early-morning-launch-closes-book-on-delta-2-legacy/) | 1997-01-17 | | | | | Launch failure | A navigation satellite launch ended in an explosion over Cape Canaveral |
+| [X-38 · captive flight](https://www3.nasa.gov/specials/armstrong-milestones/) | 1997-07-30 | | | | | Flight test | First flight with the crew return prototype attached to its carrier aircraft |
+| [F-22 Raptor](https://www.edwards.af.mil/News/Article/394313/there-at-the-beginning-celebrating-15-years-of-f-22-flight/) | 1997-09-07 | | | | | Flight test | Paul Metz flew the first F-22 above Marietta, Georgia |
+| [SR-71 Blackbird · LASRE](https://www.nasa.gov/image-article/first-flight-of-sr-71-lasre/) | 1997-10-31 | | | | | Research | NASA’s first flight carrying the linear aerospike experiment |
+| [X-38 · first free flight](https://www3.nasa.gov/specials/armstrong-milestones/) | 1998-03-12 | | | | | Lifting body | The crew return prototype glided to a landing under a steerable parafoil |
+| [Breitling Orbiter 3](https://www.fai.org/news/10-year-anniversary-breitling-orbiter-3) | 1999-03-01 | | | | | Balloon | Bertrand Piccard and Brian Jones circled the globe non-stop by balloon |
+| [NF-15B · intelligent flight controls](https://www.nasa.gov/wp-content/uploads/2015/01/601288main_NASAsContributionsToAeronauticsVolume1-ebook.pdf#page=731) | 1999-03-19 | | | | | Research | Jim Smolka and Gerard Schkolnik flew NASA’s first test of the adaptive control system |
+| [STS-93 · Chandra](https://www.nasa.gov/mission/sts-93/) | 1999-07-20 | | | | | Scrub | A false hydrogen alarm stopped the launch seconds before engine start |
+| [STS-93 · second attempt](https://www.nasa.gov/mission/sts-93/) | 1999-07-22 | | | | | Scrub | Weather at Kennedy delayed the X-ray telescope by another day |
+| [SR-71 Blackbird · final flight](https://www.nasa.gov/image-article/sr-71-takeoff-with-afterburner/) | 1999-10-09 | | | | | Demonstration | NASA 844 made the last SR-71 flight at the Edwards air show |
+| [Lockheed Martin X-33](https://www.spaceflightnow.com/news/n0103/01x33/index2.html) | 2001-03-01 | | | | | Cancelled programme | NASA ended funding for the reusable launcher demonstrator before its first flight |
+| [Orbital X-34](https://www.spaceflightnow.com/news/n0103/01x33/index2.html) | 2001-03-01 | | | | | Cancelled programme | NASA halted the air-launched rocket plane after captive flights beneath a TriStar |
+| [GSLV-D1](https://www.spaceflightnow.com/news/n0104/09gslv/) | 2001-03-28 | | | | | Pad abort | An automatic stop caught a booster problem one second before India’s first GSLV launch |
+| [X-43A · Flight 1](https://www3.nasa.gov/specials/armstrong-milestones/) | 2001-06-02 | | | | | Flight test | NASA terminated the flight over the Pacific after the booster lost control |
+| [X-38 · final drop](https://www3.nasa.gov/specials/armstrong-milestones/) | 2001-12-13 | | | | | Lifting body | An astronaut steered the prototype remotely before an autonomous lakebed landing |
+| [Spirit of Freedom](https://www.guinnessworldrecords.com/world-records/first-circumnavigation-by-balloon-solo) | 2002-06-19 | | | | | Balloon | Steve Fossett made the first solo balloon flight around the world |
+| [X-53 Active Aeroelastic Wing](https://www3.nasa.gov/specials/armstrong-milestones/) | 2002-11-15 | | | | | Research | First test flight of the modified F/A-18A built to study wing warping |
+| [Ariane 5 ECA · flight 157](https://www.esa.int/Enabling_Support/Space_Transportation/Flight_157_postponed_a_few_days) | 2002-11-28 | | | | | Scrub | A missing signal from the pad prevented the main engine from starting |
+| [SpaceShipOne · first glide](https://scaled.com/portfolio/spaceshipone/) | 2003-08-07 | | | | | Glide test | First free flight after release from White Knight |
+| [Concorde 216](https://aerospacebristol.org/the-story-of-concorde-2) | 2003-11-26 | | | | | Airliner | The last Concorde flight took Alpha Foxtrot from Heathrow to Filton |
+| [SpaceShipOne · first powered flight](https://scaled.com/portfolio/spaceshipone/) | 2003-12-17 | | | | | Flight test | Rocket-powered climb on the centenary of the Wrights’ first flight |
+| [Hubble Servicing Mission 4](https://asd.gsfc.nasa.gov/archive/hubble/news/archive.html) | 2004-01-16 | | | | | Cancellation reversed | NASA cancelled the final repair flight, later reinstated as STS-125 |
+| [Rosetta · first attempt](https://www.esa.int/articles/about-us/directorates/science/rosetta/the-making-of-an-ariane-5-launch) | 2004-02-26 | | | | | Scrub | High winds over Kourou grounded Rosetta’s Ariane 5 |
+| [Rosetta · second attempt](https://www.esa.int/articles/about-us/directorates/science/27-february) | 2004-02-27 | | | | | Scrub | Missing insulation sent Ariane 5 back to the assembly building |
+| [X-43A · Flight 2](https://www.nasa.gov/news-release/nasa-dryden-flight-research-center-news-room-news-releases-nasas-x-43a-proves-hypersonic-scramjet-flight/) | 2004-03-27 | | | | | Research | First successful free flight of NASA’s scramjet demonstrator |
+| [SpaceShipOne · first spaceflight](https://scaled.com/portfolio/spaceshipone/) | 2004-06-21 | | | | | Suborbital | Mike Melvill crossed 100 km on the first privately funded human spaceflight |
+| [SpaceShipOne · X Prize flight 1](https://scaled.com/portfolio/spaceshipone/) | 2004-09-29 | | | | | Suborbital | First of two qualifying flights above 100 km |
+| [SpaceShipOne · X Prize flight 2](https://scaled.com/portfolio/spaceshipone/) | 2004-10-04 | | | | | Suborbital | A second trip to space in five days won the Ansari X Prize |
+| [X-43A · Flight 3](https://www3.nasa.gov/specials/armstrong-milestones/) | 2004-11-16 | | | | | Record | The last X-43A reached Mach 9.6 over the Pacific |
+| [Virgin Atlantic GlobalFlyer](https://www.si.edu/object/virgin-atlantic-global-flyer%3Anasm_A20070018000) | 2005-02-28 | | | | | Circumnavigation | Steve Fossett flew solo around the world non-stop without refuelling |
+| [Airbus A380](https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a380) | 2005-04-27 | | | | | Airliner | First flight of the full-length double-deck airliner |
+| [AS350 B3 on Everest](https://www.guinnessworldrecords.com/world-records/63069-highest-helicopter-landing) | 2005-05-14 | | | | | Rotorcraft | Didier Delsalle landed on the summit and took off again |
+| [STS-114 · Discovery](https://www.nasa.gov/mission/sts-114/) | 2005-07-13 | | | | | Scrub | A fuel sensor failed a check during the Shuttle’s return-to-flight countdown |
+| [GlobalFlyer distance record](https://www.si.edu/object/virgin-atlantic-global-flyer%3Anasm_A20070018000) | 2006-02-08 | | | | | Record | Fossett flew around the world from Florida and continued to Bournemouth |
+| [Falcon 1 · FalconSat-2](https://www.spaceflightnow.com/falcon/f1/060324failure.html) | 2006-03-24 | | | | | Launch failure | SpaceX’s first rocket fell back towards the Pacific shortly after liftoff |
+| [GSLV-F02](https://www.isro.gov.in/ISRO_EN/INSAT_4C.html) | 2006-07-10 | | | | | Launch failure | India lost the INSAT-4C communications satellite on ascent |
+| [X-48B](https://www3.nasa.gov/specials/armstrong-milestones/) | 2007-07-20 | | | | | Flight test | First flight of the scale model with a blended wing and body |
+| [US Airways 1549](https://www.ntsb.gov/investigations/Pages/DCA09MA026.aspx) | 2009-01-15 | | | | | Emergency | The crew ditched an A320 in the Hudson after bird strikes caused a near-total loss of thrust |
+| [Ares I-X · countdown](https://ntrs.nasa.gov/api/citations/20100017233/downloads/20100017233.pdf?attachment=true#page=2) | 2009-10-27 | | | | | Scrub | Ships in the range, a stuck cover and clouds cost the test rocket its launch window |
+| [Ares I-X](https://ntrs.nasa.gov/citations/20110011063) | 2009-10-28 | | | | | Rocket test | A single test flight of the Constellation programme’s crew launcher prototype |
+| [Boeing 787 Dreamliner](https://www.boeing.com/content/dam/boeing/v2/company/history/pdf/Boeing-Chronology.pdf#page=101) | 2009-12-15 | | | | | Airliner | The first 787 flew from Paine Field in Washington state |
+| [Orion Pad Abort 1](https://www.nasa.gov/mission/pad-abort-1/) | 2010-05-06 | | | | | Abort test | The escape system carried a test capsule away from a pad at White Sands |
+| [X-51A Waverider · first flight](https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104467/x-51a-waverider/) | 2010-05-26 | | | | | Research | Scramjet-powered flight off the coast of southern California |
+| [Solar Impulse HB-SIA](https://www.fai.org/news/ten-years-ago-borschberg-flew-9235m-onboard-solar-impulse) | 2010-07-07 | | | | | Solar power | André Borschberg kept a solar aircraft aloft through the night |
+| [SOFIA · first science flight](https://www3.nasa.gov/specials/armstrong-milestones/) | 2010-11-30 | | | | | Research | A telescope aboard a modified Boeing 747SP began airborne observations |
+| [GSLV-F06](https://www.isro.gov.in/ISRO_EN/mission_GSLVF06.html?timeline=timeline) | 2010-12-25 | | | | | Launch failure | India’s GSAT-5P communications satellite was lost during launch |
+| [Dragon COTS Demo 2+](https://spaceflightnow.com/falcon9/003/120519abort/) | 2012-05-19 | | | | | Pad abort | Falcon 9 shut down half a second before its first launch to the space station |
+| [X-48C · first flight](https://www.nasa.gov/aeronautics/x-48-research-all-good-things-must-come-to-an-end/) | 2012-08-07 | | | | | Flight test | The redesigned hybrid wing prototype began its test series |
+| [Grasshopper · flight 1](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2012-09-21 | | | | | Rocket hop | SpaceX’s prototype lifted 1.8 m and settled back on its legs |
+| [Red Bull Stratos](https://www.guinnessworldrecords.com/world-records/107930-first-human-to-break-the-sound-barrier-in-freefall) | 2012-10-14 | | | | | Parachute | Felix Baumgartner broke the sound barrier in free fall over New Mexico |
+| [New Shepard · pad escape](https://www.blueorigin.com/news/blue-origin-conducts-successful-pad-escape-test) | 2012-10-19 | | | | | Abort test | First test of the capsule’s escape system from the launch pad in West Texas |
+| [Grasshopper · flight 2](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2012-11-01 | | | | | Rocket hop | An eight-second hop to 5.4 m |
+| [Grasshopper · flight 3](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2012-12-17 | | | | | Rocket hop | A 40 m climb and return in under half a minute |
+| [Grasshopper · flight 4](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2013-03-07 | | | | | Rocket hop | Doubled the previous flight’s height to 80 m |
+| [X-48C · final flight](https://www.nasa.gov/aeronautics/x-48-research-all-good-things-must-come-to-an-end/) | 2013-04-09 | | | | | Flight test | Flight 122 closed the combined X-48B and X-48C series |
+| [Grasshopper · flight 5](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2013-04-17 | | | | | Rocket hop | Climb to 250 m and return in 58 seconds |
+| [X-51A Waverider · final flight](https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104467/x-51a-waverider/) | 2013-05-01 | | | | | Research | The fourth and final test met the programme’s hypersonic flight goals |
+| [AeroVelo Atlas](https://www.aerovelo.com/mission-log/2015/8/9/aerovelo-officially-awarded-ahs-sikorsky-prize) | 2013-06-13 | | | | | Human power | A 64-second flight by a pedal-powered helicopter won the Sikorsky Prize |
+| [Airbus A350-900](https://mediaassets.airbus.com/pm_38_788_788346-gucfgfdly0.pdf#page=4) | 2013-06-14 | | | | | Airliner | First flight of the A350 family |
+| [Grasshopper · flight 6](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2013-06-14 | | | | | Rocket hop | A 325 m flight tested a new navigation system |
+| [Prandtl-D](https://www3.nasa.gov/specials/armstrong-milestones/) | 2013-06-27 | | | | | Research | The experimental glider turned into a bank without a rudder |
+| [Proton-M · GLONASS](https://spaceflightnow.com/news/n1307/01proton/) | 2013-07-02 | | | | | Launch failure | The rocket toppled after liftoff with three navigation satellites |
+| [Grasshopper · flight 7](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2013-08-13 | | | | | Rocket hop | Sideways diversion and return to the launch pad |
+| [Grasshopper · flight 8](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2013-10-07 | | | | | Rocket hop | Final and highest flight, reaching 744 m above McGregor, Texas |
+| [F9R Dev1 · flight 1](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2014-04-17 | | | | | Rocket hop | Grasshopper’s successor flew to 250 m |
+| [F9R Dev1 · flight 2](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2014-05-01 | | | | | Rocket hop | First kilometre-high vertical landing test in the series |
+| [F9R Dev1 · flight 3](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2014-06-17 | | | | | Rocket hop | First grid fin test during a 1 km hop |
+| [F9R Dev1 · flight 5](https://en.wikipedia.org/wiki/Falcon_9_prototypes) | 2014-08-22 | | | | | Flight failure | Flight termination destroyed the prototype over the test range |
+| [Alan Eustace’s stratospheric jump](https://www.guinnessworldrecords.com/world-records/107938-highest-freefall-parachute-jump) | 2014-10-24 | | | | | Parachute | A helium balloon lifted Eustace to more than 41 km for his parachute descent |
+| [Antares Orb-3 · countdown](https://spaceflightnow.com/2014/10/27/errant-boat-scrubs-antares-launch-from-virginia/) | 2014-10-27 | | | | | Scrub | A boat entered the exclusion zone off Virginia, delaying the Cygnus launch |
+| [Antares Orb-3](https://svs.gsfc.nasa.gov/10147) | 2014-10-28 | | | | | Launch failure | An explosion at Wallops destroyed the Cygnus cargo flight shortly after liftoff |
+| [VSS Enterprise](https://www.ntsb.gov/investigations/pages/DCA15MA019.aspx) | 2014-10-31 | | | | | Flight failure | SpaceShipTwo broke up over the Mojave Desert, killing co-pilot Michael Alsbury |
+| [Orion EFT-1](https://www.nasa.gov/news-release/orion-flight-test-nasa-tv-coverage-reset-for-friday-dec-5/) | 2014-12-04 | | | | | Scrub | Valve problems kept the Delta IV Heavy on the pad until the following day |
+| [GSLV Mk III-X · CARE](https://www.isro.gov.in/gslvmk3.html) | 2014-12-18 | | | | | Suborbital | An Indian crew module demonstrator re-entered and splashed down in the Bay of Bengal |
+| [Solar Impulse 2 world flight](https://www.fai.org/news/10th-anniversary-solar-impulse-round-the-world-flight) | 2015-03-09 | | | | | Solar power | The solar-powered circumnavigation began in Abu Dhabi |
+| [New Shepard NS-1](https://www.blueorigin.com/missions/ns-1) | 2015-04-29 | | | | | Rocket test | First development flight of the reusable suborbital system |
+| [Crew Dragon · pad abort](https://www.nasa.gov/news-release/spacex-demonstrates-astronaut-escape-system-for-crew-dragon-spacecraft-2/) | 2015-05-06 | | | | | Abort test | The capsule flew clear of the pad at Cape Canaveral and landed in the Atlantic |
+| [Falcon 9 · CRS-7](https://www.nasa.gov/blogs/spacestation/2015/06/28/spacex-crs-7-status/) | 2015-06-28 | | | | | Launch failure | The rocket broke up during a Dragon cargo launch to the space station |
+| [Solar Impulse 2 Pacific leg](https://impulse-foundation.com/exploration/solar-impulse/adventure/leg-8-nagoya-to-hawaii) | 2015-06-29 | | | | | Solar power | André Borschberg flew from Nagoya to Hawaii without stopping |
+| [Airbus E-Fan](https://flyer.co.uk/airbus-e-fan-completes-channel-flight/) | 2015-07-10 | | | | | Electric flight | The twin-motor electric aircraft crossed the Channel from Lydd to Calais |
+| [Prandtl-D No. 3](https://www3.nasa.gov/specials/armstrong-milestones/) | 2015-10-28 | | | | | Research | First flight of the enlarged glider with a 25-foot wingspan |
+| [New Shepard NS-3](https://www.blueorigin.com/missions/ns-3) | 2016-01-22 | | | | | Suborbital | The same booster flew to space and landed again |
+| [Falcon 9 · SES-9](https://spaceflightnow.com/2016/02/29/falcon-9-grounded-again-after-last-second-abort/) | 2016-02-28 | | | | | Pad abort | All nine engines started then shut down on the third attempt |
+| [New Shepard NS-4](https://www.blueorigin.com/missions/ns-4) | 2016-04-02 | | | | | Suborbital | A third flight to space on the same hardware |
+| [RLV-TD · HEX](https://www.isro.gov.in/SpaceOnWheels.html) | 2016-05-23 | | | | | Flight test | India’s winged demonstrator glided back through the atmosphere at hypersonic speed |
+| [New Shepard NS-5](https://www.blueorigin.com/missions/ns-5) | 2016-06-19 | | | | | Landing test | The capsule landed with just two of three parachutes deployed |
+| [Solar Impulse 2 Atlantic leg](https://impulse-foundation.com/exploration/solar-impulse/adventure/leg-15-new-york-to-seville) | 2016-06-20 | | | | | Solar power | Bertrand Piccard crossed from New York to Seville using solar power |
+| [Falcon 9 · Amos-6](https://spaceflightnow.com/2016/09/01/spacex-rocket-and-israeli-satellite-destroyed-in-launch-pad-explosion/) | 2016-09-01 | | | | | Ground failure | An explosion destroyed the launcher and satellite during preparations for a static fire |
+| [New Shepard NS-6](https://www.blueorigin.com/missions/ns-6) | 2016-10-05 | | | | | Abort test | In-flight capsule escape followed by a successful booster landing |
+| [MAXUS 9](https://www.esa.int/Enabling_Support/Space_Engineering_Technology/Shaping_the_Future/Supersonic_parachute_test_on_a_MAXUS_flight) | 2017-04-07 | | | | | Sounding rocket | A supersonic parachute experiment flew from Esrange in Sweden |
+| [Ariane 5 · VA239](https://spaceflightnow.com/2017/09/05/video-ariane-5-countdown-halted-after-engine-start/) | 2017-09-05 | | | | | Pad abort | The main engine shut down before booster ignition with two satellites aboard |
+| [New Shepard NS-7](https://www.blueorigin.com/missions/ns-7) | 2017-12-12 | | | | | Suborbital | First flight of Crew Capsule 2.0 |
+| [New Shepard NS-8](https://www.blueorigin.com/missions/ns-8) | 2018-04-29 | | | | | Suborbital | The NS-7 vehicle flew again and the capsule reached 107 km |
+| [ISRO crew escape system](https://www.isro.gov.in/SpaceOnWheels.html) | 2018-07-05 | | | | | Abort test | A pad abort trial at Sriharikota ended with recovery of the test capsule |
+| [Zephyr S](https://www.airbus.com/sites/g/files/jlcbta136/files/b89084d5fc46b9d30329bbb8ae900ed6_Photo-Release-UAS-25072018-ENG.pdf#page=1) | 2018-07-11 | | | | | Solar power | The uncrewed aircraft spent more than two weeks aloft after launch in Arizona |
+| [New Shepard NS-9](https://www.blueorigin.com/missions/ns-9) | 2018-07-18 | | | | | Abort test | The escape motor fired at high altitude after booster separation |
+| [Parker Solar Probe](https://science.nasa.gov/blogs/parker-solar-probe/2018/08/11/parker-solar-probe-new-launch-date-is-aug-12/) | 2018-08-11 | | | | | Scrub | A launch limit violation put Delta IV Heavy on hold until the window closed |
+| [Perlan 2](https://perlanproject.org/perlan-2-soars-above-76000-feet/) | 2018-09-02 | | | | | Glider | The glider climbed above 76,000 feet in mountain waves over Patagonia |
+| [Soyuz MS-10](https://www.nasa.gov/blogs/stationreport/2018/10/11/iss-daily-summary-report-10-11-2018/) | 2018-10-11 | | | | | Launch abort | Alexey Ovchinin and Nick Hague landed safely after a booster malfunction |
+| [VSS Unity VP-03](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=3) | 2018-12-13 | | | | | Suborbital | First Unity flight above the US 50-mile astronaut threshold |
+| [New Shepard NS-10](https://www.blueorigin.com/missions/ns-10) | 2019-01-23 | | | | | Research | Eight NASA payloads rode into microgravity |
+| [VSS Unity VF-01](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=3) | 2019-02-22 | | | | | Suborbital | Beth Moses joined two pilots to evaluate the passenger cabin |
+| [New Shepard NS-11](https://www.blueorigin.com/missions/ns-11) | 2019-05-02 | | | | | Research | Fifth flight of the same rocket, carrying 38 experiments |
+| [Orion Ascent Abort-2](https://www.nasa.gov/mission/ascent-abort-2/) | 2019-07-02 | | | | | Abort test | A supersonic escape trial off the Florida coast |
+| [Chandrayaan-2](https://www.isro.gov.in/CHANDRAYAAN%20_2_LAUNCH_RESCHEDULED.html) | 2019-07-15 | | | | | Scrub | India halted the lunar countdown after spotting a fault about an hour before launch |
+| [Starhopper · first free flight](https://www.space.com/spacex-starship-key-milestones) | 2019-07-25 | | | | | Rocket hop | The untethered prototype rose about 20 m at Boca Chica |
+| [Starhopper · final hop](https://www.space.com/spacex-starship-key-milestones) | 2019-08-27 | | | | | Rocket hop | A 150 m climb and sideways transfer to a separate landing pad |
+| [Starliner · pad abort](https://www.nasa.gov/news-release/boeings-starliner-completes-pad-abort-test-for-commercial-crew/) | 2019-11-04 | | | | | Abort test | The uncrewed capsule landed at White Sands under two main parachutes |
+| [New Shepard NS-12](https://www.blueorigin.com/missions/ns-12) | 2019-12-11 | | | | | Research | The ninth commercial payload flight carried the programme’s 100th customer |
+| [Crew Dragon · in-flight abort](https://www.nasa.gov/missions/station/commercial-crew/nasa-coverage-of-spacex-crew-dragon-launch-escape-test/) | 2020-01-19 | | | | | Abort test | Dragon separated from a Falcon 9 during ascent and splashed down safely |
+| [Crew Dragon Demo-2](https://www.nasa.gov/blogs/stationreport/2020/05/27/iss-daily-summary-report-5-27-2020/) | 2020-05-27 | | | | | Scrub | Weather delayed the first crewed Dragon launch from Florida |
+| [Starship SN5](https://www.space.com/spacex-starship-key-milestones) | 2020-08-04 | | | | | Rocket hop | A 150 m climb followed by a sideways move to the landing pad |
+| [Delta IV Heavy · NROL-44](https://spaceflightnow.com/2020/10/01/delta-4-heavy-launch-aborted-at-t-minus-7-seconds/) | 2020-08-29 | | | | | Pad abort | A pressure regulator problem halted the count after one main engine lit |
+| [Starship SN6](https://www.spacex.com/launches/starship-sn6) | 2020-09-03 | | | | | Rocket hop | Second prototype to complete the 150 m flight |
+| [New Shepard NS-13](https://www.blueorigin.com/missions/ns-13) | 2020-10-13 | | | | | Suborbital | NASA tested sensors for descent and landing on the booster’s seventh flight |
+| [Starship SN8](https://www.spacex.com/content) | 2020-12-09 | | | | | Landing failure | First high-altitude belly-flop descent ended in a hard landing |
+| [VSS Unity VF-02](https://en.wikipedia.org/wiki/VSS_Unity) | 2020-12-12 | | | | | Flight abort | The crew glided back after an aborted ignition |
+| [New Shepard NS-14](https://www.blueorigin.com/missions/ns-14) | 2021-01-14 | | | | | Suborbital | First flight of an upgraded passenger cabin ahead of crewed tests |
+| [Starship SN9](https://www.spacex.com/updates/starship-sn9-flight-test) | 2021-02-02 | | | | | Landing failure | The vehicle failed to complete its flip to vertical before impact |
+| [Starship SN10](https://www.spacex.com/content) | 2021-03-03 | | | | | Flight test | The vehicle landed upright but exploded minutes later |
+| [Starship SN11](https://www.elonx.net/list-of-starship-test-flights/) | 2021-03-30 | | | | | Flight failure | Loss during the landing manoeuvre in thick fog |
+| [New Shepard NS-15](https://www.blueorigin.com/missions/ns-15) | 2021-04-14 | | | | | Suborbital | Boarding and recovery rehearsal around an uncrewed flight |
+| [VSS Unity 21](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=3) | 2021-05-22 | | | | | Suborbital | First Unity spaceflight from Spaceport America in New Mexico |
+| [VSS Unity 22](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=3) | 2021-07-11 | | | | | Suborbital | Two pilots and four mission specialists evaluated the passenger experience |
+| [New Shepard NS-16](https://www.blueorigin.com/missions/ns-16) | 2021-07-20 | | | | | Suborbital | Wally Funk, Oliver Daemen and the Bezos brothers flew on the first crewed trip |
+| [Starliner OFT-2](https://www.nasa.gov/blogs/commercialcrew/2021/08/03/nasa-boeing-standing-down-on-aug-4-starliner-launch-attempt/) | 2021-08-03 | | | | | Scrub | Unexpected valve readings stopped the uncrewed flight to the space station |
+| [Zara Rutherford’s Shark UL](https://www.guinnessworldrecords.com/world-records/674438-youngest-person-to-circumnavigate-by-aircraft-solo-female) | 2021-08-18 | | | | | Circumnavigation | Rutherford flew west from Belgium on a solo microlight journey around the world |
+| [New Shepard NS-17](https://www.blueorigin.com/missions/ns-17) | 2021-08-26 | | | | | Research | Second flight of NASA’s lunar landing sensor experiment |
+| [Firefly Alpha · first flight](https://spaceflightnow.com/2021/09/03/fireflys-alpha-rocket-explodes-on-inaugural-test-launch/) | 2021-09-02 | | | | | Launch failure | The launcher broke up during its maiden climb from Vandenberg |
+| [Spirit of Innovation](https://www.rolls-royce.com/media/press-releases/2021/15-09-2021-rr-all-electric-spirit-of-innovation-takes-to-the-skies-for-the-first-time.aspx) | 2021-09-15 | | | | | Electric flight | Rolls-Royce began flight tests with a 400 kW electric aircraft |
+| [New Shepard NS-18](https://www.blueorigin.com/missions/ns-18) | 2021-10-13 | | | | | Suborbital | William Shatner flew with three other passengers |
+| [Spirit of Innovation speed run](https://www.rolls-royce.com/media/press-releases/2022/20-01-2022-the-spirit-of-innovation-officially-breaks-speed-record.aspx) | 2021-11-16 | | | | | Record | The electric aircraft averaged 555.9 km/h over a 3 km course |
+| [New Shepard NS-19](https://www.blueorigin.com/missions/ns-19) | 2021-12-11 | | | | | Suborbital | First six-person flight, including Alan Shepard’s daughter Laura |
+| [Mack Rutherford’s Shark](https://www.guinnessworldrecords.com/news/2022/8/mack-rutherford-becomes-youngest-pilot-to-fly-solo-around-the-world-714440) | 2022-03-23 | | | | | Circumnavigation | Rutherford set off from Bulgaria to circle the globe solo in a microlight |
+| [New Shepard NS-20](https://www.blueorigin.com/missions/ns-20) | 2022-03-31 | | | | | Suborbital | Blue Origin engineer Gary Lai flew with five other passengers |
+| [Luna 25, 26 and 27](https://www.esa.int/media-advisories/news-media/media/media-advisories/n-16-2022-redirecting-esa-programmes-in-response-to-geopolitical-crisis) | 2022-04-13 | | | | | Cancelled partnership | ESA withdrew from three planned collaborations with Russia on lunar exploration |
+| [New Shepard NS-21](https://www.blueorigin.com/news/new-shepard-ns-32-mission) | 2022-06-04 | | | | | Suborbital | Evan Dick returned to space, this time with Katya Echazarreta and four others |
+| [ExoMars 2022](https://agenceurope.eu/en/bulletin/article/12993/28/esa-council-terminates-cooperation-with-roscosmos-for-exomars-mission) | 2022-07-12 | | | | | Cancelled partnership | ESA ended the joint rover and landing platform mission with Roscosmos |
+| [New Shepard NS-22](https://www.blueorigin.com/missions/ns-22) | 2022-08-04 | | | | | Suborbital | First space travellers from Egypt and Portugal |
+| [Artemis I · second attempt](https://www.nasa.gov/blogs/artemis/2022/09/03/artemis-i-launch-attempt-scrubbed/) | 2022-09-03 | | | | | Scrub | A liquid hydrogen leak stopped core-stage fuelling |
+| [New Shepard NS-23](https://www.blueorigin.com/missions/ns-23) | 2022-09-12 | | | | | Launch abort | The escape system saved the uncrewed capsule after a booster failure |
+| [Eviation Alice](https://www.magnix.aero/detail/magnix-powers-eviation-s-all-electric-alice-aircraft-for-historic-first-flight) | 2022-09-27 | | | | | Electric flight | The electric commuter aircraft flew for eight minutes at Moses Lake, Washington |
+| [Vikram-S · Prarambh](https://www.isro.gov.in/mission_prarambh.html) | 2022-11-18 | | | | | Suborbital | Skyroot’s privately developed rocket flew from Sriharikota |
+| [GeoCarb](https://assets.science.nasa.gov/content/dam/science/esd/earth-observer/2022/EO%20Nov-Dec%202022-Color%20508_0.pdf#page=30) | 2022-11-28 | | | | | Cancelled mission | NASA announced plans to end development of the greenhouse gas observatory |
+| [ZeroAvia Dornier 228](https://zeroavia.com/do228-first-flight/) | 2023-01-19 | | | | | Flight test | A test flight at Kemble used a hydrogen-electric motor on one wing |
+| [Mitsubishi SpaceJet](https://www.mhi.com/notice/notice_230207.html) | 2023-02-07 | | | | | Cancelled programme | Mitsubishi halted development of Japan’s regional passenger jet |
+| [H3 test flight 1](https://www.jaxa.jp/press/2023/02/20230217-1_j.html) | 2023-02-17 | | | | | Pad abort | An automated check blocked booster ignition on Japan’s new launcher |
+| [Crew Dragon Crew-6](https://www.nasa.gov/blogs/crew-6/2023/03/01/nasa-spacex-move-forward-with-march-2-launch-to-space-station/) | 2023-02-27 | | | | | Scrub | An unusual reading in the ignition fluid supply halted the countdown |
+| [Juice](https://esoc.esa.int/looking-back-juice-launch-esa-mission-control) | 2023-04-13 | | | | | Scrub | Lightning risk at Kourou delayed the Jupiter probe by a day |
+| [Starship Flight 1 · countdown](https://spaceflightnow.com/2023/04/17/spacexs-starship-test-flight-delayed-until-thursday-after-valve-problem/) | 2023-04-17 | | | | | Scrub | A valve problem on Super Heavy delayed the first integrated flight |
+| [Starship Flight 1](https://www.spacex.com/launches/starship-flight-1/) | 2023-04-20 | | | | | Launch failure | First integrated flight ended before stage separation |
+| [Falcon Heavy · ViaSat-3 Americas](https://spaceflightnow.com/2023/04/28/spacex-clears-falcon-heavy-for-liftoff-after-launch-pad-lightning-strike/) | 2023-04-27 | | | | | Scrub | Lightning struck the pad tower during a storm that grounded Falcon Heavy |
+| [Falcon Heavy · ViaSat-3 retry](https://spaceflightnow.com/2023/04/28/falcon-9-falcon-heavy-o3b-mpower-viasat-americas/) | 2023-04-28 | | | | | Scrub | A last-minute stop prevented a second SpaceX launch that evening |
+| [VSS Unity 25](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=3) | 2023-05-25 | | | | | Suborbital | Six people flew the final assessment before commercial service |
+| [Galactic 01](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=4) | 2023-06-29 | | | | | Suborbital | Virgin Galactic’s first commercial flight carried an Italian research team |
+| [Ariane 5 · final flight](https://spaceflightnow.com/2023/07/04/europes-workhorse-ariane-5-rocket-to-retire-after-27-years-service/) | 2023-07-04 | | | | | Scrub | Weather delayed the European launcher’s farewell by a day |
+| [Janus](https://science.nasa.gov/blogs/janus/2023/07/11/nasa-to-store-janus-spacecraft-mission-to-study-asteroid-systems/) | 2023-07-11 | | | | | Cancelled mission | NASA ordered the twin probes stored after a delay put their asteroid targets out of reach |
+| [Galactic 02](https://investors.virgingalactic.com/news/news-details/2023/Virgin-Galactic-Broadens-Access-to-Space-with-First-Private-Astronaut-Mission-Galactic-02/default.aspx) | 2023-08-10 | | | | | Suborbital | A mother and daughter flew together on the first private astronaut service |
+| [H-IIA F47 · XRISM and SLIM](https://uk.investing.com/news/world-news/japan-suspends-launch-of-rocket-carrying-moon-lander-because-of-winds-3135919) | 2023-08-28 | | | | | Scrub | Strong winds above Tanegashima delayed a telescope and Moon lander |
+| [Galactic 03](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=4) | 2023-09-08 | | | | | Suborbital | Beth Moses accompanied three private passengers aboard Unity |
+| [Galactic 04](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=4) | 2023-10-06 | | | | | Suborbital | Namira Salim flew with Ron Rosano and Trevor Beattie |
+| [Gaganyaan TV-D1](https://www.isro.gov.in/media_isro/pdf/AnnualReport/Annual_Report_2023_24_English.pdf#page=76) | 2023-10-21 | | | | | Abort test | The crew escape system separated in flight for a Bay of Bengal recovery |
+| [Galactic 05](https://bynder.virgingalactic.com/m/75f84c450bde5827/original/Virgin-Galactic-Fact-Sheet-JAN-2024.pdf#page=4) | 2023-11-02 | | | | | Research | Alan Stern and Kellie Gerardi conducted research on board Unity |
+| [Starship Flight 2](https://www.spacex.com/launches/starship-flight-2/) | 2023-11-18 | | | | | Flight test | Hot staging separated the vehicles before both were lost |
+| [Virgin Atlantic Flight100](https://www.gov.uk/government/news/the-future-of-flight-takes-off-as-virgin-airliner-crosses-atlantic-solely-powered-by-sustainable-aviation-fuel) | 2023-11-28 | | | | | Flight test | A Boeing 787 flew from Heathrow to New York on 100% sustainable aviation fuel |
+| [New Shepard NS-24](https://www.blueorigin.com/missions/ns-24) | 2023-12-19 | | | | | Suborbital | Return to flight with research payloads after the NS-23 abort |
+| [Galactic 06](https://investors.virgingalactic.com/news/news-details/2024/Virgin-Galactic-Completes-11th-Successful-Spaceflight/default.aspx) | 2024-01-26 | | | | | Suborbital | Private astronauts occupied all four seats in Unity’s cabin for the first time |
+| [KAIROS · flight 1](https://www.investing.com/news/world-news/japans-space-one-kairos-rocket-explodes-on-inaugural-flight-3335207) | 2024-03-13 | | | | | Launch failure | Space One’s first orbital attempt ended seconds after liftoff in Japan |
+| [Starship Flight 3](https://www.spacex.com/launches/starship-flight-3/) | 2024-03-14 | | | | | Flight test | First Starship atmospheric re-entry, with contact lost during descent |
+| [Soyuz MS-25](https://www.nasa.gov/blogs/spacestation/2024/03/21/nasa-science-to-launch-on-spacexs-dragon-soyuz-crew-launch-update/) | 2024-03-21 | | | | | Scrub | A low voltage reading triggered an automatic stop at Baikonur |
+| [Boom XB-1 · first flight](https://boomsupersonic.com/news/inaugural-first-flight-xb1-supersonic-demonstrator) | 2024-03-22 | | | | | Flight test | The supersonic demonstrator made its maiden flight at Mojave |
+| [Starliner Crew Flight Test · first attempt](https://www.nasa.gov/blogs/commercialcrew/2024/05/07/nasas-boeing-crew-flight-test-targets-new-launch-date-2/) | 2024-05-06 | | | | | Scrub | An oscillating valve on the Centaur upper stage halted the countdown |
+| [New Shepard NS-25](https://www.blueorigin.com/missions/ns-25) | 2024-05-19 | | | | | Suborbital | Former US astronaut candidate Ed Dwight reached space |
+| [Starliner Crew Flight Test · second attempt](https://www.nasa.gov/blogs/spacestation/2024/06/01/nasa-boeing-crew-flight-test-launch-scrubs-saturday/) | 2024-06-01 | | | | | Scrub | A ground computer failed to enter the required launch configuration |
+| [dearMoon](https://www.space.com/japanese-billionaire-cancels-spacex-starship-moon-dearmoon-flight) | 2024-06-01 | | | | | Cancelled mission | Yusaku Maezawa called off the proposed Starship flight around the Moon with artists |
+| [Starship Flight 4](https://www.spacex.com/launches/starship-flight-4/) | 2024-06-06 | | | | | Flight test | Booster and ship both reached the water under control |
+| [Galactic 07](https://en.wikipedia.org/wiki/VSS_Unity) | 2024-06-08 | | | | | Suborbital | Final powered Unity flight of the 2024 series |
+| [New Shepard NS-26](https://www.blueorigin.com/missions/ns-26) | 2024-08-29 | | | | | Suborbital | Researcher Rob Ferl flew with five other passengers |
+| [OSAM-1](https://www.nasa.gov/mission/on-orbit-servicing-assembly-and-manufacturing-1/) | 2024-10-01 | | | | | Cancelled mission | NASA began shutting down its robotic satellite servicing and refuelling project |
+| [Starship Flight 5](https://www.spacex.com/launches/starship-flight-5/) | 2024-10-13 | | | | | Landing test | The launch tower caught the returning Super Heavy booster for the first time |
+| [New Shepard NS-27](https://www.blueorigin.com/missions/ns-27) | 2024-10-23 | | | | | Rocket test | The second vehicle cleared to carry people made its debut with 12 payloads |
+| [Starship Flight 6](https://www.spacex.com/launches/starship-flight-6/) | 2024-11-19 | | | | | Flight test | An engine restarted in space while the booster diverted to the Gulf |
+| [New Shepard NS-28](https://www.blueorigin.com/missions/ns-28) | 2024-11-22 | | | | | Suborbital | Science presenter Emily Calandrelli flew with returning passengers Sharon and Marc Hagle |
+| [KAIROS · flight 2](https://en.wikipedia.org/wiki/Space_One_KAIROS) | 2024-12-18 | | | | | Launch failure | A second attempt from Spaceport Kii ended during ascent |
+| [New Glenn NG-1](https://www.blueorigin.com/news/new-glenn-ng-1-mission) | 2025-01-13 | | | | | Scrub | Ice in a purge line halted the first attempt to launch New Glenn |
+| [Starship Flight 7](https://www.spacex.com/launches/starship-flight-7/) | 2025-01-16 | | | | | Flight failure | The tower caught the booster, but the new upper stage broke up on ascent |
+| [Boom XB-1 · Mach 1](https://boomsupersonic.com/news/boom-achieves-supersonic-flight) | 2025-01-28 | | | | | Flight test | The demonstrator broke the sound barrier for the first time |
+| [New Shepard NS-29](https://www.blueorigin.com/missions/ns-29) | 2025-02-04 | | | | | Research | Capsule rotation gave experiments about two minutes of simulated lunar gravity |
+| [New Shepard NS-30](https://www.blueorigin.com/missions/ns-30) | 2025-02-25 | | | | | Suborbital | Jesús Calleja joined returning passenger Lane Bess on the tenth crewed flight |
+| [Starship Flight 8 · countdown](https://spaceflightnow.com/launch/starship-flight-8/) | 2025-03-03 | | | | | Scrub | A Super Heavy issue stopped the countdown at Starbase |
+| [Starship Flight 8](https://www.spacex.com/launches/starship-flight-8/) | 2025-03-06 | | | | | Flight failure | A third booster catch accompanied another upper-stage loss |
+| [SPHEREx and PUNCH](https://science.nasa.gov/blogs/spherex/2025/03/10/nasas-spherex-punch-launch-scrubs-due-to-weather-data-flow-issue-2/) | 2025-03-10 | | | | | Scrub | Weather and a data flow problem held up the shared Falcon 9 launch |
+| [Crew Dragon Crew-10](https://www.nasa.gov/blogs/commercialcrew/2025/03/12/nasas-spacex-crew-10-scrubbed-due-to-ground-system-issue/) | 2025-03-12 | | | | | Scrub | A hydraulic problem in a ground support arm delayed the crew’s departure |
+| [Spectrum · Going Full Spectrum](https://isaraerospace.com/press/isar-aerospace-lifts-off-successfully-during-first-test-flight-of-orbital-launch-vehicle) | 2025-03-30 | | | | | Launch failure | Isar Aerospace’s first flight from Andøya ended after about 30 seconds |
+| [New Shepard NS-31](https://www.blueorigin.com/missions/ns-31) | 2025-04-14 | | | | | Suborbital | Six women flew together, including aerospace engineer Aisha Bowe |
+| [Starship Flight 9](https://www.spacex.com/launches/starship-flight-9/) | 2025-05-27 | | | | | Flight test | First reflight of a Super Heavy booster |
+| [New Shepard NS-32](https://www.blueorigin.com/missions/ns-32) | 2025-05-31 | | | | | Suborbital | Teacher Aymette Medina Jorge and radiologist Gretchen Green flew together |
+| [New Shepard NS-33](https://www.blueorigin.com/missions/ns-33) | 2025-06-29 | | | | | Suborbital | Allie and Carl Kuehner shared the capsule with four other passengers |
+| [New Shepard NS-34](https://www.blueorigin.com/missions/ns-34) | 2025-08-03 | | | | | Suborbital | Meteorologist Deborah Martorell joined five fellow passengers |
+| [Starship Flight 10](https://www.spacex.com/launches/starship-flight-10/) | 2025-08-26 | | | | | Flight test | Starship deployed simulated satellites before splashdown in the Indian Ocean |
+| [New Shepard NS-35](https://www.blueorigin.com/missions/ns-35) | 2025-09-18 | | | | | Research | More than 40 student, NASA and commercial payloads flew from West Texas |
+| [New Shepard NS-36](https://www.blueorigin.com/missions/ns-36) | 2025-10-08 | | | | | Suborbital | The six-person flight brought the programme to 80 individual space travellers |
+| [Starship Flight 11](https://www.spacex.com/launches/starship-flight-11/) | 2025-10-13 | | | | | Flight test | The final second-generation ship tested a banked turn during descent |
+| [X-59 Quesst · first flight](https://www.nasa.gov/aeronautics/x-59-first-supersonic-flight/) | 2025-10-28 | | | | | Flight test | NASA began testing its quiet supersonic research aircraft in flight |
+| [New Glenn NG-2 · clouds](https://spaceflightnow.com/2025/11/08/live-coverage-blue-origin-to-launch-nasas-mars-bound-escapade-mission/) | 2025-11-09 | | | | | Scrub | Clouds over Florida delayed the twin ESCAPADE Mars probes |
+| [New Glenn NG-2 · space weather](https://spaceflightnow.com/2025/11/11/live-coverage-blue-origin-targets-nov-12-new-glenn-launch-following-weekend-weather-scrub/) | 2025-11-12 | | | | | Scrub | Elevated solar activity blocked the next attempt to send ESCAPADE to Mars |
+| [New Shepard NS-37](https://www.blueorigin.com/missions/ns-37) | 2025-12-20 | | | | | Suborbital | Michaela Benthaus became the first wheelchair user to fly to space |
+| [New Shepard NS-38](https://www.blueorigin.com/missions/ns-38) | 2026-01-22 | | | | | Suborbital | Six passengers flew the first New Shepard mission of 2026 |
+| [Starship Flight 12](https://www.spacex.com/launches/starship-flight-12/) | 2026-05-22 | | | | | Flight test | First flight of the V3 ship and booster from Starbase Pad 2 |
+| [X-59 Quesst · first supersonic flight](https://www.nasa.gov/aeronautics/x-59-first-supersonic-flight/) | 2026-06-05 | | | | | Flight test | Jim Less reached Mach 1.1 on a flight from Edwards |
+| [Starship Flight 13](https://www.spacex.com/launches/starship-flight-13/) | 2026-07-24 | | | | | Flight test | The ship remained intact after a soft splashdown in the Indian Ocean |
 
 ## Satellites
 

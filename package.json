@@ -4,6 +4,7 @@
   "description": "Three.js solar system simulator with a Go orbital data service",
   "scripts": {
     "test:learn": "node tests/test-ages.mjs && node tests/test-orbit-labs.mjs && node tests/test-equinox.mjs && node tests/test-learn.mjs",
+    "test:whats-new": "node tests/test-whats-new.mjs",
     "test:calendar": "node tests/test-astronomical-events.mjs && node tests/test-calendar-data.mjs && node tests/test-calendar.mjs",
     "test:history": "node tests/test-history.mjs",
     "test:views": "node tests/test-units.mjs && node tests/test-navigation.mjs && node tests/test-views.mjs",

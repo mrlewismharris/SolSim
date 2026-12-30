@@ -4,7 +4,19 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-30 · Roadmap mission order
+## 2026-12-30 · What's New and test flight tracking
+
+### Major changes
+
+- **Added** What's New to the main menu with dated features, missions and fixes. A blue dot marks unread updates. Opening the window saves the latest update timestamp in a cookie.
+
+### Minor changes
+
+- **Added** browser tests for the menu indicator, mobile layout, reloads, same-day updates and blocked cookies.
+- **Modified** the test flights roadmap table to show launch or event dates and track implementation, full mission coverage, HQ models and guided missions.
+- **Modified** the commit checklist to require roadmap and changelog updates for every commit and What's New entries only for user-facing changes.
+
+## 2026-12-30 · Roadmap mission order · [`f44b02f`](https://github.com/mrlewismharris/SolSim/commit/f44b02f38e3654f2a7d5aac71ab3b6b5b9d7ce81)
 
 ### Minor changes
 
