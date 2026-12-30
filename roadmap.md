@@ -43,12 +43,13 @@
 
 ## Missions
 
-The top 19 recommendations for new replays appear in bold, in priority order. The rest follow by launch date, including the five [playable replays](docs/missions.md).
-
-Launch dates are UTC. Griffin-1 uses the simulator’s predicted scenario date. A tick indicates a feature available in the replay. **Full mission** covers the main objective or recovery. **HQ Models** means detailed vehicles. **Guided Mission** includes timed chapters. A blank means the feature has yet to be implemented. A satellite model alone does not count as a replay.
-
 | Program | Mission | Launch | Implemented | Full mission | HQ Models | Guided Mission |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
+| Sputnik | [Sputnik 1](docs/missions.md#sputnik-1) · first artificial satellite | 1957-10-04 | ✓ | ✓ | ✓ | ✓ |
+| Apollo | Apollo 11 | 1969-07-16 | ✓ | ✓ | ✓ | ✓ |
+| Starlink | Starlink 6-2 | 2023-04-19 | ✓ | ✓ | | ✓ |
+| Starlink | [Starlink Group 31-3](https://www.spacex.com/launches/starship-flight-16/) · Starship Flight 16 | 2026-12-21 | ✓ | ✓ | ✓ | ✓ |
+| CLPS | Griffin-1 · predicted | 2027-01-06 | ✓ | ✓ | ✓ | ✓ |
 | Apollo | **[Apollo 13](https://www.nasa.gov/mission/apollo-13/)** · lunar flyby and emergency return | 1970-04-11 | | | | |
 | Vostok | **[Vostok 1](https://science.nasa.gov/resource/yuri-gagarin-first-human-in-space/)** · first human spaceflight, by Yuri Gagarin | 1961-04-12 | | | | |
 | Space Shuttle | **[STS-1](https://www.nasa.gov/mission/sts-1/)** · first Space Shuttle flight | 1981-04-12 | | | | |
@@ -68,8 +69,7 @@ Launch dates are UTC. Griffin-1 uses the simulator’s predicted scenario date. 
 | Planetary defence | **[DART](https://science.nasa.gov/mission/dart/)** · impact that changed the orbit of Dimorphos | 2021-11-24 | | | | |
 | Chandrayaan | **[Chandrayaan-3](https://www.isro.gov.in/ISRO_EN/Release_of_Chandrayaan-3_science_data_to_the_Scientific_Community.html)** · Vikram and Pragyan near the lunar south pole | 2023-07-14 | | | | |
 | Artemis | **[Artemis I](https://www.nasa.gov/mission/artemis-i/)** · Orion’s uncrewed trip around the Moon and back | 2022-11-16 | | | | |
-| Sputnik | [Sputnik 1](docs/missions.md#sputnik-1) · first artificial satellite | 1957-10-04 | ✓ | ✓ | ✓ | ✓ |
-| Sputnik | Sputnik 2 · *suggestion* | 1957-11-03 | | | | |
+| Sputnik | **[Sputnik 2](https://www.nasa.gov/history/60-years-ago-the-first-animal-in-orbit/)** · Laika, the first animal to orbit Earth | 1957-11-03 | | | | |
 | Explorer | Explorer 1 · *suggestion* | 1958-02-01 | | | | |
 | Vanguard | Vanguard 1 · *suggestion* | 1958-03-17 | | | | |
 | Sputnik | Sputnik 3 · *suggestion* | 1958-05-15 | | | | |
@@ -121,7 +121,6 @@ Launch dates are UTC. Griffin-1 uses the simulator’s predicted scenario date. 
 | Apollo | Apollo 9 · *suggestion* | 1969-03-03 | | | | |
 | Mariner | Mariner 7 · *suggestion* | 1969-03-27 | | | | |
 | Apollo | Apollo 10 · *suggestion* | 1969-05-18 | | | | |
-| Apollo | Apollo 11 | 1969-07-16 | ✓ | ✓ | ✓ | ✓ |
 | Apollo | Apollo 12 · *suggestion* | 1969-11-14 | | | | |
 | Venera | Venera 7 · *suggestion* | 1970-08-17 | | | | |
 | Luna | Luna 16 · *suggestion* | 1970-09-12 | | | | |
@@ -245,7 +244,6 @@ Launch dates are UTC. Griffin-1 uses the simulator’s predicted scenario date. 
 | Space astronomy | James Webb Space Telescope · *suggestion* | 2021-12-25 | | | | |
 | Lunar exploration | CAPSTONE · *suggestion* | 2022-06-28 | | | | |
 | Jupiter exploration | Juice · *suggestion* | 2023-04-14 | | | | |
-| Starlink | Starlink 6-2 | 2023-04-19 | ✓ | ✓ | | ✓ |
 | Space astronomy | Euclid · *suggestion* | 2023-07-01 | | | | |
 | Lunar exploration | SLIM · *suggestion* | 2023-09-06 | | | | |
 | Discovery | Psyche · *suggestion* | 2023-10-13 | | | | |
@@ -255,8 +253,6 @@ Launch dates are UTC. Griffin-1 uses the simulator’s predicted scenario date. 
 | Jupiter exploration | Europa Clipper · *suggestion* | 2024-10-14 | | | | |
 | CLPS | Blue Ghost Mission 1 · *suggestion* | 2025-01-15 | | | | |
 | Artemis | Artemis II · *suggestion* | 2026-04-01 | | | | |
-| Starlink | [Starlink Group 31-3](https://www.spacex.com/launches/starship-flight-16/) · Starship Flight 16 | 2026-12-21 | ✓ | ✓ | ✓ | ✓ |
-| CLPS | Griffin-1 · predicted | 2027-01-06 | ✓ | ✓ | ✓ | ✓ |
 
 ### Live engine indicators
 
@@ -289,10 +285,6 @@ Open **Ground track → Range log** to compare the climb with 17 optical positio
 - **Rocket ↔ Starlink · estimated** shows distances and bearings to up to three satellites above the rocket’s local horizon. Actual radio traffic is unknown.
 
 ## Test Flights, Inner Atmospheric, Failed, and Scrubbed Missions
-
-The top 20 recommendations appear in bold, in priority order. They span aviation firsts, experimental aircraft, suborbital flights, launch failures and plans that never flew. The remaining entries run from earliest to latest.
-
-Dates follow the linked records. Multi-day flights use the departure date. A scrub marks a specific launch attempt, even if the mission later flew. Cancelled missions and programmes use the date of the decision or announcement.
 
 | Flight or programme | Date | Type | Milestone or outcome |
 | --- | --- | --- | --- |
@@ -867,14 +859,6 @@ Dates follow the linked records. Multi-day flights use the departure date. A scr
 | [Starship Flight 13](https://www.spacex.com/launches/starship-flight-13/) | 2026-07-24 | Flight test | The ship remained intact after a soft splashdown in the Indian Ocean |
 
 ## Satellites
-
-The **1,670 rows** below cover **15,826 Earth-orbit records** across the [bundled TLE catalogue](data/satellites.tle.gz) and [Starlink V3 supplement](data/starlink-v3.json), nine [planetary and lunar orbiters](src/spacecraft/orbiters.js), nine additional model assignments and three replay-only payloads. All 15,826 bundled records have a viewer model. The viewer labels 186 unidentified objects with [launch examples](src/spacecraft/catalogue-matches.js). The live catalogue changes with each refresh. Search by name or NORAD number in SolSim to find individual fleet members.
-
-- **Reading the list** — ISS and planetary orbiters come first, then detailed models, representative designs, large catalogue families and individual entries. Each block is alphabetical. A number after · is a NORAD ID. × gives the number of spacecraft in a group. A date range spans its earliest and latest launches.
-- **Grouping** — Repeated designs and bulk series share rows. Generic series use the catalogue name prefix. Unnamed objects from the same launch share its international designator. Counts cover the bundled members only unless marked otherwise.
-- **Dead/retired** — ✓ marks a nonoperational or deorbited spacecraft, or a fully retired group. A blank means at least one spacecraft remains in service, including partial, standby, spare and extended service under [CelesTrak’s status definitions](https://celestrak.org/satcat/status.php). Four groups have retired members, with one each in Planet Dove (Flock), Starlink V2 Mini (other launches) and JILIN, and two in Starlink V1. Orbiting body gives the simulated or historical host, even after a mission ended.
-- **Launch mission added** — ✓ marks a playable launch. [Starlink 6-2](src/spacecraft/missions.js) lets you follow any of its [21 payloads](data/starlink62.json). Eighteen transition to catalogue orbits and three have replay-only paths. [Starlink Group 31-3](#starlink-group-31-3-replay) covers all 24 V3 deployments. The ISS model does not imply an assembly launch replay.
-- **High quality model** — ✓ marks a [dedicated model](public/spacecraft/credits.md). ✓ shared marks detailed designs reused across a family. BeiDou uses detailed designs for 28 MEO and three IGSO spacecraft in the third generation and illustrative platforms for the other eight. Illustrative entries use approximate geometry. **Launch example** shows a representative payload from the same launch when the individual object is unidentified. ISS module records show the station assembly. **†** means a [model assignment](src/spacecraft/satellite-models.js) exists without a bundled orbit record. Replay vehicles and spent stages are covered by the mission table.
 
 | Name | Launch date | Dead/retired | Launch mission added | Orbiting body | High quality model |
 | --- | --- | :---: | :---: | --- | :---: |
@@ -2550,6 +2534,14 @@ The **1,670 rows** below cover **15,826 Earth-orbit records** across the [bundle
 | ZY-1 02E · 50465 | 2021-12-26 |  |  | Earth | ✓ shared |
 
 ### Sources and scope
+
+The satellite table’s **1,670 rows** cover **15,826 Earth-orbit records** across the [bundled TLE catalogue](data/satellites.tle.gz) and [Starlink V3 supplement](data/starlink-v3.json), nine [planetary and lunar orbiters](src/spacecraft/orbiters.js), nine additional model assignments and three replay-only payloads. All 15,826 bundled records have a viewer model. The viewer labels 186 unidentified objects with [launch examples](src/spacecraft/catalogue-matches.js). The live catalogue changes with each refresh. Search by name or NORAD number in SolSim to find individual fleet members.
+
+- **Reading the list** — ISS and planetary orbiters come first, then detailed models, representative designs, large catalogue families and individual entries. Each block is alphabetical. A number after · is a NORAD ID. × gives the number of spacecraft in a group. A date range spans its earliest and latest launches.
+- **Grouping** — Repeated designs and bulk series share rows. Generic series use the catalogue name prefix. Unnamed objects from the same launch share its international designator. Counts cover the bundled members only unless marked otherwise.
+- **Dead/retired** — ✓ marks a nonoperational or deorbited spacecraft, or a fully retired group. A blank means at least one spacecraft remains in service, including partial, standby, spare and extended service under [CelesTrak’s status definitions](https://celestrak.org/satcat/status.php). Four groups have retired members, with one each in Planet Dove (Flock), Starlink V2 Mini (other launches) and JILIN, and two in Starlink V1. Orbiting body gives the simulated or historical host, even after a mission ended.
+- **Launch mission added** — ✓ marks a playable launch. [Starlink 6-2](src/spacecraft/missions.js) lets you follow any of its [21 payloads](data/starlink62.json). Eighteen transition to catalogue orbits and three have replay-only paths. [Starlink Group 31-3](#starlink-group-31-3-replay) covers all 24 V3 deployments. The ISS model does not imply an assembly launch replay.
+- **High quality model** — ✓ marks a [dedicated model](public/spacecraft/credits.md). ✓ shared marks detailed designs reused across a family. BeiDou uses detailed designs for 28 MEO and three IGSO spacecraft in the third generation and illustrative platforms for the other eight. Illustrative entries use approximate geometry. **Launch example** shows a representative payload from the same launch when the individual object is unidentified. ISS module records show the station assembly. **†** means a [model assignment](src/spacecraft/satellite-models.js) exists without a bundled orbit record. Replay vehicles and spent stages are covered by the mission table.
 
 The three [Starlink V3 launch groups](https://space.skyrocket.de/doc_sdat/starlink-v3.htm) use [CelesTrak supplemental elements](https://celestrak.org/NORAD/elements/supplemental/) derived from SpaceX ephemerides. The 24 December 2026 snapshot has 52 six-digit NORAD IDs and 24 temporary SupGP identifiers for Group 31-3. Search for “Starlink V3” to find all 76 spacecraft by launch group. The viewer uses the bundled snapshot offline and keeps the selected spacecraft in view when a refresh replaces its temporary ID with a NORAD number. For Group 31-3, choose **Watch selected release** in Mission control to see a specific deployment. The [published flight timeline](https://www.spacex.com/launches/starship-flight-16/) sets the deployment window. Individual release times, order, early trajectories and hardware dimensions are estimates. Suborbital test payloads are excluded.
 

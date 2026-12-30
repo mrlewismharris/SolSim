@@ -4,7 +4,15 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-30 · Sputnik 1, illustrated lessons and flight controls
+## 2026-12-30 · Roadmap mission order
+
+### Minor changes
+
+- **Modified** the mission roadmap to list playable replays by launch date first. Sputnik 2 completes the 20 ranked recommendations, followed by the remaining suggestions in date order.
+- **Modified** the satellite section to place catalogue notes under Sources and scope after the table.
+- **Removed** introductory text above both mission tables.
+
+## 2026-12-30 · Sputnik 1, illustrated lessons and flight controls · [`1706af5`](https://github.com/mrlewismharris/SolSim/commit/1706af5882273e610f33c7130e77bf079c921960)
 
 ### Major changes
 
