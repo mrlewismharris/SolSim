@@ -4,6 +4,10 @@ import { release313 } from "../spacecraft/starship-flight.js";
 // Use the same subject windows for an event jump and a scrub into that event.
 // The four-second lead-in lets highlights frame the vehicle before ignition.
 function subjectAt(id, t, e) {
+  if (id.startsWith("soyuz5")) {
+    if (t >= e.open && t <= e.end) return "egress";
+    if (t >= e.eva && t <= e.evaEnd) return "transfer";
+  }
   if (id === "vostok1" && t >= e.eject && t <= e.end) {
     return vostokCamera("auto", { t }) === "capsule" ? "capsule" : "canopy";
   }
@@ -26,6 +30,7 @@ function subjectAt(id, t, e) {
 }
 
 const labels = {
+  transfer: "spacewalk", egress: "recovery",
   capsule: "empty capsule", canopy: "recovery harness",
   booster: "booster", ship: "Ship 43", payload: "payload",
   upper: "upper stage", first: "first V3",
@@ -53,7 +58,9 @@ function matches(subject, flight, camera) {
     case "payload": return !flight?.ship;
     case "columbia": return !!flight?.eagle;
     case "eagle": return !flight?.eagle;
-    case "eva": return camera === "eva";
+    case "egress":
+    case "transfer":
+    case "eva": return camera === subject;
     default: return true;
   }
 }
@@ -97,7 +104,7 @@ export function createMissionCamera(view, choose, { isColumbia, setColumbia }, $
         return;
       }
     }
-    choose(["eva", "capsule", "canopy"].includes(subject) ? subject : "");
+    choose(["eva", "capsule", "canopy", "egress", "transfer"].includes(subject) ? subject : "");
     apply(subject);
     manual = true;
   };
@@ -141,6 +148,14 @@ export function createMissionCamera(view, choose, { isColumbia, setColumbia }, $
       const auto = automatic();
       if (auto) manual = false;
       if (manual || view.pair?.apollo) return;
+      if (m.id.startsWith("soyuz5") && !auto) {
+        // After landing the action leaves the vehicle. Follow it in
+        // Standard too, unless the viewer has taken the controls.
+        const target = subjectAt(m.id, t, events);
+        if (target === "egress" || (target === "transfer" && requested === target))
+          view.broadcast = target;
+        else if (view.broadcast === "transfer" || view.broadcast === "egress") view.broadcast = "";
+      }
       if (m.id === "vostok1" && !auto) {
         // Keep the standard third-person view except when a requested
         // event belongs to the other descent. Honour manual overrides.

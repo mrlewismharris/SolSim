@@ -4,7 +4,26 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-30 · Wright Flyer and Vostok 1 replays
+## 2026-12-30 · Soyuz 5 and two return scenarios
+
+### Major changes
+
+- **Added** [Soyuz 5](docs/missions.md#soyuz-5) with standard and guided replays, docking with Soyuz 4 and two crew transfers by spacewalk.
+- **Added** the failed separation, nose-first re-entry, wire recorder, delayed release, twisted parachute lines and crash landing.
+- **Added** seven guided pauses with an orange warning, a Continue button and close-ups of affected parts, including the suit cable and fan switch.
+- **Added** a Planned scenario with a first-window burn and soft landing, plus in-flight switching between corresponding phases and a shared altitude plot.
+- **Added** a pilot’s view through the scorched hatch, an airliner flyover and four rescuers who parachute in and reach Volynov beside the capsule.
+- **Modified** both spacewalks to show the gloves bracing at the hatch, a sideways crossing, Khrunov’s swing on the entry rail and Yeliseyev’s glide into Soyuz 4.
+
+### Minor changes
+
+- **Added** winter terrain, archival tracking checks, [paired Apollo 11 clips and measurements](docs/soyuz-audit.md) and tests for both Soyuz scenarios, hatch clearances, handrail grips and the recovery sequence.
+- **Modified** the [mission creation rules](docs/mission-creation.md#critical-equipment-issues-in-guided-mode) to require guided close-ups and checks for critical equipment issues.
+- **Modified** scenario switching to restore the exact event, chapter and camera after switching back.
+- **Modified** the Soyuz trajectory, launch site, docking mechanism, entry and recovery cameras after comparison with tracking records and flight accounts.
+- **Modified** the Baikonur renderer and Earth flight calculations so Soyuz and Vostok share them.
+
+## 2026-12-30 · Wright Flyer and Vostok 1 replays · [`8b39896`](https://github.com/mrlewismharris/SolSim/commit/8b398968c5fdd861fa2d2cd20d283d5e20a3cf6d)
 
 ### Major changes
 

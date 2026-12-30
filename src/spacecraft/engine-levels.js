@@ -1,3 +1,4 @@
+import { soyuzPower } from "./soyuz-power.mjs";
 import { vostokPower } from "./vostok-power.mjs";
 import { sputnikPower } from "./sputnik-power.mjs";
 import { apolloPower } from "./apollo-burns.js";
@@ -59,18 +60,19 @@ function integrate(e, powerAt) {
     }
     const a = points[lo], b = points[hi], i = keys.indexOf(key);
     const used = a.used[i] + (b.used[i] - a.used[i]) * (t - a.t) / (b.t - a.t);
-    return 1 - used / total[i];
+    // A failed soft-landing bank never uses its charge.
+    return total[i] ? 1 - used / total[i] : 1;
   };
 }
 
 // The replays have distinct engine banks. Event maps can be rebuilt
 // on every frame, so cache by vehicle layout rather than object identity.
 const budgets = new Map();
-export function fuelBudget({ engines, e }) {
-  const vehicle = engines.rd0109 ? "vostok" : engines.rd107 ? "sputnik" : engines.booster ? "starship" : engines.lander ? "heavy" : engines.core ? "falcon" : "apollo";
+export function fuelBudget({ engines, e, planned }) {
+  const vehicle = engines.rd0110 ? (planned ? "soyuz-planned" : "soyuz") : engines.rd0109 ? "vostok" : engines.rd107 ? "sputnik" : engines.booster ? "starship" : engines.lander ? "heavy" : engines.core ? "falcon" : "apollo";
   if (!budgets.has(vehicle)) {
     const powerAt = t =>
-      engines.rd0109 ? vostokPower(t) : engines.rd107 ? sputnikPower(t) : engines.booster ? raptorState(t, e) : engines.core ? falconPower({ t, e }) : apolloPower(t);
+      engines.rd0110 ? soyuzPower(t, e) : engines.rd0109 ? vostokPower(t) : engines.rd107 ? sputnikPower(t) : engines.booster ? raptorState(t, e) : engines.core ? falconPower({ t, e }) : apolloPower(t);
     budgets.set(vehicle, integrate(e, powerAt));
   }
   return budgets.get(vehicle);

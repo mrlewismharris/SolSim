@@ -31,6 +31,9 @@ const chambers = [[-1,-1], [-1,1], [1,-1], [1,1]];
 const strapOns = [[-19,-19], [19,-19], [19,19], [-19,19]].flatMap(([u, v]) =>
   chambers.map(([x, z]) => ({ u: u + x * 6, v: v + z * 6, r: 5 })));
 const layouts = {
+  rd0110: ["RD-0110", "Block I engine · Main chambers", face(chambers, 15, 12)],
+  skd: ["SKD", "Service module · Main engine", single],
+  soft: ["Landing", "Soft-landing rockets", face(chambers, 15, 12)],
   rd0109: ["RD-0109", "Block E · Main engine", single],
   tdu: ["TDU-1", "Instrument module · Braking engine", single],
   rd107: ["RD-107", "Four side engines · Main chambers", strapOns],
@@ -63,6 +66,13 @@ const layouts = {
 };
 
 function stages({ engines, t, e }) {
+  if (engines.rd0110) {
+    if (t < e.free + 6) return "rd107 rd108";
+    if (t < e.core + 5) return "rd108 rd0110";
+    if (t < e.deploy) return "rd0110";
+    if (t < e.release) return "skd";
+    return t >= e.shield ? "soft" : "";
+  }
   if (engines.rd0109) {
     if (t < e.free + 6) return "rd107 rd108";
     if (t < e.core + 5) return "rd108 rd0109";
@@ -206,7 +216,7 @@ function gaugeReading(gauge, label) {
 
 function dial(layout, index) {
   const [stage, fullName, bells] = layouts[layout];
-  const unit = layout === "rd107" || layout === "rd108" ? "chambers" : "engines";
+  const unit = layout === "rd107" || layout === "rd108" || layout === "rd0110" ? "chambers" : "engines";
   // Both Falcon vehicles report their central Merlin bank as "core".
   const key = layout === "heavyCore" ? "core" : layout;
   const card = document.createElement("div");

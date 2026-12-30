@@ -18,7 +18,7 @@
 | Feature | Description | Priority |
 | --- | --- | --- |
 | Multi-camera mission view | Show synchronised feeds side by side. Follow the booster and upper stage through separation, add a ground camera and expand any feed to fill the view. | Medium |
-| Mission telemetry graphs | Extend Sputnik 1’s altitude profile to all replays. Plot speed, acceleration, engine activity and estimated fuel alongside altitude. Select a point to seek all cameras to that moment. | Medium |
+| Mission telemetry graphs | Extend the altitude plots from Sputnik 1 and the Soyuz 5 return comparison to all replays. Plot speed, acceleration, engine activity and estimated fuel alongside altitude. Select a point to seek all cameras to that moment. | Medium |
 | Dynamic atmospheric re-entry | Vary plasma, heating, turbulence and the wake with vehicle speed, atmospheric density and attitude. | Medium |
 | Cinematic mode | Add smooth transitions between automatic shots. Hide playback controls and let viewers keep the mission clock and engine indicators on screen. | Medium |
 | Camera path editor | Start with a simple workflow. Save a start view and an end view, choose a duration and preview the flight. Offer presets for common moves, with optional keyframes, easing and focus controls for more complex paths. | Medium |
@@ -48,6 +48,7 @@
 | Early aviation | [Wright Flyer](docs/missions.md#wright-flyer) · four powered flights · [historical comparison open](docs/wright-audit.md) | 1903-12-17 | ✓ | | ✓ | ✓ |
 | Sputnik | [Sputnik 1](docs/missions.md#sputnik-1) · first artificial satellite | 1957-10-04 | ✓ | ✓ | ✓ | ✓ |
 | Vostok | [Vostok 1](docs/missions.md#vostok-1) · first human spaceflight · [audit open](docs/vostok-audit.md) | 1961-04-12 | ✓ | | | ✓ |
+| Soyuz | [Soyuz 5](docs/missions.md#soyuz-5) · docking, two spacewalks with braced exits, a pivoting handrail and separate entries into Soyuz 4, seven guided equipment close-ups, emergency and planned returns, capsule exit, passenger aircraft sighting and parachute rescue · [ascent and recovery evidence open](docs/soyuz-audit.md#remaining-evidence) | 1969-01-15 | ✓ | | ✓ | ✓ |
 | Apollo | Apollo 11 | 1969-07-16 | ✓ | ✓ | ✓ | ✓ |
 | Starlink | Starlink 6-2 | 2023-04-19 | ✓ | ✓ | | ✓ |
 | Starlink | [Starlink Group 31-3](https://www.spacex.com/launches/starship-flight-16/) · Starship Flight 16 | 2026-12-21 | ✓ | ✓ | ✓ | ✓ |

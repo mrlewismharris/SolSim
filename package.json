@@ -16,6 +16,8 @@
     "test:inspect": "node tests/test-inspect.mjs && node tests/test-inspect-position.mjs",
     "test:wright-model": "node tests/test-wright-flight.mjs && node tests/test-wright-airframe.mjs && node tests/test-wright-site.mjs && node tests/test-wright-people.mjs",
     "test:wright": "npm run test:wright-model && npm run build && node tests/test-wright.mjs",
+    "test:soyuz-model": "node tests/test-soyuz-orbit.mjs && node tests/test-soyuz-vehicle.mjs && node tests/test-soyuz-spacecraft.mjs && node tests/test-soyuz-hatches.mjs && node tests/test-soyuz-cameras.mjs && node tests/test-soyuz-airliner.mjs && node tests/test-soyuz-rescuer.mjs && node tests/test-soyuz-rescue-chute.mjs && node tests/test-soyuz-search.mjs",
+    "test:soyuz": "npm run test:soyuz-model && npm run build && node tests/test-soyuz.mjs",
     "test:vostok-model": "node tests/test-vostok-orbit.mjs && node tests/test-vostok-vehicle.mjs && node tests/test-vostok-site.mjs && node tests/test-vostok-cameras.mjs",
     "test:vostok": "npm run test:vostok-model && npm run build && node tests/test-vostok.mjs",
     "test:sputnik": "node tests/test-sputnik-orbit.mjs && node tests/test-sputnik-vehicle.mjs && node tests/test-sputnik-site.mjs && node tests/test-sputnik-cameras.mjs && npm run build && node tests/test-sputnik.mjs",

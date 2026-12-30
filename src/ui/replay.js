@@ -11,6 +11,8 @@ import { falconAvailable, falconCamera, falconCameras } from "../camera/falcon-b
 import { flight16Available, flight16Camera, flight16Cameras } from "../camera/starship-broadcast.mjs";
 import { elapsedClock, setupEvents, setupScrubber, setupSeek } from "./replay-timeline.mjs";
 import { wrightAvailable, wrightCamera, wrightCameras } from "../camera/wright-broadcast.mjs";
+import { soyuzAvailable, soyuzCamera, soyuzCameras } from "../camera/soyuz-broadcast.mjs";
+import { isSoyuz, soyuzScenarios } from "../spacecraft/soyuz-scenarios.mjs";
 import { vostokAvailable, vostokCamera, vostokCameras } from "../camera/vostok-broadcast.mjs";
 import { sputnikAvailable, sputnikCamera, sputnikCameras } from "../camera/sputnik-broadcast.mjs";
 import "../styles/replay.css";
@@ -20,6 +22,8 @@ function setText(element, value) {
 }
 // Starlink shots also depend on which stage the replay is following.
 const broadcasts = {
+  ...Object.fromEntries(soyuzScenarios.map(({ id }) => [id,
+    { camera: soyuzCamera, available: soyuzAvailable, options: soyuzCameras }])),
   wrightFlyer: { camera: wrightCamera, available: wrightAvailable, options: wrightCameras },
   vostok1: { camera: vostokCamera, available: vostokAvailable, options: vostokCameras },
   sputnik1: { camera: sputnikCamera, available: sputnikAvailable, options: sputnikCameras },
@@ -37,12 +41,15 @@ function cameraOptions(mission) {
   if (options) {
     label.parentElement.title = mission.id === "sputnik1" ? "Follow virtual views from Baikonur through satellite release and orbital decay" :
       mission.id === "wrightFlyer" ? "Follow all four trials from the launch rail to the sand" :
+      isSoyuz(mission) ? "Follow Soyuz 5 from Baikonur through docking and return" :
       mission.id === "vostok1" ? "Follow Vostok from Site 1 through orbit, re-entry and both parachute landings" :
       mission.id === "56287" ? "Follow the Starlink 6-2 launch and drone ship landing" :
       "Follow estimated Flight 16 broadcast cuts through both catches";
     select.title = "Choose a camera for this flight phase";
-    for (const [id, name] of Object.entries(options))
+    for (const [id, name] of Object.entries(options)) {
+      if (mission.planned && (id === "hatch" || id === "egress")) continue;
       select.add(new Option(name, id));
+    }
     return;
   }
   label.parentElement.title = griffin
@@ -109,13 +116,17 @@ export function broadcastControls(view, choose, apollo) {
   return update;
 }
 
-export function replayControls(m, exit, current, setTime, rate) {
+export function replayControls(m, exit, current, setTime, rate, inspectIssue) {
   const list = $("events");
   const e = times(m);
   const apollo = m.id === "apollo11";
   const griffin = m.id === "griffin1";
   const sputnik = m.id === "sputnik1";
   const vostok = m.id === "vostok1";
+  const soyuz = isSoyuz(m);
+  const scenario = $("replayScenario");
+  scenario.hidden = !soyuz;
+  if (soyuz) scenario.value = m.id;
   const wright = m.id === "wrightFlyer";
   const finite = !m.payloads;
   const starship = m.id === "starlink313";
@@ -126,8 +137,8 @@ export function replayControls(m, exit, current, setTime, rate) {
     m.motion + " trajectory · Event labels describe timing separately";
   $("followBooster").parentElement.hidden = finite;
   $("starlinkPayload").hidden = finite;
-  $("flightNote").textContent = wright ? "Reconstructed flight · Estimated intervals and control movements" : sputnik || vostok
-    ? "Reconstructed path · Virtual cameras · Modern imagery"
+  $("flightNote").textContent = wright ? "Reconstructed flight · Estimated intervals and control movements" : sputnik || vostok || soyuz
+    ? m.motion + " path · Virtual cameras · Modern imagery"
     : griffin
     ? "Scenario only · 6 Jan 2027 UTC · Near Mons Mouton · Times, site and rover paths estimated"
     : apollo
@@ -214,7 +225,7 @@ export function replayControls(m, exit, current, setTime, rate) {
     const event = m.events[Math.max(0, Math.min(m.events.length - 1, i))];
     last = -2;
     followEvent(m, event[0]);
-    seek(event[1]);
+    if (!inspectIssue?.(event[0])) seek(event[1]);
   }
   const hint = $("timelineHint");
   const updateEvents = setupEvents(list, hint, m, jump);
@@ -236,7 +247,7 @@ export function replayControls(m, exit, current, setTime, rate) {
   const updateScrubber = setupScrubber($("missionScrub"), hint, e, elapsed, seek);
   setupSeek($("replaySeek"), e.pad, e.catalogue ?? e.end, elapsed, seek);
   $("flightHeight").title = wright ? "Height above the resting skid position" : "";
-  $("flightSpeed").title = wright ? "Ground speed" : sputnik || vostok ? "Speed relative to the rotating Earth" : "";
+  $("flightSpeed").title = wright ? "Ground speed" : sputnik || vostok || soyuz ? "Speed relative to the rotating Earth" : "";
   $("missionTitle").textContent = m.vehicle + " · " + m.title;
   $("cameraCue").dataset.mission = m.title;
   $("missionSite").textContent = m.site + " · " + m.name;
@@ -289,10 +300,10 @@ export function replayControls(m, exit, current, setTime, rate) {
     if (!state || t < e.pad || (finite && t > e.end)) {
       $("flightStage").textContent =
         t < e.pad
-          ? wright ? "Before the trials" : sputnik || vostok ? "Before launch preparations" : "Before rollout"
+          ? wright ? "Before the trials" : sputnik || vostok || soyuz ? "Before launch preparations" : "Before rollout"
           : griffin
             ? "Scenario complete"
-            : apollo || vostok
+            : apollo || vostok || soyuz
               ? "Recovered"
               : wright ? "Trials ended" : sputnik ? "Re-entered" : "In orbit";
       $("flightHeight").textContent = $("flightSpeed").textContent = "";

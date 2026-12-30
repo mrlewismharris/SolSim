@@ -4,7 +4,7 @@ import "../styles/whats-new.css";
 // Keep one entry per UTC day, newest first. Bump published for same-day additions too.
 const updates = [
   {
-    published: "2026-12-30T16:42:14Z",
+    published: "2026-12-30T21:30:46Z",
     Features: [
       "Look for a blue dot beside What's New in the main menu when there are updates you haven’t seen.",
       "Explore the eight planets, Pluto and the Moon in illustrated lessons under Learn.",
@@ -15,6 +15,10 @@ const updates = [
       "Wright Flyer · Watch all four flights at Kill Devil Hills and compare them with the original photographs.",
       "Sputnik 1 · Listen to the beacon and follow the satellite’s 92 days in orbit.",
       "Vostok 1 · Follow Yuri Gagarin around Earth, then track the pilot and capsule to their separate landings.",
+      "Soyuz 5 · Follow the crew transfer, nose-first return, wire recorder and crash landing, or switch to Planned for a soft landing one orbit earlier.",
+      "Soyuz 5 · Watch Khrunov swing his feet through the hatch, look back at Yeliseyev and make room for him to float inside.",
+      "After the crash, climb through the scorched hatch, watch a passenger plane fly overhead and see four rescuers parachute in.",
+      "The Soyuz 5 Historical guide pauses and zooms in on seven equipment problems. Look for the orange exclamation mark and choose Continue when you’re ready.",
     ],
     Fixes: [
       "Object descriptions stay on screen when you tap near an edge.",

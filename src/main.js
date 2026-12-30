@@ -33,6 +33,11 @@ import { griffin1 } from "./spacecraft/griffin-events.mjs";
 import { wrightFlyer } from "./spacecraft/wright-events.mjs";
 import { wrightOrbit } from "./spacecraft/wright-flight.js";
 import { setupWrightTrack, updateWrightTrack } from "./ui/wright-track.js";
+import { isSoyuz, soyuzScenarios, compareReplayTime } from "./spacecraft/soyuz-scenarios.mjs";
+import { soyuzGeo, soyuzOrbit } from "./spacecraft/soyuz-orbit.js";
+import { soyuzPower } from "./spacecraft/soyuz-power.mjs";
+import { soyuzPose } from "./camera/soyuz-broadcast.mjs";
+import { updateSoyuzTrack, updateRecorder } from "./ui/soyuz-track.js";
 import { vostok1 } from "./spacecraft/vostok-events.mjs";
 import { vostokGeo, vostokOrbit } from "./spacecraft/vostok-orbit.js";
 import { vostokPower } from "./spacecraft/vostok-power.mjs";
@@ -193,6 +198,7 @@ async function refresh() {
 refresh();
 setInterval(refresh, 900000);
 
+const guide = missionGuide(current, setTime, () => rate, () => anchor);
 const modes = document.querySelectorAll("nav button");
 const motion = cameraMotion(applyMovement);
 const arrows = new Map();
@@ -257,6 +263,7 @@ const maxZoom = () =>
   ["ground", "free"].includes(view.mode) ? 100000 :
     !view.navigatingEarth && !view.pair?.orbit && view.body === "Earth" ? 32768 : 48;
 function change(mode) {
+  guide.releaseCamera();
   motion.clear();
   if (view.system) setSystem(null);
   stopTracking();
@@ -357,6 +364,7 @@ function spacecraftOrbit() {
   return view.mode === "third" && !globeOrbit() && !payloadFor(view.subject) && view.subject?.mission !== wrightFlyer;
 }
 function requestZoom(value, x = 0, y = 0, group) {
+  guide.releaseCamera();
   if (view.lessonShot) view.lessonShot.flight = null;
   if (view.system) {
     rememberView(group);
@@ -631,6 +639,7 @@ function moveCamera(dx, dy, middle, pan, x, y) {
   rememberView(drag ?? arrowGroup);
   const smooth = smoothness();
   if (!view.system) {
+    guide.releaseCamera();
     manualCamera("drag");
     view.broadcast = "";
     view.departure = null;
@@ -860,6 +869,9 @@ function selectOrbit(item) {
   document.body.classList.toggle("lunarMission", item.mission === apollo11 || item.mission === griffin1);
   document.body.classList.toggle("sputnik", item.mission === sputnik1);
   document.body.classList.toggle("vostok", item.mission === vostok1);
+  document.body.classList.toggle("soyuz", isSoyuz(mission));
+  $("soyuzTrack").hidden = true;
+  updateRecorder(null);
   document.body.classList.toggle("wright", item.mission === wrightFlyer);
   $("wrightTrack").hidden = true;
   $("vostokTrack").hidden = true;
@@ -879,7 +891,7 @@ function selectOrbit(item) {
   } else if (!item.replayOnly) load(item.tle || issData);
   document.body.classList.toggle("solar", !!view.body && !item.parent);
   document.body.classList.toggle("satellite", !!view.satellite);
-  $("followLabel").lastChild.textContent = mission === vostok1 ? "Centre selected object"
+  $("followLabel").lastChild.textContent = mission === vostok1 || isSoyuz(mission) ? "Centre selected object"
     : view.satellite ? "Centre satellite" : "Centre ISS";
   lastUpdate = -Infinity;
 }
@@ -1204,13 +1216,16 @@ function readClock() {
   const delta = (performance.now() - anchor) * rate;
   const bounds = rate && missionBounds();
   if (bounds && base >= bounds.start && base <= bounds.end) {
+    const issue = rate > 0 && guide.nextIssue(view.subject.mission);
+    if (issue && base + delta >= issue.time)
+      return { time: issue.time, looped: false, issue };
     const limit = rate > 0 ? bounds.end : bounds.start;
     if (rate > 0 ? base + delta >= limit : base + delta <= limit)
       return { time: limit, looped: false, stopped: true };
   }
   return playbackTime(base, delta);
 }
-const current = () => readClock().time;
+function current() { return readClock().time; }
 function playback() {
   const icon = rate ? "pause" : "play";
   const speed = speedLabel(rate || resumeSpeed);
@@ -1242,6 +1257,7 @@ function setTime(t, speed, isLive = false) {
   rate = speed;
   live = isLive;
   if (speed) resumeSpeed = speed;
+  guide.seek(view.system || live ? undefined : base);
   updateTimeStatus(base);
   writeTime(base);
   playback();
@@ -1307,8 +1323,16 @@ $("quickPlayback").onclick = $("pause").onclick = () =>
 
 setupSputnikLog(time => setTime(time, 0));
 setupWrightTrack(time => setTime(time, rate));
-const guide = missionGuide(current, setTime, () => rate, () => anchor);
 const layout = setupMissionLayout();
+function inspectIssue(issue) {
+  if (!issue) return false;
+  setTime(issue.time, 0);
+  if (view.mode !== "third" || isTracking()) change("third");
+  if ($("mission").hidden) toggleMission(true);
+  layout.startGuide();
+  guide.showIssue(issue);
+  return true;
+}
 function outsideTimeline(mission, time) {
   if (!mission) return "";
   const t = (time - mission.start) / 1000;
@@ -1325,7 +1349,7 @@ $("guideStart").onclick = event => {
   if (live || ($("guide").hidden && outsideTimeline(mission, current()))) {
     launchMission(mission, true, payloadFor(view.subject));
   } else if (!layout.switchPane()) {
-    if ((mission.payloads || mission === sputnik1 || mission === vostok1 || mission === wrightFlyer) && $("guide").hidden) {
+    if ((mission.payloads || mission === sputnik1 || mission === vostok1 || isSoyuz(mission) || mission === wrightFlyer) && $("guide").hidden) {
       change("third");
       view.broadcast = "auto";
     }
@@ -1349,7 +1373,30 @@ const controlsFor = (mission) =>
     current,
     setTime,
     () => rate,
+    key => inspectIssue(guide.issueFor(key)),
   );
+$("replayScenario").onchange = event => {
+  const from = view.subject?.mission;
+  const mission = soyuzScenarios.find(m => m.id === event.target.value);
+  if (!isSoyuz(from) || !mission || mission === from) return;
+  const now = current();
+  const guided = !$("guide").hidden;
+  const highlights = $("guideHighlights").checked;
+  const restoreCamera = updateBroadcast.snapshot();
+  rememberView();
+  if (guided) $("guideClose").click();
+  $("dismissPick").click();
+  selectOrbit({ id: mission.id, name: mission.title, mission });
+  showSubject(view.subject);
+  restoreCamera();
+  if (!outsideTimeline(from, now)) {
+    setTime(compareReplayTime(now, from, mission), rate);
+  }
+  if (guided) {
+    guide.start(mission);
+    if (highlights !== $("guideHighlights").checked) $("guideHighlights").click();
+  }
+};
 const ctx = $("flatTrack").getContext("2d");
 const coast = new Path2D();
 const continents = feature(land, land.objects.land).features[0];
@@ -1418,7 +1465,9 @@ function trackSamples(date, currentGeo, period, capsule) {
         ? sputnikGeo((time - sputnik1.start) / 1000)
         : view.subject?.mission === vostok1
           ? vostokGeo((time - vostok1.start) / 1000, capsule)
-          : orbit(new Date(time)).geo);
+          : isSoyuz(view.subject?.mission)
+            ? soyuzGeo((time - view.subject.mission.start) / 1000, view.subject.mission)
+            : orbit(new Date(time)).geo);
       points.set(time, point);
       samples.push(point);
     }
@@ -1445,6 +1494,7 @@ function targetOrbit(date) {
 function orbit(date, elements = viewerElements, item = view.subject, exactMoon = false) {
   if (item?.parent) return orbiterState(date, item);
   if (item?.id === wrightFlyer.id) return wrightOrbit(date);
+  if (isSoyuz(item?.mission)) return soyuzOrbit(date, item.mission);
   if (item?.id === vostok1.id) return followVostok(vostokOrbit(date), updateBroadcast.vostokSubject());
   if (item?.id === sputnik1.id) return sputnikOrbit(date);
   if (item?.id === griffin1.id) return griffinOrbit(date, moonPosition(date, exactMoon));
@@ -1518,6 +1568,7 @@ function starlinkFrame(date, state) {
 let lastTrack, sputnikRelease;
 function map(date, { geo: currentGeo, pos, period, train }) {
   const samples = trackSamples(date, currentGeo, period, pos.flight?.followCapsule);
+  if (pos.soyuz) updateSoyuzTrack(pos.flight);
   if (pos.vostok) updateVostokTrack(pos.flight);
   if (pos.sputnik) updateSputnikTrack(pos.flight, samples);
   const { camera, sky } = pickFrame();
@@ -1570,7 +1621,7 @@ function map(date, { geo: currentGeo, pos, period, train }) {
     ctx.translate(shift, 0);
     if (!parent) {
       ctx.drawImage(baseMap, 0, 0, 660, 330);
-      if (pos.sputnik || pos.vostok) {
+      if (pos.sputnik || pos.vostok || pos.soyuz) {
         ctx.globalCompositeOperation = "destination-out";
         ctx.fill(aralCoast);
         ctx.globalCompositeOperation = "source-over";
@@ -1597,7 +1648,7 @@ function map(date, { geo: currentGeo, pos, period, train }) {
   const flat = relayVisible
     ? drawRelay(ctx, center, currentGeo, $("relay"), zoom)
     : null;
-  const globe = drawGlobe(currentGeo, samples, flat?.relay, body, pos.sputnik || pos.vostok ? aralSea : undefined);
+  const globe = drawGlobe(currentGeo, samples, flat?.relay, body, pos.sputnik || pos.vostok || pos.soyuz ? aralSea : undefined);
   updateTrackDetails(flat, globe);
   const site =
     view.mode === "ground"
@@ -1663,8 +1714,9 @@ function frame(now) {
   if (!strength || (!view.system && (isTracking() || view.lock || view.broadcast))) motion.clear();
   else motion.advance(dt, strength);
   animateZoom(now, dt, strength);
-  const { time, looped, stopped } = readClock();
-  if (stopped) setTime(time, 0);
+  const { time, looped, stopped, issue } = readClock();
+  if (issue) inspectIssue(issue);
+  else if (stopped) setTime(time, 0);
   const date = new Date(time);
   if (!live && rate) updateTimeStatus(time, looped);
   updateAge(date, now);
@@ -1708,18 +1760,22 @@ function frame(now) {
   if (payloadFlight || state.pos.mission) {
     const flight = state.pos.flight;
     const id = updateBroadcast(payloadFlight ?? state.pos.mission, flight, date);
-    if (flight) flight.cameraId = id;
+    if (flight) {
+      flight.cameraId = id;
+      flight.guideFocus = guide.focus;
+    }
   }
   const vehicle = state.pos.flight;
-  if (state.pos.sputnik || state.pos.vostok) {
-    const panel = $(state.pos.vostok ? "vostokTrack" : "sputnikTrack");
+  if (state.pos.sputnik || state.pos.vostok || state.pos.soyuz) {
+    const panel = $(state.pos.soyuz ? "soyuzTrack" : state.pos.vostok ? "vostokTrack" : "sputnikTrack");
     if (panel.hidden !== state.pos.absent) panel.hidden = state.pos.absent;
     $("map").classList.toggle("outsideSputnik", state.pos.absent);
     const sputnikEnded = state.pos.mission === sputnik1 && vehicle.t >= vehicle.e.end;
     $("telemetry").classList.toggle("outsideSputnik", state.pos.absent || sputnikEnded);
   }
-  if (state.pos.vostok && !state.pos.absent) {
-    vehicle.pose = vostokPose(vehicle);
+  if (state.pos.soyuz) updateRecorder(state.pos.absent ? null : vehicle);
+  if ((state.pos.vostok || state.pos.soyuz) && !state.pos.absent) {
+    vehicle.pose = state.pos.soyuz ? soyuzPose(vehicle) : vostokPose(vehicle);
     vehicle.top = vehicle.pose.top;
   } else if (state.pos.sputnik && !state.pos.absent) {
     sputnikRelease ??= sputnikOrbit(new Date(sputnik1.start + sputnikEvents.deploy * 1000)).pos.flight;
@@ -1727,7 +1783,8 @@ function frame(now) {
     vehicle.top = vehicle.pose.top;
   }
   if (vehicle && !state.pos.absent && !state.pos.wright) {
-    vehicle.engines = state.pos.vostok ? vostokPower(vehicle.t) : state.pos.sputnik ? sputnikPower(vehicle.t) : vehicle.starship ? raptorState(vehicle.t, vehicle.e)
+    vehicle.engines = state.pos.soyuz ? soyuzPower(vehicle.t, vehicle.e)
+      : state.pos.vostok ? vostokPower(vehicle.t) : state.pos.sputnik ? sputnikPower(vehicle.t) : vehicle.starship ? raptorState(vehicle.t, vehicle.e)
       : state.pos.mission === apollo11 ? apolloPower(vehicle.t) : falconPower(vehicle);
   }
   profile?.phase("Engine display");
@@ -1778,7 +1835,7 @@ function frame(now) {
     if (!lunar) {
       updateText(stats[0].el.firstChild, state.pos.wright ? "Height" : "Altitude");
       updateText(stats[1].el.firstChild, state.pos.wright ? "Ground speed"
-        : state.pos.sputnik || state.pos.vostok ? "Earth-fixed speed" : "Velocity");
+        : state.pos.sputnik || state.pos.vostok || state.pos.soyuz ? "Earth-fixed speed" : "Velocity");
     }
     const precision = state.pos.wright ? 5 : 2;
     const values = [
@@ -1811,7 +1868,7 @@ function frame(now) {
   } else if (state.pos.mission === apollo11 && !state.pos.absent && trackVisible) {
     profile?.phase("Mission track");
     drawApolloGlobe(state.pos.flight, now);
-  } else if (!state.pos.lunarMission && !((state.pos.sputnik || state.pos.vostok) && state.pos.absent) && trackVisible) {
+  } else if (!state.pos.lunarMission && !((state.pos.sputnik || state.pos.vostok || state.pos.soyuz) && state.pos.absent) && trackVisible) {
     profile?.phase("Ground track");
     map(date, state);
 

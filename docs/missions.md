@@ -1,16 +1,18 @@
 # Mission guide
 
-[Back to SolSim](../README.md) · [Wright Flyer](#wright-flyer) · [Sputnik 1](#sputnik-1) · [Vostok 1](#vostok-1) · [Apollo 11](#apollo-11) · [Starlink 6-2](#starlink-6-2) · [Starlink Group 31-3](#starlink-group-31-3) · [Griffin-1](#griffin-1)
+[Back to SolSim](../README.md) · [Wright Flyer](#wright-flyer) · [Sputnik 1](#sputnik-1) · [Vostok 1](#vostok-1) · [Soyuz 5](#soyuz-5) · [Apollo 11](#apollo-11) · [Starlink 6-2](#starlink-6-2) · [Starlink Group 31-3](#starlink-group-31-3) · [Griffin-1](#griffin-1)
 
 Open **Main menu → Explore Missions** and choose a flight. **Standard Launch** starts five seconds before liftoff for rockets and ten seconds before the first Wright Flyer takeoff. **Launch Guided Mission** adds timed chapters. In **Mission control**, drag the timeline to seek or select an event. Hover over the timeline for UTC.
 
+When a guided replay reaches a critical equipment issue, the clock pauses and the camera zooms in on the affected part. Look for the **orange exclamation mark (!)** in the guide. Choose **Continue** or press **Play** to resume at the selected speed. Rewind past the event to see the close-up again. With reduced motion enabled, the close-up appears immediately.
+
 On smaller screens, **Timeline** and **Guide** share a drawer. Switching panes preserves the replay. A short landscape window uses a side panel, while a narrow portrait window uses the bottom drawer. The controls shrink to fit when needed. Your preferred size and position return when there’s room. **Less** collapses the guide details and leaves the chapter controls and any enabled captions visible.
 
-Select the mission clock to enter an elapsed time or seconds. With the slider focused, the arrow keys step by one second on Wright Flyer, Sputnik 1, Vostok 1 and the lunar missions and 0.1 seconds on Starlink. Hold Shift to step by ten seconds. Page Up and Page Down move one minute at a time. Home and End reach the replay limits. Pause to read the exact time, including fractions of a second. Changing the speed while paused sets the rate for the next press of Play.
+Select the mission clock to enter an elapsed time or seconds. With the slider focused, the arrow keys step by one second on Wright Flyer, Sputnik 1, Vostok 1, Soyuz 5 and the lunar missions and 0.1 seconds on Starlink. Hold Shift to step by ten seconds. Page Up and Page Down move one minute at a time. Home and End reach the replay limits. Pause to read the exact time, including fractions of a second. Changing the speed while paused sets the rate for the next press of Play.
 
 Tab into the event list at the current event. Use the arrow keys to browse and Enter to jump. If you set the camera manually, use the **Show** action beside the camera status to switch to the event’s subject. After dragging out of an automatic view, **Resume auto** restores the camera cuts.
 
-If the UTC clock falls outside Wright Flyer, Sputnik 1, Vostok 1, Apollo 11 or Griffin-1, the third-person view shows the replay dates. Choose **Start replay** for the standard countdown or **Start guided replay** for the first chapter. Starlink satellites with catalogue orbits can still be followed beyond the replay.
+If the UTC clock falls outside Wright Flyer, Sputnik 1, Vostok 1, Soyuz 5, Apollo 11 or Griffin-1, the third-person view shows the replay dates. Choose **Start replay** for the standard countdown or **Start guided replay** for the first chapter. Starlink satellites with catalogue orbits can still be followed beyond the replay.
 
 Click or tap a model part to read its description beside the selected point. The card opens on the other side when space is tight. Drag the title to move it or press **Esc** to dismiss it.
 
@@ -24,7 +26,7 @@ The gimbal opens in the lower-right corner of spacecraft views. Drag its title t
 
 The title names the reference body. On the Apollo and Griffin transfers the gimbal compares the gravitational pull of Earth and the Moon at the spacecraft. Other orbiters use their parent body. The instrument follows the simulated path and model orientation, including when you pause or rewind.
 
-The **engine indicators** use the same clock as the exhaust. White dots mark firing engines and grey dots mark idle engines. The count beside each group name shows how many engines are firing. On the R-7 stages of Sputnik 1 and Vostok 1, each dot represents a main combustion chamber. For example, **3/9** means three of the nine engines are firing.
+The **engine indicators** use the same clock as the exhaust. White dots mark firing engines and grey dots mark idle engines. The count beside each group name shows how many engines are firing. On the R-7 stages of Sputnik 1, Vostok 1 and Soyuz 5, each dot represents a main combustion chamber. For example, **3/9** means three of the nine engines are firing.
 
 - The upper blue bar shows **Throttle**, averaged across the engines currently firing.
 - The lower orange bar shows **Fuel remaining**, an estimate based on planned burn times, throttle and the number of engines firing. An empty bar means the planned burns have finished. The simulation has no measured tank levels or reserve quantities.
@@ -36,8 +38,8 @@ Hover over an engine group’s name to see its full name above the panel. Hover 
 The badge beside the title describes the flight path. Each timeline badge describes the **event time** independently of the animated motion.
 
 - **Recorded** — A time documented in a historical mission record, such as Apollo 11 touchdown.
-- **Reconstructed** — A historical path or estimated event time assembled from published information. This covers the Wright Flyer, Sputnik 1, Vostok 1, Apollo 11, Starlink 6-2 and Starlink Group 31-3 trajectories.
-- **Predicted** — An illustrative flight plan generated before the mission. All Griffin-1 times and motion use this label, including after the scenario date passes.
+- **Reconstructed** — A historical path or estimated event time assembled from published information. This covers the Wright Flyer, Sputnik 1, Vostok 1, Soyuz 5, Apollo 11, Starlink 6-2 and Starlink Group 31-3 trajectories.
+- **Predicted** — A simulated flight plan or alternative outcome. This covers Griffin-1 and the Planned scenario for Soyuz 5, including its shared events.
 
 ## Wright Flyer
 
@@ -110,6 +112,38 @@ After core cutoff, **Ground track** shows one orbit’s altitude profile. The so
 At ejection, **Ground track** changes to **Two descents**. Cyan traces the pilot’s harness and amber traces the capsule. The selected camera controls which trajectory, height, speed and gimbal you see. The white canopy carries the empty capsule. The two orange canopies carry the harness. The model shows the recovery equipment without a portrait of the pilot.
 
 The timeline uses the OKB-1 engineering report’s 07:48 UTC capsule touchdown and 07:53 pilot landing. The commonly quoted 108 minutes uses a later end time. The last 20 seconds let you watch the parachutes settle. The whole path is reconstructed. Some recorded times refer to radio calls or switch contacts. The [flight history](vostok-history.md) explains the differing accounts, altitude datums, orbit checks and estimated descent. See also the [vehicle](vostok-vehicle.md), [launch and landing landscapes](vostok-site.md) and [open comparison with Apollo 11](vostok-audit.md).
+
+## Soyuz 5
+
+Choose **Explore Missions → Soyuz 5**. Select **Historical** for the emergency return and rescue or **Planned** for the first-window landing. Both offer **Standard Launch** at T−5 s and **Launch Guided Mission** starting 30 minutes before liftoff at Site 1, Baikonur. The rocket lifts off at 07:04:56.8 UTC on 15 January 1969.
+
+The **Historical** guide [stops seven times](media/soyuz-issues.mp4). Inspect the reconstructed electrical instrument, Khrunov’s snagged suit cable, his ventilation switch, the joint that failed to release, the overheating hatch seal, the twisted parachute lines and the landing rockets. Select any of these events in the timeline to see its close-up directly. Standard playback and the Planned guide run through without these stops.
+
+**Switch scenarios during the replay** using the selector above **Jump to phase**. On a small screen, open **Timeline** first. Pause to compare the same moment in the launch, rendezvous or spacewalk. After the first alignment attempt the selector matches flight phases, so switching at touchdown also changes the clock, the landing site and the ground track. The altitude plot compares both descents in minutes since their respective braking burns. The solid curve and dot follow the active scenario.
+
+| Jump to phase | What to watch |
+| --- | --- |
+| The Korolev cross | Four boosters swing away. At T+284.8 s Block I lights through the open truss above the core. |
+| Docking with Soyuz 4 | On 16 January Shatalov brings the probe of Soyuz 4 into the socket on Soyuz 5. The rings draw together for another 71 seconds in the reconstruction. There is no internal passage. |
+| Khrunov crosses | Watch the gloves brace against the rim. In Historical the cable catches and Khrunov eases back. Once clear, he goes hand over hand, right shoulder leading. |
+| Khrunov turns the rail / A look back | Watch the entry rail pivot. Khrunov swings his feet inside, stops at the waist and looks back at Yeliseyev in the opposite hatch. |
+| Yeliseyev crosses / Yeliseyev glides inside | Yeliseyev pushes off the rim, briefly releases the handrail while tethered and coasts through the receiving hatch without pausing. |
+| Manual orientation | On 18 January the first daylight window is short. In Planned, Volynov finishes in time for the first burn. In Historical, he waits another orbit. |
+| Failed separation / Clean separation | Look for the service module and its solar panels. In Historical the orbital module leaves and the service module stays attached, covering the heat shield. |
+| Nose-first re-entry / Wire recorder | Follow the exposed hatch. A silent illustration shows the magnetic wire winding as Volynov describes the emergency. The captions summarise his account. The recording and exact time of his actions are unavailable here. |
+| Service module breaks free | At about 85 km the capsule finally turns shield first. Watch the spin and the repeated winding and unwinding of the parachute lines. |
+| Crash landing / Soft landing | Compare the landing rocket indicators, speed just before impact, snow and motion after contact. The Historical landing injures Volynov. The Planned landing uses the rockets near Karaganda. |
+| Hatch opens / Leaving the capsule | Look up as the handle turns and ash falls. The pilot’s view rises through the hatch and descends the scorched outer wall to the snow. |
+| On the steppe / Passenger plane overhead | See Volynov’s footprints beside the warm capsule. An airliner crosses the steppe. Its crew spots the landing site and reports the position. |
+| Position relayed / Rescue parachutes | Look up as the passenger plane flies on. After a time cut, four members of a separate rescue team descend under round parachutes. |
+| Rescuers touch down / Across the snow | Watch the canopies collapse in the wind as the rescuers release their harnesses. Follow their tracks towards the capsule. |
+| Contact with Volynov / Rescue complete | See the first rescuer reach out from the pilot’s point of view. The camera pulls back to show the team gathered beside Soyuz. |
+
+**Highlights** plays 56 Historical or 42 Planned chapters at 1×. Turn it off for continuous flight, including the long orbital coasts. **Auto-Switch Cameras** follows the action. Drag to look around, then choose **Resume auto** to return to the sequence.
+
+To watch just the rescue, choose **Historical → Jump to phase → Passenger plane overhead**. In Standard, choose **Show recovery** if you’ve moved the camera. The [recovery sequence](soyuz-history.md#after-the-crash) compresses the wait for help. The aircraft type, drop pattern and timing are estimates. Telemetry stays with the capsule.
+
+[Watch the spacewalks and recovery](media/soyuz-spacewalk-recovery.mp4), [compare the hatch animations](media/soyuz-hatches.mp4) or [compare the two descents](media/soyuz-returns.mp4) with Historical on the left and Planned on the right. See the [flight reconstruction](soyuz-history.md), [launcher and site](soyuz-launch.md), [spacecraft](soyuz-spacecraft.md), [winter terrain](soyuz-terrain.md) and [comparison with Apollo 11](soyuz-audit.md) for evidence and open questions.
 
 ## Apollo 11
 

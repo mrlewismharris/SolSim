@@ -36,6 +36,13 @@ See the Sputnik 1 [site reconstruction](sputnik-site.md) and [hardware audit](sp
 - At each separation, verify the attachment points immediately before release. Each object must inherit the correct position, velocity and attitude, then follow its own forces and rotation. Check clearance, relative speed and distance over time. Inspect every departing part from both sides of the separation.
 - Pause immediately before, at and after each event. Step through it, seek directly into it, rewind and play again. The same timestamp must reproduce the same state without jumps, intersections, duplicate hardware or lost subjects.
 
+### Critical equipment issues in Guided mode
+
+- Give every critical equipment issue a timed event in the affected scenario and include it in a guided chapter. Use the same event time as the physical model and instruments. Identify the affected part and explain what went wrong and why it matters. Label reconstructed details and avoid attributing a failure to a specific mechanism without evidence.
+- During forward guided playback, **pause the simulation at the event, then animate a zoom onto the affected part**. Keep the vehicle, instruments, recordings and mission clock frozen throughout the move. Aim at the actual hardware in its current pose. Honour reduced motion by going straight to the close-up.
+- Show an **orange exclamation mark (!)** beside the issue in the **Guided mission** window. Keep the explanation readable and provide **Continue**. Wait for the viewer to resume at their selected speed. Preserve manual camera control and allow a rewind to replay the stop.
+- Keep Standard playback and scenarios without the issue uninterrupted. See the [Soyuz 5 guide](../src/spacecraft/soyuz-guide.mjs) and [part views](../src/camera/soyuz-broadcast.mjs) for an example.
+
 ## 5. Validate the trajectory and orbit
 
 - Identify the tracked object and distinguish it from spent stages and other payloads. Document the epoch, time scale, units, reference frame, body shape and rotation. Check geographic versus geocentric latitude, altitude datum and surface-relative versus inertial velocity.
@@ -56,6 +63,7 @@ Run the built replay in a browser. Make a checklist of **every automatic and man
 | Rocket-mounted, looking down | Watch continuously from ignition until the site leaves view. Inspect roofs, roads, pad edges and terrain for flicker, shimmer, clipping and sudden disappearance. |
 | Staging and deployment | Review at normal speed and frame by frame. Keep the release mechanism and departing objects visible through the critical motion. |
 | Chase, free orbit, onboard and close-up | Check framing, focus, surface detail, reflections and camera clearance at both zoom limits. Check the horizon and reference body during transfers. |
+| Guided equipment close-ups | Watch the move from the preceding view. Check for obstruction, clipping and loss of the part behind the guide. Verify the camera points at the affected hardware on the frozen frame. |
 | Landing, recovery or entry | Check contact with terrain or water, attitude, braking, dust, heating, breakup and the final frame against the evidence. |
 
 Reproduce visual defects before changing code. Save the camera, timestamp and short before-and-after clips for motion issues. Inspect the [shared camera depth logic](../src/camera/mission-depth.js) and confirm the affected camera uses it. Check near and far planes against actual foreground clearance, overlapping faces, depth precision, texture filtering, shadows and terrain blending. Correct the cause, retest the same shot and check other missions affected by shared changes.
@@ -63,6 +71,7 @@ Reproduce visual defects before changing code. Save the camera, timestamp and sh
 ## 7. Verify the complete replay
 
 - Exercise standard and guided launch, highlights and continuous playback, manual camera control, **Resume auto**, event jumps, seeking, rewind and speed changes. Test desktop and narrow portrait and landscape layouts. Confirm controls and captions leave the action visible.
+- Test each critical issue at 1× and accelerated speed. Check the exact pause time, orange warning and close-up in Highlights and continuous playback. Resume, rewind across the same event, jump to another chapter and switch scenarios where available. Check the warning clears and the clock never skips or repeats a stop unintentionally.
 - Check the selected subject, trajectory, clock, gimbal, engine indicators, estimated fuel and guide against the rendered flight. Check that leaving, restarting and switching missions clears the previous mission’s state.
 - Add automated checks for geometry, timing, clearances, trajectory, camera availability and replay behaviour. Use the [Sputnik camera tests](../tests/test-sputnik-cameras.mjs) and [depth tests](../tests/test-mission-depth.mjs) as examples. Run the production build, the new mission’s tests and relevant shared suites such as `npm run test:depth`, `npm run test:engines`, `npm run test:mission-ui` and `npm run test:apollo`.
 - Update the [mission guide](missions.md), [sources and credits](sources.md) and [roadmap](../roadmap.md). Put implemented missions first in date order, followed by 20 bold recommendations in priority order, then the remaining suggestions in date order. Follow the [repository commit instructions](../AGENTS.md#before-every-commit).

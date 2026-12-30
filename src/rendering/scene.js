@@ -3,7 +3,12 @@ import { broadcastFrame, pressRight } from "../camera/apollo-broadcast.mjs";
 import { falconFrame } from "../camera/falcon-broadcast.mjs";
 import { rocketAnchor, starshipFrame } from "../camera/starship-broadcast.mjs";
 import { aralShader, sputnikAtlas } from "./sputnik-atlas.js";
+import { soyuzSiteHistory } from "./soyuz-site-history.js";
 import { drawWright } from "../spacecraft/wright-models.js";
+import { approachPart } from "../camera/guide-focus.mjs";
+import { soyuzFrame, soyuzIssueFrame } from "../camera/soyuz-broadcast.mjs";
+import { drawSoyuz } from "../spacecraft/soyuz-models.js";
+import { isSoyuz } from "../spacecraft/soyuz-scenarios.mjs";
 import { vostokFrame } from "../camera/vostok-broadcast.mjs";
 import { drawVostok } from "../spacecraft/vostok-models.js";
 import { sputnikFrame } from "../camera/sputnik-broadcast.mjs";
@@ -139,13 +144,14 @@ const uniforms = {
   coastEye: { value: new T.Vector2() },
   texas: { value: false },
   baikonur: { value: false },
+  soyuzWinter: { value: false },
 };
 const lunarSurface = lunarGlobe(uniforms);
 const skyShader = {
   uniforms,
   depthTest: false,
   depthWrite: false,
-  fragmentShader: surfaceNoise + rayleighShader + eclipseShader + aralShader +
+  fragmentShader: surfaceNoise + rayleighShader + eclipseShader + aralShader + soyuzSiteHistory +
     frag.replace("#include <aurora>", auroraShader),
   vertexShader:
     "varying vec2 screen;void main(){screen=position.xy;gl_Position=vec4(screen,1.,1.);}",
@@ -414,7 +420,7 @@ export function reset() {
   view.turn = 0;
   view.pitch = { third: 26, free: -20, ground: 9 }[view.mode] || 0;
   view.yaw = view.mode === "third" ? 32 : 0;
-  if (view.mode === "third" && ["sputnik1", "vostok1"].includes(view.subject?.mission?.id)) {
+  if (view.mode === "third" && (isSoyuz(view.subject?.mission) || ["sputnik1", "vostok1"].includes(view.subject?.mission?.id))) {
     view.yaw = 68;
     view.pitch = 7;
   }
@@ -511,7 +517,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   const forward = up.clone().cross(right);
   const point = up.clone().multiplyScalar(6371 + geo.height);
   const lunarMission = pos.lunarMission && !view.body && mode !== "ground";
-  const baikonur = (pos.sputnik || pos.vostok) && !pos.absent && !view.body;
+  const baikonur = (pos.sputnik || pos.vostok || pos.soyuz) && !pos.absent && !view.body;
   if (baikonur) {
     const state = pos.flight;
     point.copy(state.pose.centre);
@@ -625,8 +631,20 @@ export function render(date, pos, geo, rate, remote, profile) {
     finishFrame({ profile });
     return;
   }
+  let shot = mode === "third" && flight?.cameraId && !isTracking()
+    ? pos.soyuz ? soyuzFrame(flight.cameraId, flight, camera.aspect, view.zoom)
+      : pos.vostok ? vostokFrame(flight.cameraId, flight, camera.aspect)
+      : baikonur ? sputnikFrame(flight.cameraId, flight, camera.aspect)
+      : flight.starship ? starshipFrame(flight.cameraId, flight, camera.aspect, point, group.quaternion)
+      : flight.payload ? falconFrame(flight.cameraId, flight, camera.aspect, point, group.quaternion)
+      : (flight.surface ? griffinFrame : broadcastFrame)(flight.cameraId, flight, camera.aspect)
+    : null;
   // A bottom timeline lifts the optical centre. Preserve headroom above it,
   // especially for the vertical pair of boosters and the spinning antennas.
+  // A short landscape screen leaves a narrow gap between the engine
+  // readout and gimbal. Give wide shots more room above the instruments.
+  const compactLift = (dock === "left" || dock === "right") &&
+    missionPanel.parentElement.hasAttribute("data-compact-mission") && shot?.compactLift;
   let baikonurFit = 1;
   if (baikonur && mode === "third" && dock) {
     if (dock === "bottom") {
@@ -638,15 +656,9 @@ export function render(date, pos, geo, rate, remote, profile) {
       const fit = Math.min(1, camera.aspect / 1.12);
       const height = T.MathUtils.clamp(1 - 80 / innerHeight, .7, separateGuide ? .86 : .94);
       baikonurFit = Math.min(height, Math.max(.5, width) / fit);
+      if (compactLift) baikonurFit *= .87;
     }
   }
-  const shot = mode === "third" && flight?.cameraId && !isTracking()
-    ? pos.vostok ? vostokFrame(flight.cameraId, flight, camera.aspect)
-      : baikonur ? sputnikFrame(flight.cameraId, flight, camera.aspect)
-      : flight.starship ? starshipFrame(flight.cameraId, flight, camera.aspect, point, group.quaternion)
-      : flight.payload ? falconFrame(flight.cameraId, flight, camera.aspect, point, group.quaternion)
-      : (flight.surface ? griffinFrame : broadcastFrame)(flight.cameraId, flight, camera.aspect)
-    : null;
   // Use the station's solar direction before ground mode changes the
   // observer for the sky and lens flare.
   if (group.visible && !trackingRemote && !lunarMission)
@@ -853,13 +865,27 @@ export function render(date, pos, geo, rate, remote, profile) {
   const overPad = baikonur && !ground && mode !== "third" && !trackingRemote &&
     steppeVisibility(geo.height * 1000) > 0;
   if (overPad) {
-    const height = pos.vostok && flight.t >= flight.e.eject ? 1.6 : 20;
+    const height = pos.soyuz && flight.t >= flight.e.drogue ? 1.1
+      : pos.vostok && flight.t >= flight.e.eject ? 1.6 : 20;
     camera.position.copy(flight.pose.axis).multiplyScalar(height * steppeVisibility(geo.height * 1000));
     uniforms.eye.value.addScaledVector(camera.position, .001);
   }
   if (view.thirdRotation && mode === "third" && !view.pair)
     camera.quaternion.multiply(view.thirdRotation);
   if (!(ground && lock)) camera.rotateY(view.turn * rad);
+  // Mission time is frozen. Only the inspection camera runs on wall time,
+  // starting at the current broadcast or manual third-person framing.
+  const focus = launch && pos.soyuz && mode === "third" && !trackingRemote && flight.guideFocus;
+  const part = focus && soyuzIssueFrame(focus.key, flight, camera.aspect);
+  let framing = 1;
+  if (part) {
+    const now = performance.now();
+    focus.start ??= now;
+    const progress = reduceMotion.matches ? 1 : T.MathUtils.smootherstep(now - focus.start, 120, 1720);
+    shot = approachPart(camera, shot, part, progress, point, halfFovTangent * baikonurFit, view.zoom);
+    uniforms.eye.value.copy(shot.eye);
+    framing = 1 - progress;
+  }
   profile?.phase("Sky updates");
   const lunarLesson = uniforms.lunarLesson.value = lunarViewActive(view);
   if (lunarLesson) {
@@ -912,6 +938,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   const limbChord = Math.sqrt(2 * (1 - 6371 / radius));
   uniforms.texas.value = !!pos.flight?.starship;
   uniforms.baikonur.value = !!baikonur;
+  uniforms.soyuzWinter.value = !!(baikonur && pos.soyuz);
   // The regional photo fades on ascent. The Aral shoreline in the same
   // atlas stays available on every subsequent pass over Central Asia.
   if (baikonur && !steppeMap) steppeMap = sputnikAtlas(loader);
@@ -1081,7 +1108,9 @@ export function render(date, pos, geo, rate, remote, profile) {
   if (separateGuide) {
     const room = innerWidth - Math.abs(dockSide) * panelWidth;
     const margin = Math.max(0, guideWidth + 90 + innerHeight * .24 - room / 2);
-    replayShift -= Math.min(margin, room * .17) / innerHeight;
+    // A part close-up needs less lateral space than the full vehicle.
+    // Keep it between the engine readout and the guide.
+    replayShift -= Math.min(margin, room * .17) * (.6 + .4 * framing) / innerHeight;
     if (pos.sputnik && flight.cameraId === "core") {
       // The nose climbs past the guide. As the vehicle levels out,
       // move the bells clear of the telemetry before engine cutoff.
@@ -1091,7 +1120,8 @@ export function render(date, pos, geo, rate, remote, profile) {
   if (launch && mode === "third" && dockSide &&
       missionPanel.parentElement.hasAttribute("data-compact-mission")) {
     // The engines and track occupy the left edge of the remaining view.
-    replayShift += Math.min(baikonur ? 14 : 65, (innerWidth - panelWidth) * 0.08) / innerHeight;
+    if (compactLift) replayLift = compactLift;
+    else replayShift += Math.min(baikonur ? 14 : 65, (innerWidth - panelWidth) * 0.08) / innerHeight;
   }
   if (launch && mode === "third" && dock === "bottom") {
     replayLift = 0.1;
@@ -1117,8 +1147,8 @@ export function render(date, pos, geo, rate, remote, profile) {
   camera.setViewOffset(
     camera.aspect,
     1,
-    -view.offset.x / 2 - replayShift + (shake?.x ?? 0),
-    view.offset.y / 2 + replayLift + (shake?.y ?? 0),
+    -view.offset.x * framing / 2 - replayShift + (shake?.x ?? 0),
+    view.offset.y * framing / 2 + replayLift + (shake?.y ?? 0),
     camera.aspect,
     1,
   );
@@ -1284,7 +1314,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   // can eclipse the Sun, including detached stages and fairing halves.
   let foreground = group.visible || train.visible ? scene : null;
   if ((group.visible || overPad) && baikonur && !trackingRemote) {
-    const draw = pos.vostok ? drawVostok : drawSputnik;
+    const draw = pos.soyuz ? drawSoyuz : pos.vostok ? drawVostok : drawSputnik;
     const model = draw(renderer, camera, flight, uniforms, profile, overPad);
     foreground = model.scene;
     orbitModel = overPad ? null : model.vehicle;

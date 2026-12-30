@@ -73,6 +73,47 @@ body[data-mission-dock="bottom"] #guide {
   background: var(--cyan);
   color: #062237;
 }
+#guideIssue {
+  --alert: #ff993f;
+  border: 1px solid #ff993f61;
+  border-radius: var(--ui-radius);
+  padding: var(--mission-gap);
+  background: linear-gradient(105deg, #ff882415, #ff882405);
+  font-size: 13px;
+  color: #ffbe80;
+}
+#guideIssueMark {
+  color: var(--alert);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font: 800 14px/1 system-ui, sans-serif;
+  flex: none;
+}
+#guideIssueText {
+  color: #e3eaf1;
+  font-size: 12px;
+  line-height: 1.4;
+  margin: var(--ui-tight) 0;
+}
+#guideIssue > .guideRow {
+  justify-content: space-between;
+}
+#guide #guideIssueContinue {
+  background: var(--alert);
+  color: #211206;
+  height: var(--mission-small);
+  font-weight: 700;
+  gap: 4px;
+}
+#guide #guideIssueContinue:hover { background: #ffba7b; }
+#guide #guideIssueContinue svg { width: 12px; height: 12px; fill: currentColor; }
+#guideBody:has(#guideIssue:not([hidden])) {
+  #guideStory > .guideRow, #guideCaption { display: none; }
+}
 #guideSubtitles {
   display: grid;
   align-items: center;

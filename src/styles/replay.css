@@ -55,6 +55,7 @@ body.lunarMission:not(.apollo) #map,
 body.apollo #map:has(#apolloTrack[hidden]) {
   display: none !important;
 }
+#replayScenario,
 #phaseJump,
 #broadcastCamera {
   min-height: var(--mission-small);
@@ -655,7 +656,7 @@ body:is([data-mission-dock="left"], [data-mission-dock="right"]) #mission {
   }
   #broadcastControls label { white-space: normal; }
   #flightNote { display: block; margin: 0; line-height: 1.4; }
-  :is(#phaseJump, #broadcastCamera, #starlinkPayload) {
+  :is(#phaseJump, #broadcastCamera, #starlinkPayload, #replayScenario) {
     width: 100%;
     height: var(--mission-control);
     padding: 0 var(--mission-gap);

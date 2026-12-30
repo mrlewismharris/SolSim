@@ -1,7 +1,8 @@
+import { soyuz5Planned } from "../spacecraft/soyuz-events.mjs";
 import { clock, missions } from "../spacecraft/missions.js";
 
 // Starlink payloads can continue on catalogue orbits after the replay.
-const limits = new Map(missions.filter(m => !m.payloads).map(mission => [mission.id, {
+const limits = new Map([...missions, soyuz5Planned].filter(m => !m.payloads).map(mission => [mission.id, {
   start: mission.start + mission.events[0][1] * 1000,
   end: mission.start + mission.events.at(-1)[1] * 1000,
 }]));

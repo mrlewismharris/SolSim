@@ -54,7 +54,7 @@ try {
   for (const mission of missions) {
     const e = times(mission);
     const finite = !mission.payloads;
-    const target = mission === wright ? "lift2" : mission === sputnik ? "deploy" : mission === vostok ? "split" : "touch";
+    const target = mission === wright ? "lift2" : mission === sputnik ? "deploy" : mission === vostok ? "split" : mission.id === "soyuz5" ? "land" : "touch";
     const step = finite ? 1 : 0.1;
     const last = mission.events.at(-1);
     await page.evaluate(mission => {

@@ -136,3 +136,12 @@
   #missionList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #missionBrowser .launchChoices button { padding-inline: var(--ui-gap); }
 }
+#launchScenario {
+  min-height: var(--ui-control);
+  max-width: 100%;
+  font-size: var(--ui-text);
+  background: var(--ui-field);
+  color: var(--cyan);
+  border: 1px solid var(--ui-active-border);
+  padding-inline: var(--ui-gap);
+}

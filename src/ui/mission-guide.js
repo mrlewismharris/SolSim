@@ -1,5 +1,7 @@
 import { wrightFlyer } from "../spacecraft/wright-events.mjs";
 import { wrightChapters } from "../spacecraft/wright-guide.mjs";
+import { soyuz5, soyuz5Planned } from "../spacecraft/soyuz-events.mjs";
+import { soyuzChapters, plannedChapters, soyuzIssues } from "../spacecraft/soyuz-guide.mjs";
 import { vostok1 } from "../spacecraft/vostok-events.mjs";
 import { vostokChapters } from "../spacecraft/vostok-guide.mjs";
 import { sputnik1, events as sputnikEvents } from "../spacecraft/sputnik-events.mjs";
@@ -21,7 +23,10 @@ import { clock } from "../spacecraft/missions.js";
 import "../styles/mission-guide.css";
 
 const $ = (id) => document.getElementById(id);
-const guides = new Map([[apollo11, chapters], [sputnik1, sputnikChapters], [vostok1, vostokChapters], [wrightFlyer, wrightChapters]]);
+const guides = new Map([
+  [soyuz5, soyuzChapters], [soyuz5Planned, plannedChapters],
+  [apollo11, chapters], [sputnik1, sputnikChapters], [vostok1, vostokChapters], [wrightFlyer, wrightChapters]]);
+const criticalIssues = new Map([[soyuz5, soyuzIssues]]);
 const elapsed = (ms) => (ms - apollo11.start) / 1000;
 
 // Text tours use the replay's own event times, including the predicted
@@ -248,6 +253,30 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
     player, interviewTimeout, interviewReady = false,
     speaking = false,
     restart = false;
+  const issuePanel = $("guideIssue");
+  let issues = [], nextIssue, focus;
+
+  // The clock stops at the next event, even if a frame would jump past
+  // several of them. A seek or resume starts a new interval, open on the
+  // left so that resuming at the very same millisecond is safe.
+  function seek(time) {
+    focus = undefined;
+    if (!issuePanel.hidden) issuePanel.hidden = true;
+    nextIssue = time == null ? undefined : issues.find(issue => issue.time > time);
+  }
+  function showIssue(issue) {
+    focus = { key: issue.key };
+    $("guideIssueTitle").textContent = issue.title;
+    $("guideIssueText").textContent = issue.text;
+    issuePanel.hidden = false;
+    $("guideBody").scrollTop = 0;
+  }
+  $("guideIssueContinue").onclick = () => {
+    const play = $("playReplay");
+    play.click();
+    play.focus({ preventScroll: true });
+  };
+
   function playStep(i) {
     const step = steps[i];
     if (!step) return;
@@ -275,6 +304,10 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
   function setupNavigation(mission) {
     const chaptered = guides.has(mission);
     steps = guides.get(mission) ?? eventTour(mission);
+    const notes = criticalIssues.get(mission);
+    issues = notes ? mission.events.filter(([key]) => notes[key]).map(([key, t]) => ({
+      key, time: mission.start + Math.round(1000 * t), ...notes[key],
+    })) : [];
     guideEnd = mission.payloads ? steps.at(-1).end : mission.events.at(-1)[1];
     // Preserve the uninterrupted webcast through the upper stage cutoff.
     continuousUntil = mission.payloads ? steps.find(step => step.key === "seco").end : -Infinity;
@@ -407,12 +440,14 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
     radio.pause();
     commentary.pause();
     previousTime = previousRate = undefined;
+    seek();
   }
 
   function close() {
     suspend();
     panel.hidden = true;
     steps = activeMission = null;
+    issues = [];
     webcast.panel.hidden = true;
     $("guideInclude").checked = false;
     $("guideStart").setAttribute("aria-pressed", "false");
@@ -569,6 +604,8 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
   function frame(date, mission, live) {
     if (panel.hidden) return;
     if (mission !== activeMission || live) return close();
+    // Rejoin the current interval on returning from the system view.
+    if (previousTime == null && !nextIssue && issuePanel.hidden && issues.length) seek(+date);
     const t = (+date - mission.start) / 1000,
       speed = rate(),
       playing = speed === 1;
@@ -599,7 +636,7 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
       if ((crossed || resumed) && steps[i + 1]) return playStep(i + 1);
     }
     if (interview.hidden) navigation(t, i, active);
-    if (mission === vostok1 || mission === wrightFlyer) return story(active ? steps[i] : null);
+    if (guides.has(mission) && mission !== apollo11 && mission !== sputnik1) return story(active ? steps[i] : null);
     if (mission === sputnik1) return sputnikStory(t, active ? steps[i] : null, speed);
     if (mission !== apollo11) {
       if (mission.id === "starlink313") webcast.sync(t);
@@ -732,7 +769,14 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
     webcast.panel.hidden = mission.id !== "starlink313";
     if (mission === sputnik1) radio.volume = .65;
     if (chaptered && fresh) playStep(0);
+    else seek(current());
     frame(current(), mission, false);
   }
-  return { frame, start, suspend };
+  return {
+    frame, start, suspend, seek, showIssue,
+    nextIssue: mission => mission === activeMission ? nextIssue : undefined,
+    issueFor: key => issues.find(issue => issue.key === key),
+    get focus() { return focus; },
+    releaseCamera() { focus = undefined; },
+  };
 }

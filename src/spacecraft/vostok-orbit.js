@@ -1,11 +1,12 @@
 import { MathUtils as M, Vector3 as V } from "three";
 import { RotateVector, Rotation_EQJ_EQD, SiderealTime, Vector } from "astronomy-engine";
-import { eciToGeodetic, geodeticToEcf } from "satellite.js";
+import { eciToGeodetic } from "satellite.js";
 import { events as e, vostok1 } from "./vostok-events.mjs";
 import { brakeThrottle } from "./vostok-power.mjs";
+import { advance, air, bracket, chart, earthState, gravityJ2, heading, interpolate, row, spin } from "./earth-flight.js";
 
-const rad = Math.PI / 180, earth = 6371, period = 89.44 * 60;
-const pole = new V(0, 1, 0), spin = 2 * Math.PI / 86164.0905;
+export { air };
+const rad = Math.PI / 180, period = 89.44 * 60;
 const epoch = new Date(Date.UTC(1961, 3, 12, 6, 18, 27));
 const t0 = (+epoch - vostok1.start) / 1000;
 const sidereal = SiderealTime(epoch) * 15 * rad;
@@ -16,30 +17,6 @@ const theta = t => sidereal + spin * (t - t0);
 function ofDate(x, y, z) {
   const v = RotateVector(Rotation_EQJ_EQD(epoch), new Vector(x, y, z, epoch));
   return new V(v.x, v.y, v.z);
-}
-const world = v => new V(v.x, v.z, -v.y);
-const normal = ({ latitude, longitude }) =>
-  new V().setFromSphericalCoords(1, Math.PI / 2 - latitude, Math.PI / 2 + longitude);
-const geoOf = (up, height) => ({
-  latitude: Math.atan2(up.y, Math.hypot(up.x, up.z)), longitude: Math.atan2(-up.z, up.x), height,
-});
-function heading(up, degrees) {
-  const east = pole.clone().cross(up).normalize();
-  return up.clone().cross(east).applyAxisAngle(up, -degrees * rad);
-}
-
-// US Standard Atmosphere 1976, table 1. Density in kg/m³ every 5 km.
-// Interpolate log density to avoid discontinuous accelerations in entry.
-const density = [
-  1.225, .73643, .41351, .19476, .08891, .040084, .01841, .0084634,
-  .0039957, .0019663, .0010269, .0005681, .00030968, .00016321,
-  8.2829e-5, 3.9921e-5, 1.8458e-5, 8.2195e-6, 3.44e-6, 1.3873e-6,
-  5.6044e-7, 2.3325e-7, 9.6734e-8, 4.2794e-8, 2.2199e-8,
-];
-export function air(h) {
-  if (h >= 120) return 0;
-  const u = Math.max(0, h / 5), i = Math.floor(u);
-  return density[i] * (density[i + 1] / density[i]) ** (u - i);
 }
 
 const omega = new V(0, 0, spin);
@@ -56,10 +33,7 @@ export function retroAxis({ geocentric, motion, rotation }) {
 }
 
 function acceleration(t, p, v) {
-  const r = p.length(), f = 1.5 * .00108262668 * (6378.137 / r) ** 2;
-  const a = p.clone().multiplyScalar(1 + f * (1 - 5 * (p.z / r) ** 2));
-  a.z += 2 * f * p.z;
-  a.multiplyScalar(-398600.4418 / r ** 3);
+  const a = gravityJ2(p);
   if (t > e.retro && t < e.retroCut) {
     // Symmetric ramps at the measured rise and pressure loss. The
     // integrated impulse is 132 m/s. Cant is fitted, not telemetry.
@@ -67,30 +41,12 @@ function acceleration(t, p, v) {
     const duration = e.retroCut - e.retro - (rise + fall) / 2;
     a.addScaledVector(thrustAxis(p, v), .132 * brakeThrottle(t) / duration);
   }
-  if (r < 6500) {
+  if (p.length() < 6500) {
     const relative = v.clone().sub(omega.clone().cross(p));
     const rho = air(eciToGeodetic(p, 0).height);
     a.addScaledVector(relative, -500 * rho * relative.length() / ballisticCoefficient);
   }
   return a;
-}
-
-// Cache a short vector ephemeris once, independent of playback history.
-// Shorter RK4 steps resolve the braking transient and peak drag. End a
-// step at every thrust change so no sample straddles a change in slope.
-function advance({ t, p, v }, next) {
-  const h = next - t;
-  const add = (x, y, dt) => x.clone().addScaledVector(y, dt);
-  const a1 = acceleration(t, p, v);
-  const v2 = add(v, a1, h / 2);
-  const a2 = acceleration(t + h / 2, add(p, v, h / 2), v2);
-  const v3 = add(v, a2, h / 2);
-  const a3 = acceleration(t + h / 2, add(p, v2, h / 2), v3);
-  const v4 = add(v, a3, h);
-  const a4 = acceleration(next, add(p, v3, h), v4);
-  const sum = (x, a, b, c, d) => add(x, a, h / 6)
-    .addScaledVector(b, h / 3).addScaledVector(c, h / 3).addScaledVector(d, h / 6);
-  return { t: next, p: sum(p, v, v2, v3, v4), v: sum(v, a1, a2, a3, a4) };
 }
 
 function propagate() {
@@ -99,65 +55,22 @@ function propagate() {
   const initial = {
     t: t0, p: ofDate(2248.5451, 1819.5039, 5887.2834), v: ofDate(-6.248684, 4.624573, .958950),
   };
-  const rows = [advance(initial, e.thirdCut), initial];
+  const rows = [advance(initial, e.thirdCut, acceleration), initial];
   for (const [end, step] of [[e.retro, 8], [e.nominal, .5], [e.loss, .5],
     [e.retroCut, .5], [e.entry, 4], [e.eject, .5]]) {
     while (rows.at(-1).t < end) {
       const last = rows.at(-1);
-      rows.push(advance(last, Math.min(end, last.t + step)));
+      rows.push(advance(last, Math.min(end, last.t + step), acceleration));
     }
   }
   return rows;
 }
 
-function bracket(rows, t) {
-  let a = 0, b = rows.length - 1;
-  while (b > a + 1) {
-    const mid = (a + b) >> 1;
-    if (rows[mid].t <= t) a = mid;
-    else b = mid;
-  }
-  const dt = rows[b].t - rows[a].t;
-  return [rows[a], rows[b], dt, (t - rows[a].t) / dt];
-}
-
-function interpolate(rows, t) {
-  const [a, b, dt, u] = bracket(rows, t);
-  return a.p.clone().lerp(b.p, u * u * (3 - 2 * u))
-    .addScaledVector(a.v, dt * u * (1 - u) ** 2)
-    .addScaledVector(b.v, -dt * u * u * (1 - u));
-}
 let ephemeris;
 const orbitGeo = t => eciToGeodetic(interpolate(ephemeris ??= propagate(), t), theta(t));
 
-// Spherical logarithm in the local map frame. The vertical component
-// stores altitude separately, not height above a flat tangent plane.
-function chart(latitude, longitude, bearing) {
-  const up = normal({ latitude: latitude * rad, longitude: longitude * rad });
-  const along = heading(up, bearing), across = along.clone().cross(up);
-  function local(geo) {
-    const n = normal(geo), angle = up.angleTo(n);
-    const scale = angle ? earth * angle / Math.sin(angle) : earth;
-    return new V(n.dot(along) * scale, geo.height, n.dot(across) * scale);
-  }
-  function geography({ x, y, z }) {
-    const angle = Math.hypot(x, z) / earth;
-    const scale = angle ? Math.sin(angle) / (earth * angle) : 1 / earth;
-    const n = up.clone().multiplyScalar(Math.cos(angle))
-      .addScaledVector(along, scale * x).addScaledVector(across, scale * z);
-    return geoOf(n, y);
-  }
-  function boundary(t) {
-    const p = local(orbitGeo(t)), before = local(orbitGeo(t - .01));
-    return { t, p, v: p.clone().sub(before).multiplyScalar(100) };
-  }
-  return { geography, boundary };
-}
-
-const pad = chart(vostok1.lat, vostok1.lon, vostok1.heading);
-const field = chart(51 + 16 / 60, 45 + 59 / 60, 40);
-const row = (t, x, y, z, vx, vy, vz, pitch) =>
-  ({ t, p: new V(x, y, z), v: new V(vx, vy, vz), pitch });
+const pad = chart(vostok1.lat, vostok1.lon, vostok1.heading, orbitGeo);
+const field = chart(51 + 16 / 60, 45 + 59 / 60, 40, orbitGeo);
 
 // Estimated downrange, altitude and crossrange in km, slopes in km/s
 // and pitch from vertical. Neither integrated thrust nor the timing
@@ -221,26 +134,10 @@ export function vostokGeo(t, capsule = false) {
   return field.geography(localAt(t, capsule));
 }
 
-function kinematics(t, capsule = false) {
-  const geo = vostokGeo(t, capsule), altitude = geo.height, up = normal(geo);
-  const point = up.clone().multiplyScalar(earth + altitude);
-  const physical = time => world(geodeticToEcf(vostokGeo(time, capsule)));
-  const geocentric = world(geodeticToEcf(geo));
-  // One-sided at instantaneous ejection. Do not differentiate through
-  // the switch to the pilot, or average touchdown with a stationary pose.
-  let motion = new V();
-  if (t > 0 && t < (capsule ? e.capsuleLand : e.land)) {
-    const left = Math.max(t - .01, t >= e.eject ? e.eject : 0);
-    const right = Math.min(t + .01, t < e.eject ? e.eject : capsule ? e.capsuleLand : e.land);
-    motion = physical(right).sub(physical(left)).divideScalar(right - left);
-  }
-  const rotation = pole.clone().cross(geocentric).multiplyScalar(spin);
-  const inertial = motion.clone().add(rotation).applyAxisAngle(pole, theta(t));
-  const velocity = new V(inertial.x, -inertial.z, inertial.y);
-  return {
-    geo, point, geocentric, altitude, up, motion, rotation, velocity,
-    speed: motion.length(), inertialSpeed: velocity.length(),
-  };
+function kinematics(t, capsule) {
+  // Differentiate one-sided at seat ejection.
+  return earthState(t, time => vostokGeo(time, capsule), theta(t),
+    capsule ? e.capsuleLand : e.land, e.eject);
 }
 
 export function vostokOrbit(date) {

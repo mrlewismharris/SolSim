@@ -530,6 +530,11 @@
           <div><span></span><span></span></div>
           <div><span></span><span></span></div>
         </div>
+        <div id="soyuzTrack" hidden>
+          <div><strong></strong><span></span></div>
+          <canvas width="620" height="100" role="img" aria-label="Altitude comparison"></canvas>
+          <div><span></span><span></span></div>
+        </div>
         <div id="vostokTrack" hidden>
           <div><strong></strong><span></span></div>
           <canvas width="620" height="102" role="img" aria-label="Reconstructed altitude from launch to landing"></canvas>
@@ -590,6 +595,19 @@
           <button id="guideClose" title="End guided mission" aria-label="End guided mission"><i data-lucide="x"></i></button>
         </div>
         <div id="guideBody">
+          <div id="guideIssue" role="group" aria-label="Critical issue" hidden>
+            <div role="alert" aria-atomic="true">
+              <div class="guideRow">
+                <span id="guideIssueMark" aria-hidden="true">!</span>
+                <strong id="guideIssueTitle"></strong>
+              </div>
+              <p id="guideIssueText"></p>
+            </div>
+            <div class="guideRow">
+              <small>Replay paused</small>
+              <button id="guideIssueContinue">Continue <i data-lucide="play"></i></button>
+            </div>
+          </div>
           <div class="guideRow" id="guidePosition">
             <small id="guideProgress"></small>
             <button id="guideRestart">Restart chapter</button>
@@ -691,6 +709,10 @@
         <div id="timelineHint" hidden></div>
         <div id="events" role="toolbar" aria-label="Mission events"></div>
         <div class="estimate">
+          <select id="replayScenario" aria-label="Return scenario" title="Compare the same flight phase in another scenario" hidden>
+            <option value="soyuz5">Historical · Emergency return</option>
+            <option value="soyuz5-planned">Planned · What if?</option>
+          </select>
           <select id="phaseJump" aria-label="Jump to mission phase" hidden></select>
           <div id="broadcastControls" hidden>
             <select id="broadcastCamera" aria-label="Mission camera"></select>
@@ -819,6 +841,10 @@
             <img id="missionPicture" alt="" />
             <small id="missionMeta"></small>
             <h3 id="selectedMission"></h3>
+            <select id="launchScenario" aria-label="Mission scenario" hidden>
+              <option value="soyuz5">Historical · Emergency return</option>
+              <option value="soyuz5-planned">Planned · What if all went well?</option>
+            </select>
             <p id="missionDescription"></p>
             <p id="guidePreview"></p>
             <small id="launchUnavailable" hidden>Waiting for the satellite catalogue</small>

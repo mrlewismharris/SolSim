@@ -10,7 +10,7 @@ const random = i => mod(Math.sin(917.47 * i + 312.21) * 18265.31, 1);
 
 // Evaluate every parcel at its age in simulation time. Positive X runs
 // down the single eastward exhaust channel, with the mouth below grade.
-export function sputnikExhaust(turbulence) {
+export function sputnikExhaust(turbulence, heading = sputnik1.heading) {
   const { begin, puff, draw } = launchClouds(350, turbulence, smoke, -trenchFloor);
   const nozzle = new T.Vector3();
   return (site, vehicle, camera, light, { t, e, engines }) => {
@@ -22,7 +22,7 @@ export function sputnikExhaust(turbulence) {
       const age = mod(t * .23 + random(i), 1);
       const release = t - age / .23;
       const vent = i % 5;
-      const angle = Math.PI * (sputnik1.heading / 180 - .5 + .5 * vent);
+      const angle = Math.PI * (heading / 180 - .5 + .5 * vent);
       const radius = vent === 4 ? 1.4 : 3;
       puff(Math.cos(angle) * radius + age * 6, (vent === 4 ? 22.6 : 15.7) - age * 7,
         Math.sin(angle) * radius + age * (2 + 4 * random(i+3)), .39 + 2.45 * age,
@@ -32,7 +32,7 @@ export function sputnikExhaust(turbulence) {
     // Sample this fast, hot stretch separately from the drifting plume.
     for (let i = 0; i < 60 && t > e.ignite; i++) {
       const age = mod(t * .71 + random(400 + i), 1);
-      const flow = smooth(t - age / .71, e.ignite + .3, -8) * power;
+      const flow = smooth(t - age / .71, e.ignite + .3, Math.max(-8, e.ignite + .7)) * power;
       const x = age * (55 + 27 * random(i + 641));
       const roll = random(i + 274);
       puff(3 + x, -23 + age * (18 + 19 * roll),

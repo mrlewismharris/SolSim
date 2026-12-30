@@ -1,5 +1,8 @@
 import { missions, starlink62 } from "../spacecraft/missions.js";
+import { soyuz5 } from "../spacecraft/soyuz-events.mjs";
+import { soyuzScenarios } from "../spacecraft/soyuz-scenarios.mjs";
 import { wrightChapters } from "../spacecraft/wright-guide.mjs";
+import { soyuzChapters, plannedChapters } from "../spacecraft/soyuz-guide.mjs";
 import { vostokChapters } from "../spacecraft/vostok-guide.mjs";
 import { sputnikChapters } from "../spacecraft/sputnik-guide.mjs";
 import { chapters } from "../spacecraft/apollo-guide.mjs";
@@ -31,6 +34,14 @@ export const missionDetails = {
     image: "/missions/vostok.jpg",
     alt: "The spherical Vostok descent module and its instrument compartment above Earth",
     description: "Follow Yuri Gagarin’s flight from Baikonur. Watch the four boosters peel away, see why Vostok began to tumble after retrofire and follow the two parachute descents near the Volga.",
+  },
+  soyuz5: {
+    program: "Soyuz",
+    aliases: "Союз 5 Союз-5 Volynov Борис Волынов Baikal Baykal Khrunov Yeliseyev Yeliseev Shatalov Soyuz 4 Soviet USSR 7K-OK 11A511 Baikonur EVA wire recorder nose first crash landing planned return airliner recovery rescue parachutists",
+    guide: `${soyuzChapters.length} chapters including the failed separation and wire recorder`,
+    image: "/missions/soyuz5.jpg",
+    alt: "Soyuz 5 entering hatch first with the service module still attached",
+    description: "Dock with Soyuz 4 and watch two cosmonauts cross between ships. Follow Boris Volynov through hatch-first re-entry and a crash landing, then watch the airborne rescue.",
   },
   apollo11: {
     program: "Apollo",
@@ -92,34 +103,48 @@ const entries = missions.map((mission) => {
   const terms = clean([info.program, mission.title, mission.name, mission.vehicle,
     mission.motion, mission.site, missionAliases(mission), info.description, year, era].join(" "));
   return { mission, ...info, year, era, terms };
-}).sort((a, b) => a.year - b.year);
+}).sort((a, b) => a.mission.start - b.mission.start);
 
 export function setupMissionBrowser(launch) {
   const dialog = $("missionBrowser"), input = $("missionQuery"), list = $("missionList");
   $("guidedLaunch").setAttribute("aria-describedby", "guidePreview");
+  const scenario = $("launchScenario");
   let selected;
+  const flight = () => selected.mission === soyuz5
+    ? soyuzScenarios.find(m => m.id === scenario.value) ?? soyuz5 : selected.mission;
+  function preview() {
+    const mission = flight();
+    const { planned } = mission;
+    $("missionPicture").src = planned ? `/missions/${mission.id}.jpg` : selected.image;
+    $("missionPicture").alt = planned ? "Simulated heat-shield-first entry in the Planned scenario" : selected.alt;
+    const guide = planned ? `${plannedChapters.length} chapters with a simulated first-window return` : selected.guide;
+    $("missionMeta").textContent = [selected.program, selected.year, mission.motion].join(" · ");
+    $("missionDescription").textContent = planned
+      ? "What if the return went to plan? Fly the same launch, docking and spacewalk, then align in time for the first window, separate cleanly and make a soft landing near Karaganda."
+      : selected.description;
+    $("guidePreview").textContent = $("guidedLaunch").title =
+      `Guided mission · ${guide} · Automatic cameras`;
+  }
+  scenario.onchange = preview;
   function refresh() {
     const unavailable = selected?.mission === starlink62 && !satelliteById(starlink62.id);
     $("standardLaunch").disabled = $("guidedLaunch").disabled = unavailable;
     $("launchUnavailable").hidden = !unavailable;
   }
   function select(entry) {
+    if (entry !== selected) scenario.value = soyuz5.id;
     selected = entry;
     $("missionDetail").hidden = !entry;
     if (!entry) return;
-    const { mission, image, alt, program, year, description } = entry;
+    const { mission } = entry;
     for (const button of list.children) {
       const active = button.value === mission.id;
       button.setAttribute("aria-pressed", String(active));
       button.tabIndex = active ? 0 : -1;
     }
-    $("missionPicture").src = image;
-    $("missionPicture").alt = alt;
-    $("missionMeta").textContent = [program, year, mission.motion].join(" · ");
     $("selectedMission").textContent = mission.title;
-    $("missionDescription").textContent = description;
-    $("guidePreview").textContent = $("guidedLaunch").title =
-      `Guided mission · ${entry.guide} · Automatic cameras`;
+    scenario.hidden = mission !== soyuz5;
+    preview();
     refresh();
   }
   function search() {
@@ -199,13 +224,14 @@ export function setupMissionBrowser(launch) {
   $("closeMissions").onclick = () => dialog.close();
   function start(guided) {
     dialog.close();
-    launch(selected.mission, guided);
+    launch(flight(), guided);
   }
   $("standardLaunch").onclick = () => start(false);
   $("guidedLaunch").onclick = () => start(true);
   return {
     open() {
       input.value = "";
+      scenario.value = soyuz5.id;
       search();
       dialog.showModal();
       input.focus();

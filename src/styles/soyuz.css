@@ -1,0 +1,25 @@
+#wireRecorder {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-gap);
+  padding: var(--ui-gap);
+  border-radius: var(--ui-radius);
+  background: #061624;
+  border: 1px solid #68839466;
+  min-width: 0;
+  color: #e1edf2;
+  line-height: 1.4;
+  font-size: 12px;
+}
+#wireRecorder svg, #guide #wireRecorder svg { height: auto; width: 35%; max-width: 112px; flex-shrink: 0; }
+#guideIssue + #wireRecorder {
+  margin-top: var(--ui-tight);
+  padding: var(--ui-tight);
+  font-size: 11px;
+}
+#guideIssue + #wireRecorder svg { max-width: 96px; }
+#wireRecorder strong, #wireRecorder small { display: block; }
+#wireRecorder strong { color: #ff987d; }
+#wireRecorder small { color: var(--ui-muted); }
+#replayScenario { min-width: 0; max-width: 100%; }
+#ui[data-compact-mission] #replayScenario { flex: 1 1 11rem; }

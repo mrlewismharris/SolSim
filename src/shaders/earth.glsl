@@ -14,7 +14,7 @@ uniform vec3 eye,sun,moon,lunarEye,lunarFace,lunarPole;
 uniform bool ground,clearSky,nearMoon,auroraLesson,lunarLesson;
 uniform float earthHeight;
 uniform float launchSky;
-uniform bool coastalLaunch,capeReady,texas,baikonur,pacific,pressForeground;
+uniform bool coastalLaunch,capeReady,texas,baikonur,soyuzWinter,pacific,pressForeground;
 uniform sampler2D surfaceDetail;
 uniform float moonRadius,airColumn;
 uniform vec2 solarDisc;
@@ -544,12 +544,24 @@ vec3 planet(vec3 ray, float h, float b, vec4 bolt){
   if(baikonur) photoUV.y=(512.+2304.*patchUV.y)/2816.;
   vec3 patchColor=texture2D(surfaceDetail,photoUV).rgb;
   if(baikonur){
+    if(soyuzWinter) patchColor=soyuzSteppe(patchColor,(st-.5)*vec2(360.,180.),
+      surfaceDetail,photoUV,vec2(100.75,122.32));
     // The 100 km mosaic is centred ahead of the pad along the ascent
     // ground track. Blend radially so the tile edges never become visible.
     weight*=(1.-smoothstep(.31,.495,length(patchUV-.5)))*(1.-smoothstep(35.,100.,earthHeight));
   }
   surface.land=mix(surface.land,patchColor,weight);
   surface.water*=1.-weight;
+ }
+ // Blend the winter landing fields into the surrounding steppe. Preserve
+ // the atlas relief, field boundaries and exposed water at regional scale.
+ if(soyuzWinter){
+  vec2 ll=(st-.5)*vec2(360.,180.);
+  float d=length((ll-vec2(66.,51.7))/vec2(10.,3.3));
+  float snow=(1.-smoothstep(1.,2.,d))*smoothstep(46.8,49.1,ll.y);
+  float tone=dot(surface.land,vec3(.25,.6,.15));
+  vec3 frost=vec3(.78,.84,.9)*(.4+.52*smoothstep(.04,.47,tone));
+  surface.land=mix(surface.land,frost,snow*(1.-surface.water));
  }
  vec3 tex=surface.land, lights=surface.lights;
  float water=surface.water;

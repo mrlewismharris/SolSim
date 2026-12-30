@@ -658,7 +658,7 @@ function lights(parent, m, daylight) {
   bake(towers);
 }
 
-function range(parent, m, yaw, daylight) {
+function range(parent, m, yaw, daylight, tankWagons) {
   const yard = group(parent);
   const cradles = group(yard);
   cradles.rotation.y = yaw;
@@ -786,7 +786,7 @@ function range(parent, m, yaw, daylight) {
   }
   for (let x = -21; x > -95; x -= 3) plate(yard, x, 6.14, -14.8, 0.32, 0.63, 2.59, m.black);
   // Period photographs show tank wagons on both sides of the transporter.
-  for (const track of sides)
+  if (tankWagons) for (const track of sides)
     for (let i = 0; i < 4; i++) {
       const x = -55 - i * 12,
         z = 9 * track;
@@ -809,7 +809,7 @@ function range(parent, m, yaw, daylight) {
 
 // The turntable, supports and landing cradles turn as one unit. The
 // flame channel and the railway remain fixed in geographic coordinates.
-export function createTyuratamSite(parent, { yaw = tableYaw, daylight = false, install } = {}) {
+export function createTyuratamSite(parent, { yaw = tableYaw, daylight = false, install, tankWagons = true } = {}) {
   const site = sitePart(
     group(parent, 0, deckOffset, 0),
     "Tyuratam · Site 1/5",
@@ -820,7 +820,7 @@ export function createTyuratamSite(parent, { yaw = tableYaw, daylight = false, i
   const m = finishes();
   const { land, yard, infill } = steppe(site, apron, soil, m.grit, daylight);
   const hardware = group(site);
-  range(hardware, m, yaw, daylight);
+  range(hardware, m, yaw, daylight, tankWagons);
   trench(hardware, m);
   turntable(hardware, m, yaw);
   lights(hardware, m, daylight);
