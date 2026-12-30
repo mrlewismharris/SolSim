@@ -6,7 +6,9 @@ import { gunzipSync } from "node:zlib";
 mkdirSync("screenshots", { recursive: true });
 const browser = await chromium.launch({
   channel: process.platform === "win32" ? "msedge" : undefined,
-  args: ["--enable-unsafe-swiftshader"],
+  args: process.platform === "darwin"
+    ? ["--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"]
+    : ["--enable-unsafe-swiftshader"],
 });
 try {
   const p = await browser.newPage({ viewport: { width: 1080, height: 700 } });
@@ -48,6 +50,8 @@ try {
   await p.selectOption("#starlinkPayload", "56287");
   await p.click("#playReplay");
   await p.waitForFunction(() => document.querySelector("#flightStage").textContent === "In orbit");
+  assert.match(await p.innerText("#flightHeight"), / mi \([\d,.]+ km\)$/);
+  assert.match(await p.innerText("#flightSpeed"), / mph \([\d,]+ km\/h\)$/);
   await p.screenshot({ path: "screenshots/starlink-coast.jpg" });
   await p.click("#playReplay");
   await p.click('[data-event="raising"]');

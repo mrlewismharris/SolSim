@@ -2,7 +2,11 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 mkdirSync("screenshots", { recursive: true });
-const b = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+const b = await chromium.launch({
+  args: process.platform === "darwin"
+    ? ["--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"]
+    : ["--enable-unsafe-swiftshader"],
+});
 try {
   const p = await b.newPage({
     viewport: { width: 1280, height: 840 },
@@ -27,12 +31,16 @@ try {
   await p.click("#standardLaunch");
   await p.click("#playReplay");
   await p.check("#followBooster");
+  await p.keyboard.press("b");
+  await p.waitForSelector("#navball");
+  assert.equal(await p.innerText("#navBody"), "Earth");
   const dock = p.locator("#missionDock");
   assert.equal(await dock.inputValue(), "left");
   for (const position of ["left", "bottom", "right"]) {
     await dock.selectOption(position);
     const { x, y, width, height } = await p.locator("#mission").boundingBox();
-    assert.ok(Math.abs(y + height - 840) < 1);
+    const ribbon = await p.locator("#windowRibbon").boundingBox();
+    assert.ok(Math.abs(y + height - ribbon.y) < 1, "mission controls end above the hotkey ribbon");
     if (position === "bottom") {
       assert.equal(x, 0);
       assert.ok(Math.abs(width - 1280) < 1);
@@ -57,6 +65,15 @@ try {
           .slice(11, 19),
       t,
     );
+    assert.doesNotMatch(await p.innerText("#navball"), /NaN/);
+    if (t === 380) {
+      const core = p.locator('#engineStatus [data-stage="core"]');
+      assert.equal(await core.locator(".engineGauge.throttle").evaluate(
+        (bar) => bar.style.getPropertyValue("--level"),
+      ), "100%");
+      assert.match(await core.getAttribute("aria-label"), /throttle 100%.*\d+%.*fuel/i);
+      assert.match(await p.innerText("#navTravel"), /-\d+°/);
+    }
     assert.equal(
       await p.innerText("#flightStage"),
       t < 148
@@ -78,6 +95,16 @@ try {
   await p.waitForFunction(
     () => document.querySelector("#missionTime").textContent === "T+00:02:28",
   );
+  assert.match(await p.getAttribute("#previousEvent", "aria-label"), /Previous event .*Main engine cutoff/);
+  assert.match(await p.getAttribute("#nextEvent", "aria-label"), /Next event .*Stage 2 ignition/);
+  await p.focus("#missionScrub");
+  await p.keyboard.press("Tab");
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.event), "split");
+  await p.keyboard.press("ArrowRight");
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.event), "ses");
+  assert.equal(await p.inputValue("#missionScrub"), "148");
+  await p.keyboard.press("Tab");
+  assert.equal(await p.locator("#events :focus").count(), 0);
   await p.click("#exitReplay");
   assert.ok(await p.isVisible("#skyBtn"));
   assert.equal(await p.inputValue("#subject"), "56287");
@@ -86,12 +113,15 @@ try {
   await p.click("#dateBtn");
   await p.fill("#when", "2023-04-19T14:37:20");
   await p.click("#timeForm button");
-  await p.click("#launchSelected");
+  await p.focus("#launchSelected");
+  await p.keyboard.press("Space");
   await p.waitForFunction(
     () =>
       document.querySelector("#flightStage").textContent === "Booster recovery",
   );
   await p.selectOption("#missionRate", "-100");
+  assert.equal(await p.getAttribute("#playReplay", "aria-label"), "Play");
+  await p.click("#playReplay");
   await p.waitForFunction(
     () => document.querySelector("#flightStage").textContent === "Upper stage",
   );

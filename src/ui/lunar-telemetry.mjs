@@ -1,3 +1,5 @@
+import { distance } from "./units.mjs";
+
 // The orbit solver measures clearance at the feet, whereas the scene
 // origin follows the spacecraft centre several metres above the ground.
 export function lunarReadout(flight) {
@@ -9,7 +11,7 @@ export function lunarReadout(flight) {
     "° " +
     (value < 0 ? negative : positive);
   return {
-    altitude: km < 1 ? (km * 1000).toFixed(1) + " m" : km.toFixed(2) + " km",
+    altitude: km < 1 ? (km * 1000).toFixed(1) + " m" : distance(km, 2),
     latitude: angle(latitude, "N", "S"),
     longitude: angle(longitude, "E", "W"),
   };

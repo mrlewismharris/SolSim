@@ -4,7 +4,39 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-27 · Interactive lessons, event calendar, lunar EVA and rendering improvements
+## 2026-12-30 · Sputnik 1, illustrated lessons and flight controls
+
+### Major changes
+
+- **Added** a [Sputnik 1 replay](docs/missions.md#sputnik-1) with 20 guided chapters, 13 camera angles and beacon audio across 92 days from launch to re-entry.
+- **Added** a reconstruction of Tyuratam Site 1 in 1957, the Aral Sea shoreline, the R-7 and PS-1. The launch follows the recorded thrust delay, uneven booster separation and satellite release.
+- **Added** a Sputnik ground track, altitude profile and selectable logs comparing the replay with 17 optical positions, 16 speed readings and 52 radio crossings of 40° N.
+- **Added** nine illustrated lessons covering the eight planets and Pluto in 170 slides, with sky charts, highlighted orbits, landmark views and a two-night comparison of Jupiter’s four largest moons.
+- **Added** a 26-slide Moon/Luna lesson with documentary and Hitchhiker’s Guide scripts, annotated landing sites, lunar surface tours, zodiac views and links to Apollo 11 and Griffin-1.
+- **Added** a movable flight gimbal (`B`) with automatic Earth–Moon reference changes, plus throttle and estimated fuel bars with accessible readings in all five replays.
+- **Added** direct mission time entry, keyboard seeking and event navigation. **Resume auto** restores camera cuts after a manual move.
+- **Added** four interface density settings, shared tooltips and a compact mission layout with a collapsible guide on small screens.
+- **Modified** Learn to group planets and moons, restore search and scroll position, enlarge images and link chapters to related lessons, spacecraft and replays.
+- **Modified** Apollo 11’s return path, heat shield orientation, plasma trail and Pacific dawn lighting. Eagle now brakes through approach and again over West Crater.
+
+### Minor changes
+
+- **Added** customisable `[` and `]` slide shortcuts, mission search aliases and replay entry points for dates outside the mission.
+- **Added** 122 planet lesson images, 19 Moon images and NASA model textures for Pluto, Charon, Triton, Ariel and Miranda.
+- **Added** a [historical audit](docs/sputnik-history.md), site and vehicle references, and a [reproducible orbit fit](docs/sputnik-orbit.md#reproducing-the-fit) using geographic latitude and International Geophysical Year orbital elements.
+- **Added** tests for flight timing, geometry, cameras, orbit reconstruction, instruments, navigation, mobile layouts, lessons and unit conversions.
+- **Added** roadmap recommendations for aviation milestones, test flights, launch failures, cancellations and scrubbed attempts.
+- **Modified** Sputnik’s orbit fit to reduce the largest southbound crossing error from 11.607 to 2.400 seconds and the northbound error from 0.995 to 0.848 seconds.
+- **Modified** depth handling and terrain transitions to reduce flicker in the downward launch view. Filtered fine reflections on spacecraft and fixed overlapping foil on Eagle.
+- **Modified** lunar views to share surface imagery and orientation calculations. Apollo and Griffin dust follows slopes and craters.
+- **Modified** replay timing and camera controls to keep the clock, guide and selected subject in sync during seeking, rewind and accelerated playback.
+- **Modified** distance and speed displays to pair imperial and metric units. Both Moon scripts now share the same key measurements.
+- **Modified** the user guide, screenshots, lesson references, image credits and roadmap to cover the five playable missions and new controls.
+- **Modified** Git ignore rules to exclude Finder metadata.
+- **Removed** the blue arc around engine groups.
+- **Removed** the **Resume automatic cameras** proposal from the roadmap now that **Resume auto** is available.
+
+## 2026-12-27 · Interactive lessons, event calendar, lunar EVA and rendering improvements · [`31919b8`](https://github.com/mrlewismharris/solsim/commit/31919b80dfc3ffb025e547deb5e649d89b57aaa3)
 
 ### Major changes
 

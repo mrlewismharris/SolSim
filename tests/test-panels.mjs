@@ -62,6 +62,7 @@ try {
   const zoom = await p.locator("#zoom").boundingBox();
   assert.ok(traffic.x + traffic.width <= zoom.x);
   await p.reload();
+  await p.waitForSelector("#loading", { state: "detached" });
   assert.ok(
     (await p.isVisible("#traffic")) && (await p.isHidden("#telemetry")),
   );

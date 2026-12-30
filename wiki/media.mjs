@@ -29,7 +29,7 @@ export const clips = {
   ground: ["ground","Move directly beneath the ISS","ground"],
   missions: ["launch","Start a guided Falcon 9 replay","missions"],
   guided: ["launch","Open a guided mission from the main menu","missions"],
-  standard: ["mission-launches","Compare the first four seconds of all four launches","falcon"],
+  standard: ["mission-launches","Watch four launches side by side","falcon"],
   falcon: ["drone-ship-landing","Watch the final seconds of the landing","recovery"],
   recovery: ["drone-ship-landing","See Falcon 9 touch down","recovery"],
   lightning: ["lightning","Lightning below a V3 satellite · Contains flashes","intro"],

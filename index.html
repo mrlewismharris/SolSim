@@ -23,6 +23,8 @@
     </div>
     <div id="target" hidden></div>
     <div id="aimPoint" hidden></div>
+    <div id="lessonMoons" hidden></div>
+    <div id="lessonPin" role="img" hidden></div>
     <div class="shade"></div>
     <div id="systemLabels" hidden></div>
     <div id="labels" hidden></div>
@@ -48,20 +50,32 @@
     </dialog>
     <dialog id="learnDialog" aria-labelledby="learnTitle">
       <div class="learnHeading">
-        <h2 id="learnTitle"><i data-lucide="graduation-cap"></i>Learn</h2>
+        <button id="learnBack"><i data-lucide="arrow-left"></i>Back</button>
+        <h2 id="learnTitle"><i data-lucide="graduation-cap"></i><span>Learn</span></h2>
         <button id="closeLearn" aria-label="Close Learn"><i data-lucide="x"></i></button>
       </div>
       <div class="learnLayout">
-        <div id="learnTopics" role="group" aria-label="Lessons"></div>
+        <div id="learnTopics" role="group" aria-label="Lessons">
+          <div class="lessonSearch" hidden>
+            <input type="search" id="findPlanetLesson" />
+          </div>
+          <div id="lessonList"></div>
+        </div>
         <div id="learnPreview">
-          <button id="learnAll">‹ All lessons</button>
           <div id="learnHero"></div>
           <h3 id="lessonTitle"></h3>
           <p id="lessonSummary"></p>
+          <div id="lessonStarts">
+            <button id="startLesson"><i data-lucide="play"></i><span>Start Lesson</span><i data-lucide="arrow-right"></i></button>
+            <button id="startHitchhiker" aria-describedby="lessonTitle" hidden><i data-lucide="book-open"></i><span>Hitchhiker's Guide</span></button>
+          </div>
           <ol id="lessonOutline"></ol>
-          <button id="startLesson"><i data-lucide="play"></i>Start Lesson</button>
         </div>
       </div>
+    </dialog>
+    <dialog id="lessonImage" aria-label="Lesson image">
+      <button aria-label="Close image" autofocus><i data-lucide="x"></i></button>
+      <figure></figure>
     </dialog>
     <dialog id="calendarDialog" aria-labelledby="calendarTitle">
       <div class="calendarHead">
@@ -111,6 +125,15 @@
       <div id="qualityHint">75% 3D resolution with clouds and extra effects off.</div>
       <h3>Interface</h3>
       <div class="uiShortcut">Hide / show interface <kbd>H</kbd></div>
+      <label for="uiDensity">UI density
+        <select id="uiDensity" aria-describedby="densityHint">
+          <option value="ultra-compact">Ultra-Compact</option>
+          <option value="compact" selected>Compact</option>
+          <option value="standard">Standard</option>
+          <option value="comfortable">Comfortable</option>
+        </select>
+      </label>
+      <div id="densityHint">Adjusts spacing and control height.</div>
       <div class="sizeControl">
         <label for="uiScale"
           >UI size <output id="scaleValue" for="uiScale">90%</output></label
@@ -122,7 +145,9 @@
           max="150"
           step="5"
           value="90"
+          aria-describedby="missionScaleHint"
         />
+        <small id="missionScaleHint" hidden></small>
       </div>
       <label>History limit <input id="historyLimit" type="number" min="1" max="200" value="30" /></label>
       <div id="viewOptions">
@@ -189,7 +214,7 @@
         <div id="windStatus"></div>
         <div id="cloudLevels">
           <label
-            >Low · 1.5 km<input type="checkbox" id="lowCloud" checked
+            >Low · 0.9 mi (1.5 km)<input type="checkbox" id="lowCloud" checked
           /></label>
           <div class="cloudOpacity">
             <input
@@ -203,7 +228,7 @@
             <output for="lowOpacity">100%</output>
           </div>
           <label
-            >Middle · 4.2 km<input type="checkbox" id="midCloud" checked
+            >Middle · 2.6 mi (4.2 km)<input type="checkbox" id="midCloud" checked
           /></label>
           <div class="cloudOpacity">
             <input
@@ -217,7 +242,7 @@
             <output for="midOpacity">100%</output>
           </div>
           <label
-            >High · 9.2 km<input type="checkbox" id="highCloud" checked
+            >High · 5.7 mi (9.2 km)<input type="checkbox" id="highCloud" checked
           /></label>
           <div class="cloudOpacity">
             <input
@@ -351,7 +376,7 @@
             ><strong id="clock"></strong> UTC<i data-lucide="chevron-down"></i>
           </button>
         </div>
-        <button class="glass square" id="info" title="About SolSim">
+        <button class="glass square" id="info" aria-label="About SolSim" title="About SolSim">
           <i data-lucide="info"></i>
         </button>
         <button
@@ -370,7 +395,7 @@
         >
           <i data-lucide="sliders-horizontal"></i>
         </button>
-        <button class="glass square" id="full" title="Toggle fullscreen">
+        <button class="glass square" id="full" aria-label="Toggle fullscreen" title="Toggle fullscreen">
           <i data-lucide="maximize"></i>
         </button>
       </header>
@@ -423,6 +448,18 @@
         <h1><i data-lucide="radio"></i>Network activity <span>30 s</span></h1>
         <div id="traces"></div>
       </section>
+      <section id="navball" class="glass suppressed" aria-label="Flight gimbal" hidden>
+        <h1><i data-lucide="orbit"></i> Gimbal <span id="navBody"></span></h1>
+        <canvas width="400" height="400" aria-hidden="true"
+          title="Amber marks the top of the craft. Cyan shows travel over the surface. AFT means you’re moving backwards."></canvas>
+        <table aria-label="Angles relative to local north and the horizon">
+          <thead><tr><td></td><th scope="col">Heading</th><th scope="col">Pitch</th></tr></thead>
+          <tbody>
+            <tr id="navTop"><th scope="row">Top</th><td></td><td></td></tr>
+            <tr id="navTravel"><th scope="row">Travel</th><td></td><td></td></tr>
+          </tbody>
+        </table>
+      </section>
       <aside id="engineStatus" hidden aria-label="Simulated engine status. White dots show firing engines."></aside>
       <section id="telemetry">
         <h1><i data-lucide="activity"></i> Telemetry</h1>
@@ -437,7 +474,7 @@
       </section>
       <div id="cameraStatus" class="glass" role="status" hidden></div>
       <section class="glass" id="zoom">
-        <button id="plus" title="Zoom in (Shift + .)" aria-keyshortcuts="Shift+."><i data-lucide="plus"></i></button>
+        <button id="plus" aria-label="Zoom in" title="Zoom in (Shift + .)" aria-keyshortcuts="Shift+."><i data-lucide="plus"></i></button>
         <input
           id="fov"
           type="range"
@@ -446,7 +483,7 @@
           max="100"
           step=".1"
         />
-        <button id="minus" title="Zoom out (Shift + ,)" aria-keyshortcuts="Shift+,"><i data-lucide="minus"></i></button>
+        <button id="minus" aria-label="Zoom out" title="Zoom out (Shift + ,)" aria-keyshortcuts="Shift+,"><i data-lucide="minus"></i></button>
         <output id="factor"></output>
         <button id="systemButton" title="Solar system view" aria-label="Solar system view" aria-pressed="false">
           <i data-lucide="orbit"></i>
@@ -471,6 +508,12 @@
           title="Select the square or this link for station details. Select the diamond for relay details. Actual NASA assignments may differ."
         ></button>
         <label id="followLabel"><input type="checkbox" id="followISS" />Centre ISS</label>
+        <div id="sputnikTrack" hidden>
+          <div><strong></strong><span></span></div>
+          <div><span id="sputnikInertial"></span><button id="sputnikLogOpen" aria-haspopup="dialog" aria-controls="sputnikLog">Radio log</button></div>
+          <canvas width="620" height="98" role="img" aria-label="Reconstructed altitude over one orbit. Solid past track and dashed future track."></canvas>
+          <div><span></span><span></span></div>
+        </div>
         <div id="apolloTrack">
           <div class="trackHeading">
             <output></output>
@@ -497,8 +540,10 @@
         </div>
         <div id="learnBody">
           <div id="learnSteps" role="group" aria-label="Lesson steps"></div>
+          <div id="lessonView" hidden></div>
           <h3 id="learnStepTitle" aria-live="polite"></h3>
           <p id="learnText"></p>
+          <dl id="learnFacts" hidden></dl>
           <div id="learnTools">
             <button id="learnDiagram">Diagram</button>
             <button id="learnPhoto">Photo</button>
@@ -506,21 +551,35 @@
           <div id="learnVisual"></div>
           <div id="learnPicture" hidden></div>
           <div id="learnTry"></div>
+          <div id="learnRelated" hidden></div>
           <button id="repeatDemo"><i data-lucide="rotate-ccw"></i>Reset demonstration</button>
         </div>
         <div class="lessonActions">
-          <button id="lessonBack">Back</button>
+          <button id="lessonBack"><kbd aria-hidden="true"></kbd>Back</button>
           <span id="learnProgress"></span>
-          <button id="lessonNext">Next</button>
+          <button id="lessonNext"><span>Next</span><kbd aria-hidden="true"></kbd></button>
         </div>
       </section>
       <section id="guide" class="glass" hidden aria-label="Guided mission">
         <div class="guideRow">
           <h1>Guided mission</h1>
+          <button id="guideFold" title="Collapse guide details" aria-expanded="true" aria-controls="guideBody">Less</button>
           <button id="guideCC" aria-label="Comms subtitles" aria-pressed="false" aria-controls="guideSubtitles" title="Show comms subtitles" hidden>CC</button>
           <button id="guideSound" title="Mute guide audio" aria-label="Mute guide audio"><i data-lucide="volume-2"></i><i data-lucide="volume-x"></i></button>
           <button id="guideClose" title="End guided mission" aria-label="End guided mission"><i data-lucide="x"></i></button>
         </div>
+        <div id="guideBody">
+          <div class="guideRow" id="guidePosition">
+            <small id="guideProgress"></small>
+            <button id="guideRestart">Restart chapter</button>
+          </div>
+          <div id="guideGap" hidden>
+            <p id="guideNextInfo"></p>
+            <div class="guideRow">
+              <button id="guideResume">Resume highlights</button>
+              <button id="guideContinuous">Play continuously</button>
+            </div>
+          </div>
         <p id="eventExplanation" hidden></p>
         <div id="flight16Replay" hidden>
           <div class="guideRow">
@@ -534,15 +593,22 @@
         <div id="guideStory" hidden>
           <video id="guideFilm" muted playsinline hidden></video>
           <img id="guidePhoto" hidden alt=""/>
+          <button id="guideRetryMedia" hidden></button>
           <div id="guideInterview" hidden></div>
           <div class="guideRow"><strong id="guideTitle"></strong><small id="guideCredit"></small></div>
           <p id="guideCaption"></p>
+          <div id="sputnikBeacon" hidden>
+            <canvas width="550" height="72" role="img" aria-label="Amplitude of Sputnik’s radio pulses"></canvas>
+            <small>NASA archive · 4.4 s radio excerpt</small>
+          </div>
           <label id="guideQueue" hidden><input id="guideInclude" type="checkbox"/> Include spectator interview (YouTube)</label>
           <button id="guideWatch" hidden>Watch Jay Foster &middot; NASA on YouTube</button>
           <a href="https://www.youtube.com/watch?v=EBnZZw3Ko7c" target="_blank" rel="noopener" id="guideLink" hidden>Open interview on YouTube &#8599;</a>
         </div>
-        <div id="guideSubtitles" lang="en" hidden></div>
         </div>
+        </div>
+        <div id="guideSubtitles" lang="en" hidden></div>
+        <small id="guideAudioStatus" role="status" hidden></small>
         <div class="guideRow" id="guideOptions">
           <div id="guideVoice" title="Audio channels and estimated speakers or call signs">
             <i data-lucide="mic"></i>
@@ -564,16 +630,21 @@
           <button id="guideNext" aria-label="Next guide chapter">&#8250;</button>
         </div>
       </section>
+      <section id="replayNotice" class="glass" hidden aria-label="Outside mission replay">
+        <strong role="status"></strong>
+        <span></span>
+        <button id="returnToReplay">Start replay</button>
+      </section>
       <section id="mission" class="glass" hidden aria-label="Mission timeline">
         <div id="missionTop">
           <div><strong id="missionTitle"></strong> <span id="motionType"></span><small id="missionSite"></small></div>
           <button id="guideStart" hidden aria-controls="guide" aria-pressed="false">
             <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2a1 1 0 0 1 1.5-.86l10 6a1 1 0 0 1 0 1.72l-10 6A1 1 0 0 1 3 14Z"/></svg>
-            Guided mission
+            <span id="guideAction">Guided mission</span>
           </button>
-          <output id="missionTime"></output>
+          <button id="missionTime" popovertarget="replaySeek" title="Go to mission time" aria-label="Go to mission time"></button>
           <div id="missionTools">
-            <button id="restartReplay" title="Restart at T−5">↺</button>
+            <button id="restartReplay" aria-label="Restart replay" title="Restart replay">↺</button>
             <button id="previousEvent" title="Previous event">|◀</button>
             <button id="playReplay" title="Pause">Ⅱ</button>
             <button id="nextEvent" title="Next event">▶|</button>
@@ -591,22 +662,59 @@
           </div>
         </div>
         <input type="range" id="missionScrub" step="0.1" aria-label="Mission elapsed seconds"/>
-        <div id="events"></div>
+        <div id="replayBoundary" hidden>
+          <span role="status"></span>
+          <button id="boundaryAction">Replay</button>
+          <button id="boundaryHide">Hide controls</button>
+        </div>
+        <div id="timelineHint" hidden></div>
+        <div id="events" role="toolbar" aria-label="Mission events"></div>
         <div class="estimate">
           <select id="phaseJump" aria-label="Jump to mission phase" hidden></select>
           <div id="broadcastControls" hidden>
-            <select id="broadcastCamera" aria-label="Launch camera"></select>
+            <select id="broadcastCamera" aria-label="Mission camera"></select>
             <label><input type="checkbox" id="autoBroadcast"/> <span id="broadcastLabel">Auto-Switch Cameras</span></label>
+          </div>
+          <div id="cameraCue">
+            <span id="cameraSubject" role="status"></span>
+            <button type="button" id="showEventSubject" hidden></button>
+            <button type="button" id="resumeCamera" hidden>Resume auto</button>
           </div>
           <select id="starlinkPayload" aria-label="Follow Starlink payload" hidden></select>
           <label hidden title="Possible lines of sight to nearby satellites while following the rocket. Actual radio traffic is unknown."><input type="checkbox" id="rocketLinks"/> Rocket ↔ Starlink · estimated</label>
           <button id="watchStaging" hidden>Watch hot staging</button>
           <button id="payloadRelease" hidden>Watch selected release</button>
-          <label hidden><input type="checkbox" id="followShip"/> Follow Ship 43</label>
-          <label><input type="checkbox" id="followBooster"/> Follow booster recovery</label>
+          <label hidden><input type="checkbox" id="followShip"/> Auto-follow Ship 43</label>
+          <label><input type="checkbox" id="followBooster"/> Auto-follow booster recovery</label>
           <span id="flightNote">· Estimated flight path and event times</span>
         </div>
       </section>
+      <form id="replaySeek" popover></form>
+      <dialog class="glass" id="sputnikLog" aria-labelledby="sputnikLogTitle">
+        <form method="dialog">
+          <h2 id="sputnikLogTitle">Sputnik 1 · Tracking log</h2>
+          <button aria-label="Close tracking log" autofocus>×</button>
+        </form>
+        <select id="sputnikDirection" aria-label="Observations">
+          <optgroup label="Ascent · Optical tracking">
+            <option value="height">Altitude · 17 positions</option>
+            <option value="speed">Earth-fixed speed · 16 measurements</option>
+          </optgroup>
+          <optgroup label="Orbit · Radio observations at 40° N">
+            <option value="north">Northbound · 27 passes used in the fit</option>
+            <option value="south">Southbound · 25 checks outside the fit</option>
+          </optgroup>
+        </select>
+        <p></p>
+        <div>
+          <table>
+            <thead><tr></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <small></small>
+      </dialog>
+      <div id="jumpPreview" hidden></div>
       <footer>
         <button id="launchSelected" hidden aria-controls="mission">Mission control</button>
         <div class="hint">
@@ -691,6 +799,7 @@
             <small id="missionMeta"></small>
             <h3 id="selectedMission"></h3>
             <p id="missionDescription"></p>
+            <p id="guidePreview"></p>
             <small id="launchUnavailable" hidden>Waiting for the satellite catalogue</small>
             <div class="launchChoices">
               <button id="standardLaunch">Standard Launch</button>

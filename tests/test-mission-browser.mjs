@@ -2,7 +2,11 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 mkdirSync("screenshots", { recursive: true });
-const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({
+  args: process.platform === "darwin"
+    ? ["--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"]
+    : ["--enable-unsafe-swiftshader"],
+});
 try {
   const p = await browser.newPage({ viewport: { width: 1280, height: 820 } });
   const errors = [];
@@ -50,7 +54,7 @@ try {
   await open();
   assert.ok(await p.isHidden("#globalResults"));
   assert.ok(await p.isHidden("#mainMenu"));
-  assert.equal(await p.locator("#missionList button").count(), 4);
+  assert.equal(await p.locator("#missionList button").count(), 5);
   await p.waitForFunction(() => document.querySelector("#missionPicture").naturalWidth);
   await snap("desktop");
   for (const text of ["Astrobotic", "Starlink 6-2", "Starlink Group 31-3", "1960s"]) {
@@ -58,8 +62,43 @@ try {
     assert.equal(await p.inputValue("#missionQuery"), text);
     assert.equal(await p.locator("#missionList button").count(), 1);
   }
+  for (const [query, expected] of [
+    ["Sputnik-1", ["sputnik1"]], ["1950s", ["sputnik1"]], ["PS-1", ["sputnik1"]],
+    ["8K71PS", ["sputnik1"]], ["Спутник", ["sputnik1"]], ["Moon", ["apollo11", "griffin1"]], ["lunar landing", ["apollo11", "griffin1"]],
+    ["NASA", ["apollo11"]], ["Armstrong", ["apollo11"]], ["apOLLo11", ["apollo11"]],
+    ["Griffin1", ["griffin1"]], ["Starlink62", ["56287"]],
+    ["SpaceX", ["56287", "starlink313", "griffin1"]], ["SpaceX 2023", ["56287"]],
+    ["Tranquility", ["apollo11"]], ["Starlink 31-3", ["starlink313"]],
+    ["Falcon 9", ["56287"]], ["Lunar Module", ["apollo11"]],
+    ["flight16", ["starlink313"]], ["Starlink 31‑3", ["starlink313"]],
+    ["CSM", ["apollo11"]], ["NASA Apollo 11", ["apollo11"]],
+  ]) {
+    await p.fill("#missionQuery", query);
+    assert.deepEqual(await p.locator("#missionList button[value]").evaluateAll(
+      buttons => buttons.map(b => b.value)), expected, query);
+  }
+  await p.fill("#missionQuery", "Moon");
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("Home");
+  assert.equal(await p.evaluate(() => document.activeElement.value), "apollo11");
+  await p.keyboard.press("ArrowDown");
+  assert.equal(await p.evaluate(() => document.activeElement.value), "griffin1");
+  assert.equal(await p.innerText("#selectedMission"), "Griffin-1");
+  await p.keyboard.press("Tab");
+  assert.equal(await p.evaluate(() => document.activeElement.id), "standardLaunch");
   await p.fill("#missionQuery", "unknown");
   assert.ok(await p.isHidden("#missionDetail"));
+  await p.getByRole("button", { name: "Show all missions" }).click();
+  assert.equal(await p.inputValue("#missionQuery"), "");
+  assert.equal(await p.locator("#missionList button").count(), 5);
+  for (const [id, preview] of [["sputnik1", /radio signal/], ["apollo11", /footage, radio and captions/],
+    ["griffin1", /Written highlights.*rover/], ["56287", /Written highlights.*deployment/],
+    ["starlink313", /optional Flight 16 webcast/]]) {
+    await choose(id);
+    assert.ok(await p.isVisible("#guidePreview"));
+    assert.match(await p.innerText("#guidePreview"), preview);
+    assert.match(await p.innerText("#guidePreview"), /Automatic cameras/);
+  }
   await p.fill("#missionQuery", "apollo 1969");
   await p.hover("#guidedLaunch");
   assert.match(await p.getAttribute("#guidedLaunch", "title"), /footage/);

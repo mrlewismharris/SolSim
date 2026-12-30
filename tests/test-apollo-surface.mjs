@@ -18,7 +18,7 @@ assert.deepEqual(lunarReadout(at(e.touch)), {
   latitude: "0.67416° N",
   longitude: "23.47314° E",
 });
-assert.match(lunarReadout(at(e.undock)).altitude, / km$/);
+assert.equal(lunarReadout(at(e.undock)).altitude, "72.35 mi (116.43 km)");
 
 // Transform flight coordinates back into the fixed frame. The same
 // surface point must survive horizontal drift, ascent and reversed seeks.

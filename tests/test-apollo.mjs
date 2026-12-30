@@ -27,6 +27,20 @@ assert.ok(Math.abs(beforeSplash.altitude - beforeSplash.speed * 0.1) < 0.000001)
 assert.equal(flightAt(events.splash).altitude, 0);
 assert.equal(flightAt(events.splash + 1).speed, 0);
 
+// Mission Report, table 7-VII. Position and air-relative velocity should
+// agree even across the date line, the lift manoeuvre and chute deployment.
+for (const [t, lat, lon] of [[events.entry, -3.19, 171.96], [events.splash, 13.3, -169.15]]) {
+  const { geo } = apolloOrbit(apollo11.start + t * 1000, new Vector3(384400, 0, 0));
+  assert.ok(Math.abs(geo.latitude * 180 / Math.PI - lat) < 1e-6);
+  assert.ok(Math.abs(geo.longitude * 180 / Math.PI - lon) < 1e-6);
+}
+for (let t = events.sm; t < events.splash - 0.01; t += 0.5) {
+  const { speed, altitude } = flightAt(t);
+  const motion = flightAt(t + 0.01).point.distanceTo(flightAt(t - 0.01).point) / 0.02;
+  assert.ok(Math.abs(motion - speed) < 0.001, "Earth return speed at " + t);
+  assert.ok(altitude >= 0 && speed > 0);
+}
+
 // Track Columbia across the former visibility cutoffs and every lunar
 // revolution, independently of Eagle's descent, surface stay and ascent.
 const lunarCentre = new Vector3(384400, 0, 0);
@@ -173,6 +187,26 @@ try {
   );
   assert.ok(await page.isHidden("#followBooster"));
   assert.ok(await page.isVisible("#missionTop #guideStart"));
+  // Check both spacecraft's labels before dragging the track over the panel.
+  const initialTime = await page.inputValue("#missionScrub");
+  await page.selectOption("#phaseJump", "pdi");
+  const panel = page.locator("#engineStatus");
+  await panel.locator('[data-stage="descent"]').waitFor();
+  const tip = panel.locator('[role="tooltip"]');
+  for (const [group, fullName] of [
+    ["service", "Service Propulsion System"],
+    ["columbia", "Command and Service Module Reaction Control System"],
+    ["eagle", "Lunar Module Reaction Control System"],
+  ]) {
+    await panel.locator(`[data-stage="${group}"] .engineName strong`).hover();
+    assert.equal(await tip.innerText(), fullName);
+    const box = await tip.boundingBox();
+    assert.ok(box.y + box.height < (await panel.boundingBox()).y);
+  }
+  await page.mouse.move(0, 0);
+  await tip.waitFor({ state: "hidden" });
+  await page.locator("#missionScrub").fill(initialTime);
+  await panel.locator('[data-stage="first"]').waitFor();
   const track = page.locator("#map");
   for (const dock of ["left", "right", "bottom", "left"]) {
     await page.selectOption("#missionDock", dock);
@@ -263,6 +297,10 @@ try {
       await page.screenshot({ path: "screenshots/apollo-" + key + ".png" });
     }
     await page.waitForSelector("#apolloTrack canvas", { state: "visible" });
+    if (key === "park") {
+      assert.match(await page.innerText("#flightHeight"), / mi \([\d,.]+ km\)$/);
+      assert.match(await page.innerText("#flightSpeed"), / mph \([\d,]+ km\/h\)$/);
+    }
     if (key === "flag") {
       await page.waitForFunction(() => {
         const readout = document.querySelector("#lunarStats");
@@ -275,7 +313,7 @@ try {
       await page.click('#apolloTrack button[value="Columbia"]');
       await page.waitForFunction(() =>
         document.querySelector("#flightStage").innerText.includes("Columbia") &&
-        document.querySelector("#lunarStats").innerText.includes("km") &&
+        document.querySelector("#lunarStats").innerText.includes(" mi (") &&
         document.querySelector('#apolloTrack button[value="Columbia"]').getAttribute("aria-pressed") === "true"
       );
       await page.click('#apolloTrack button[value="Eagle"]');
@@ -301,8 +339,32 @@ try {
     if (key === "entry")
       await page.waitForSelector("#lunarStats", { state: "hidden" });
   }
+  // The UTC display must show the very same frame as the mission scrubber.
+  // At 10,000× even a 150 ms UI delay is 25 minutes of simulated flight.
+  await page.selectOption("#phaseJump", "touch");
+  for (const rate of ["-10000", "10000"]) {
+    await page.selectOption("#missionRate", rate);
+    if (rate === "-10000") {
+      assert.equal(await page.getAttribute("#playReplay", "title"), "Play");
+      await page.click("#playReplay");
+    }
+    const frames = await page.evaluate(async () => {
+      const samples = [];
+      for (let i = 0; i < 8; i++) {
+        await new Promise(requestAnimationFrame);
+        samples.push([Number(document.querySelector("#missionScrub").value),
+          document.querySelector("#clock").textContent]);
+      }
+      return samples;
+    });
+    assert.ok((frames.at(-1)[0] - frames[0][0]) * Number(rate) > 0);
+    for (const [elapsed, utc] of frames)
+      assert.equal(utc, new Date(apollo11.start + Math.round(elapsed * 1000)).toISOString().slice(11, 19));
+  }
+  await page.click("#playReplay");
   await page.selectOption("#phaseJump", "flag");
   await page.selectOption("#missionRate", "-10");
+  await page.click("#playReplay");
   await page.waitForFunction(
     () =>
       document.querySelector("#events [aria-current=step]")?.dataset.event ===

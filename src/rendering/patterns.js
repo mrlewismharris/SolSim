@@ -1,7 +1,8 @@
 import * as T from "three";
 import { equatorialToWorld, starDirection } from "./stars.js";
 import { drawEcliptic } from "./ecliptic.mjs";
-import { cultures } from "../../data/sky-data.json";
+import { planets } from "./planets.js";
+import { cultures, stars } from "../../data/sky-data.json";
 
 const sets = [
   ["modern", "Modern Western", "#65dfff"],
@@ -82,7 +83,7 @@ overlay.frustumCulled = false;
 const direction = new T.Vector3(),
   rotation = new T.Matrix3(),
   skyToView = new T.Matrix3();
-export function drawPatterns(renderer, camera, zodiacDate) {
+export function drawPatterns(renderer, camera, zodiacDate, chart) {
   if (!toggle.checked) return;
   const w = innerWidth,
     h = innerHeight;
@@ -121,7 +122,27 @@ export function drawPatterns(renderer, camera, zodiacDate) {
     // The zodiac camera tracks the Sun on its optical axis. Replace the
     // cinematic glare with a compact halo so the border stays legible.
     const radius = .00465 * focal;
-    if (radius < 45) {
+    if (chart?.target && chart.target !== "Sun") {
+      // A locator also makes the fainter planets and Pluto visible on a wide chart.
+      const name = chart.target;
+      if (chart.constellation) {
+        ctx.strokeStyle = "#a5f3ff";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 8, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+      addLabel(name, cx, cy - Math.max(15, radius + 12), "#ebf8ff");
+      function labelObject(name, vector) {
+        if (!vector) return;
+        const p = direction.copy(vector).applyMatrix3(rotation);
+        if (p.z >= 0) return;
+        const x = cx - focal * p.x / p.z, y = cy + focal * p.y / p.z;
+        if (!addLabel(name, x, y - 15, "#ebf8ff")) addLabel(name, x, y + 24, "#ebf8ff");
+      }
+      labelObject("Pleiades", starDirection(stars.Alcyone, direction));
+      for (const planet of Object.values(planets)) if (planet.name !== name) labelObject(planet.name, planet.dir);
+    } else if (radius < 45) {
       const glow = Math.max(20, radius * 4);
       const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, glow);
       halo.addColorStop(0, "#ffdf90e6");

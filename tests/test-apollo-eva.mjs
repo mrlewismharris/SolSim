@@ -6,6 +6,7 @@ import { apolloOrbit } from "../src/spacecraft/apollo-orbit.js";
 import { broadcastCamera, broadcastFrame } from "../src/camera/apollo-broadcast.mjs";
 import { regolith } from "../src/spacecraft/lunar-regolith.js";
 import { tranquilityFloor } from "../src/spacecraft/tranquility.js";
+import { bootDust } from "../src/spacecraft/apollo-trail.js";
 
 let height;
 regolith(new Group(), {
@@ -55,6 +56,18 @@ for (let t = e.ladder2; t < e.inside; t += .125) {
   assert.ok(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > .9, "crew clearance at " + t);
 }
 assert.deepEqual(at(e.step), first);
+
+// A toe scuff aimed uphill should disappear into the slope progressively.
+const surface = new Group();
+const slope = (x, z) => .15 * z;
+const scuff = bootDust(surface, [{ t: 0, kick: .76, x: 0, z: 0, yaw: 0 }], slope);
+scuff(.2, 1);
+const grains = surface.children[0].geometry;
+assert.ok(grains.drawRange.count > 0 && grains.drawRange.count < 64);
+for (let i = 0; i < grains.drawRange.count; ++i) {
+  const p = grains.attributes.position;
+  assert.ok(p.getY(i) > slope(p.getX(i), p.getZ(i)));
+}
 
 assert.equal(broadcastCamera("eva", e.ignite), "");
 assert.equal(broadcastCamera("press", e.step), "");

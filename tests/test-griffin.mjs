@@ -2,7 +2,7 @@ import { clock } from "../src/spacecraft/missions.js";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
-import { PerspectiveCamera, Quaternion, Vector3 } from "three";
+import { Mesh, PerspectiveCamera, Quaternion, Raycaster, Vector3 } from "three";
 import {
   GeoVector,
   Rotation_EQJ_EQD,
@@ -164,6 +164,17 @@ assert.deepEqual(at(e.touch).surface, at(e.pad).surface);
   assert.equal(jetsAt(e.ses + 2).length, 1);
   assert.equal(jetsAt(e.pdi + 5).length, 7);
   assert.equal(jetsAt(e.touch).length, 0);
+  // Sample the moving dust against the actual triangles in landing-site metres.
+  const landing = drawGriffin(renderer, camera, at(e.touch - 1), axis, sun);
+  const grains = landing.getObjectByName("Griffin-1").getObjectByProperty("isPoints", true);
+  const terrain = new Mesh(grains.parent.children.find(o => o.userData.pickSurface).geometry);
+  const down = new Raycaster(new Vector3(), new Vector3(0, -1, 0));
+  const points = grains.geometry.attributes.position;
+  for (let i = 0; i < points.count; i += 47) {
+    down.ray.origin.set(points.getX(i), 5, points.getZ(i));
+    const [hit] = down.intersectObject(terrain);
+    assert.ok(points.getY(i) >= hit.point.y + grains.material.size / 2 - 1e-5);
+  }
   assert.equal(jetsAt(0).length, 27, "rewind relights both side boosters");
   assert.equal(jetsAt(0)[0].ambient.value, 1, "rewind restores pad pressure");
   function spillAt(t) {
@@ -208,7 +219,9 @@ let browser;
 try {
   browser = await chromium.launch({
     channel: process.platform === "win32" ? "msedge" : undefined,
-    args: ["--enable-unsafe-swiftshader"],
+    args: process.platform === "darwin"
+      ? ["--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"]
+      : ["--enable-unsafe-swiftshader"],
   });
   const page = await browser.newPage({
     viewport: { width: 1360, height: 850 },
@@ -257,6 +270,8 @@ try {
   await page.waitForFunction(() => !document.querySelector("#autoBroadcast").checked);
   assert.equal(await camera.inputValue(), "banana");
   await camera.selectOption("");
+  await page.keyboard.press("b");
+  await page.waitForSelector("#navball");
   assert.equal(
     await page.locator("#events [data-source=Predicted]").count(),
     griffin1.events.length,
@@ -285,6 +300,11 @@ try {
     await page.waitForSelector(
       '#events [aria-current=step][data-event="' + key + '"]',
     );
+    if (key === "lift") assert.equal(await page.innerText("#navBody"), "Earth");
+    if (key === "touch") {
+      assert.equal(await page.innerText("#navBody"), "Moon");
+      assert.match(await page.innerText("#navTravel"), /Stationary/);
+    }
     if (process.env.GRIFFIN_SHOTS)
       await page.screenshot({ path: "screenshots/griffin-" + key + ".png" });
     console.log(key, await page.innerText("#flightData"));
@@ -303,6 +323,8 @@ try {
         document.querySelector("#missionTime").textContent === seconds,
       clock(time),
     );
+    if (name === "mapping" || name === "traction")
+      assert.match(await page.innerText("#navTravel"), /\d{3}°/);
     if (process.env.GRIFFIN_SHOTS) {
       await page.keyboard.press("h");
       await page.screenshot({ path: "screenshots/griffin-" + name + ".png" });
@@ -311,10 +333,13 @@ try {
   }
   await page.selectOption("#phaseJump", "cube");
   await page.selectOption("#missionRate", "-1");
+  assert.equal(await page.getAttribute("#playReplay", "title"), "Play");
+  await page.click("#playReplay");
   await page.waitForSelector("#events [aria-current=step][data-event=drive]");
   await page.click("#playReplay");
   await page.selectOption("#phaseJump", "end");
   await page.selectOption("#missionRate", "1");
+  await page.click("#playReplay");
   await page.waitForFunction(
     () => document.querySelector("#playReplay").title === "Play",
   );

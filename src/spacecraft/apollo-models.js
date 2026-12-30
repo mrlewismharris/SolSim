@@ -22,7 +22,7 @@ import { createSplashdown } from "./apollo-splash";
 import { moonBlocksColumbia } from "./apollo-columbia.mjs";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { columbiaPitch, eaglePitch } from "./apollo-descent.mjs";
+import { columbiaPitch, serviceClear, setApolloAttitude } from "./apollo-descent.mjs";
 import { events as e } from "./apollo-events.mjs";
 const pi = Math.PI,
   smooth = T.MathUtils.smoothstep;
@@ -191,8 +191,6 @@ function create(renderer, camera) {
   const splashdown = createSplashdown(world);
   const surface = group(world);
   const terrain = group(surface);
-  const underEngine = group(world);
-  const dust = lunarDust(underEngine, turbulence);
   let rocks;
   const siteMatrix = new T.Matrix4();
   const north = new T.Vector3();
@@ -238,8 +236,9 @@ function create(renderer, camera) {
   shadow.renderOrder = -1;
   shadow.position.y = 0.003;
   surface.add(shadow);
-  let trail, terrainHeight, experiments, scuffs;
-  function prepareSite(heightAt, contacts) {
+  let trail, terrainHeight, experiments, scuffs, dust;
+  function prepareSite(heightAt, contacts, floor) {
+    dust = lunarDust(surface, turbulence, floor);
     scuffs = bootDust(surface, contacts, heightAt);
     terrainHeight = heightAt;
     const mounts = {};
@@ -313,8 +312,7 @@ function create(renderer, camera) {
     const between = (a, b) => t >= a && t < b;
     world.quaternion.copy(orientation);
     light.position.copy(sun).multiplyScalar(120);
-    const lunar = between(e.undock, e.redock),
-      returning = t >= e.sm;
+    const returning = t >= e.sm;
     const raised =
       smooth(t, e.split, e.split + 15) * 42.5 +
       smooth(t, e.split2, e.split2 + 20) * 30.8;
@@ -327,25 +325,13 @@ function create(renderer, camera) {
             smooth(t, e.undock, e.undock + 30) +
             smooth(t, e.redock - 180, e.redock) -
             smooth(t, e.jettison, e.jettison + 40));
-    vehicle.rotation.z =
-      t < e.detach
-        ? (-pi / 2) * smooth(t, e.pitch, 460)
-        : lunar || between(e.ready, e.undock)
-          ? eaglePitch(t)
-          : returning
-            ? pi * (1 - smooth(t, e.drogue, e.drogue + 12)) +
-              pi *
-                (smooth(t, e.splash, e.splash + 6) -
-                  smooth(t, e.upright - 12, e.upright))
-            : -pi / 2;
+    setApolloAttitude(vehicle, state);
     vehicle.position.set(0, -offset, 0).applyQuaternion(vehicle.quaternion);
-    if (t >= e.sm && t < e.sm + 45)
-      vehicle.rotation.z = -pi / 2 - (pi / 2) * smooth(t, e.sm, e.sm + 45);
     const site = launcher(state);
     illuminate ??= padLights(site, vehicle, site, true);
     const night = illuminate(renderer, t, state.crawl < 1 ? 1 : state.up.dot(sun), altitude);
     fill.position.copy(state.up);
-    const reflection = lighting(altitude, state.local, state.up.dot(sun), night);
+    const reflection = lighting(altitude, state.local, state.up.dot(sun), night, t >= e.entry);
     if (state.landingSite) {
       const close = 1 - smooth(altitude, .01, .32);
       fill.groundColor.lerp(reflectedSoil, close);
@@ -407,7 +393,7 @@ function create(renderer, camera) {
       glint.scale.setScalar(2 * metresPerPixel);
       glint.material.opacity = 0.8 * smooth(metresPerPixel, 2, 6);
     }
-    service.visible = t < e.sm + 30;
+    service.visible = t < serviceClear;
     service.position.y = -1.2 * Math.max(0, t - e.sm);
     const landing = state.landingSite;
     const range = landing ? landing.offset.length() : Infinity;
@@ -421,7 +407,7 @@ function create(renderer, camera) {
         clearRadius: 6.4,
         floor: tranquilityFloor,
         trail,
-        onTerrain: heightAt => prepareSite(heightAt, contacts),
+        onTerrain: (heightAt, floor) => prepareSite(heightAt, contacts, floor),
       });
     }
     surface.visible = range < 8500;
@@ -437,8 +423,6 @@ function create(renderer, camera) {
       const focalLength = 0.5 * pixels * camera.projectionMatrix.elements[5];
       rocks.visible = range < Math.min(3800, 120 + 1.4 * focalLength);
     }
-    underEngine.visible = surface.visible;
-    underEngine.position.y = -3.5 - altitude * 1000;
     // Fit self-shadowing to the launcher, the stack or the much smaller
     // spacecraft. Include the southern science stations during EVA.
     const span =
@@ -453,6 +437,7 @@ function create(renderer, camera) {
               : 42;
     shadow.material.opacity = 0.58 * smooth(t, e.touch - 12, e.touch);
     if (surface.visible) {
+      dust(t, altitude * 1000);
       experiments(t);
       scuffs(t, trail.update(t));
       crew.forEach((person, i) => {
@@ -465,7 +450,6 @@ function create(renderer, camera) {
         suits[i]?.tools(pose);
       });
     }
-    dust(t, altitude * 1000);
     chutes.visible = between(e.drogue, e.splash + 6);
     const deployed = 0.15 * smooth(t, e.drogue, e.drogue + 4) +
       0.85 * smooth(t, e.mains, e.mains + 7);
@@ -479,6 +463,9 @@ function create(renderer, camera) {
     profile?.phase("Apollo 11", true);
     renderer.clearDepth();
     renderer.render(scene, camera);
+    // Columbia turns independently of Eagle during docking and rendezvous.
+    const tracked = t >= e.detach && (t < e.undock || state.eagle || t >= e.redock) ? csm : vehicle;
+    state.top = new T.Vector3(0, 1, 0).transformDirection(tracked.matrixWorld);
     return { vehicle, world, scene };
   };
 }

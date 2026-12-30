@@ -8,6 +8,7 @@ const options = [
   ["Sky controls", "#skyBtn", true],
   ["Place labels", "#labels", false],
   ["Telemetry", "#telemetry", true],
+  ["Gimbal", "#navball", false],
   ["Ground track", "#map", true],
   ["Satellite orbit lines", "#orbitTrajectory", true],
   ["Estimated TDRS link", "#relay", true],
@@ -43,6 +44,24 @@ function persist() {
     localStorage.setItem("orbit-panels", JSON.stringify(saved));
   } catch {}
 }
+const density = $("uiDensity");
+function previewDensity() {
+  document.documentElement.dataset.density = density.value;
+}
+function loadDensity() {
+  density.value = saved.density ?? "compact";
+  if (density.selectedIndex < 0) density.value = "compact";
+  previewDensity();
+}
+loadDensity();
+density.oninput = previewDensity;
+density.onchange = () => {
+  previewDensity();
+  saved.density = density.value;
+  persist();
+  // A roomier preset can move the selector below the fold on a short screen.
+  if (!menu.hidden) density.scrollIntoView({ block: "nearest" });
+};
 const slider = $("uiScale");
 function previewSize() {
   document.documentElement.style.setProperty(
@@ -168,7 +187,7 @@ fxaa.onchange = () => {
   persist();
 };
 const resetWindows = setupWindows();
-const resets = [loadSize, loadFollow, loadFlights, loadSmoothing];
+const resets = [loadDensity, loadSize, loadFollow, loadFlights, loadSmoothing];
 const resolution = $("resolution");
 const stretch = $("stretchFilter");
 function loadDisplay() {
@@ -242,10 +261,18 @@ for (const [name, selector, initial] of options) {
   const elements = document.querySelectorAll(selector);
   const apply = (value) => {
     if (selector === "#labels" && !(selector in saved)) value = planetLabels;
-    input.checked =
-      selector === "#map" && !(selector in saved)
-        ? document.body.classList.contains("apollo") || (ui.clientWidth > 980 && ui.clientHeight > 680)
-        : value;
+    const autoMap = selector === "#map" && !(selector in saved);
+    if (autoMap && document.body.dataset.missionDock) {
+      // The default track must fit between telemetry, engines and cameras.
+      // The ribbon can still open a movable map on a crowded screen.
+      const bottom = document.body.dataset.missionDock === "bottom";
+      const minHeight = bottom ? (ui.clientWidth < 1100 ? 1120 : 820)
+        : ui.clientWidth < 640 ? 825 : 625;
+      if (ui.clientHeight < minHeight) value = false;
+    }
+    input.checked = autoMap
+      ? value && (document.body.classList.contains("apollo") || (ui.clientWidth > 980 && ui.clientHeight > 680))
+      : value;
     for (const el of elements) {
       if (["#labels", "#traffic", "#fps", "#profiler"].includes(selector))
         el.hidden = !value;
@@ -256,13 +283,12 @@ for (const [name, selector, initial] of options) {
       $("closeSky").click();
     if (selector === "#map") {
       $("map").classList.toggle("explicit", value && selector in saved);
-      if (!(selector in saved)) $("map").classList.remove("suppressed");
     }
   };
   if (selector === "#map") {
     const update = () => apply(saved[selector] ?? initial);
     new ResizeObserver(update).observe(ui);
-    new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(update).observe(document.body, { attributeFilter: ["class", "data-mission-dock"] });
   }
   input.onchange = () => {
     saved[selector] = input.checked;
@@ -289,7 +315,8 @@ function resetQuality() {
 panelDefaults.set(lowQuality, resetQuality);
 function resetSetting(control) {
   if (control.type === "checkbox") control.checked = control.defaultChecked;
-  else if (control.tagName === "SELECT") control.selectedIndex = 0;
+  else if (control.tagName === "SELECT")
+    control.selectedIndex = Math.max(0, Array.from(control.options).findIndex(option => option.defaultSelected));
   else control.value = control.defaultValue;
   control.dispatchEvent(new Event("input", { bubbles: true }));
   control.dispatchEvent(new Event("change", { bubbles: true }));
@@ -305,6 +332,11 @@ for (const control of menu.querySelectorAll("input, select")) {
   button.className = "resetSetting";
   button.title = clearKey ? "Remove MapTiler API key" : "Reset " + name + " to default";
   button.innerHTML = '<i data-lucide="rotate-cw" aria-hidden="true"></i>';
+  // Preserve a name even when the tooltip temporarily owns the title.
+  const caption = document.createElement("span");
+  caption.className = "visuallyHidden";
+  caption.textContent = button.title;
+  button.append(caption);
   if (!clearKey) button.onclick = panelDefaults.get(control) ?? (() => resetSetting(control));
 
   const content = label ?? control.closest(".cloudOpacity") ?? control;
@@ -359,7 +391,10 @@ function openMenu(open) {
 $("closeView").onclick = () => openMenu(false);
 $("viewBtn").onclick = () => openMenu(menu.hidden);
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") openMenu(false);
+  if (e.key === "Escape" && !menu.hidden) {
+    e.preventDefault();
+    openMenu(false);
+  }
 });
 // Let a control receive its click before the layout moves back.
 document.addEventListener("click", (e) => {

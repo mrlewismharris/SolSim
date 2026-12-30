@@ -1,46 +1,84 @@
 import { missions, starlink62 } from "../spacecraft/missions.js";
+import { sputnikChapters } from "../spacecraft/sputnik-guide.mjs";
+import { chapters } from "../spacecraft/apollo-guide.mjs";
 import { normalize, satelliteById } from "./subjects.js";
 import "../styles/mission-browser.css";
 
 const $ = (id) => document.getElementById(id);
 export const missionDetails = {
+  sputnik1: {
+    program: "Sputnik",
+    aliases: "Спутник 1 Первый искусственный спутник Земли PS-1 СССР Soviet USSR R7 8K71PS Baikonur Tyuratam Korolev first artificial satellite",
+    guide: `${sputnikChapters.length} chapters with archival images and the original radio signal`,
+    image: "/missions/sputnik.jpg",
+    alt: "Simulated Sputnik 1 in orbit with Earth reflected in its polished shell",
+    description: "Watch the R-7 lift off from the Kazakh steppe at night. Follow the four boosters as they fall away, hear Sputnik’s beeps and trace its shrinking orbit to re-entry.",
+  },
   apollo11: {
     program: "Apollo",
+    aliases: "NASA Moon landing lunar landing Apollo XI Saturn 5 launch Neil Armstrong Buzz Aldrin Michael Collins Tranquility Base Sea of Tranquillity moonwalk lunar surface lunar module LM command service module CSM",
+    guide: `${chapters.length} chapters with NASA footage, radio and captions`,
     image: "/apollo/guide/AS11-40-5903.jpg",
     alt: "Buzz Aldrin on the Moon, photographed by Neil Armstrong. NASA.",
     description: "Ride Saturn V from Kennedy Space Center, follow Eagle to the Sea of Tranquility and return with Columbia for splashdown in the Pacific.",
   },
   starlink313: {
     program: "Starlink",
+    aliases: "SpaceX Super Heavy Starbase Starship Flight 16 Starlink 31-3 Starlink V3 Group 31-3 B23 S43 launch",
+    guide: "Written highlights and an optional Flight 16 webcast",
     image: "/missions/starship.jpg",
     alt: "Simulated Starship Flight 16 lifting off beside the Starbase catch tower",
     description: "Fly Starship Flight 16 from Texas. Watch both stages return to the tower and follow any of 24 Starlink V3 satellites from the dispenser into orbit.",
   },
   "56287": {
     program: "Starlink",
+    aliases: "SpaceX launch Falcon 9 booster landing drone ship Starlink Group 6-2",
+    guide: "Written highlights from launch to satellite deployment",
     image: "/missions/starlink.jpg",
     alt: "Simulated Falcon 9 above Earth at stage separation",
     description: "Follow Falcon 9 back to the drone ship or watch 21 Starlinks deploy. Choose any payload in Mission control and track the group as their orbits spread apart.",
   },
   griffin1: {
     program: "Astrobotic",
+    aliases: "Voyager Astrobotic FLIP BEACON CubeRover Moon Base Moon landing lunar landing Mons Mouton SpaceX launch Griffin 1",
+    guide: "Written highlights through landing and rover operations",
     image: "/missions/griffin.jpg",
     alt: "Simulation of the FLIP rover beside the Griffin lander",
     description: "Fly a simulated Falcon Heavy launch and lunar landing near Mons Mouton. Watch FLIP and CubeRover explore the surface. The launch date and flight path are estimates.",
   },
 };
-const clean = (text) => normalize(text).replace(/[-–]/g, " ").trim();
+const compact = text => text.replace(/[-‐‑–—\s]+/g, "");
+// Keep global search focused on names and mission-specific phrases.
+// Full descriptions, years and eras belong in Explore Missions only.
+export function missionAliases(mission) {
+  return [missionDetails[mission.id].aliases, mission.id, compact(mission.title),
+    compact(mission.vehicle)].join(" ");
+}
+const clean = text => normalize(text).replace(/[-‐‑–—\s]+/g, " ").replace(/([a-z])(?=\d)/g, "$1 ").trim();
+export function namedMission(mission, query) {
+  const name = compact(clean(query));
+  return [mission.title, mission.id].some(text => compact(clean(text)) === name);
+}
+// Match e.g. "flight16" and "Starlink 31‑3" in either search. Whole
+// numbers prevent "Falcon 9" from matching Griffin's pad number 39A.
+export function matchesMission(terms, query) {
+  const haystack = clean(terms);
+  return clean(query).split(" ").every(word => /^\d+$/.test(word)
+    ? haystack.split(" ").includes(word)
+    : haystack.includes(word));
+}
 const entries = missions.map((mission) => {
   const year = new Date(mission.start).getUTCFullYear();
   const era = Math.floor(year / 10) * 10 + "s";
   const info = missionDetails[mission.id];
   const terms = clean([info.program, mission.title, mission.name, mission.vehicle,
-    mission.motion, mission.site, mission.id === "starlink313" ? "Super Heavy B23 S43 Starlink 31-3 SpaceX" : "", year, era].join(" "));
+    mission.motion, mission.site, missionAliases(mission), info.description, year, era].join(" "));
   return { mission, ...info, year, era, terms };
 }).sort((a, b) => a.year - b.year);
 
 export function setupMissionBrowser(launch) {
   const dialog = $("missionBrowser"), input = $("missionQuery"), list = $("missionList");
+  $("guidedLaunch").setAttribute("aria-describedby", "guidePreview");
   let selected;
   function refresh() {
     const unavailable = selected?.mission === starlink62 && !satelliteById(starlink62.id);
@@ -52,26 +90,25 @@ export function setupMissionBrowser(launch) {
     $("missionDetail").hidden = !entry;
     if (!entry) return;
     const { mission, image, alt, program, year, description } = entry;
-    for (const button of list.children)
-      button.setAttribute("aria-pressed", String(button.value === mission.id));
+    for (const button of list.children) {
+      const active = button.value === mission.id;
+      button.setAttribute("aria-pressed", String(active));
+      button.tabIndex = active ? 0 : -1;
+    }
     $("missionPicture").src = image;
     $("missionPicture").alt = alt;
     $("missionMeta").textContent = [program, year, mission.motion].join(" · ");
     $("selectedMission").textContent = mission.title;
     $("missionDescription").textContent = description;
-    $("guidedLaunch").title = mission.id === "apollo11"
-      ? "Follow key moments with NASA footage and audio."
-      : mission.id === "starlink313"
-        ? "Follow automatic camera cuts with an optional Flight 16 webcast."
-        : "Follow key moments with short explanations.";
+    $("guidePreview").textContent = $("guidedLaunch").title =
+      `Guided mission · ${entry.guide} · Automatic cameras`;
     refresh();
   }
   function search() {
     const query = clean(input.value);
-    const words = query.split(/\s+/);
     // A mission number can also match digits in another flight's year.
-    const exact = entries.find(entry => clean(entry.mission.title) === query);
-    const results = exact ? [exact] : entries.filter(({ terms }) => words.every((word) => terms.includes(word)));
+    const exact = entries.find(entry => namedMission(entry.mission, query));
+    const results = exact ? [exact] : entries.filter(({ terms }) => matchesMission(terms, query));
     list.replaceChildren();
     for (const entry of results) {
       const button = document.createElement("button");
@@ -82,7 +119,16 @@ export function setupMissionBrowser(launch) {
       button.onclick = () => select(entry);
       list.append(button);
     }
-    if (!results.length) list.textContent = "No matching missions";
+    if (!results.length) {
+      const reset = document.createElement("button");
+      reset.textContent = "Show all missions";
+      reset.onclick = () => {
+        input.value = "";
+        search();
+        input.focus();
+      };
+      list.append("No matching missions", reset);
+    }
     select(results.includes(selected) ? selected : results[0]);
   }
   const groups = {
@@ -109,6 +155,29 @@ export function setupMissionBrowser(launch) {
     $("missionSuggestions").append(row);
   }
   input.oninput = search;
+  // Reach the results directly from the query. Selecting a mission does
+  // not commit to either launch mode.
+  input.onkeydown = event => {
+    if (event.isComposing || !["ArrowDown", "Enter"].includes(event.key)) return;
+    event.preventDefault();
+    list.querySelector("button[aria-pressed=true],button:not([value])")?.focus();
+  };
+  list.onkeydown = event => {
+    const button = event.target.closest("button");
+    if (!button || event.altKey || event.ctrlKey || event.metaKey) return;
+    let next;
+    switch (event.key) {
+      case "ArrowUp": next = button.previousElementSibling || input; break;
+      case "ArrowDown": next = button.nextElementSibling; break;
+      case "Home": next = list.firstElementChild; break;
+      case "End": next = list.lastElementChild; break;
+      default: return;
+    }
+    event.preventDefault();
+    if (!next) return;
+    if (next.value && next !== input) next.click();
+    next.focus();
+  };
   $("closeMissions").onclick = () => dialog.close();
   function start(guided) {
     dialog.close();

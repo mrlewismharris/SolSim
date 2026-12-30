@@ -69,6 +69,15 @@ try {
   await p.click("#keybindingsBtn");
   await editor.waitFor();
   await p.screenshot({ path: "screenshots/keybindings.png" });
+  await filter.fill("slide");
+  const nextSlide = p.locator('[data-action="lessonNext"]');
+  assert.equal(await nextSlide.innerText(), "]");
+  await nextSlide.click();
+  await press("PageDown");
+  assert.equal(await p.getAttribute("#lessonNext", "aria-keyshortcuts"), "PageDown");
+  assert.match(await p.getAttribute("#lessonNext", "title"), /PageDown/);
+  await p.click("#resetKeys");
+  assert.equal(await p.getAttribute("#lessonNext", "aria-keyshortcuts"), "]");
   await filter.fill("pause");
   assert.equal(await p.locator("[data-action]:visible").count(), 2);
   await pause.click();

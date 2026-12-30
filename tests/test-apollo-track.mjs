@@ -76,7 +76,7 @@ for (const t of [e.undock, e.sepEnd, e.pdi, e.step, e.ascent, e.insert, e.tpi, e
   assert.equal(apolloLinks(lm).other.name, "Columbia");
 }
 assert.equal(lunarReadout(at(e.step)).altitude, "0.0 m");
-assert.match(lunarReadout(at(e.step, true)).altitude, /km/);
+assert.equal(lunarReadout(at(e.step, true)).altitude, "64.92 mi (104.48 km)");
 assert.ok(!at(e.redock, true).eagle);
 const link = (t, csm) => apolloLinks(at(t, csm));
 for (const [t, site] of [

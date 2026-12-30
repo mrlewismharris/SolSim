@@ -6,7 +6,11 @@ import { readFileSync, mkdirSync } from "node:fs";
 
 mkdirSync("screenshots", { recursive: true });
 const server = await preview({ preview: { port: 0 } });
-const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({
+  args: process.platform === "darwin"
+    ? ["--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"]
+    : ["--enable-unsafe-swiftshader"],
+});
 try {
   const page = await browser.newPage({ viewport: { width: 960, height: 650 } });
   page.setDefaultTimeout(90000);
@@ -80,6 +84,10 @@ try {
   });
   await page.setViewportSize({ width: 960, height: 650 });
   await page.waitForFunction(() => document.getElementById("broadcastCamera").value === "pad");
+  // At tablet widths the timeline and guide share the side drawer.
+  await page.waitForSelector("#ui[data-shared-guide]");
+  await page.click("#guideStart");
+  assert.ok(await page.isHidden("#guide"));
   await page.selectOption("#broadcastCamera", "aerial");
   await page.waitForFunction(() => !document.getElementById("autoBroadcast").checked);
   assert.equal(await page.inputValue("#broadcastCamera"), "aerial");
@@ -136,7 +144,8 @@ try {
       },
     };
   });
-  await click("#flight16Watch");
+  await page.click("#guideStart");
+  await page.click("#flight16Watch");
   const player = page.locator("#flight16Player iframe");
   await page.waitForFunction(
     () => document.querySelector("#flight16Player iframe")?.dataset.playing === "no",
@@ -166,14 +175,55 @@ try {
   await scrub(368);
   await camera("engines");
   await engines(12, 6);
+  const key = page.locator("#engineStatus .engineKey");
+  assert.ok(await key.isVisible());
+  assert.deepEqual(await key.locator("span").allInnerTexts(), ["Throttle", "Fuel remaining"]);
+  const cards = page.locator("#engineStatus [data-stage]");
+  for (const text of await cards.allInnerTexts()) assert.doesNotMatch(text, /throttle|fuel|%/i);
+  const levels = () => cards.locator(".engineGauge").evaluateAll(
+    (bars) => bars.map((bar) => bar.style.getPropertyValue("--level")),
+  );
+  const burn = await levels();
+  assert.equal(burn.length, 4);
+  for (const value of burn) assert.match(value, /^\d+%$/);
+  const tip = page.locator('#engineStatus [role="tooltip"]');
+  const hoverReading = async (group, gauge) => {
+    const card = page.locator(`#engineStatus [data-stage="${group}"]`);
+    await card.locator(`.engineGauge.${gauge}`).hover();
+    await tip.waitFor({ state: "visible" });
+    const box = await tip.boundingBox();
+    const target = await card.boundingBox();
+    const panel = await page.locator("#engineStatus").boundingBox();
+    const ui = await page.locator("#ui").boundingBox();
+    const margin = box.width / 2 + 4;
+    const centre = Math.max(ui.x + margin, Math.min(target.x + target.width / 2, ui.x + ui.width - margin));
+    assert.ok(box.y + box.height < panel.y, `${group} ${gauge} tooltip clears the engine panel`);
+    assert.ok(Math.abs(box.x + box.width / 2 - centre) < 1, `${gauge} tooltip aligns with ${group}`);
+    return tip.innerText();
+  };
+  assert.match(await hoverReading("booster", "throttle"), /Throttle.*100(?:\.0+)?%/is);
+  const fuel = await hoverReading("booster", "fuel");
+  assert.match(fuel, /Fuel remaining.*1\.\d+%/is);
+  // Keep the pointer still across a seek. The bar has a 1% minimum width,
+  // but the tooltip should follow the actual fraction left in the booster.
   await scrub(376);
   await engines(5, 6);
+  assert.notDeepEqual(await levels(), burn);
+  assert.match(await tip.innerText(), /Fuel remaining.*0\.\d+%/is);
   await scrub(368);
   await engines(12, 6);
+  assert.deepEqual(await levels(), burn);
+  assert.equal(await tip.innerText(), fuel);
+  assert.match(await hoverReading("ship", "throttle"), /Throttle.*%/is);
+  assert.match(await hoverReading("ship", "fuel"), /Fuel remaining.*%/is);
+  await page.mouse.move(0, 0);
+  await tip.waitFor({ state: "hidden" });
   await event("touch");
   await stage("Booster 23");
   assert.ok(await page.isChecked("#followBooster"));
-  assert.equal(await page.inputValue("#broadcastCamera"), "catch");
+  // Booster 23 is already selected before the event. Wait for the camera
+  // change that identifies the first frame at the catch.
+  await camera("catch");
   await page.waitForFunction(
     () => document.querySelector("#flight16Player iframe")?.dataset.seconds === "3499",
   );
@@ -183,11 +233,14 @@ try {
   await event("deploy");
   await engines(0, 0);
   await stage("STARLINK-40106");
+  await page.click("#guideStart");
   await page.selectOption("#starlinkPayload", "799501858");
   await stage("Ship 43");
   await pauseAtStart("#payloadRelease");
   await camera("bay");
-  assert.equal(await page.inputValue("#missionScrub"), "4506");
+  // The slider now exposes the milliseconds between the two clicks.
+  const releaseTime = Number(await page.inputValue("#missionScrub"));
+  assert.ok(releaseTime >= 4506 && releaseTime < 4506.05, "Four-second release lead-in");
   await scrub(4510);
   await camera("slot");
   await scrub(4514);
@@ -198,6 +251,7 @@ try {
   await page.screenshot({ path: "screenshots/flight16-payload.jpg" });
   await event("train");
   await stage("In orbit");
+  await page.click("#guideStart");
   await event("heating");
   await stage("Ship 43");
   await page.waitForFunction(

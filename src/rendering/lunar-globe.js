@@ -44,11 +44,15 @@ export function lunarGlobe(sky) {
     }),
   );
   globe.frustumCulled = false;
+  const preview = sky.moonMap.value;
   let detail, ready;
-  function prepare(active) {
+  function prepare(active, discPixels) {
+    // Share the 8K map with the Earth telescope without allocating another
+    // sampler or constructing near-surface terrain for a distant observer.
+    sky.moonMap.value = discPixels && detail?.image ? detail : preview;
     const eye = sky.lunarEye.value;
     const height = eye.length() - moonMetres / 1000;
-    if (!active || height > 5000) {
+    if (!discPixels && (!active || height > 5000)) {
       if (detail) {
         detail.dispose();
         detail = null;
@@ -58,7 +62,9 @@ export function lunarGlobe(sky) {
       return false;
     }
     if (!detail) {
-      uniforms.reliefMap.value = lunarRelief().texture;
+      // The full equirectangular map spans π projected diameters. Keep the
+      // small map for wide sky shots, and prefetch before a close approach.
+      if (discPixels && Math.PI * discPixels < 1536) return false;
       // Retain the normal map and 2K imagery if the large image is unavailable.
       detail = new T.TextureLoader().load("/planets/detail/moon.jpg", (map) => {
         if (map !== detail) return;
@@ -68,7 +74,8 @@ export function lunarGlobe(sky) {
         ready = performance.now();
       });
     }
-    if (height >= 3000) return false;
+    if (discPixels || height >= 3000) return false;
+    uniforms.reliefMap.value ??= lunarRelief().texture;
     east.crossVectors(sky.lunarPole.value, sky.lunarFace.value).normalize();
     pole.crossVectors(sky.lunarFace.value, east);
     const lon = Math.atan2(eye.dot(east), eye.dot(sky.lunarFace.value));

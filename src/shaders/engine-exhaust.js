@@ -90,7 +90,9 @@ vec4 clusterJet(vec3 d, float path) {
     float width = .62 - .22*age - .053*cells + (.13+.48*shear)*noise;
     float hot = 1.-smoothstep(max(.0,width-.26),max(.03,width+.06),radial);
     float haze = exp(-abs(radial-width)*6.)*max(0.,1.+1.6*noise);
-    #if MERGED
+    #if MERGED && R7
+      edge *= smoothstep(.024,.145,age);
+    #elif MERGED
       edge *= smoothstep(0.,.05,age);
     #endif
     float fade = 1.-smoothstep(.26,1.,age);
@@ -101,6 +103,17 @@ vec4 clusterJet(vec3 d, float path) {
     float density = power*mix(.15,4.1,air);
   #else
     float density = power*mix(.76,2.12,air);
+  #endif
+  #if R7
+    // Five overlapping wakes, each fed by four main chambers. Let the
+    // jets develop individually before they merge. Through the engine
+    // pit lens the long axial path can wash out all twenty nozzles.
+    float axial = smoothstep(.72,.99,-d.y);
+    #if MERGED
+      density *= mix(.73, .34, air) * (1.-.7*axial);
+    #else
+      density *= 1.-.55*axial;
+    #endif
   #endif
   float bright = 1.-exp(-column*density);
   float halo = 1.-exp(-veil*density*.49);
@@ -175,8 +188,15 @@ vec4 entryPlasma(vec3 d, float path) {
     vec3 p = entry + d * ((float(i) + .5) * ds);
     float h = max(0.,p.y-.08);
     float r = length(p.xz);
+#ifdef SPHERE_ENTRY
+    // Sputnik's centre is 2.42 units aft of the shock. The shock wraps
+    // the leading hemisphere and opens into the trailing shear layer.
+    if (length(vec2(r,p.y-2.42)) < nozzle) break;
+    float edge = sqrt(max(0., 2.34*2.34 - pow(max(0.,2.34-h),2.))) + h*.072;
+#else
     if (p.y > .46 && r < 1.95 * (1. - (p.y - .46) * .29)) break;
     float edge = 2.24 * sqrt(max(0.,1. - pow(max(0.,1. - h/1.18),2.))) + h * .105;
+#endif
     vec2 uv = p.xz/max(edge,.25);
     vec4 eddy = textureLod(turbulence, vec3(uv * 6., h*.54 - seconds*12.)/32.,0.) - .5;
     float fine = textureLod(turbulence, (vec3(uv * 19., h*1.3 - seconds*29.) + 2.*eddy.xyz)/32.,0.).x - .5;

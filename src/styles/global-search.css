@@ -3,29 +3,30 @@
   position: relative;
   flex: 1;
   pointer-events: none;
-  min-width: 38px;
-  height: 38px;
+  min-width: var(--ui-toolbar);
+  height: var(--ui-toolbar);
   z-index: 1;
 }
 #globalBox svg {
   position: absolute;
-  left: 11px;
-  top: 10px;
-  width: 17px;
-  height: 17px;
+  left: calc((var(--ui-toolbar) - var(--ui-icon)) / 2);
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--ui-icon);
+  height: var(--ui-icon);
   pointer-events: none;
   color: #d5edf9;
 }
 #globalSearch,
 #filterProgram {
-  height: 43px;
+  height: var(--ui-control);
   width: 100%;
   font-size: 14px;
-  padding: 0 15px;
+  padding: 0 var(--ui-pad);
   cursor: text;
-  background: #071526ea;
+  background: var(--ui-field);
   color: white;
-  border: 1px solid #abcff04a;
+  border: 1px solid var(--ui-outline);
 }
 #globalSearch {
   position: absolute;
@@ -35,8 +36,8 @@
   width: min(var(--compact), 100%);
   height: 100%;
   border-radius: 999px;
-  padding: 0 10px 0 36px;
-  font-size: 13px;
+  padding: 0 var(--ui-pad) 0 var(--ui-toolbar);
+  font-size: var(--ui-text);
   background: #06152388;
   backdrop-filter: blur(14px);
   box-shadow: 0 3px 14px #0003;
@@ -55,7 +56,7 @@
 }
 #globalSearch:focus,
 #filterProgram:focus {
-  outline: 1px solid var(--cyan);
+  outline: 2px solid var(--ui-focus);
 }
 #globalSearch::placeholder,
 #filterProgram::placeholder {
@@ -63,8 +64,9 @@
 }
 #globalBox kbd {
   position: absolute;
-  top: 7px;
-  left: 99px;
+  top: 50%;
+  transform: translateY(-50%);
+  left: calc(var(--compact) - 32px);
   border: 1px solid #ffffff38;
   color: #aec6dc;
   padding: 2px 7px;
@@ -77,17 +79,17 @@
 }
 #globalResults,
 #explorer {
-  background: #06121ffb;
-  box-shadow: 0 16px 64px #0009;
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow);
   color: white;
-  padding: 8px;
+  padding: var(--ui-gap);
 }
 #globalResults {
   display: flex;
   flex-direction: column;
-  pointer-events:auto;
+  pointer-events: auto;
   position: absolute;
-  top: 46px;
+  top: calc(100% + var(--ui-gap));
   width: min(540px, 100cqw - 2 * var(--pad));
   max-height: 66cqh;
   overflow: auto;
@@ -95,27 +97,28 @@
 }
 #searchFilters {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  column-gap: 12px;
-  padding: 0 6px 7px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--ui-gap);
+  padding: 0 var(--ui-tight) var(--ui-gap);
   border-bottom: 1px solid #adcfef35;
   flex: none;
 }
 #searchFilters label {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 30px;
+  gap: var(--ui-tight);
+  min-height: var(--ui-control);
   font-size: 12px;
   cursor: pointer;
-  color: #98afc7;
+  color: var(--ui-muted);
 }
 #searchFilters label:has(:checked) {
   color: #e1f5ff;
 }
 #searchFilters input {
-  width: 14px;
-  height: 14px;
+  flex: none;
+  width: var(--ui-icon);
+  height: var(--ui-icon);
   margin: 0;
 }
 #searchMatches {
@@ -123,37 +126,49 @@
   min-height: 80px;
   overscroll-behavior: contain;
 }
-@container (max-width: 370px) {
+@container (max-width: 400px) {
   #searchFilters {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+@container (max-width: 295px) {
+  #globalResults { padding: var(--ui-tight); }
+  #searchFilters {
+    grid-template-columns: repeat(auto-fit, minmax(106px, 1fr));
+    padding-inline: 0;
+    max-height: 30cqh;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  #globalResults .searchRow { padding-inline: 0; }
+}
 #globalResults h3 {
-  font-size: 11px;
+  font-size: var(--ui-label);
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--cyan);
-  margin: 10px 6px 4px;
+  margin: var(--ui-pad) var(--ui-tight) var(--ui-tight);
 }
 .searchRow {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 11px 6px;
+  gap: var(--ui-gap);
+  padding: var(--ui-pad) var(--ui-tight);
   border-bottom: 1px solid #adcfef1f;
 }
 .resultName {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--ui-tight) var(--ui-gap);
   flex-wrap: wrap;
+  min-width: 0;
   flex: 1;
-  font-size: 13px;
+  font-size: var(--ui-text);
   overflow-wrap: anywhere;
 }
 .resultName small {
   width: 100%;
-  color: #98afc7;
+  color: var(--ui-muted);
 }
 .kind {
   font-size: 10px;
@@ -185,10 +200,10 @@
 }
 .searchRow button,
 .moreResults {
-  background: #19314a;
+  background: var(--ui-field);
   font-size: 12px;
-  white-space: nowrap;
-  padding: 8px;
+  min-height: var(--ui-control);
+  padding: 2px max(6px, var(--ui-gap));
   color: white;
 }
 .searchRow button:first-of-type {
@@ -197,17 +212,17 @@
 }
 .searchRow button:hover,
 .moreResults:hover {
-  background: #2b5774;
+  background: var(--ui-hover);
 }
 .moreResults {
   width: 100%;
-  margin: 6px 0;
+  margin: var(--ui-gap) 0;
 }
 #explorer {
-  width: min(580px, 94vw);
-  padding: 21px;
+  width: min(580px, 94vw / var(--scale, 1));
+  padding: var(--ui-pad);
   margin: auto;
-  max-height: 90dvh;
+  max-height: calc(90dvh / var(--scale, 1));
   overflow: auto;
 }
 #explorer > small {
@@ -216,19 +231,19 @@
   color: var(--cyan);
 }
 #explorer h2 {
-  margin: 10px 0;
+  margin: var(--ui-pad) 0;
 }
 #explorer p,
 #globalResults p {
-  font-size: 13px;
+  font-size: var(--ui-text);
   color: #b3c8dc;
   line-height: 1.5;
-  margin: 10px 0;
+  margin: var(--ui-pad) 0;
 }
 #members {
-  max-height: 50dvh;
+  max-height: calc(50dvh / var(--scale, 1));
   overflow: auto;
-  margin-top: 8px;
+  margin-top: var(--ui-gap);
 }
 @container (max-width: 1160px) {
   #globalBox:focus-within {
@@ -254,14 +269,16 @@
   }
 }
 #programBack {
-  padding: 6px 0 12px;
+  min-height: var(--ui-control);
+  padding: 0;
+  margin-bottom: var(--ui-gap);
   color: var(--cyan);
-  font-size: 13px;
+  font-size: var(--ui-text);
 }
 
 @container (max-width: 1160px) {
   #globalBox {
-    --compact: 38px;
+    --compact: var(--ui-toolbar);
   }
   #globalBox:not(:focus-within) #globalSearch {
     padding: 0;
@@ -287,14 +304,14 @@
   display: flex;
   align-items: center;
   border-radius: 99px;
-  border: 1px solid #abcff04a;
+  border: 1px solid var(--ui-outline);
   background: #061523ad;
   backdrop-filter: blur(14px);
   overflow: hidden;
 }
 #history button {
-  width: 36px;
-  height: 36px;
+  width: calc(var(--ui-toolbar) - 2px);
+  height: calc(var(--ui-toolbar) - 2px);
   justify-content: center;
   padding: 0;
   border-radius: 0;
@@ -302,39 +319,41 @@
 #history button:disabled { opacity: .4; cursor: default; }
 #history button:focus-visible { outline-offset: -3px; }
 #history svg {
-  width: 16px;
-  height: 16px;
+  width: var(--ui-icon);
+  height: var(--ui-icon);
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#history::before { content: ""; height: 16px; width: 1px; background: #abcff04a; }
+#history::before { content: ""; height: 16px; width: 1px; background: var(--ui-outline); }
 #undo { order: -1; }
 #historyLimit {
   width: 68px;
-  padding: 6px;
-  border: 1px solid var(--line);
-  background: #172638;
+  min-height: var(--ui-control);
+  padding: 2px var(--ui-gap);
+  border: 1px solid var(--ui-outline);
+  background: var(--ui-field);
   cursor: text;
 }
 #imagerySettings {
   min-width: 0;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  margin: 10px 0;
-  padding: 10px;
+  border-radius: var(--ui-radius);
+  margin: var(--ui-pad) 0;
+  padding: var(--ui-pad);
   color: var(--cyan);
 }
 #imagerySettings :is(input,select) {
   width: 100%;
-  padding: 8px;
-  background: #172638;
-  font-size: 13px;
+  min-height: var(--ui-control);
+  padding: 2px var(--ui-gap);
+  background: var(--ui-field);
+  font-size: var(--ui-text);
 }
 #maptilerKey { cursor: text; }
-#imagerySettings small { display: block; margin: 7px 0; color: #b6c9db; }
+#imagerySettings small { display: block; margin: var(--ui-gap) 0; color: var(--ui-muted); }
 #imageryCredits {
   position: fixed;
   margin-bottom: var(--ribbon-height);

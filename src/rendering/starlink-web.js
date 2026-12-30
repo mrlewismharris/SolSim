@@ -1,4 +1,5 @@
 import { Vector3 } from "three";
+import { distance as formatDistance } from "../ui/units.mjs";
 
 const canvas = document.getElementById("starlinkWeb");
 const ctx = canvas.getContext("2d");
@@ -107,7 +108,7 @@ export function drawStarlinkWeb(camera, point, links, onboard, scale, rocket) {
       } else ctx.arc(extent, 0, 4, 0, 2 * Math.PI);
       ctx.fill();
       ctx.restore();
-      const range = distance < 1 ? Math.round(distance * 1000) + " m" : Math.round(distance) + " km";
+      const range = distance < 1 ? Math.round(distance * 1000) + " m" : formatDistance(distance);
       const label = name.replace("STARLINK-", "SL-") + " · " + range;
       ctx.font = "600 11px system-ui";
       const width = ctx.measureText(label).width + 16;

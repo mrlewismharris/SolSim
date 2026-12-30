@@ -95,6 +95,9 @@ export function recoveryOcean(ship = true) {
         vec3 view=normalize(eye), reflected=reflect(-view,n);
         float fresnel=.025+.975*pow(1.-clamp(dot(n,view),0.,1.),5.);
         float sun=max(0.,dot(reflected,sunDir));
+        #ifdef SPLASHDOWN
+        if(sunDir.y<0.)sun=0.;
+        #endif
         float sky=smoothstep(-.18,.75,reflected.y);
         vec3 skyColor=mix(vec3(.76,.88,.96),vec3(.19,.49,.79),sky);
         float ripple=noise((p-drift)*1.9,pixel*1.9);
@@ -130,7 +133,12 @@ export function recoveryOcean(ship = true) {
         #endif
         color=mix(color,vec3(.85,.96,.98),foam);
         float dist=length(eye);
-        gl_FragColor=vec4(mix(color,vec3(.72,.84,.94),1.-exp(-dist*.00052)),1.-smoothstep(700.,3950.,dist));
+        color=mix(color,vec3(.72,.84,.94),1.-exp(-dist*.00052));
+        #ifdef SPLASHDOWN
+        // Match the distant Pacific in earth.glsl through sunrise.
+        color*=mix(vec3(.18,.24,.38),vec3(1.),smoothstep(-.2,.1,sunDir.y));
+        #endif
+        gl_FragColor=vec4(color,1.-smoothstep(700.,3950.,dist));
       }
     `,
   });

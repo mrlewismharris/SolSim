@@ -22,7 +22,7 @@ The gold line runs from the vehicle through the receiver (diamond) to Houston (s
 
 ## Lunar approach and landing
 
-During the lunar leg, the Earth altitude readout includes a second block for lunar altitude, latitude and longitude. Below 1 km the height above the landing datum is shown in metres. At 20:17:03 UTC on 20 July, the reconstructed descent puts Eagle about 21 m above that datum.
+During the lunar leg, the Earth altitude readout includes a second block for lunar altitude, latitude and longitude. Below 0.62 mi (1 km) the height above the landing datum is shown in metres. At 20:17:03 UTC on 20 July, the reconstructed descent puts Eagle about 21 m above that datum.
 
 The lunar globe uses the high-resolution Moon map with procedural relief. Near Tranquility Base, the terrain follows the curvature of the Moon and fades into the distant surface. [Little West crater](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.gaits.html) and [its depth](https://science.nasa.gov/image-article/apod-2007-july-20-apollo-11-east-crater-panorama/) informed the local model. Individual rocks, intervening slopes and smaller craters are illustrative.
 
@@ -40,9 +40,15 @@ Try **TLI burn** for the single J-2 restart, **Lunar orbit insertion** for Colum
 
 The [Apollo 11 mission report](https://www.nasa.gov/wp-content/uploads/static/apollo50th/pdf/A11_MissionReport.pdf) and [mission timeline](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm) inform the engine choices and firing windows. Plume brightness and colour are enhanced for visibility. Throttle interpolation, individual thruster selections, brief correction pulses and dust dispersal are visual estimates.
 
+## Earth entry and splashdown
+
+Choose **Atmospheric entry** and advance about 90 seconds. Columbia is travelling northeast over the Pacific in darkness. Its broad heat shield faces into the airflow and the glowing gas trails behind. The shield stays pointed along the flight path when you rewind, so the same instant looks the same in either direction.
+
+By **Drogue deployment** the sky is lightening. Columbia reaches the ocean at 16:50:35 UTC on 24 July 1969, about nine minutes before local sunrise. The [NASA recovery account](https://www.nasa.gov/history/50-years-ago-hornet-3-the-recovery-of-apollo-11/) describes the predawn descent. The simulation uses the entry and landing positions in [Apollo 11 Mission Report, table 7-VII](https://www.nasa.gov/wp-content/uploads/static/apollo50th/pdf/A11_MissionReport.pdf#page=120). The path between them, the spacecraft’s turn after separation and the twilight colours are estimates. Speed after separation is relative to the rotating Earth.
+
 ## Broadcast cameras
 
-Open the Apollo 11 timeline and check **Auto-Switch Cameras**. Start **Guided mission** to see the sequence from T−30 seconds, or scrub the timeline with the guide closed. The camera follows mission time in either direction. Choosing a camera manually stops automatic cuts. Uncheck the box or select **Third person** to return to the usual orbit view.
+Open the Apollo 11 timeline and check **Auto-Switch Cameras**. Choose **Launch Guided Mission** in Explore Missions to start at T−30 seconds. Open **Guided mission** during playback to keep your place. The camera follows mission time in either direction. Choosing a camera manually stops automatic cuts. Uncheck the box or select **Third person** to return to the usual orbit view.
 
 The cut times below approximate the launch coverage in [Kennedy Space Center film B-1372](https://images.nasa.gov/details/KSC-19690716-MH-NAS01-0001-Apollo_11_Launch_President_Johnson_Jack_King_Narration_Press_Site-B_1372), with range zero at about 56:32.4 in the small MP4. Brief signal interruptions are omitted. The camera sites and framing are reconstructed from the footage, [NASA’s description of the press site](https://asd.gsfc.nasa.gov/archive/sm3a/press-site.html) and the [American Society of Cinematographers’ account of the tracking coverage](https://theasc.com/article/flashback-photographing-apollo-11/). Individual network feeds could differ.
 

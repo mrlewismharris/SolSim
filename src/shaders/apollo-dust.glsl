@@ -5,6 +5,7 @@ uniform float seconds, strength, clearance, layer;
 varying vec2 ground;
 void main() {
   float r = length(ground);
+  if (r >= 22.) discard;
   vec2 direction = ground / max(.01, r);
   float flight = r - seconds * 23.;
   vec3 bands = texture(turbulence, vec3(direction * 8., flight * .2 + layer * 7.)/32.).xyz;

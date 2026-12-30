@@ -48,9 +48,9 @@ try {
       );
       await slider.press("Home");
       // Home stops at the 0.4× globe limit before solar system view.
-      assert.equal(await p.innerText("#factor"), "414720 km");
+      assert.equal(await p.innerText("#factor"), "257,695 mi (414,720 km)");
       await p.click("#reset");
-      assert.equal(await p.innerText("#factor"), "10617 km");
+      assert.equal(await p.innerText("#factor"), "6,597 mi (10,617 km)");
     }
     await p.click("#skyBtn");
   }

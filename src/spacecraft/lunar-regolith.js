@@ -334,7 +334,7 @@ export function regolith(parent, site) {
       : y(stride + 1) * (a + b - 1) + y(1) * (1 - b) + y(stride) * (1 - a);
   }
   if (site.trail) ground.material.map = site.trail.map;
-  site.onTerrain?.(heightAt);
+  site.onTerrain?.(heightAt, floor);
   const rocks = new T.Group();
   parent.add(rocks);
   ground.material.aoMap = scatter(rocks, random, heightAt, map, site);

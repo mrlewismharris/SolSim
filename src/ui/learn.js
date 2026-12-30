@@ -3,101 +3,157 @@ import { learnPhotos } from "./learn-photos.js";
 import { lessonDiagram } from "./learn-diagrams.js";
 import { orbitLab } from "./orbit-labs.js";
 import { showCulture } from "../rendering/patterns.js";
+import { photograph, setupLessonMenu } from "./lesson-menu.js";
+import { planetLessons } from "./planet-lessons.js";
+import { orbiterByName } from "../spacecraft/orbiters.js";
+import { endLunarView } from "./lunar-view.js";
 import "../styles/learn.css";
 
 const $ = id => document.getElementById(id);
-function image(id) {
-  const photo = learnPhotos[id], img = new Image();
-  img.src = photo.src;
-  img.alt = photo.alt;
-  img.style.objectPosition = photo.position;
-  return img;
-}
-function photograph(id, container) {
-  const photo = learnPhotos[id], link = document.createElement("a");
-  link.href = photo.url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = photo.credit + " ↗";
-  container.replaceChildren(image(id), link);
+const topics = Object.entries(lessons).map(([id, lesson]) => ({
+  id, ...lesson, cover: learnPhotos[id],
+  steps: lesson.steps.map(([title, text, prompt], index) => ({
+    title, text, prompt, photo: learnPhotos[id], view: () => demonstration(id, index),
+  })),
+}));
+
+const byId = new Map([...topics, ...planetLessons].map(lesson => [lesson.id, lesson]));
+
+// Keep the unit on the same line as its number without changing the copied text.
+function lessonText(element, text) {
+  const measurement = /([−-]?\d[\d,.–]*(?: (?:million|billion))? (?:mi|miles|mph|km|°C|°F)\b)/;
+  element.replaceChildren(...text.split(measurement).map((part, index) => {
+    if (index % 2 === 0) return part;
+    const span = document.createElement("span");
+    span.className = "measurement";
+    span.textContent = part;
+    return span;
+  }));
 }
 
-export function setupLearn(demonstrate) {
-  const dialog = $("learnDialog"), guide = $("learnGuide"), topics = $("learnTopics");
-  const preview = $("learnPreview");
-  let selected = "aurora", active, step, savedPatterns;
-  function select(id, reading) {
-    selected = id;
-    const lesson = lessons[id];
-    for (const entry of topics.children)
-      entry.setAttribute("aria-pressed", String(entry.dataset.lesson === id));
-    photograph(id, $("learnHero"));
-    $("lessonTitle").textContent = lesson.title;
-    $("lessonSummary").textContent = lesson.intro;
-    $("lessonOutline").replaceChildren(...lesson.steps.map(([title]) => {
-      const item = document.createElement("li");
-      item.textContent = title;
-      return item;
-    }));
-    dialog.classList.toggle("readingLesson", reading);
-    preview.scrollTop = 0;
-    if (reading && $("learnAll").offsetWidth) $("learnAll").focus({ preventScroll: true });
-  }
-  function open() {
-    if (!topics.childElementCount) {
-      for (const [id, lesson] of Object.entries(lessons)) {
-        const button = document.createElement("button");
-        button.dataset.lesson = id;
-        const info = document.createElement("span"), count = document.createElement("small");
-        count.textContent = lesson.steps.length + " steps";
-        info.append(lesson.title, count);
-        const thumbnail = image(id);
-        thumbnail.alt = "";
-        button.append(thumbnail, info);
-        button.onclick = () => select(id, true);
-        topics.append(button);
-      }
+// Keep the chapter menu usable even when a lesson has dozens of slides.
+function slideMenu(lesson, index, show) {
+  const label = document.createElement("label"), menu = document.createElement("select");
+  label.append(lesson.steps[index].chapter, " ▾", menu);
+  menu.setAttribute("aria-label", "Jump to slide");
+  let n = 0;
+  for (const chapter of lesson.chapters) {
+    const group = document.createElement("optgroup");
+    group.label = chapter.title;
+    for (const slide of chapter.slides) {
+      group.append(new Option(++n + " · " + slide.title));
     }
-    select(active || selected, false);
-    dialog.showModal();
-    topics.querySelector('[aria-pressed="true"]').focus();
+    menu.append(group);
   }
+  menu.selectedIndex = index;
+  menu.onchange = () => {
+    show(menu.selectedIndex);
+    $("learnSteps").querySelector("select").focus({ preventScroll: true });
+  };
+  return label;
+}
+
+export function setupLearn(demonstrate, replayMission, visitSubject) {
+  const guide = $("learnGuide");
+  const menu = setupLessonMenu(topics, begin);
+  const modern = $("cultureList").querySelector('input[value="modern"]');
+  let active, step, savedPatterns, addedModern;
+
   function media(photo) {
     $("learnVisual").hidden = photo;
     $("learnPicture").hidden = !photo;
     $("learnDiagram").setAttribute("aria-pressed", String(!photo));
     $("learnPhoto").setAttribute("aria-pressed", String(photo));
   }
-  function reset() {
-    const example = demonstration(active, step);
-    if (example.type === "zodiac") showCulture("modern");
-    else $("patterns").checked = false;
+  function reset(replay = false) {
+    const example = active.steps[step].view();
+    if (example.type === "zodiac" || example.field) {
+      if (!modern.checked) addedModern = true;
+      showCulture("modern");
+    } else $("patterns").checked = false;
+    if (replay && example.planet) example.reset = true;
     demonstrate(example);
-    const lab = active === "assist" || active === "orbit";
-    $("learnVisual").replaceChildren(lab ? orbitLab(active, step) : lessonDiagram(active, step));
+    const caption = $("lessonView");
+    caption.textContent = example.system ? "Solar system · Distances compressed, sizes enlarged"
+      : example.orbiter ? example.body + " · Illustrative orbit"
+      : example.constellation ? example.location + " · " + example.target + " in " + example.constellation
+      : example.satellites ? "Jupiter’s moons · Simulated positions"
+      : example.parent ? example.body + " · Moon of " + example.parent
+      : example.planet && example.body !== example.planet ? example.body
+      : "";
+    caption.hidden = !caption.textContent;
+    $("learnTools").hidden = !!active.chapters;
+    if (active.chapters) {
+      $("learnVisual").replaceChildren();
+      media(true);
+      return;
+    }
+    const lab = active.id === "assist" || active.id === "orbit";
+    $("learnVisual").replaceChildren(lab ? orbitLab(active.id, step) : lessonDiagram(active.id, step));
     $("learnDiagram").textContent = lab ? "Experiment" : "Diagram";
     media(false);
   }
+  function relatedLinks(related) {
+    const area = $("learnRelated");
+    area.hidden = !related;
+    area.replaceChildren();
+    if (!related) return;
+    function group(name, entries, action) {
+      if (!entries?.length) return;
+      const heading = document.createElement("h4");
+      heading.textContent = name;
+      area.append(heading);
+      for (const entry of entries) {
+        const button = document.createElement("button");
+        button.textContent = entry.title ?? entry.name;
+        button.onclick = () => action(entry);
+        area.append(button);
+      }
+    }
+    group("Related lessons", related.lessons.map(id => byId.get(id)), begin);
+    group("Missions", related.missions, mission => replayMission(mission.id));
+    group("Explore spacecraft in 3D", related.spacecraft?.map(name => orbiterByName.get(name)), craft => {
+      close();
+      visitSubject(craft);
+    });
+  }
   function show(index) {
     step = index;
-    const { title, steps } = lessons[active];
-    const [heading, text, prompt] = steps[index];
+    const { title, steps, chapters } = active;
+    const slide = steps[index];
     $("learnLibrary").querySelector("span").textContent = title;
-    $("learnSteps").replaceChildren(...steps.map(([label], n) => {
+    const nav = $("learnSteps");
+    if (chapters) nav.replaceChildren(slideMenu(active, index, show));
+    else nav.replaceChildren(...steps.map(({ title }, n) => {
       const button = document.createElement("button");
-      button.title = label;
-      button.setAttribute("aria-label", "Step " + (n + 1) + " · " + label);
+      button.title = title;
+      button.setAttribute("aria-label", "Step " + (n + 1) + " · " + title);
       if (n === index) button.setAttribute("aria-current", "step");
       button.onclick = () => show(n);
       return button;
     }));
-    $("learnStepTitle").textContent = heading;
-    $("learnText").textContent = text;
-    $("learnTry").textContent = prompt;
+    $("learnStepTitle").textContent = slide.title;
+    lessonText($("learnText"), slide.text);
+    const facts = $("learnFacts");
+    facts.hidden = !slide.facts;
+    facts.replaceChildren();
+    for (const [name, value] of slide.facts ?? []) {
+      const term = document.createElement("dt"), detail = document.createElement("dd");
+      term.textContent = name;
+      lessonText(detail, value);
+      facts.append(term, detail);
+    }
+    const prompt = $("learnTry");
+    // Both Moon introductions put their quick facts above the photograph.
+    (slide.facts || slide.promptBeforePhoto ? facts : $("learnPicture")).after(prompt);
+    lessonText(prompt, slide.prompt ?? "");
+    prompt.hidden = !slide.prompt;
+    $("repeatDemo").hidden = !!slide.related;
+    relatedLinks(slide.related);
     $("learnProgress").textContent = (index + 1) + " / " + steps.length;
     $("lessonBack").disabled = !index;
-    $("lessonNext").textContent = index === steps.length - 1 ? "Finish" : "Next";
-    photograph(active, $("learnPicture"));
+    $("lessonNext").querySelector("span").textContent = index === steps.length - 1 ? "Finish" : "Next";
+    photograph(slide.photo, $("learnPicture"), !!chapters);
     reset();
     $("learnBody").scrollTop = 0;
   }
@@ -108,37 +164,37 @@ export function setupLearn(demonstrate) {
   }
   function close() {
     if (!active) return;
+    endLunarView();
     delete document.body.dataset.lesson;
+    delete document.body.dataset.chaptered;
     guide.hidden = true;
-    if (!$("patterns").checked && savedPatterns) $("patterns").checked = true;
+    if (addedModern && modern.checked) modern.click();
+    addedModern = false;
+    $("patterns").checked = savedPatterns;
     active = null;
   }
-  $("learnAll").onclick = () => {
-    dialog.classList.remove("readingLesson");
-    topics.querySelector('[aria-pressed="true"]').focus();
-  };
-  $("closeLearn").onclick = () => dialog.close();
-  dialog.onclick = e => {
-    if (e.target !== dialog) return;
-    const b = dialog.getBoundingClientRect();
-    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialog.close();
-  };
-  $("startLesson").onclick = () => {
-    dialog.close();
+  function begin(lesson, index = 0) {
+    if (!lesson.steps) return;
+    menu.launch(lesson);
     if (!active) savedPatterns = $("patterns").checked;
-    document.body.dataset.lesson = active = selected;
+    active = lesson;
+    document.body.dataset.lesson = lesson.id;
+    document.body.toggleAttribute("data-chaptered", !!lesson.chapters);
     guide.hidden = false;
     fold(false);
-    show(0);
+    show(index);
     $("lessonNext").focus({ preventScroll: true });
-  };
+  }
+  const lightbox = $("lessonImage");
+  lightbox.querySelector("button").onclick = () => lightbox.close();
+  lightbox.onclick = e => { if (e.target === lightbox) lightbox.close(); };
   $("foldLesson").onclick = () => fold(!guide.classList.contains("compact"));
   $("exitLesson").onclick = close;
-  $("learnLibrary").onclick = open;
+  $("learnLibrary").onclick = menu.open;
   $("lessonBack").onclick = () => show(step - 1);
-  $("lessonNext").onclick = () => step + 1 === lessons[active].steps.length ? close() : show(step + 1);
-  $("repeatDemo").onclick = reset;
+  $("lessonNext").onclick = () => step + 1 === active.steps.length ? close() : show(step + 1);
+  $("repeatDemo").onclick = () => reset(true);
   $("learnPhoto").onclick = () => media(true);
   $("learnDiagram").onclick = () => media(false);
-  return { open, close };
+  return { open: menu.open, close };
 }

@@ -25,11 +25,20 @@ export default [
   ]],
   ["learn", "menu", "Learn", "Try a guided experiment in the simulation.", "learn", [
     "Open *☰ → Learn*. Choose a topic, read the outline and select *Start Lesson*.",
-    "Switch between *Diagram* and *Photo*. The orbital mechanics and gravity assist lessons have an interactive *Experiment*.",
+    "Select *Planets and Moons* and choose *Explore Lessons*. Planets with multiple moons have separate moon lists. Use *Back* to return to your previous selection.",
+    "Choose any planet, the dwarf planet *Pluto* or *The Moon/Luna* directly below *Earth*. Select a chapter or start at the beginning. In the guide, select the chapter name to jump to a slide or select the picture to enlarge it.",
+    "For *The Moon/Luna*, *Start Lesson* opens the documentary. Choose *Hitchhiker's Guide* for a comic tour of the same 26 scenes. Both versions are silent.",
+    "Follow a planet’s highlighted orbit, then look for its ring on a chart of the sky. The guide identifies the observing location. The final slide links to other lessons and selected spacecraft.",
+    "In the shorter lessons, switch between *Diagram* and *Photo*. The orbital mechanics and gravity assist lessons have an interactive *Experiment*.",
     "Collapse the guide for a wider view. Drag, zoom or press `Space` to play. Expand the guide and select *Reset demonstration* to restore the view.",
-    "Use *Back* and *Next* to change steps. Select the lesson title to browse other topics or *×* to close."
+    "Use the left square bracket key for *Back* and the right square bracket key for *Next*. Change these shortcuts in [keys|Keybindings] under *Lessons*. Select the lesson title to browse other topics or *×* to close."
   ], {
     "Experiments to try": [
+      "In *Jupiter*, choose *Four wandering stars*. Compare the positions of Io, Europa, Ganymede and Callisto on consecutive nights. Which has changed sides?",
+      "In *Mars*, choose *Follow the river*. Examine the rounded pebbles at Gale Crater, then compare Perseverance’s view from Jezero.",
+      "In *Earth*, choose *Six months apart*. Compare the boundary of night in June and December.",
+      "In *The Moon/Luna*, choose *Reading the lunar map*. Follow the rings from the Sea of Tranquillity to Copernicus and Tycho. Use *Reset demonstration* to zoom in from the full disc.",
+      "In *The Moon/Luna*, choose *Landing sites*. Find the Apollo 11 ring in the Sea of Tranquillity, then choose *Next* to stand beside Eagle.",
       "In *Orbital mechanics*, raise *Altitude*. How do the speed and time for one orbit change?",
       "In *Gravity assists*, choose *Pass behind* and then *Pass ahead*. Compare the spacecraft’s speed relative to the Sun before and after each pass.",
       "In *Axial precession*, use the [ages|age controls] to compare March equinoxes thousands of years apart."

@@ -1,18 +1,70 @@
 # Mission guide
 
-[Back to SolSim](../README.md) · [Apollo 11](#apollo-11) · [Starlink 6-2](#starlink-6-2) · [Starlink Group 31-3](#starlink-group-31-3) · [Griffin-1](#griffin-1)
+[Back to SolSim](../README.md) · [Sputnik 1](#sputnik-1) · [Apollo 11](#apollo-11) · [Starlink 6-2](#starlink-6-2) · [Starlink Group 31-3](#starlink-group-31-3) · [Griffin-1](#griffin-1)
 
 Open **Main menu → Explore Missions** and choose a flight. **Standard Launch** starts five seconds before liftoff. **Launch Guided Mission** adds timed chapters. In **Mission control**, drag the timeline to seek or select an event. Hover over the timeline for UTC.
 
-White dots indicate firing engines and grey dots indicate idle engines. The dots and exhaust follow the same clock, even in reverse. Firing sequences are estimates.
+On smaller screens, **Timeline** and **Guide** share a drawer. Switching panes preserves the replay. A short landscape window uses a side panel, while a narrow portrait window uses the bottom drawer. The controls shrink to fit when needed. Your preferred size and position return when there’s room. **Less** collapses the guide details and leaves the chapter controls and any enabled captions visible.
+
+Select the mission clock to enter an elapsed time or seconds. With the slider focused, the arrow keys step by one second on Sputnik 1 and the lunar missions and 0.1 seconds on Starlink. Hold Shift to step by ten seconds. Page Up and Page Down move one minute at a time. Home and End reach the replay limits. Pause to read the exact time, including fractions of a second. Changing the speed while paused sets the rate for the next press of Play.
+
+Tab into the event list at the current event. Use the arrow keys to browse and Enter to jump. If you set the camera manually, use the **Show** action beside the camera status to switch to the event’s subject. After dragging out of an automatic view, **Resume auto** restores the camera cuts.
+
+If the UTC clock falls outside Sputnik 1, Apollo 11 or Griffin-1, the third-person view shows the replay dates. Choose **Start replay** for the standard countdown or **Start guided replay** for the first chapter. Starlink satellites with catalogue orbits can still be followed beyond the replay.
+
+## Flight instruments
+
+Press **B**, click **Gimbal** on the bottom ribbon or enable **Settings → Panels & overlays → Gimbal** in a spacecraft view. Drag the title to move the instrument. The reading stays with the craft as you rotate the camera.
+
+- **Top** follows the model’s upward axis, marked by amber wings. The blue half of the ball is above the local horizon and the brown half is below it.
+- **Travel** shows motion relative to the rotating surface. A cyan ring marks forward travel. **AFT** means the craft is moving backwards. The rim arrow shows which way to turn, or a crossed ring marks travel directly behind you. A stationary vehicle has no travel direction.
+- **Heading** runs clockwise from north. A dash means the direction is vertical. **Pitch** is positive above the horizon and negative below it.
+
+The title names the reference body. On the Apollo and Griffin transfers the gimbal compares the gravitational pull of Earth and the Moon at the spacecraft. Other orbiters use their parent body. The instrument follows the simulated path and model orientation, including when you pause or rewind.
+
+The **engine indicators** use the same clock as the exhaust. White dots mark firing engines and grey dots mark idle engines. The count beside each group name shows how many engines are firing. On Sputnik 1, each dot represents a main combustion chamber. For example, **3/9** means three of the nine engines are firing.
+
+- The upper blue bar shows **Throttle**, averaged across the engines currently firing.
+- The lower orange bar shows **Fuel remaining**, an estimate based on planned burn times, throttle and the number of engines firing. An empty bar means the planned burns have finished. The simulation has no measured tank levels or reserve quantities.
+
+Hover over an engine group’s name to see its full name above the panel. Hover along either bar to see its percentage change as you play or rewind the mission. Tap a group or focus it with Tab to see both readings together. Tap again or press Escape to dismiss.
 
 ## How to read mission data
 
 The badge beside the title describes the flight path. Each timeline badge describes the **event time** independently of the animated motion.
 
 - **Recorded** — A time documented in a historical mission record, such as Apollo 11 touchdown.
-- **Reconstructed** — A historical path or estimated event time assembled from published information. This covers the Apollo 11, Starlink 6-2 and Starlink Group 31-3 trajectories.
+- **Reconstructed** — A historical path or estimated event time assembled from published information. This covers the Sputnik 1, Apollo 11, Starlink 6-2 and Starlink Group 31-3 trajectories.
 - **Predicted** — An illustrative flight plan generated before the mission. All Griffin-1 times and motion use this label, including after the scenario date passes.
+
+## Sputnik 1
+
+4 October 1957, 19:28:34 UTC. Choose **Sputnik 1 → Launch Guided Mission** to start an hour before liftoff at Tyuratam, now Baikonur. The [historical audit](sputnik-history.md) explains which records support each part of the replay. **Highlights** plays 20 chapters at 1×, skipping the gaps over 92 days. Turn it off for continuous time. During a replay, open **Mission control → Guided mission** to join at the current time.
+
+| R-7 over the flame trench · T−1.5 s | PS-1 over Earth · T+42 min 50 s |
+| --- | --- |
+| ![Simulated ignition at Site 1, seen from the trench](media/sputnik-launch.jpg) | ![Simulated Earth reflection on the spinning aluminium shell](../public/missions/sputnik.jpg) |
+
+The guide enables **Auto-Switch Cameras**. Choose a chapter from the menu or use the arrows. To hold a particular view, select one of 13 virtual camera angles. Available views change with the flight phase.
+
+| Chapter | What to watch |
+| --- | --- |
+| **Hanging over the pit** | Compare **Site 1 · aerial** with **Rail approach** as the towers lower. |
+| **Twenty main chambers** | Look up through **Engine pit**, then across the **Flame trench**. The indicators count main chambers. Twelve smaller nozzles steer the R-7. |
+| **The arms swing clear** | Follow liftoff with **Range tracker**, then look back at the pad from **Climb · looking down**. |
+| **The Korolev cross** | The **Korolev cross** camera looks down the stack. Staging starts at T+116.38 s. Pause near T+118.7 s to see the three oxygen jets and Block V on the right. **Block A · broadside** shows all four boosters falling away around T+119 s. |
+| **The first signal** | Watch **Nose cap · separation** at T+314.5 s. The satellite leaves the core and unfolds four antennas. At T+316 s you can see the gap between the cap and the sphere. |
+| **Which object did people see?** | **Block A · reflector** follows one of the core’s two radar reflectors. The telemetry leaves the other reflector’s deployment uncertain. |
+| **Sunlight on aluminium** | Switch between **PS-1 · Earth limb** and **PS-1 · close-up** to see Earth reflected in the spinning shell. |
+| **The last pass** | **Entry · wake** follows the estimated descent on 4 January 1958. |
+
+For the radio signal, play **The first signal** at 1× with sound on. The waveform follows a 4.4-second [NASA recording](sources.md#assets-and-credits). The guide repeats this excerpt at the first return and at the 7 October observation. The playback times are illustrative.
+
+During ascent, **Ground track → Range log** compares the replay with 17 optical positions and 16 speeds from the [1957 flight report](https://rvsn.info/library/docs/doc_1_1028.html). Select an observation to pause there. The same log is available from **Jump to phase**. Mission control and telemetry show speed relative to the rotating Earth. **Ground track** also shows inertial speed.
+
+After core cutoff, **Ground track** shows one orbit’s altitude profile. The solid line traces the past, the white dot marks the current height and the dashed line projects the next half orbit. Compare **The high point** with **A shrinking ellipse** in December. Atmospheric drag lowered apogee from about 947 km to 600 km.
+
+**Jump to phase → Radio fix · 40° N** takes you to one of 27 recorded northbound crossings used to reconstruct the first three weeks. Open **Radio log** from the ground track or the phase menu to see the recorded and simulated times side by side. Select an observation to pause the replay there. The 25 distinct southbound crossings provide a check outside the phase fit. The log shows the root mean square (RMS) and largest absolute timing errors for each direction. Later orbit numbers, battery exhaustion and the time and place of re-entry are estimates. See the [flight data and checks](sputnik-orbit.md), [R-7 and PS-1 models](sputnik-vehicle.md) and [launch site and imagery](sputnik-site.md).
 
 ## Apollo 11
 
@@ -24,11 +76,13 @@ Between undocking and redocking, select **Eagle** or **Columbia** in Mission tra
 
 Timing — [NASA SP-4029, Apollo by the Numbers](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf#page=115), [NASA’s rollout record](https://www.flickr.com/photos/nasacommons/47100795144/) and [Apollo Flight Journal](https://apollojournals.org/afj/ap11fj/27day9-entry.html).
 
-Descent — [Apollo Lunar Surface Journal](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html) altitude and velocity callouts. Intermediate lateral drift estimated.
+Descent — Jump to **Approach phase** and press `B` to compare Eagle’s attitude with its direction of travel. The gimbal measures pitch above the local horizon, so an upright lander reads +90°. Watch Eagle tip closer to upright over West Crater, then pitch back to brake again.
+
+The reconstruction combines the [planned braking profile, Table I](https://www.nasa.gov/wp-content/uploads/static/history/alsj/nasa58040.pdf#page=9), the [Apollo 11 Mission Report](https://www.nasa.gov/wp-content/uploads/static/apollo50th/pdf/A11_MissionReport.pdf#page=72) and [the crew’s altitude and speed calls](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html). Intermediate speeds, pitch and sideways drift are estimates. During manual control, changes in forward and downward speed determine the tilt of the engine.
 
 ### Apollo 11 guided mission
 
-Open **Apollo 11 → Mission control → Guided mission**. Starting near launch rewinds to T−30 seconds for the original countdown. **Highlights** plays 30 chapters at 1× and skips the gaps. Turn it off for continuous mission time. Use the chapter menu or the arrows to jump, or drag the window by its title to move it.
+Choose **Apollo 11 → Launch Guided Mission** to hear the original countdown from T−30 seconds. During a replay, **Mission control → Guided mission** opens the guide at the current time. At the end, choose **Replay guide** to start again. **Highlights** plays 30 chapters at 1× and skips the gaps. Turn it off for continuous mission time. Use the chapter menu or the arrows to jump, or drag the window by its title to move it.
 
 The guide plays archival films, photographs and radio recordings. Beside the microphone, each channel label appears above the active speakers’ names or call signs. When voices overlap, each name stays visible until that person’s call ends. **CAPCOM** covers both Houston and the astronauts. Flight controllers, tracking stations, recovery crews and public affairs commentary have separate labels. The guide shows **Listening** between identified calls. Pause, reverse and speeds other than 1× silence the recordings.
 
@@ -36,11 +90,11 @@ Select **CC** beside the sound button for English subtitles. Long calls advance 
 
 During the countdown, tick **Include spectator interview** to queue the optional [NASA interview with Jay Foster](https://www.youtube.com/watch?v=EBnZZw3Ko7c) recorded decades later. You can also start it from the spectators card. Playing it lowers the radio volume.
 
-Chapter material is bundled locally. Between chapters, the guide streams the CAPCOM loop from [Apollo in Real Time](https://apolloinrealtime.org/11/) where available. The interview requires YouTube. See [archive sources and timing notes](apollo-guide.md).
+Chapter material is bundled locally. A failed film or photo offers a retry button. If the radio index fails, switch **CC** off and on to retry. Between chapters, the guide streams the CAPCOM loop from [Apollo in Real Time](https://apolloinrealtime.org/11/) where available. The interview requires YouTube. See [archive sources and timing notes](apollo-guide.md).
 
 ## Starlink 6-2
 
-[19 April 2023](https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/), 14:31 UTC. Falcon 9 carries [21 satellites](https://planet4589.org/space/con/star/sg82/). Search for a payload and choose **Replay launch**, or switch satellites in **Mission control** without restarting. Select **Follow booster recovery** for landing.
+[19 April 2023](https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/), 14:31 UTC. Falcon 9 carries [21 satellites](https://planet4589.org/space/con/star/sg82/). Search for a payload and choose **Replay launch**, or switch satellites in **Mission control** without restarting. Select **Auto-follow booster recovery** for landing.
 
 **Guided mission** enables **Auto-Switch Cameras**. The [SpaceX webcast](https://www.youtube.com/watch?v=kpoMcjTvylk&t=541s) guides the estimated pad, tracker, interstage, Merlin Vacuum, grid fin and drone ship shots. The replay alternates views during split screens. Later orbit and payload views are illustrative.
 
@@ -52,7 +106,7 @@ While viewing a Starlink, enable **Sky → Starlink links · estimated**. The li
 
 ## Starlink Group 31-3
 
-[Starship Flight 16](https://www.spacex.com/launches/starship-flight-16/) launched from Starbase Pad 2 on [21 December 2026](https://nextspaceflight.com/launches/details/8435/). Select **Booster 23 catch** or **Ship 43 catch** to watch either stage return. **Follow Ship 43** keeps the camera on the dispenser during deployment.
+[Starship Flight 16](https://www.spacex.com/launches/starship-flight-16/) launched from Starbase Pad 2 on [21 December 2026](https://nextspaceflight.com/launches/details/8435/). Select **Booster 23 catch** or **Ship 43 catch** to watch either stage return. **Auto-follow Ship 43** keeps the camera on the dispenser during deployment.
 
 **Guided mission** starts one minute before liftoff with **Auto-Switch Cameras** enabled. Choose a camera for a manual view. The launch and both catches use approximate angles and cuts from the broadcast. **Watch webcast** loads the [launch](https://www.youtube.com/watch?v=sZ1Q-9AcoAs&t=3109s) and [return](https://www.youtube.com/watch?v=gF_CCoCEYy8&t=41120s) replays from Space Affairs on YouTube. Video follows the mission clock at 1×. Use the timestamped link if embedding is unavailable.
 
@@ -92,6 +146,6 @@ Between scheduled shots and after the last cut, the camera returns to third pers
 
 The simulated launch on 6 January 2027 at 11:30 UTC, 14-day flight, landing near Mons Mouton at 85.50° S, 32.00° W, and five days of surface activity are scenario choices. [NASA lists early 2027 and the Nobile region](https://www.nasa.gov/event/clps-flight-astrobotics-griffin-mission-one/). Voyager describes [Falcon Heavy and a January target](https://voyagertechnologies.com/insights/testing-like-we-fly/), [site selection near Mons Mouton](https://voyagertechnologies.com/insights/how-voyager-chose-griffins-lunar-landing-site/) and [a minimum five-day surface objective](https://voyagertechnologies.com/insights/meet-voyagers-lunar-missions/).
 
-The simulation joins an interpolated ascent, a 200 km parking orbit, a Keplerian transfer, a blended lunar approach, elliptical capture orbits, a 100 km polar orbit and a scripted descent from 15 km. It uses Astronomy Engine for lunar position and rotation. Burn timings, manoeuvre profiles, vehicle dimensions, local terrain and rover routes are approximate. This is a visual scenario without flight telemetry or a validated navigation solution. Some operations appear only as timeline events.
+The simulation joins an interpolated ascent, a 124 mi (200 km) parking orbit, a Keplerian transfer, a blended lunar approach, elliptical capture orbits, a 62 mi (100 km) polar orbit and a scripted descent from 9 mi (15 km). It uses Astronomy Engine for lunar position and rotation. Burn timings, manoeuvre profiles, vehicle dimensions, local terrain and rover routes are approximate. This is a visual scenario without flight telemetry or a validated navigation solution. Some operations appear only as timeline events.
 
 [Griffin hardware](https://www.astrobotic.com/lunar-delivery/landers/griffin-lander/) informed the propulsion and sensor layout. FLIP’s deck exit draws on an [Astrolab tether test](https://www.hou.usra.edu/meetings/leag2025/pdf/5034.pdf) and [its payload announcement](https://www.astrolab.space/2026/05/18/astrolab-announces-nasa-payloads-for-upcoming-mission-to-the-moon/). [Voyager’s CubeRover description](https://voyagertechnologies.com/insights/paving-the-way-to-lunar-mobility/) covers cable lowering, BEACON navigation and the drawbar pull test. Science events illustrate instrument activities without generating measurements.

@@ -1,0 +1,124 @@
+/* Density controls the space around content. UI size (CSS zoom) remains
+   independent, as do text, orbit markers and scientific diagrams. */
+:root {
+  --ui-font: "Inter Variable", sans-serif;
+  --ui-text: 13px;
+  --ui-label: 11px;
+  --ui-icon: 16px;
+  --ui-radius: 7px;
+  --ui-panel-radius: 14px;
+  --ui-muted: #adc2d6;
+  --ui-surface: #081523ed;
+  --ui-field: #102337;
+  --ui-hover: #1b3b54;
+  --ui-outline: #7bccff47;
+  --ui-shadow: 0 8px 28px #0003, 0 2px 6px #01091533;
+  --ui-selected: #24c4fc26;
+  --ui-active-border: #56e3ff73;
+  --ui-focus: #ffcd83;
+
+  /* Compact is also the first-paint fallback. */
+  --density-control: 28px;
+  --density-small: 24px;
+  --density-toolbar: 38px;
+  --ui-pad: 10px;
+  --ui-gap: 6px;
+  --ui-tight: 4px;
+}
+:root[data-density="ultra-compact"] {
+  --density-control: 22px;
+  --density-small: 20px;
+  --density-toolbar: 34px;
+  --ui-pad: 6px;
+  --ui-gap: 4px;
+  --ui-tight: 3px;
+}
+:root[data-density="standard"] {
+  --density-control: 34px;
+  --density-small: 28px;
+  --density-toolbar: 44px;
+  --ui-pad: 14px;
+  --ui-gap: 10px;
+  --ui-tight: 6px;
+}
+:root[data-density="comfortable"] {
+  --density-control: 42px;
+  --density-small: 34px;
+  --density-toolbar: 50px;
+  --ui-pad: 20px;
+  --ui-gap: 14px;
+  --ui-tight: 8px;
+}
+:root {
+  --ui-control: max(var(--density-control), var(--touch-control, 0px));
+  --ui-small: max(var(--density-small), var(--touch-small, 0px));
+  --ui-toolbar: max(var(--density-toolbar), var(--touch-control, 0px));
+}
+@media (pointer: coarse) {
+  :root {
+    --touch-control: 36px;
+    --touch-small: 32px;
+  }
+  :where(button, summary, label:has(input), select) { touch-action: manipulation; }
+}
+/* The date and camera actions must remain usable beside global search. */
+@container (max-width: 1180px) {
+  header { --ui-toolbar: min(42px, max(var(--density-toolbar), var(--touch-control, 0px))); }
+}
+@container (max-width: 720px) {
+  header { --ui-toolbar: min(37px, max(var(--density-toolbar), var(--touch-control, 0px))); }
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:where(button, input, label, select, summary, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+:where(button, input, select):disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+:where(select) option { color: #e4f2ff; background: var(--ui-field); }
+:where(input[type="text"],input[type="search"],input[type="number"],input[type="datetime-local"],textarea) {
+  cursor: text;
+  user-select: text;
+}
+:where(button, select, summary, input[type="range"], input[type="checkbox"], .windowTitle) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+:where(dialog, .glass, [role="tooltip"], #jumpPreview, #timelineHint) {
+  scrollbar-width: thin;
+  scrollbar-color: #627e94 transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, select, summary, a) {
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+}
+
+#uiTooltip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  max-width: min(320px, (100vw - 16px) / var(--tip-scale));
+  padding: max(4px, var(--ui-tight)) var(--ui-pad);
+  border: 1px solid var(--ui-outline);
+  border-radius: var(--ui-radius);
+  background: #041220;
+  color: #d5f5ff;
+  box-shadow: var(--ui-shadow);
+  font: 500 var(--ui-label)/1.45 var(--ui-font);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  zoom: var(--tip-scale);
+}

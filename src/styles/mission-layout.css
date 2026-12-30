@@ -1,0 +1,455 @@
+/* Cap extra space only where a narrow dock or a short viewport would
+   otherwise push controls underneath the guide or off the screen. */
+#ui {
+  --mission-control: var(--ui-control);
+  --mission-small: var(--ui-small);
+  --mission-gap: var(--ui-gap);
+  --mission-pad: var(--ui-pad);
+}
+#ui[data-compact-mission] {
+  --mission-control: min(var(--ui-control), 30px);
+  --mission-small: min(var(--ui-small), 28px);
+  --mission-gap: min(var(--ui-gap), 6px);
+  --mission-pad: min(var(--ui-pad), 10px);
+}
+@container (max-height: 820px) {
+  #ui:not([data-compact-mission]) :is(#mission, #guide) {
+    --mission-gap: min(var(--ui-gap), 7px);
+    --mission-pad: min(var(--ui-pad), 12px);
+  }
+}
+
+/* Keep the caption, speaker and navigation in view while the film and story
+   scroll. The media element stays mounted when switching to the timeline. */
+#ui #guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mission-gap);
+  max-height: calc(100cqh - var(--pad) - 154px);
+}
+#ui #guide > :not(#guideBody) { flex-shrink: 0; }
+#guideBody {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#guide.folded #guideBody { display: none; }
+#guidePosition { justify-content: space-between; }
+#guide #guideRestart, #guide #guideFold {
+  font-size: 11px;
+  color: #b5f3ff;
+  background: var(--ui-field);
+  height: var(--mission-small);
+}
+#guideProgress, #guideAudioStatus {
+  font-size: 11px;
+  color: #a4d9e8;
+}
+#guideNextInfo { font-size: 12px; line-height: 1.45; margin: 5px 0 8px; }
+#guideGap .guideRow { flex-wrap: wrap; }
+#guideGap button { font-size: 11px; }
+#guide #guideResume { background: #55e0ff; color: #062237; font-weight: 600; }
+#guide #guideSubtitles { max-height: 9em; overflow: auto; scrollbar-width: thin; }
+#guide:has(#apolloGuide[hidden]) :is(#guideSubtitles, #guideAudioStatus) { display: none; }
+#ui #guide h1 { font-size: 11px; letter-spacing: .09em; }
+#ui #guide .guideRow { min-width: 0; }
+#ui #missionTime { justify-content: center; padding: 0; min-width: 0; white-space: nowrap; }
+#missionTime { text-decoration: underline dotted #55e0ff77; text-underline-offset: 3px; }
+#missionTime:hover, #missionTime:focus-visible { text-decoration: underline; }
+#mission :is(#cameraCue,#replayBoundary) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-tight) var(--mission-gap);
+  font: 500 11px/1.35 "Inter Variable", sans-serif;
+  color: #bcdbed;
+}
+#cameraSubject { min-width: 0; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+#mission #replayBoundary { justify-content: center; color: #7ae6bc; }
+#mission :is(#cameraCue,#replayBoundary) button, #replaySeek button {
+  min-height: var(--mission-small);
+  padding: 0 var(--mission-gap);
+  border-radius: var(--ui-radius);
+  font-size: 12px;
+  color: #a2f4ff;
+  background: var(--ui-field);
+}
+#mission :is(#cameraCue,#replayBoundary) button:hover, #replaySeek button:hover { background: var(--ui-hover); }
+#mission #events button:focus-visible { outline: 2px solid #ffcb75; outline-offset: -3px; }
+#replaySeek {
+  margin: auto;
+  padding: var(--ui-pad);
+  border-radius: var(--ui-panel-radius);
+  border: 1px solid var(--ui-outline);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow);
+  color: white;
+  width: min(325px, 95vw / var(--scale,1));
+  font-size: 14px;
+  pointer-events: auto;
+}
+#replaySeek::backdrop { background: #0005; }
+#replaySeek input { display: block; min-height: var(--ui-control); margin: var(--ui-gap) 0; padding-inline: var(--ui-gap); width: 100%; font: 15px var(--mono); }
+#replaySeek small { line-height: 1.6; color: #bcdbed; }
+#replaySeek div { display: flex; gap: var(--ui-gap); margin-top: var(--ui-pad); justify-content: flex-end; }
+#replaySeek button { min-height: var(--ui-control); padding-inline: var(--ui-pad); }
+#replaySeek button[type=submit] { background: var(--cyan); color: #062237; }
+#timelineHint, #jumpPreview {
+  position: absolute;
+  padding: var(--ui-tight) var(--ui-pad);
+  z-index: 15;
+  pointer-events: none;
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: center;
+  border: 1px solid var(--ui-outline);
+  border-radius: var(--ui-radius);
+  color: #d5f5ff;
+  background: #041220;
+  box-shadow: var(--ui-shadow);
+}
+#timelineHint {
+  position: fixed;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(90cqw, 470px);
+}
+#jumpPreview { width: max-content; max-width: min(90cqw, 320px); }
+body[data-mission-dock="bottom"] #mission .estimate { flex-wrap: wrap; gap: var(--ui-tight) var(--mission-gap); }
+body[data-mission-dock="bottom"] #mission { max-height: 43cqh; }
+/* Keep Flight 16’s two follow controls above the ribbon on short phones. */
+body.flight16[data-mission-dock="bottom"] #mission { max-height: max(43cqh, 330px); }
+body[data-mission-dock="bottom"] #ui #guide:not(.placed) {
+  max-height: calc(100cqh - var(--mission-height) / var(--scale,1) - var(--pad) - 156px);
+}
+body[data-mission-dock="bottom"] #ui #zoom {
+  top: calc((100cqh - var(--mission-height) / var(--scale,1)) / 2);
+}
+@container (max-width: 1100px) {
+  #ui:not([data-shared-guide]) #navball:not([hidden],.suppressed,.placed) ~ #guide:not(.placed) {
+    max-height: calc(100cqh - var(--pad) - 276px);
+  }
+}
+body.mission-open #ui { --scale: var(--mission-scale, 1); }
+/* Stack the dials down the left edge of a narrow scene. A bottom row
+   would cover the craft and the lower half of the zoom slider. */
+@container (max-width: 560px) {
+  body.mission-open:not([data-mission-dock="bottom"]) #ui[data-compact-mission] #engineStatus {
+    left: 7px;
+    right: auto;
+    bottom: 65px;
+    margin: 0;
+  }
+}
+@container (max-height: 520px) and (max-width: 560px) {
+  body.mission-open:not([data-mission-dock="bottom"]) #ui[data-compact-mission] #navball:not(.placed) {
+    left: 7px;
+    top: 98px;
+    right: auto;
+  }
+}
+@container (max-height: 820px) and (min-width: 890px) {
+  body.apollo:not([data-mission-dock="bottom"]) #ui:has(#guide:not([hidden])) #engineStatus {
+    left: var(--pad);
+    right: auto;
+    bottom: calc(var(--pad) + var(--track-gap));
+  }
+}
+
+/* On short or narrow viewports use the space below the existing replay
+   controls. Only the selected pane occupies the rest of the drawer. */
+#ui[data-shared-guide] {
+  --guide-slot: clamp(230px, 32cqh, 325px);
+}
+#ui[data-shared-guide]:has(#guide.folded) { --guide-slot: 186px; }
+#ui[data-timeline-pane] #guide,
+body:not(.mission-open) #ui[data-compact-mission] #guide { display: none; }
+#ui[data-compact-mission] #cameraCue {
+  flex-wrap: nowrap;
+  min-height: 17px;
+  margin: 0 0 4px;
+  white-space: nowrap;
+}
+#ui[data-compact-mission] #cameraCue button { padding-inline: var(--mission-gap); }
+#ui[data-compact-mission] #cameraSubject { flex: 1; }
+#ui[data-compact-mission] #cameraCue::before {
+  content: attr(data-mission);
+  font-weight: 650;
+  color: var(--cyan);
+}
+#ui[data-compact-mission] #cameraCue:has(button:not([hidden]))::before { display: none; }
+#ui[data-shared-guide] #guideStart svg { display: none; }
+#ui[data-shared-guide] #guide {
+  position: absolute !important;
+  inset: auto 0 0 !important;
+  width: 100% !important;
+  max-width: none;
+  max-height: none !important;
+  height: var(--guide-slot) !important;
+  z-index: 8;
+  background: #061421;
+  border-radius: 0;
+  padding: var(--mission-gap) var(--mission-pad);
+  gap: var(--mission-gap);
+  box-shadow: none;
+}
+#ui[data-shared-guide] #guide::after { display: none; }
+#ui[data-shared-guide] #guide h1 { cursor: default; }
+#ui[data-shared-guide] #guide #guideSubtitles { min-height: 2.1em; max-height: 5em; font-size: 12px; }
+#ui[data-shared-guide] #guideStory { margin-top: 5px; }
+#ui[data-shared-guide] #guideBody { scrollbar-gutter: stable; flex: 1; }
+@container (max-width: 735px) or (max-height: 610px) {
+  #ui[data-shared-guide] #guide :is(video,img) {
+    float: left;
+    width: 38%;
+    height: 82px;
+    margin: 0 9px 4px 0;
+  }
+  #ui[data-shared-guide] #guide #guideCaption { line-height: 1.4; margin-top: 4px; }
+  #ui[data-shared-guide] #guide #guideCredit { display: none; }
+}
+#ui[data-shared-guide] #guide #guideOptions { margin-top: auto; }
+#ui[data-shared-guide] #guide.folded #guideOptions { margin-top: 0; }
+#ui[data-shared-guide] #guide :is(#guideVoice,#guideOptions label,#eventHint) { font-size: 11px; }
+#ui[data-shared-guide] #guide #guideSpeakers { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+#ui[data-shared-guide] #guide #guideSpeakers small { font-size: 9px; margin: 0; }
+#ui[data-shared-guide] #guide #guideVoice { min-height: 20px; }
+body:is([data-mission-dock="left"],[data-mission-dock="right"]) #ui[data-shared-guide] {
+  --guide-slot: calc(100cqh - 132px);
+}
+body:is([data-mission-dock="left"],[data-mission-dock="right"]) #ui[data-shared-guide]:has(#replayBoundary:not([hidden])) {
+  --guide-slot: calc(100cqh - 166px);
+}
+body[data-mission-dock="left"] #ui[data-shared-guide] #guide {
+  width: var(--mission-width) !important;
+  left: calc(-1 * var(--mission-width)) !important;
+}
+body[data-mission-dock="right"] #ui[data-shared-guide] #guide {
+  width: var(--mission-width) !important;
+  right: calc(-1 * var(--mission-width)) !important;
+}
+body.mission-open #ui[data-compact-mission] #mission {
+  padding: var(--mission-gap) var(--mission-pad);
+  gap: min(var(--mission-gap), 4px);
+  overscroll-behavior: contain;
+}
+body.mission-open #ui[data-shared-guide]:not([data-timeline-pane]) #mission {
+  padding-bottom: var(--guide-slot);
+  max-height: 100%;
+  :is(#events,.estimate) { display: none; }
+}
+body.mission-open #ui[data-compact-mission] #missionTop {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 5px;
+}
+body.mission-open #ui[data-compact-mission] #missionTop > :is(div:first-child,#flightData),
+body.mission-open #ui[data-compact-mission] #mission #missionDockTools label { display: none; }
+body.mission-open #ui[data-compact-mission] #mission #missionDockTools {
+  order: 0;
+  gap: 5px;
+  padding: 0;
+  border: none;
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: end;
+}
+#ui[data-compact-mission] #guideStart {
+  grid-area: 1/1;
+  height: var(--mission-control);
+  padding: 0 var(--mission-gap);
+  font-size: 12px;
+  justify-self: stretch;
+  justify-content: center;
+}
+body.mission-open #ui[data-compact-mission] #mission #missionTime { grid-area: 2/1; font-size: 14px; justify-self: start; }
+body.mission-open #ui[data-compact-mission] #missionTools {
+  grid-area: 2/2;
+  gap: 3px;
+  width: auto;
+}
+#ui[data-compact-mission] #missionTools :is(button,select) {
+  padding: 0 4px;
+  min-width: min(var(--mission-control), 28px);
+  height: var(--mission-control);
+}
+#ui[data-compact-mission] #missionScrub { height: 18px; margin: 0; }
+body.mission-open #ui[data-compact-mission] nav { padding: 4px; gap: 0; }
+body.mission-open #ui[data-compact-mission] nav button {
+  flex-direction: column;
+  gap: 3px;
+  padding: 0;
+  width: min(18.5cqw, 83px);
+  height: 43px;
+  font-size: 10px;
+}
+body.mission-open #ui[data-compact-mission] nav svg { width: 16px; height: 16px; }
+body.mission-open #ui[data-compact-mission] #launchSelected { visibility: hidden; }
+body[data-mission-dock="bottom"] #ui {
+  --deck: calc(var(--mission-height, 0px) / var(--scale, 1));
+}
+/* The default guide sits on the right. Reserve the left column below
+   the map for the engines when the timeline spans the whole window. */
+body[data-mission-dock="bottom"] #ui:not([data-compact-mission]):has(#guide:not([hidden])) {
+  #engineStatus { left: 12px; right: auto; bottom: calc(var(--deck) + 6px); }
+  #launchSelected { visibility: hidden; }
+  #map:not(.placed) { left: 12px; top: auto; bottom: calc(var(--deck) + 118px); }
+}
+body.apollo[data-mission-dock="bottom"] #ui[data-compact-mission] #map:not(.placed) {
+  top: auto;
+  bottom: calc(var(--deck) + 178px);
+}
+@container (min-width: 560px) {
+  body.apollo[data-mission-dock="bottom"] #ui[data-compact-mission] #stats .stat { margin-top: 8px; }
+  body[data-mission-dock="bottom"] #ui[data-shared-guide] #guide :is(video,img) {
+    float: left;
+    width: 38%;
+    height: clamp(86px, 10cqh, 132px);
+    margin: 0 12px 4px 0;
+  }
+}
+body[data-mission-dock="bottom"] #ui[data-compact-mission] footer { bottom: calc(var(--deck) + 6px); }
+body[data-mission-dock="bottom"] #ui[data-compact-mission] #engineStatus {
+  left: 8px;
+  right: auto;
+  bottom: calc(var(--deck) + 65px);
+  margin-bottom: 0;
+}
+body[data-mission-dock="bottom"] #ui[data-compact-mission] #zoom {
+  top: auto;
+  bottom: calc(var(--deck) + 66px);
+  transform: none;
+  right: 7px;
+  display: grid;
+  gap: 2px;
+  width: 75px;
+  padding: 3px;
+  grid-template-columns: 1fr 1fr;
+  button { width: 31px; height: 29px; }
+  #fov { grid-column: 2; grid-row: 1 / 3; height: 52px; }
+  #factor { grid-column: 1 / 3; }
+}
+@container (max-height: 540px) {
+  body.mission-open #ui[data-compact-mission] footer { bottom: 5px; }
+  body.mission-open #ui[data-compact-mission] #zoom {
+    right: 7px;
+    top: 49%;
+    width: 36px;
+    gap: 0;
+    button { width: 32px; height: 29px; }
+    #fov { height: 52px; }
+  }
+  body.mission-open.apollo #ui[data-compact-mission] #engineStatus,
+  body.mission-open #ui[data-compact-mission] #engineStatus { left: 6px; right: auto; bottom: 65px; margin: 0; }
+}
+/* Keep the drawer header independent of the standard side-dock type sizes. */
+body.mission-open #ui[data-compact-mission] #mission #missionRate {
+  width: 68px;
+  flex: none;
+}
+body.mission-open #ui[data-compact-mission]:is(:not([data-shared-guide]),[data-timeline-pane]) #mission .estimate {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+body[data-mission-dock="bottom"] #ui[data-compact-mission] #mission .estimate > :is(#phaseJump,#broadcastCamera) { flex: 1 0 40%; }
+@container (max-width: 560px) {
+  body.mission-open #ui #telemetry:not(.placed) {
+    top: 99px;
+    left: 10px;
+    h1 { display: none; }
+    #stats {
+      grid-template-columns: auto auto;
+      gap: 0 10px;
+      font-size: 10px;
+      .stat { margin-top: 3px; }
+      .stat label, .stat span { font-size: 10px; }
+      .stat div { margin-top: 1px; font-size: 13px; }
+      #lunarStats { margin-top: 4px; gap: 0 5px; padding-left: 5px; font-size: 10px; }
+      #lunarStats dd { font-size: 10px; }
+    }
+  }
+  body.mission-open #ui[data-compact-mission] #navball:not(.placed) {
+    right: 6px;
+    top: 62px;
+    width: 132px;
+    display: block;
+    padding: 6px;
+    canvas { width: 76px; margin: 3px auto; }
+  }
+}
+@container (max-width: 630px) {
+  body.mission-open:not([data-mission-dock="bottom"]) #ui[data-compact-mission] #navball:not(.placed) { right: 54px; }
+}
+@container (max-width: 560px) and (min-height: 825px) {
+  body.apollo.mission-open:not([data-mission-dock="bottom"]) #ui #map:not(.placed) { bottom: 195px; }
+}
+@container (max-height: 540px) {
+  body.mission-open #ui[data-compact-mission] #navball:not(.placed) {
+    right: 49px;
+    top: 55px;
+    width: 139px;
+    display: block;
+    padding: 6px;
+    canvas { width: 68px; margin: 2px auto; }
+  }
+}
+@container (max-width: 560px) and (max-height: 780px) {
+  body.mission-open #ui #telemetry:not(.placed) {
+    top: 96px;
+    #stats .stat { margin-top: 1px; }
+    #stats .stat div { font-size: 12px; line-height: 1.1; margin-top: 0; }
+    #stats .stat label { font-size: 9px; }
+  }
+  body.mission-open #ui[data-compact-mission] #navball:not(.placed) {
+    padding: 4px 7px;
+    canvas { width: 50px; margin: 1px auto; }
+    table { line-height: 1.15; }
+  }
+  body[data-mission-dock="bottom"] #ui[data-compact-mission] #zoom {
+    grid-template-columns: repeat(3, 1fr);
+    width: 104px;
+    #fov { grid-column: 2; grid-row: 1 / 3; height: 48px; }
+    #minus { grid-area: 2 / 1; }
+    #factor { grid-column: 1 / 4; }
+    #systemButton { grid-area: 1 / 3; }
+    #reset { grid-area: 2 / 3; }
+  }
+}
+
+#replayNotice {
+  position: absolute;
+  top: calc((100% - var(--deck, 0px)) / 2);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: var(--mission-gap);
+  padding: var(--mission-pad);
+  width: min(295px, 90cqw);
+  text-align: center;
+}
+#replayNotice span { color: #bbd6e5; font-size: 12px; }
+#returnToReplay { border-radius: var(--ui-radius); min-height: var(--mission-control); padding-inline: var(--mission-pad); background: var(--cyan); color: #062237; font-weight: 600; }
+body.systemView #replayNotice,
+#ui:has(#replayNotice:not([hidden])) #telemetry:not(.placed) { display: none; }
+body.mission-open #ui[data-compact-mission] #mission #missionTime.fractional { font-size: 12px; }
+#ui[data-compact-mission] #guideStart { line-height: 1.1; }
+#ui[data-compact-mission] #guideStart svg { flex-shrink: 0; }
+@container (max-width: 400px) {
+  #replayNotice { width: 73cqw; gap: 5px; padding: 9px; }
+}
+
+#missionScaleHint { color: #adbed0; font-size: 11px; }
+body:not(.mission-open) #missionScaleHint { display: none; }
+/* The solar system hides Mission control, so release its side margin. */
+body.systemView[data-mission-dock] #ui { margin-inline: 0; --deck: 0px; }
+body.systemView[data-mission-dock="bottom"] #ui #zoom {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}

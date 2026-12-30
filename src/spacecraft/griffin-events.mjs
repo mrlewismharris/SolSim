@@ -21,8 +21,8 @@ export const griffin1 = {
     approach: "Altitude and velocity now use the Moon as the reference body.",
     loi: "A retrograde burn captures Griffin into an elliptical lunar orbit.",
     polar:
-      "Nominal 100 km polar orbit for site reconnaissance and navigation checks.",
-    pdi: "Braking from 15 km above the Moon. The descent profile is simulated.",
+      "Griffin surveys the site and checks navigation from a polar orbit 62 mi (100 km) above the Moon.",
+    pdi: "Braking begins 9 mi (15 km) above the Moon. The descent profile is simulated.",
     terrain:
       "Terrain-relative navigation compares camera images with orbital maps.",
     hazard:

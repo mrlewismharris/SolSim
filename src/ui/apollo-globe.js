@@ -1,4 +1,5 @@
 import { MathUtils } from "three";
+import { distanceParts } from "./units.mjs";
 import { events as e } from "../spacecraft/apollo-events.mjs";
 import { apolloLinks, houston } from "../spacecraft/apollo-network.js";
 import {
@@ -329,12 +330,13 @@ export function createApolloGlobe(panel, earth) {
       line(p, tag, violet, 1);
       circle(p, 4, violet, true);
       label({ x: 58, y: tag.y }, stage.name, violet, "right");
-      label(
-        { x: 58, y: tag.y + 14 },
-        stage.impact ? "Impact" : Math.round(stage.altitude) + " km",
-        dim,
-        "right",
-      );
+      if (stage.impact) {
+        label({ x: 58, y: tag.y + 14 }, "Impact", dim, "right");
+      } else {
+        const [value, unit, metric] = distanceParts(stage.altitude);
+        label({ x: 58, y: tag.y + 14 }, value + " " + unit, dim, "right");
+        label({ x: 58, y: tag.y + 28 }, metric, dim, "right");
+      }
       ctx.globalAlpha = 1;
     }
     marker(craft, cyan, true);

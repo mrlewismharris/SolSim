@@ -31,10 +31,28 @@ const { scene } = await new GLTFLoader().parseAsync(
 const finishes = apolloFinishes();
 const struts = scene.getObjectByName("group31_15");
 const bounds = new Box3().setFromObject(struts);
+const blanket = scene.getObjectByName("group13_p2");
+const blanketBounds = new Box3().setFromObject(blanket);
 finishes.eagle(scene);
 assert.ok(struts.parent);
 assert.equal(scene.getObjectByName("group31_16"), undefined);
 assert.ok(new Box3().setFromObject(struts).equals(bounds));
+// Probe both the open foil and its join to the gold stage. A material
+// comparison alone misses overlapping triangles in the same mesh.
+assert.ok(new Box3().setFromObject(blanket).equals(blanketBounds));
+const stage = scene.getObjectByName("pCylinder1");
+scene.updateMatrixWorld();
+for (let i = 0; i < 32; i++) {
+  const angle = (i + 0.5) * Math.PI / 16;
+  const origin = new Vector3(Math.sin(angle), 0, Math.cos(angle));
+  origin.multiplyScalar(i % 2 ? 0.63 : 0.92);
+  const ray = new Raycaster(origin, new Vector3(0, 1, 0));
+  const hits = ray.intersectObjects([blanket, stage]);
+  assert.equal(hits[0]?.object.name, blanket.name);
+  assert.ok(hits[0].face.normal.y < -0.99);
+  assert.equal(hits[1]?.object.name, stage.name);
+  assert.ok(hits[1].distance - hits[0].distance > 0.15);
+}
 for (const name of ["pPlane1", "pPlane2"]) {
   const { material } = scene.getObjectByName(name);
   assert.ok(material.depthTest && material.polygonOffset);
@@ -64,4 +82,4 @@ checkFace(frame, [-14.77, 8.5, 5.12], [0, 1, 0]);
 checkFace(pad, [13.7, -7, 0.1], [0, -1, 0]);
 checkFace(crawler, [14.53, -11.2, 14.2], [1, 0, 0]);
 checkFace(world.children[1], [-138.1, -1, 117.2], [0, 1, 0]);
-console.log("Apollo landing gear, flag, tower, pad and crawler surfaces verified");
+console.log("Apollo engine blanket, landing gear, flag, tower, pad and crawler surfaces verified");

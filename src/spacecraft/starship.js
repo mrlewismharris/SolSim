@@ -140,6 +140,8 @@ export function createStarship() {
     updateModelShadow(renderer, sun, local, wide ? 530 : pad.visible ? 180 : 95, t);
     profile?.phase("Launch", true);
     renderer.render(scene, camera);
+    const tracked = tracking ? booster : state.deployed ? satellites : ship;
+    state.top = new T.Vector3(0, 1, 0).transformDirection(tracked.matrixWorld);
     return scene;
   };
 }

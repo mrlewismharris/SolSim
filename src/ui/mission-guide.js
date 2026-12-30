@@ -1,4 +1,7 @@
-import { apollo11, events } from "../spacecraft/apollo-events.mjs";
+import { sputnik1, events as sputnikEvents } from "../spacecraft/sputnik-events.mjs";
+import { sputnikChapters, beaconCue } from "../spacecraft/sputnik-guide.mjs";
+import { beaconDisplay } from "./sputnik-beacon.js";
+import { apollo11 } from "../spacecraft/apollo-events.mjs";
 import {
   archive,
   chapters,
@@ -15,11 +18,10 @@ import "../styles/mission-guide.css";
 
 const $ = (id) => document.getElementById(id);
 const elapsed = (ms) => (ms - apollo11.start) / 1000;
-const chapterIndex = (t) => chapters.findLastIndex((c) => c.start <= t);
 
 // Text tours use the replay's own event times, including the predicted
 // Griffin timeline. Leave time before each event to see it happen.
-function eventTour(mission, setTime, rate, highlights) {
+function eventTour(mission) {
   const notes = {
     countdown: "Watch the engines light before liftoff. The rocket starts to turn as it climbs away from the pad.",
     maxq: "The rocket is passing through its highest aerodynamic load. The air thins rapidly as it climbs.",
@@ -37,40 +39,19 @@ function eventTour(mission, setTime, rate, highlights) {
     detach: "Griffin separates from the upper stage and begins flying independently.",
     ...mission.notes,
   };
-  const steps = mission.events.filter(([key]) => notes[key]);
-  const select = $("guidedEvents");
-  select.replaceChildren(...steps.map(([, , label], i) => new Option(label, i)));
-  const start = (i) => steps[i][1] - (i ? 4 : 0);
-  const jump = (i) => {
-    followEvent(mission, steps[i][0]);
-    setTime(mission.start + start(i) * 1000, 1);
-  };
-  select.onchange = () => jump(select.selectedIndex);
-  $("eventBack").onclick = () => jump(select.selectedIndex - 1);
-  $("eventForward").onclick = () => jump(select.selectedIndex + 1);
-  const continuousUntil = mission.payloads ? steps.find(([key]) => key === "seco")[1] + 4 : -Infinity;
-  let last, previous, skipping = false;
-  return (date) => {
-    const t = (+date - mission.start) / 1000;
-    const i = Math.max(0, steps.findLastIndex((_, index) => start(index) <= t));
-    if (last !== i) {
-      last = i;
-      select.selectedIndex = i;
-      $("eventExplanation").textContent = notes[steps[i][0]];
-      $("eventBack").disabled = !i;
-      $("eventForward").disabled = i === steps.length - 1;
-    }
-    const stop = steps[i][1] + 20;
-    // Leave the webcast cuts intact from countdown through ship cutoff.
-    const enabled = highlights.checked && rate() === 1 && t >= continuousUntil;
-    // Resume highlights from a gap, but leave manual seeks alone while
-    // playback continues. Never advance the clock during pause or rewind.
-    const crossed = previous < stop && t - previous < 3;
-    if (enabled && t >= stop && (!skipping || crossed) && i + 1 < steps.length)
-      jump(i + 1);
-    skipping = enabled;
-    previous = t;
-  };
+  return mission.events.filter(([key]) => notes[key]).map(([key, t, title], i) => ({
+    key, title, caption: notes[key],
+    start: i ? t - 4 : mission.id === "starlink313" ? -60 : t,
+    end: t + 20,
+  }));
+}
+
+function guideArrow(button, action, destination) {
+  button.disabled = !destination;
+  button.title = destination
+    ? `${action} · ${destination.title} · ${clock(destination.start)}`
+    : action;
+  button.setAttribute("aria-label", button.title);
 }
 
 // Use the simulation clock even after a scrub, a dropped frame or a slow load.
@@ -112,7 +93,7 @@ function track(element) {
     clear: () => sync(undefined, 0, false),
     failed: () => source && (element.error || blocked),
     active: () =>
-      source &&
+      source && !element.error && !blocked &&
       !element.paused &&
       !element.ended &&
       !element.seeking &&
@@ -125,12 +106,20 @@ let youtube;
 function loadYouTube() {
   return (youtube ??= new Promise((resolve, reject) => {
     if (window.YT?.Player) return resolve(window.YT);
-    window.onYouTubeIframeAPIReady = () => resolve(window.YT);
     const script = document.createElement("script");
     script.src = "https://www.youtube.com/iframe_api";
-    script.onerror = () => {
+    const timer = setTimeout(fail, 10000);
+    function fail() {
+      clearTimeout(timer);
+      script.onerror = null;
+      script.remove();
       youtube = undefined;
       reject();
+    }
+    script.onerror = fail;
+    window.onYouTubeIframeAPIReady = () => {
+      clearTimeout(timer);
+      resolve(window.YT);
     };
     document.head.append(script);
   }));
@@ -141,8 +130,9 @@ function loadYouTube() {
 function flight16Replay(rate) {
   const panel = $("flight16Replay"), button = $("flight16Watch");
   const host = $("flight16Player"), link = $("flight16Link"), status = $("flight16Status");
-  let player, source, time, playing, lastSeek, ready = false;
+  let player, source, time, playing, lastSeek, readyTimer, ready = false;
   function close() {
+    clearTimeout(readyTimer);
     host.hidden = true;
     ready = false;
     player?.destroy();
@@ -167,6 +157,8 @@ function flight16Replay(rate) {
     try {
       const YT = await loadYouTube();
       if (!mount.isConnected) return;
+      // A working API script does not guarantee that the iframe can load.
+      readyTimer = setTimeout(failed, 10000);
       source = time.id;
       player = new YT.Player(mount, {
         videoId: source,
@@ -174,11 +166,13 @@ function flight16Replay(rate) {
         events: {
           onReady: ({ target }) => {
             if (player !== target) return;
+            clearTimeout(readyTimer);
             target.mute();
             ready = true;
             lastSeek = -Infinity;
           },
           onError: ({ target }) => { if (player === target) failed(); },
+          onAutoplayBlocked: ({ target }) => { if (player === target) failed(); },
         },
       });
     } catch { if (mount.isConnected) failed(); }
@@ -186,7 +180,7 @@ function flight16Replay(rate) {
   function sync(t) {
     const next = flight16Video(t);
     if (!next.available) {
-      if (!host.hidden) close();
+      if (!host.hidden || status.textContent) close();
       panel.hidden = true;
       return;
     }
@@ -217,13 +211,16 @@ function flight16Replay(rate) {
   return { panel, sync, close };
 }
 
-export function missionGuide(current, setTime, rate) {
+export function missionGuide(current, setTime, rate, clockAnchor) {
   const webcast = flight16Replay(rate);
   const panel = $("guide"),
-    select = $("guideChapters"),
-    highlights = $("guideHighlights");
+    highlights = $("guideHighlights"),
+    gap = $("guideGap"),
+    nextInfo = $("guideNextInfo"),
+    audioStatus = $("guideAudioStatus");
   const film = $("guideFilm"),
     photo = $("guidePhoto"),
+    retryMedia = $("guideRetryMedia"),
     voice = $("guideVoice"),
     speakers = $("guideSpeakers"),
     cc = $("guideCC"),
@@ -235,52 +232,99 @@ export function missionGuide(current, setTime, rate) {
     video = track(film);
   const interview = $("guideInterview");
   const highlightChoices = new Map();
-  let tour, activeMission;
+  let steps, activeMission, select, back, forward, continuousUntil, guideEnd;
+  let index, inWindow, complete, previousTime, previousRate, previousAnchor;
   let calls,
     subtitles,
     captionsOn = false,
     loadingSubtitles = false,
     muted = false,
     shown,
-    previousTime,
-    player,
+    player, interviewTimeout, interviewReady = false,
     speaking = false,
     restart = false;
-  const placeholder = new Option("Jump to a chapter…", "");
-  placeholder.disabled = true;
-  select.add(placeholder);
-  chapters.forEach((chapter, i) =>
-    select.add(
-      new Option(`${i + 1}. ${chapter.title}  ·  ${clock(chapter.start)}`, i),
-    ),
-  );
-  const playChapter = (i) => {
-    if (!chapters[i]) return;
+  function playStep(i) {
+    const step = steps[i];
+    if (!step) return;
     if (!interview.hidden) stopInterview();
+    const key = step.key ?? apollo11.events.findLast(([, time]) => time <= step.start)?.[0];
+    followEvent(activeMission, key);
     previousTime = undefined;
-    setTime(apollo11.start + chapters[i].start * 1000, 1);
-  };
-  select.onchange = () => {
-    if (select.value !== "") playChapter(+select.value);
-    select.blur();
-  };
-  $("guideNext").onclick = () =>
-    playChapter(
-      (shown ? chapters.indexOf(shown) : chapterIndex(elapsed(current()))) + 1,
-    );
-  $("guidePrev").onclick = () =>
-    playChapter(
-      shown ? chapters.indexOf(shown) - 1 : chapterIndex(elapsed(current())),
-    );
-  highlights.onchange = () => {
+    setTime(activeMission.start + step.start * 1000, 1);
+  }
+  function setHighlights(checked) {
+    highlights.checked = checked;
     highlightChoices.set(activeMission, highlights.checked);
-    if (!tour && highlights.checked && !shown)
-      playChapter((chapterIndex(elapsed(current())) + 1) % chapters.length);
+  }
+  highlights.onchange = () => setHighlights(highlights.checked);
+  $("guideRestart").onclick = () => playStep(complete ? 0 : index);
+  $("guideResume").onclick = () => {
+    setHighlights(true);
+    playStep(index + 1);
+  };
+  $("guideContinuous").onclick = () => {
+    setHighlights(false);
+    setTime(current(), 1);
   };
 
+  function setupNavigation(mission) {
+    const apollo = mission === apollo11;
+    const chaptered = apollo || mission === sputnik1;
+    steps = apollo ? chapters : mission === sputnik1 ? sputnikChapters : eventTour(mission);
+    guideEnd = mission.payloads ? steps.at(-1).end : mission.events.at(-1)[1];
+    // Preserve the uninterrupted webcast through the upper stage cutoff.
+    continuousUntil = mission.payloads ? steps.find(step => step.key === "seco").end : -Infinity;
+    select = $(chaptered ? "guideChapters" : "guidedEvents");
+    back = $(chaptered ? "guidePrev" : "eventBack");
+    forward = $(chaptered ? "guideNext" : "eventForward");
+    select.replaceChildren(...steps.map(({ title, start }, i) =>
+      new Option(`${i + 1}. ${title} · ${clock(start)}`, i),
+    ));
+    select.onchange = () => playStep(select.selectedIndex);
+    back.onclick = () => playStep(inWindow ? index - 1 : index);
+    forward.onclick = () => playStep(index + 1);
+    index = previousRate = undefined;
+  }
+
+  function navigation(t, i, active) {
+    const step = steps[i], next = steps[i + 1];
+    const finished = t >= guideEnd;
+    if (i !== index || inWindow !== active || complete !== finished) {
+      $("guideBody").scrollTop = 0;
+      index = i;
+      inWindow = active;
+      complete = finished;
+      const chaptered = activeMission === apollo11 || activeMission === sputnik1;
+      const unit = chaptered ? "chapter" : "highlight";
+      const label = active ? (chaptered ? "Chapter" : "Highlight") : "Previous " + unit;
+      $("guideProgress").textContent = finished
+        ? `Guide complete · ${steps.length} of ${steps.length}`
+        : step
+        ? `${label} ${i + 1} of ${steps.length}`
+        : `Before the first ${unit}`;
+      $("guideRestart").hidden = !active;
+      $("guideRestart").textContent = finished ? "Replay guide" : "Restart " + unit;
+      select.selectedIndex = i;
+      guideArrow(back, "Previous " + unit, steps[active ? i - 1 : i]);
+      guideArrow(forward, "Next " + unit, next);
+      gap.hidden = active || !next;
+      $("eventExplanation").hidden = chaptered || !active;
+      if (!chaptered && active) $("eventExplanation").textContent = step.caption;
+    }
+    if (!gap.hidden) {
+      const remaining = clock(Math.ceil(next.start - t)).slice(2);
+      const text = `Next · ${next.title} at ${clock(next.start)} (in ${remaining})`;
+      if (nextInfo.textContent !== text) nextInfo.textContent = text;
+    }
+  }
+
   function stopInterview() {
-    player?.destroy();
+    clearTimeout(interviewTimeout);
+    interviewTimeout = undefined;
+    const old = player;
     player = null;
+    old?.destroy();
+    interviewReady = false;
     speaking = restart = false;
     interview.replaceChildren();
     interview.hidden = true;
@@ -288,21 +332,34 @@ export function missionGuide(current, setTime, rate) {
     $("guideWatch").textContent = "Watch Jay Foster · NASA on YouTube";
     shown = undefined;
   }
+  function failedInterview() {
+    stopInterview();
+    $("guideLink").hidden = false;
+    $("guideWatch").textContent = "Interview unavailable · Retry";
+  }
+  function pauseInterview() {
+    restart = true;
+    clearTimeout(interviewTimeout);
+    interviewTimeout = undefined;
+    player.pauseVideo();
+  }
   function finishInterview() {
     const next = chapters.indexOf(shown) + 1;
     stopInterview();
-    if (highlights.checked && elapsed(current()) >= chapters[next].start)
-      playChapter(next);
+    if (highlights.checked && rate() === 1 && elapsed(current()) >= chapters[next].start)
+      playStep(next);
   }
   $("guideWatch").onclick = async () => {
     if (!interview.hidden) return finishInterview();
     $("guideInclude").checked = false;
     film.hidden = true;
+    retryMedia.hidden = true;
     if (rate() !== 1) setTime(current(), 1);
     interview.hidden = $("guideLink").hidden = false;
     $("guideWatch").textContent = "Close interview";
     const mount = document.createElement("div");
     interview.replaceChildren(mount);
+    interviewTimeout = setTimeout(failedInterview, 12000);
     try {
       const YT = await loadYouTube();
       if (!mount.isConnected) return;
@@ -311,45 +368,74 @@ export function missionGuide(current, setTime, rate) {
         playerVars: { playsinline: 1, autoplay: 1 },
         events: {
           onReady: ({ target }) => {
+            if (player !== target) return;
+            interviewReady = true;
             if (muted) target.mute();
-            if (rate() !== 1) target.pauseVideo();
+            if (rate() !== 1) pauseInterview();
           },
           onStateChange: ({ data, target }) => {
             if (target !== player) return;
             speaking = data === YT.PlayerState.PLAYING;
+            if (speaking) {
+              interviewReady = true;
+              clearTimeout(interviewTimeout);
+              interviewTimeout = undefined;
+            } else if (data === YT.PlayerState.BUFFERING && !restart && !interviewTimeout)
+              interviewTimeout = setTimeout(failedInterview, 12000);
             if (data === YT.PlayerState.ENDED) finishInterview();
           },
-          onError: () => {
-            speaking = false;
-          },
+          onError: ({ target }) => { if (player === target) failedInterview(); },
+          onAutoplayBlocked: ({ target }) => { if (player === target) failedInterview(); },
         },
       });
     } catch {
-      if (mount.isConnected) mount.textContent = "Interview unavailable here.";
+      if (mount.isConnected) failedInterview();
     }
   };
 
-  function close() {
-    panel.hidden = true;
-    tour = activeMission = null;
+  // The system view hides the guide and doesn't run its frame loop. Release
+  // embedded players, then resync local media when the guide returns.
+  function suspend() {
+    if (panel.hidden) return;
+    if (!interview.hidden) stopInterview();
     webcast.close();
+    film.pause();
+    radio.pause();
+    commentary.pause();
+    previousTime = previousRate = undefined;
+  }
+
+  function close() {
+    suspend();
+    panel.hidden = true;
+    steps = activeMission = null;
     webcast.panel.hidden = true;
     $("guideInclude").checked = false;
     $("guideStart").setAttribute("aria-pressed", "false");
-    stopInterview();
+    shown = undefined;
+    $("guideStory").hidden = true;
+    beaconDisplay(false);
+    $("guideLink").hidden = true;
+    $("guideWatch").textContent = "Watch Jay Foster · NASA on YouTube";
+    photo.removeAttribute("src");
     video.clear();
     narration.clear();
     loop.clear();
-    previousTime = undefined;
   }
-  $("guideClose").onclick = close;
+  $("guideClose").onclick = () => {
+    const returnFocus = panel.contains(document.activeElement);
+    close();
+    if (returnFocus) $("guideStart").focus({ preventScroll: true });
+  };
   cc.onclick = async () => {
     captionsOn = !captionsOn;
     cc.setAttribute("aria-pressed", String(captionsOn));
     cc.title = captionsOn ? "Hide comms subtitles" : "Show comms subtitles";
     subtitle.hidden = !captionsOn;
     subtitle.textContent = "";
-    if (!captionsOn || subtitles || loadingSubtitles) return;
+    if (!captionsOn) return;
+    if (calls === null) loadRadioIndex();
+    if (subtitles || loadingSubtitles) return;
     loadingSubtitles = true;
     try {
       const response = await fetch(archive + "subtitles.json");
@@ -363,22 +449,19 @@ export function missionGuide(current, setTime, rate) {
     }
   };
 
-  function startApollo() {
-    if (!calls)
-      fetch(archive + "radio.json")
-        .then((r) => r.json())
-        .then((data) => {
-          calls = data;
-        })
-        .catch(() => {
-          calls = null;
-        });
-    const t = elapsed(current());
-    if (t < 90 || t >= events.end) playChapter(0);
-    else if (highlights.checked) {
-      const i = chapterIndex(t);
-      playChapter(t < chapters[i].end ? i : i + 1);
+  async function loadRadioIndex() {
+    calls = undefined;
+    try {
+      const response = await fetch(archive + "radio.json");
+      if (!response.ok) throw new Error(response.statusText);
+      calls = await response.json();
+    } catch {
+      calls = null;
     }
+  }
+  function startApollo(fresh) {
+    if (!calls) loadRadioIndex();
+    if (fresh) playStep(0);
     frame(current(), apollo11, false);
   }
   $("guideSound").onclick = () => {
@@ -392,18 +475,31 @@ export function missionGuide(current, setTime, rate) {
     if (!muted) {
       loop.clear();
       narration.clear();
-      frame(current(), apollo11, false);
+      frame(current(), activeMission, false);
     }
   };
 
-  function story(chapter, i) {
-    if (chapter && shown === chapter) return;
-    $("guidePrev").disabled = i < 0 || (i === 0 && !!chapter);
-    $("guideNext").disabled = i >= chapters.length - 1;
+  function unavailableMedia(element) {
+    if (!shown?.media || element.hidden || !interview.hidden) return;
+    element.hidden = true;
+    retryMedia.textContent = (element === film ? "Film" : "Photo") + " unavailable · Retry";
+    retryMedia.hidden = false;
+  }
+  photo.onerror = () => unavailableMedia(photo);
+  film.onerror = () => unavailableMedia(film);
+  retryMedia.onclick = () => {
+    const chapter = shown;
+    video.clear();
+    photo.removeAttribute("src");
+    shown = undefined;
+    story(chapter);
+  };
+
+  function story(chapter) {
     if (shown === chapter) return;
     shown = chapter;
+    retryMedia.hidden = true;
     $("guideStory").hidden = !chapter;
-    select.value = chapter ? i : "";
     film.hidden = photo.hidden = true;
     if (!chapter) return;
     const { media, title, caption } = chapter;
@@ -411,17 +507,21 @@ export function missionGuide(current, setTime, rate) {
     $("guideCaption").textContent = caption;
     $("guideQueue").hidden = media !== "launch.mp4";
     $("guideWatch").hidden = media !== "spectators.mp4";
+    if ($("guideWatch").hidden) {
+      $("guideLink").hidden = true;
+      $("guideWatch").textContent = "Watch Jay Foster · NASA on YouTube";
+    }
     const still = media && !media.endsWith(".mp4");
-    $("guideCredit").textContent = still
+    $("guideCredit").textContent = chapter.credit ?? (still
       ? "NASA · " + media
       : media === "step.mp4"
         ? "NASA TV"
         : media
           ? "NASA film"
-          : "Flight log";
+          : "Flight log");
     if (still) {
-      photo.src = archive + media + ".jpg";
-      photo.alt = title;
+      photo.src = activeMission === sputnik1 ? "/sputnik/" + media : archive + media + ".jpg";
+      photo.alt = chapter.alt ?? title;
       photo.hidden = false;
     } else if (media) film.hidden = false;
   }
@@ -446,46 +546,61 @@ export function missionGuide(current, setTime, rate) {
     voice.classList.toggle("speaking", voices.length > 0);
   }
 
+  function sputnikStory(t, chapter, speed) {
+    story(chapter);
+    const cue = beaconCue(t);
+    if (cue == null) loop.clear();
+    else loop.sync("/sputnik/beacon.mp3", cue, speed === 1 && !muted);
+    const transmitting = t >= sputnikEvents.deploy && t < sputnikEvents.silent;
+    const waveform = ["deploy", "return", "tracking"].includes(chapter?.key);
+    beaconDisplay(waveform, cue ?? (waveform && t >= sputnikEvents[chapter.key] ? 4.392 : 0));
+    const status = !transmitting ? (t < sputnikEvents.deploy ? "Awaiting release" : "Radio silent")
+      : muted ? "Muted" : cue == null ? "20 / 40 MHz" : loop.failed() ? "Unavailable"
+      : !speed ? "Paused" : speed !== 1 ? "Listen at 1×" : "Receiving";
+    const voices = !muted && speed === 1 && loop.active() ? [{ channel: "PS-1", speaker: status }] : [];
+    showSpeakers(voices, "PS-1", status);
+  }
+
   function frame(date, mission, live) {
     if (panel.hidden) return;
     if (mission !== activeMission || live) return close();
-    if (tour) {
-      if (mission.id === "starlink313") webcast.sync((+date - mission.start) / 1000);
-      return tour(date);
-    }
-    const t = elapsed(date),
+    const t = (+date - mission.start) / 1000,
       speed = rate(),
       playing = speed === 1;
-    const i = chapterIndex(t);
-    const chapter = i >= 0 && t < chapters[i].end ? chapters[i] : null;
-    const jump =
-      previousTime != null && (t < previousTime - 0.1 || t > previousTime + 2);
+    const i = steps.findLastIndex(step => step.start <= t);
+    const active = i >= 0 && (t < steps[i].end || t >= guideEnd);
+    // setTime changes the clock anchor. Frame delays do not, even if the tab
+    // was in the background for several seconds. A simple pause keeps its time.
+    const anchor = clockAnchor();
+    const jump = previousTime != null && previousAnchor !== anchor &&
+      (speed === previousRate || Math.abs(t - previousTime) > 2);
+    previousAnchor = anchor;
+    // A manual seek during playback stays put, even deep in a gap. Only
+    // skip on crossing the window boundary or resuming at normal speed.
+    const crossed = i >= 0 && !jump && previousTime < steps[i].end;
+    const resumed = !jump && previousRate != null && previousRate !== 1 && playing;
     previousTime = t;
+    previousRate = speed;
     if (!interview.hidden && (jump || (speed && !playing))) stopInterview();
-    if (!playing && speaking) {
-      restart = true;
-      player.pauseVideo();
+    if (interviewTimeout && t >= shown.end) failedInterview();
+    if (!playing && interviewReady && !restart && (speaking || interviewTimeout)) {
+      pauseInterview();
     } else if (playing && restart) {
       restart = false;
+      interviewTimeout = setTimeout(failedInterview, 12000);
       player.playVideo();
     }
-    if (
-      interview.hidden &&
-      playing &&
-      highlights.checked &&
-      !jump &&
-      shown &&
-      !chapter &&
-      t >= shown.end
-    ) {
-      if (i === chapters.length - 1) {
-        setTime(apollo11.start + events.end * 1000, 0);
-        return;
-      }
-      // Never initiate a remote tape request on the frame between highlights.
-      return playChapter(i + 1);
+    if (interview.hidden && !active && playing && highlights.checked && t >= continuousUntil) {
+      if ((crossed || resumed) && steps[i + 1]) return playStep(i + 1);
     }
-    if (interview.hidden) story(chapter, i);
+    if (interview.hidden) navigation(t, i, active);
+    if (mission === sputnik1) return sputnikStory(t, active ? steps[i] : null, speed);
+    if (mission !== apollo11) {
+      if (mission.id === "starlink313") webcast.sync(t);
+      return;
+    }
+    const chapter = active ? chapters[i] : null;
+    if (interview.hidden) story(chapter);
     // Show the launch-day crowd first, then bring in the optional oral history.
     if (
       playing &&
@@ -496,12 +611,13 @@ export function missionGuide(current, setTime, rate) {
     ) {
       $("guideWatch").click();
     }
-    const movie = interview.hidden && chapter?.media?.endsWith(".mp4");
+    const movie = !film.hidden && chapter?.media?.endsWith(".mp4");
     video.sync(
       movie ? archive + chapter.media : undefined,
       movie ? t - chapter.start : 0,
       playing,
     );
+    if (movie && video.failed()) unavailableMedia(film);
     const audio = radioAt(t, chapter);
     const countdown = t >= -30 && t < 12;
     const audible = playing && !muted;
@@ -518,13 +634,22 @@ export function missionGuide(current, setTime, rate) {
       loop.sync(audio.src, t - audio.start, audible);
     else loop.clear();
 
-    // Each recording has its own clock, including the quieter radio
-    // underneath the countdown or interview. Muted and paused CC follows
-    // the replay clock because the media elements are stopped.
-    const readAlong = captionsOn && ((muted && playing) || !speed);
+    // Prefer each recording's clock while synchronised. Local captions
+    // remain readable during a seek, outage or muted/paused playback.
+    const readAlong = captionsOn && (playing || !speed);
     const interviewing = speaking || restart;
     const receiving = audible && loop.active();
     const radioTime = receiving ? audio.start + radio.currentTime : t;
+    const unavailable = loop.failed() || narration.failed();
+    const fallback = readAlong && audible && !interviewing &&
+      ((audio && !receiving && calls && subtitles) || (countdown && !narrating));
+    const notice = fallback
+      ? (unavailable ? "Audio unavailable · " : "") + "Captions follow replay time"
+      : "";
+    if (audioStatus.textContent !== notice) {
+      audioStatus.textContent = notice;
+      audioStatus.hidden = !notice;
+    }
     const voices = [];
     let channel = audio ? radioChannelAt(radioTime) : "";
     if (interviewing) {
@@ -555,7 +680,7 @@ export function missionGuide(current, setTime, rate) {
         voices.length > 1 ? v.speaker + " — " + v.subtitle : v.subtitle,
       ).join("\n");
       if (!text && audio && !countdown && !hide) {
-        if (subtitles === null || calls === null) text = "Subtitles unavailable";
+        if (subtitles === null || calls === null) text = "Subtitles unavailable · Toggle CC to retry";
         else if (loadingSubtitles || !calls) text = "Loading subtitles…";
       }
       if (subtitle.textContent !== text) subtitle.textContent = text;
@@ -566,30 +691,43 @@ export function missionGuide(current, setTime, rate) {
         ? "Paused"
         : !playing
           ? "Audio at 1×"
-          : loop.failed() || narration.failed()
+          : unavailable
             ? "Audio unavailable"
             : channel
               ? "Listening"
               : "Radio quiet";
     showSpeakers(voices, channel, status);
   }
-  function start(mission) {
-    if (!panel.hidden) return close();
+  function start(mission, { fresh = false } = {}) {
+    if (!panel.hidden) {
+      close();
+      if (!fresh) return;
+    }
     activeMission = mission;
     highlights.checked = highlightChoices.get(mission) ?? true;
     const apollo = mission === apollo11;
+    const chaptered = apollo || mission === sputnik1;
+    $("guideCC").hidden = !apollo;
+    voice.title = apollo ? "Audio channels and estimated speakers or call signs" : "Sputnik radio beacon";
+    subtitle.hidden = !apollo || !captionsOn;
+    audioStatus.hidden = true;
+    audioStatus.textContent = "";
     for (const id of [
-      "apolloGuide", "guideCC", "guideSound", "guideVoice", "apolloNavigation",
+      "apolloGuide", "guideSound", "guideVoice", "apolloNavigation",
     ])
-      $(id).hidden = !apollo;
-    for (const id of ["eventGuide", "eventExplanation", "eventHint"])
-      $(id).hidden = apollo;
+      $(id).hidden = !chaptered;
+    for (const id of ["eventGuide", "eventHint"])
+      $(id).hidden = chaptered;
     panel.hidden = false;
     $("guideStart").setAttribute("aria-pressed", "true");
-    if (apollo) return startApollo();
-    tour = eventTour(mission, setTime, rate, highlights);
+    setupNavigation(mission);
+    if (apollo) return startApollo(fresh);
     webcast.panel.hidden = mission.id !== "starlink313";
+    if (mission === sputnik1) {
+      radio.volume = .65;
+      if (fresh) playStep(0);
+    }
     frame(current(), mission, false);
   }
-  return { frame, start };
+  return { frame, start, suspend };
 }

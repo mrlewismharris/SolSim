@@ -4,7 +4,7 @@ import { record } from "./history.js";
 // Work in viewport pixels during the gesture, then convert to UI coordinates.
 export function setupWindows() {
   const panels = document.querySelectorAll(
-    "#inspect,#skyPanel,#traffic,#map,#telemetry,#profiler,#guide,#observer,#timePanel,#systemPanel,#ui > dialog",
+    "#inspect,#skyPanel,#traffic,#map,#telemetry,#navball,#profiler,#guide,#observer,#timePanel,#systemPanel,#ui > dialog",
   );
   const ui = document.getElementById("ui");
   const clamp = (value, max) => Math.max(0, Math.min(value, max));
@@ -59,14 +59,23 @@ export function setupWindows() {
     bounds.observe(panel);
     const handle = panel.querySelector("h1,h2,#elevation");
     handle.classList.add("windowTitle");
-    handle.title = "Drag to move · Resize from the bottom right";
+    const moveHint = "Drag to move · Resize from the bottom right";
+    handle.title = moveHint;
+    if (panel.id === "guide") {
+      const updateHint = () => { handle.title = ui.hasAttribute("data-shared-guide") ? "" : moveHint; };
+      new MutationObserver(updateHint).observe(ui, { attributeFilter: ["data-shared-guide"] });
+      updateHint();
+    }
     const snapshot = () => placement(panel);
     let gesture;
     panel.addEventListener("pointerdown", (event) => {
+      if (panel.id === "guide" && ui.hasAttribute("data-shared-guide")) return;
       if (event.button || !event.isPrimary) return;
       const rect = panel.getBoundingClientRect();
-      const resize =
-        rect.right - event.clientX <= 16 && rect.bottom - event.clientY <= 16;
+      // Match the painted corner after UI zoom, including larger touch grips.
+      const scale = panel.currentCSSZoom || rect.width / panel.offsetWidth;
+      const grip = parseFloat(getComputedStyle(panel).getPropertyValue("--resize-grip")) * scale;
+      const resize = rect.right - event.clientX <= grip && rect.bottom - event.clientY <= grip;
       if (!resize && !handle.contains(event.target)) return;
       event.preventDefault();
       panel.setPointerCapture(event.pointerId);

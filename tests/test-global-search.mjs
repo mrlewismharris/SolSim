@@ -62,6 +62,11 @@ try {
   const categories = p.locator("#searchFilters");
   const all = categories.getByLabel("All", { exact: true });
   assert.equal(await categories.locator("input:checked").count(), 9);
+  for (const [query, title] of [["Starlink 62", "Starlink 6-2"], ["Starlink 313", "Starlink Group 31-3"]]) {
+    await p.fill("#globalSearch", query);
+    assert.equal(await p.locator("#searchMatches strong").first().innerText(), title);
+  }
+  await p.fill("#globalSearch", "");
   await all.uncheck();
   assert.equal(await p.locator("#globalResults .searchRow").count(), 0);
   for (const [category, example] of Object.entries({
@@ -74,6 +79,16 @@ try {
     assert.ok((await p.locator("#searchMatches strong").allTextContents()).includes(example), category);
     await box.uncheck();
   }
+  await categories.getByLabel("Missions").check();
+  for (const [query, expected] of [["Sputnik-1", "Sputnik 1"], ["8K71PS", "Sputnik 1"],
+    ["Armstrong", "Apollo 11"], ["Griffin1", "Griffin-1"],
+    ["Starlink6-2", "Starlink 6-2"], ["Starlink 31‑3", "Starlink Group 31-3"],
+    ["flight16", "Starlink Group 31-3"], ["NASA Apollo 11", "Apollo 11"],
+    ["lunar landing", "Apollo 11"], ["SpaceX", "Starlink 6-2"]]) {
+    await p.fill("#globalSearch", query);
+    assert.ok((await p.locator("#searchMatches strong").allTextContents()).includes(expected), query);
+  }
+  await categories.getByLabel("Missions").uncheck();
   await categories.getByLabel("Planets").check();
   await p.fill("#globalSearch", "mars");
   assert.deepEqual(await p.locator("#searchMatches strong").allTextContents(), ["Mars"]);

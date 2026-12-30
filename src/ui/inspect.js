@@ -1,4 +1,5 @@
 import { Raycaster, Vector3, Sphere } from "three";
+import { distance as formatDistance } from "./units.mjs";
 import { pickFrame, view } from "../rendering/scene.js";
 import { intersectModel } from "../camera/view-flight.js";
 import { pickStar } from "../rendering/stars.js";
@@ -377,7 +378,7 @@ function solarItem(name, distance) {
       (view.mode === "ground" && name === view.body) ||
       !Array.from($("object").options).some((option) => option.value === name),
     article: planets[name] ? name + " (planet)" : name,
-    facts: "≈ " + Math.round(distance).toLocaleString() + " km away",
+    facts: "≈ " + formatDistance(distance) + " away",
   };
 }
 const search = $("findTarget"),

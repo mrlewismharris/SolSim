@@ -1,5 +1,12 @@
 // Bundled photographs keep the lessons usable offline. See docs/learn-photos.md.
 export const learnPhotos = {
+  planets: {
+    src: "/learn/planets.webp",
+    alt: "Bright, icy Dione peeks out from behind hazy Titan against Saturn’s golden clouds and rings.",
+    credit: "NASA/JPL-Caltech/Space Science Institute",
+    url: "https://science.nasa.gov/photojournal/titan-and-dione/",
+    position: "50% 50%",
+  },
   aurora: {
     src: "/learn/aurora.webp",
     alt: "A ribbon of green aurora curves over Earth’s night side, seen from the ISS.",

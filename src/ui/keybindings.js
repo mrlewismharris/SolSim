@@ -25,6 +25,7 @@ export function shortcutTitle(title, id) {
 const windowShortcuts = [
   ["panel:#telemetry", "T"],
   ["panel:#map", "G"],
+  ["panel:#navball", "B"],
   ["launchSelected", "M", "#mission"],
   ["panel:#observer", "O"],
   ["skyBtn", "K", "#skyPanel"],
@@ -65,7 +66,7 @@ function setupRibbon(actions) {
   // Layout, camera mode and undo can all change visibility without a click.
   function syncVisibility() {
     for (const { action, panel, button } of items) {
-      if (panel.id === "observer") button.hidden = panel.hidden;
+      if (panel.id === "observer" || panel.id === "navball") button.hidden = panel.hidden;
       if (panel.id === "mission") button.hidden = !action.target.getClientRects().length;
       const visible = !panel.hidden && panel.getClientRects().length > 0 &&
         getComputedStyle(panel).visibility === "visible";
@@ -78,6 +79,7 @@ function setupRibbon(actions) {
   const changes = new MutationObserver(syncVisibility);
   // Removing the loading screen reveals the UI without resizing its panels.
   changes.observe(document.body, { childList: true, attributeFilter: ["class"] });
+  changes.observe($("navball"), { attributeFilter: ["hidden"] });
   changes.observe($("observer"), { attributeFilter: ["hidden"] });
   changes.observe($("viewMenu"), { attributeFilter: ["hidden"] });
   syncVisibility();
@@ -169,6 +171,8 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
   }
   controls("Object details", { pickView: "Go to object", pickGoto: "Zoom to object",
     pickLock: "Focus object", teleport: "Teleport", dismissPick: "Close details" }, true);
+  add("Lessons", "lessonBack", "Previous slide", "[");
+  add("Lessons", "lessonNext", "Next slide or finish lesson", "]");
   controls("Missions", { exploreMissions: "Explore missions", openLearn: "Learn" });
   for (const button of document.querySelectorAll("#apolloTrack button[value]")) {
     add("Missions", "follow" + button.value, "Follow " + button.value, "", () => {
@@ -199,7 +203,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
   let recording;
   function refresh() {
     refreshRibbon();
-    for (const { id, label, button, clear, target } of actions) {
+    for (const { id, group, label, button, clear, target } of actions) {
       const key = bindings.get(id);
       button.textContent = display(key) || "Unbound";
       button.setAttribute("aria-label", label + ", " + button.textContent);
@@ -207,6 +211,12 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
       if (target) {
         if (key) target.setAttribute("aria-keyshortcuts", key);
         else target.removeAttribute("aria-keyshortcuts");
+      }
+      if (group === "Lessons") {
+        target.title = shortcutTitle(label, id);
+        const hint = target.querySelector("kbd");
+        hint.textContent = display(key);
+        hint.hidden = !key || key.length > 3;
       }
     }
     for (const [selector, id] of [["#viewMenu h2 kbd", "viewBtn"], [".uiShortcut kbd", "interface"], ["#globalBox kbd", "globalSearch"], ["#smoothKey", "smoothCamera"]]) {
@@ -347,13 +357,19 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") document.body.classList.remove("ui-hidden");
     if (e.defaultPrevented || e.isComposing || e.target.closest(
-      'dialog,textarea,[contenteditable],input:not([type=range]):not([type=checkbox]),select:not(#rate,#quickRate,#missionRate)'
+      'dialog,#replaySeek,textarea,[contenteditable],input:not([type=range]):not([type=checkbox])'
     )) return;
     const key = chord(e);
     if (!key) return;
     const action = actions.find(a => bindings.get(a.id) === key);
     if (!action) return;
-    if (e.key === " " && e.target.closest("#menuBtn,#windowRibbon button")) return;
+    // The slide picker keeps focus after a jump. Allow only lesson shortcuts there.
+    if (action.group === "Lessons") {
+      if ($("learnGuide").hidden || e.target.closest("input,select:not(#learnSteps select)")) return;
+    } else if (e.target.closest("select:not(#rate,#quickRate,#missionRate)")) return;
+    // Space activates the focused control. A hidden panel launcher or
+    // menu button should not accidentally start the simulation behind it.
+    if (e.key === " " && e.target.closest("#menuBtn,#mainMenu button,#launchSelected,#returnToReplay,#windowRibbon button,#mission button,#guide button,#engineStatus [data-stage]")) return;
     if (e.target.closest("input,select,#globalBox,#matches,#subjectMatches") &&
         (e.key.startsWith("Arrow") || e.key === " ")) return;
     e.preventDefault();

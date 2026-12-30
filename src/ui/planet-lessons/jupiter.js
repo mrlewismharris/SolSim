@@ -1,0 +1,268 @@
+// Image sources and reading notes are in docs/learn/jupiter.md.
+const photos = {
+  portrait: {
+    src: "/learn/jupiter/portrait.webp",
+    alt: "Cassini’s mosaic of Jupiter shows rippling cloud bands with the Great Red Spot below the equator.",
+    credit: "NASA/JPL/SSI",
+    url: "https://science.nasa.gov/resource/cassini-jupiter-portrait/",
+    position: "50% 63%",
+  },
+  family: {
+    src: "/learn/jupiter/family.webp",
+    alt: "A composite places Jupiter’s Great Red Spot beside its four largest moons.",
+    credit: "NASA/JPL/DLR",
+    url: "https://science.nasa.gov/photojournal/family-portrait-of-jupiters-great-red-spot-and-the-galilean-satellites/",
+    position: "50% 50%",
+  },
+  moons: {
+    src: "/learn/jupiter/moons.webp",
+    alt: "The Galilean moons arranged from left to right in order of distance from Jupiter, from yellow Io to dark Callisto.",
+    credit: "NASA/JPL/DLR",
+    url: "https://science.nasa.gov/photojournal/the-galilean-satellites/",
+    position: "50% 50%",
+  },
+  drawing: {
+    src: "/learn/jupiter/drawing.webp",
+    alt: "Four small stars flank a circle representing Jupiter in a drawing published in 1610.",
+    credit: "Galileo · 1610",
+    url: "https://commons.wikimedia.org/wiki/File:Sidereus2.png",
+    position: "50% 50%",
+  },
+  eclipse: {
+    src: "/learn/jupiter/eclipse.webp",
+    alt: "In Jupiter’s shadow, Io shows a faint arc of light and three bright volcanic hot spots on the right.",
+    credit: "NASA/JHUAPL/SwRI",
+    url: "https://science.nasa.gov/photojournal/io-in-eclipse/",
+    position: "50% 50%",
+  },
+  diagram: {
+    src: "/learn/jupiter/diagram.webp",
+    alt: "A historical diagram shows Jupiter at the top and Earth at different places around its orbit below.",
+    credit: "After Rømer · 1676",
+    url: "https://commons.wikimedia.org/wiki/File:R%C3%B8mer_original.jpg",
+    position: "50% 50%",
+  },
+  io: {
+    src: "/learn/jupiter/io.webp",
+    alt: "Galileo’s true-colour portrait of Io shows a yellow surface dotted with dark volcanic vents.",
+    credit: "NASA/JPL/University of Arizona",
+    url: "https://science.nasa.gov/photojournal/global-image-of-io-true-color/",
+    position: "50% 50%",
+  },
+  plumes: {
+    src: "/learn/jupiter/plumes.webp",
+    alt: "Two insets show volcanic plumes on Io, one at the edge of the disc and a second near the day–night boundary.",
+    credit: "NASA/JPL",
+    url: "https://science.nasa.gov/photojournal/active-volcanic-plumes-on-io/",
+    position: "50% 50%",
+  },
+  europa: {
+    src: "/learn/jupiter/europa.webp",
+    alt: "Ridges criss-cross the ice on Europa in an enhanced-colour image from Galileo.",
+    credit: "NASA/JPL-Caltech",
+    url: "https://science.nasa.gov/photojournal/pj-cracks-and-ridges-on-europa/",
+    position: "50% 50%",
+  },
+  ganymede: {
+    src: "/learn/jupiter/ganymede.webp",
+    alt: "Bright bands of terrain cut across the darker, older regions of Ganymede.",
+    credit: "NASA/JPL",
+    url: "https://science.nasa.gov/photojournal/ganymede-color-global/",
+    position: "50% 50%",
+  },
+  callisto: {
+    src: "/learn/jupiter/callisto.webp",
+    alt: "A bright bull’s-eye on Callisto and a close view of the rings around it.",
+    credit: "NASA/JPL/ASU",
+    url: "https://science.nasa.gov/photojournal/the-valhalla-multi-ring-structure-on-callisto/",
+    position: "50% 50%",
+  },
+  rings: {
+    src: "/learn/jupiter/rings.webp",
+    alt: "A narrow streak of light marks Jupiter’s main ring in a four-frame mosaic from Galileo.",
+    credit: "NASA/JPL/Cornell",
+    url: "https://science.nasa.gov/photojournal/jupiters-main-ring/",
+    position: "50% 50%",
+  },
+  impacts: {
+    src: "/learn/jupiter/impacts.webp",
+    alt: "Hubble’s ultraviolet view shows a row of dark comet scars below Io’s silhouette.",
+    credit: "NASA/Hubble Comet Team",
+    url: "https://science.nasa.gov/resource/multiple-comet-impacts-on-jupiter-1994/",
+    position: "50% 50%",
+  },
+  pole: {
+    src: "/learn/jupiter/pole.webp",
+    alt: "Red and gold spirals mark southern polar storms in Juno’s infrared image. White outlines show the continental US and Texas for scale.",
+    credit: "NASA/JPL-Caltech and partners",
+    url: "https://science.nasa.gov/photojournal/cyclones-larger-on-jupiter/",
+    position: "50% 50%",
+  },
+};
+
+export default {
+  intro: "Why did one of Jupiter’s moons keep running late? Follow a trail from Galileo’s telescope to a discovery about light, then meet the worlds behind the puzzle.",
+  cover: photos.portrait,
+  chapters: [
+    {
+      title: "A giant in a hurry",
+      slides: [
+        {
+          title: "The shortest day",
+          text: "Jupiter is the largest planet in the Solar System. You could line up eleven Earths across it. Yet it spins round in just under ten hours, faster than any other planet. Even its moons seem to keep time, until you look closely.",
+          facts: [
+            ["Across the equator", "88,846 mi (142,984 km)"],
+            ["Mean Sun distance", "484 million mi (778 million km)"],
+            ["From Earth", "366–602 million mi (589–969 million km)"],
+            ["One rotation", "9 h 56 min"],
+            ["One orbit", "11.86 Earth years"],
+          ],
+          photo: photos.portrait,
+          prompt: "The spacecraft Cassini took this portrait on its way to Saturn. Find the oval storm below Jupiter’s equator.",
+        },
+        {
+          title: "Where would you land?",
+          text: "Those stripes are clouds in an atmosphere made mostly of hydrogen and helium. The dark stripes are belts and the pale ones are zones. Neighbouring winds race in opposite directions. Down below, pressure squeezes hydrogen into liquid. There’s no solid surface to land on.",
+          photo: photos.family,
+          scene: { lat: -18, lon: 25, zoom: 1.25 },
+          prompt: "At the level where the air pressure matches Earth’s at sea level, the temperature is about −108 °C (−162 °F). Deeper down it gets much hotter.",
+        },
+        {
+          title: "A year among the Twins",
+          text: "The Romans called the king of their gods Jupiter, or Jove. In astrology his planet came to symbolise good cheer. That’s where we get the word “jovial”. Watch Jupiter over a year and you’ll see it move against the stars of the zodiac. Here in Flagstaff, Arizona, it’s in Gemini, the Twins.",
+          photo: photos.portrait,
+          scene: { sky: true },
+          prompt: "With steady binoculars you can sometimes pick out tiny points of light either side of Jupiter. Sketch them and try again tomorrow.",
+        },
+      ],
+    },
+    {
+      title: "Four wandering stars",
+      slides: [
+        {
+          title: "Galileo’s surprise",
+          text: "On 7 January 1610, Galileo saw three little lights beside Jupiter. He thought they were distant stars. Over the next few nights they changed places, yet they stayed close to the planet. Then he saw a fourth.",
+          photo: photos.drawing,
+          scene: { satellites: true, time: Date.UTC(2026, 0, 7, 20) },
+          prompt: "The large circle in Galileo’s drawing is Jupiter. In the simulation it’s 7 January 2026. Remember which moons you see on each side of Jupiter.",
+        },
+        {
+          title: "A second centre of motion",
+          text: "Galileo realised these lights were moons going round Jupiter. Clearly some things in the heavens orbited a world other than Earth. He called them the Medicean Stars after his patrons. Their modern names come from stories about Zeus, Jupiter’s Greek counterpart.",
+          photo: photos.moons,
+          scene: { satellites: true, time: Date.UTC(2026, 0, 8, 20) },
+          prompt: "Choose Back to compare the two views a day apart. The montage puts the moons in order of distance from Jupiter. From left to right they’re Io, Europa, Ganymede and Callisto.",
+        },
+        {
+          title: "A clock anyone could read",
+          text: "Io is the innermost of the four. Roughly every 42½ hours it passes into Jupiter’s shadow and sunlight stops reaching it. Imagine two observers far apart on Earth watching Io reappear. Both see the same event, even if their local clocks disagree.",
+          photo: photos.io,
+          scene: { body: "Io" },
+          prompt: "Galileo saw a way to find longitude. Compare local time with the predicted time of the eclipse back home. An hour’s difference means 15 degrees of longitude.",
+        },
+      ],
+    },
+    {
+      title: "The mystery of the late eclipse",
+      slides: [
+        {
+          title: "A pattern in the errors",
+          text: "At the Paris Observatory, Danish astronomer Ole Rømer studied the timings of Io’s eclipses. As Earth moved away from Jupiter, the gaps between eclipses seemed to grow. Over many orbits the delay added up to minutes.",
+          photo: photos.eclipse,
+          scene: { system: true },
+          prompt: "Here’s Io in eclipse, seen up close by New Horizons. The three bright points on the right are glowing lava. From Earth, Io seems to vanish.",
+        },
+        {
+          title: "What changed when Earth turned back?",
+          text: "As Earth drew closer to Jupiter, the eclipses seemed to come more quickly. If Io’s orbit were changing, why would the timing depend on where Earth happened to be? In 1676 Rømer offered a different answer.",
+          photo: photos.diagram,
+          prompt: "Enlarge the diagram. B at the top is Jupiter. The big circle is Earth’s orbit around the Sun. Compare the distance to Jupiter from H and from E.",
+        },
+        {
+          title: "The time it takes to see",
+          text: "Light takes time to travel. When Earth moves away from Jupiter, the light announcing each eclipse has a little farther to go. When we move closer, the journey gets shorter. Io had helped people measure something many thought was instantaneous.",
+          photo: photos.portrait,
+          prompt: "At Jupiter’s closest approach, light takes about 33 minutes to reach us. At its most distant, the journey takes nearly 54 minutes. You always see Jupiter as it was more than half an hour ago.",
+        },
+      ],
+    },
+    {
+      title: "Four worlds in close-up",
+      slides: [
+        {
+          title: "A rhythm that melts rock",
+          text: "For every orbit Ganymede completes, Europa goes round twice and Io four times. Their repeated gravitational tugs keep Io’s orbit slightly oval. As its distance from Jupiter changes, Io flexes. That constant bending generates enough heat to melt rock.",
+          photo: photos.plumes,
+          scene: { body: "Io" },
+          prompt: "Look along Io’s bright edge in the Galileo spacecraft image. The upper inset shows a volcanic plume rising from Pillan Patera.",
+        },
+        {
+          title: "A compass under the ice",
+          text: "Europa’s ice is scored with crossing ridges. The Galileo spacecraft detected something stranger. As Jupiter’s magnetic field changed around Europa, the moon responded with a changing field of its own. A global ocean of salty water beneath the ice could carry the currents that produce it.",
+          photo: photos.europa,
+          scene: { body: "Europa" },
+          prompt: "Trace one ridge until it meets another. Where a younger ridge cuts across an older one, you can start to put events in order.",
+        },
+        {
+          title: "Ganymede’s own magnetic field",
+          text: "Ganymede is larger than Mercury. In 1996 Galileo discovered that it generates its own magnetic field, the only moon known to do so. Close to the poles, charged particles make bands of light called auroras.",
+          photo: photos.ganymede,
+          scene: { body: "Ganymede" },
+          prompt: "In this daylight view, look for bright bands cutting through dark terrain. The darker ground is older and bears more craters.",
+        },
+        {
+          title: "A bull’s-eye on Callisto",
+          text: "The outermost of the four moons carries a record of ancient impacts. One enormous collision left a bright centre surrounded by rings of fractured ground. The whole structure is called Valhalla.",
+          photo: photos.callisto,
+          scene: { body: "Callisto" },
+          prompt: "Start with the small globe at lower left in the photograph. Follow the white lines out to the close-up. Can you trace the curved troughs?",
+        },
+      ],
+    },
+    {
+      title: "Reading Jupiter’s weather",
+      slides: [
+        {
+          title: "A ring made of dust",
+          text: "Voyager 1 discovered Jupiter’s faint rings in 1979. Tiny impacts on small inner moons spray dust into orbit. The grains are easiest to see when sunlight shines through them towards the camera.",
+          photo: photos.rings,
+          scene: { system: true },
+          prompt: "Look for the fine bright line running almost horizontally across Galileo’s mosaic. The curve on the right is the edge of Jupiter.",
+        },
+        {
+          title: "The week a comet hit",
+          text: "In July 1994, fragments of Comet Shoemaker–Levy 9 crashed into Jupiter. The blasts lofted dust high into the atmosphere. Astronomers could watch the winds stretch and spread the dark scars.",
+          photo: photos.impacts,
+          scene: { lat: -44, lon: 0, zoom: 1.15 },
+          prompt: "Hubble saw the impact sites in ultraviolet light. The dark dot just above the centre is an old friend. It’s Io passing in front of Jupiter.",
+        },
+        {
+          title: "How deep is a storm?",
+          text: "The Great Red Spot is a storm wider than Earth. As NASA’s Juno spacecraft flew over it, the extra pull of material in the storm changed the spacecraft’s speed ever so slightly. By tracking Juno’s radio signal, researchers could measure that tiny change.",
+          photo: photos.family,
+          scene: { body: "Juno" },
+          prompt: "The measurements put the bottom of the storm roughly 310 mi (500 km) below the cloud tops. The picture places the four moons beside the storm for comparison.",
+        },
+        {
+          title: "Storms around the pole",
+          text: "Jupiter’s axis leans by just three degrees, so its seasons are gentle. Its weather is another matter. Looking down over the south pole in 2019, Juno saw six enormous cyclones arranged around a central storm.",
+          photo: photos.pole,
+          scene: { lat: -80, lon: 20 },
+          prompt: "The colours show infrared radiation. Look for the white outline of the continental United States over the central cyclone. The smaller outline is Texas.",
+        },
+      ],
+    },
+    {
+      title: "Your next observation",
+      slides: [
+        {
+          title: "Try Galileo’s sketch",
+          text: "Thank you for listening. Next time you spot Jupiter, see if you can find one of its moons. If one disappears between sketches, it might be in shadow, hidden behind Jupiter or crossing the bright clouds. Which explanation fits your next drawing?",
+          photo: photos.drawing,
+          scene: { system: true },
+          related: { lessons: ["Saturn", "assist"], spacecraft: ["Juno"] },
+        },
+      ],
+    },
+  ],
+};

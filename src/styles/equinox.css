@@ -5,25 +5,33 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  padding: 5px;
-  border-radius: 15px;
+  padding: var(--ui-tight);
+  max-width: 96cqw;
+  border-radius: var(--ui-panel-radius);
   z-index: 2;
-  background: #071524ed;
+  background: var(--ui-surface);
 }
-#ageBar button { min-height: 42px; padding: 2px 10px; }
+#ageBar button { min-height: max(36px, var(--ui-control)); padding: 2px var(--ui-pad); }
 #ageBar :is(#previousAge,#nextAge) {
-  width: 36px;
+  width: max(32px, var(--ui-control));
+  flex: none;
+  padding: 0;
   font: 26px/1 "Inter Variable", sans-serif;
   color: var(--cyan);
-  background: #96cbff11;
+  background: var(--ui-field);
 }
-#ageBar :is(#previousAge,#nextAge):hover { background: #96cbff33; }
+#ageBar :is(#previousAge,#nextAge):hover { background: var(--ui-hover); }
 #ageBar button:disabled { opacity: .32; cursor: default; }
-#ageEquinox { flex-direction: column; gap: 3px; min-width: 172px; }
+#ageEquinox { flex-direction: column; gap: var(--ui-tight); min-width: min(172px, 96cqw - 90px); }
 #ageName { font-weight: 620; }
 #ageSun { font-size: 12px; color: #ffcc89; }
-#timePanel { width: min(390px, 96cqw); max-height: calc(100cqh - var(--pad) - 65px); overflow: auto; }
-#timePanel #showEquinox { width: 100%; margin: 0 0 10px; color: var(--cyan); }
+#timePanel {
+  width: min(390px, 100cqw - 20px);
+  max-height: calc(100cqh - var(--pad) - 65px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#timePanel #showEquinox { width: 100%; margin: 0 0 var(--ui-gap); color: var(--cyan); }
 #timePanel #when { padding-inline: 6px; }
 #timePanel #whenEra { padding-inline: 5px; }
 @container (max-width: 720px) {
@@ -31,7 +39,15 @@
   #ageBar button { min-height: 35px; }
   #ageBar :is(#previousAge,#nextAge) { width: 35px; }
   #ageBar:not([hidden]) ~ #skyPanel { top: calc(var(--pad) + 145px); max-height: calc(100cqh - var(--pad) - 165px); }
-  #timePanel { padding: 13px; }
-  #timeForm { flex-wrap: wrap; }
-  #timePanel #when { flex-basis: 172px; }
+  #timePanel { padding: min(var(--ui-pad), 13px); }
+}
+@container (max-width: 405px) {
+  #timeForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #timePanel #when { grid-column: 1 / -1; width: 100%; }
+  #timeForm .primary { width: 100%; }
+  #ageBar #ageEquinox { padding-inline: var(--ui-tight); }
+}
+@container (max-width: 240px) {
+  #timePanel #when { font-size: 12px; padding-inline: 3px; }
+  #timePanel .row button { padding-inline: var(--ui-tight); }
 }

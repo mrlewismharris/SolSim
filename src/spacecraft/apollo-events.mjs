@@ -214,6 +214,11 @@ export const apollo11 = {
   vehicle: "Saturn V",
   site: "Kennedy · LC-39A",
   start,
+  notes: {
+    entry: "Columbia enters over the dark Pacific, heat shield first.",
+    drogue: "The drogue parachutes steady Columbia in the predawn light.",
+    splash: "Columbia splashes down about nine minutes before sunrise.",
+  },
   events: [
     ["pad", (Date.UTC(1969, 4, 20, 16, 30) - start) / 1000, "Crawler rollout"],
     ["arrive", (Date.UTC(1969, 4, 20, 23, 46) - start) / 1000, "Pad 39A"],

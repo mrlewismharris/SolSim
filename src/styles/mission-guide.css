@@ -3,9 +3,10 @@
   background: var(--cyan);
   color: #062237;
   font-weight: 700;
-  padding: 0 16px;
-  height: 39px;
-  font-size: 14px;
+  gap: var(--mission-gap);
+  padding: 0 var(--mission-pad);
+  height: var(--mission-control);
+  font-size: var(--ui-text);
   box-shadow: 0 2px 14px #58ddff24;
 }
 #guideStart svg {
@@ -26,11 +27,11 @@
   top: calc(var(--pad) + 66px);
   width: min(354px, 100cqw - 32px);
   max-height: calc(100cqh - 120px);
-  padding: 11px 14px 14px;
+  padding: var(--mission-pad);
   overflow: auto;
   scrollbar-width: thin;
   z-index: 2;
-  background: #06111ef2;
+  background: var(--ui-surface);
 }
 body[data-mission-dock="bottom"] #guide {
   max-height: max(140px, 100cqh - 306px);
@@ -38,7 +39,7 @@ body[data-mission-dock="bottom"] #guide {
 .guideRow {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--mission-gap);
 }
 #guide h1,
 #guideTitle,
@@ -47,20 +48,24 @@ body[data-mission-dock="bottom"] #guide {
 }
 #guide button,
 #guide select {
-  background: #152e43;
-  border-radius: 6px;
+  background: var(--ui-field);
+  border-radius: var(--ui-radius);
   justify-content: center;
-  height: 29px;
-  min-width: 29px;
-  padding: 0 6px;
+  height: var(--mission-control);
+  min-width: var(--mission-control);
+  padding: 0 var(--mission-gap);
   font-size: 12px;
 }
-#guide button:hover {
-  background: #225273;
+#guide > .guideRow:first-child {
+  gap: var(--ui-tight);
+  button {
+    height: var(--mission-small);
+    min-width: var(--mission-small);
+    padding-inline: var(--ui-tight);
+  }
+  h1 { line-height: 1.15; }
 }
-#guide button:disabled {
-  opacity: 0.4;
-}
+#guide button:enabled:hover { background: var(--ui-hover); }
 #guide #guideCC {
   font-weight: 700;
 }
@@ -71,10 +76,9 @@ body[data-mission-dock="bottom"] #guide {
 #guideSubtitles {
   display: grid;
   align-items: center;
-  margin-top: 10px;
   min-height: 4.8em;
-  padding: 4px 9px;
-  border-radius: 6px;
+  padding: var(--ui-tight) var(--mission-gap);
+  border-radius: var(--ui-radius);
   background: #010810;
   color: #fff;
   font-size: 13px;
@@ -85,15 +89,15 @@ body[data-mission-dock="bottom"] #guide {
   overflow-wrap: anywhere;
 }
 #guide svg {
-  width: 15px;
-  height: 15px;
+  width: var(--ui-icon);
+  height: var(--ui-icon);
 }
 #guideSound.muted svg:first-child,
 #guideSound:not(.muted) svg:last-child {
   display: none;
 }
 #guideStory {
-  margin-top: 10px;
+  margin-top: var(--mission-gap);
 }
 #guide :is(video, img, iframe) {
   display: block;
@@ -102,8 +106,8 @@ body[data-mission-dock="bottom"] #guide {
   object-fit: contain;
   height: clamp(112px, 100cqh - 561px, 31cqh);
   background: #010408;
-  border-radius: 7px;
-  margin-bottom: 11px;
+  border-radius: var(--ui-radius);
+  margin-bottom: var(--mission-gap);
 }
 #guide.placed :is(video, img) {
   height: auto;
@@ -117,16 +121,15 @@ body[data-mission-dock="bottom"] #guide {
   color: #c2d4e3;
   font-size: 12px;
   line-height: 1.5;
-  margin: 6px 0 0;
+  margin: var(--mission-gap) 0 0;
 }
 #guideOptions {
   justify-content: space-between;
-  margin: 11px 0;
 }
 #guideOptions label {
   color: #e1edf7;
   font-size: 12px;
-  gap: 4px;
+  gap: var(--ui-tight);
 }
 #eventHint {
   font-size: 11px;
@@ -139,26 +142,29 @@ body[data-mission-dock="bottom"] #guide {
   font-size: 10px;
 }
 #guide #guideWatch,
+#guide #guideRetryMedia,
 #guideLink {
-  margin-top: 8px;
+  margin-top: var(--mission-gap);
   color: var(--cyan);
 }
 #guide #guideQueue {
-  margin-top: 6px;
-  gap: 4px;
+  margin-top: var(--mission-gap);
+  gap: var(--ui-tight);
   color: #b5f3ff;
   font-size: 11px;
 }
 #guide label {
   display: flex;
   align-items: center;
+  min-height: var(--mission-small);
   cursor: pointer;
 }
+#guide label input { margin: 0; }
 #guideVoice {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 31px;
+  gap: var(--mission-gap);
+  min-height: var(--mission-control);
   font-size: 12px;
   line-height: 1.35;
   color: #99b1c7;
@@ -181,15 +187,21 @@ body[data-mission-dock="bottom"] #guide {
 #guideVoice.speaking svg {
   filter: drop-shadow(0 0 4px #43e79770);
 }
+/* Leave room for the full elapsed time next to long chapter names. */
+#guide :is(#eventGuide, #apolloNavigation) { gap: min(var(--mission-gap), 6px); }
 #guide select {
   flex: 1;
   min-width: 0;
+  padding-inline: min(var(--mission-gap), 6px);
+  text-overflow: ellipsis;
   color: #b5f3ff;
 }
 #guide #guidePrev,
 #guide #guideNext,
 #guide #eventBack,
 #guide #eventForward {
+  min-width: var(--mission-small);
+  padding: 0;
   font-size: 20px;
 }
 /* At phone widths the timeline floats over the scene. Keep the names
@@ -234,11 +246,11 @@ body[data-mission-dock="bottom"] #guide {
 #flight16Replay {
   font-size: 11px;
   color: #abc4d8;
-  margin-top: 10px;
+  margin-top: var(--mission-gap);
 }
 #flight16Replay .guideRow {
   justify-content: space-between;
-  margin-bottom: 6px;
+  margin-bottom: var(--mission-gap);
 }
 #guide #flight16Watch, #flight16Link {
   color: var(--cyan);

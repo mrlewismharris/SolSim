@@ -29,6 +29,8 @@ const mappedMoons = new Set([
   "Io", "Europa", "Ganymede", "Callisto",
   "Mimas", "Enceladus", "Tethys", "Dione", "Rhea", "Titan", "Iapetus",
 ]);
+// These NASA model maps already have their full resolution.
+const modelMaps = new Set(["Charon", "Triton", "Ariel", "Miranda"]);
 const highResolution = new Set([
   ...mappedMoons,
   "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Sun", "Moon",
@@ -78,10 +80,6 @@ async function loadDetail(request) {
     if (!controller.signal.aborted) console.warn("Using base map for " + mesh.name, error);
   }
 }
-const colors = {
-  Triton: 0xffcece,
-  Pluto: 0xe7b89d,
-};
 export function texture(path) {
   if (!textures.has(path)) {
     const map = loader.load(path);
@@ -106,7 +104,7 @@ function surface(name) {
   terrain = generatedSurface(name, 256, 160);
   return terrain;
 }
-export function generatedSurface(name, width, height) {
+function generatedSurface(name, width, height) {
   const terrain = new T.SphereGeometry(1, width, height);
   const pos = terrain.attributes.position,
     hues = [];
@@ -136,7 +134,7 @@ export function generatedSurface(name, width, height) {
   return terrain;
 }
 function usesGeneratedSurface(name) {
-  return (moons[name] && !mappedMoons.has(name)) || name === "Pluto";
+  return moons[name] && !mappedMoons.has(name) && !modelMaps.has(name);
 }
 function model(name, sky) {
   if (models.has(name)) return models.get(name);
@@ -159,7 +157,7 @@ function model(name, sky) {
   const material =
     name === "Sun"
       ? new T.MeshBasicMaterial({ map })
-      : new T.MeshLambertMaterial({ map, color: colors[name] ?? 0xffffff });
+      : new T.MeshLambertMaterial({ map });
   const mesh = new T.Mesh(sphere, material);
   mesh.name = name;
   if (name !== "Sun") {
@@ -522,7 +520,10 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky, pos) {
       mesh.quaternion.setFromRotationMatrix(
         new T.Matrix4().makeBasis(side.clone().negate(), up, north),
       );
-      if (craft.wideOrbit) mesh.rotateX(-50 * rad);
+      if (craft.wideOrbit) {
+        mesh.rotateX(-50 * rad);
+        pos.top = new V(0, 1, 0).applyQuaternion(mesh.quaternion).applyQuaternion(orientation(parent).invert());
+      }
       continue;
     }
     if (radius(key) < 150) mesh.scale.multiply(new V(1.16, 0.86, 1));

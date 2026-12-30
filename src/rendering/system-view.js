@@ -1,6 +1,6 @@
 import * as T from "three";
 import { renderStars, updateStarFrame } from "./stars.js";
-import { generatedSurface, texture } from "./solar.js";
+import { texture } from "./solar.js";
 import { ecliptic, systemOrientation, systemPosition } from "./system-frame.mjs";
 import { MakeTime, PlanetOrbitalPeriod } from "astronomy-engine";
 
@@ -37,15 +37,11 @@ export function createSystemView(dayMap) {
   const paths = new T.Group();
   scene.add(paths);
   const items = bodies.map(([name,size], i) => {
-    const map = name === "Earth" ? dayMap : name === "Pluto" ? null :
+    const map = name === "Earth" ? dayMap :
       texture("/planets/" + name.toLowerCase() + ".webp");
-    const material = i ? new T.MeshLambertMaterial({ map, color: map ? 0xffffff : 0xd6bfa7 }) :
+    const material = i ? new T.MeshLambertMaterial({ map }) :
       new T.MeshBasicMaterial({ map, color: new T.Color(2,1.8,1.35) });
     const mesh = new T.Mesh(sphere,material);
-    if (name === "Pluto") {
-      mesh.geometry = generatedSurface(name, 64, 40);
-      material.vertexColors = true;
-    }
     if (name === "Saturn") {
       const ring = new T.RingGeometry(1.14,2.28,96);
       const vertex = new T.Vector3();
@@ -75,11 +71,12 @@ export function createSystemView(dayMap) {
     return {name,size,mesh,label,line,period,scale};
   });
 
-  return function draw(renderer, date, state, showLines, profile) {
+  return function draw(renderer, date, state, showLines, profile, shift, lift) {
     const w = innerWidth, h = innerHeight;
-    const portrait = h > w * 1.15;
-    const unit = (portrait ? Math.min((w-65)*.63, h*.30) :
-      Math.min((w - Math.min(160,w*.25))/2.42, h*.61)) * state.zoom;
+    const available = w - 2 * shift, height = h - 2 * Math.abs(lift);
+    const portrait = height > available * 1.15;
+    const unit = (portrait ? Math.min((available-65)*.63, height*.30) :
+      Math.min((available - Math.min(160,available*.25))/2.42, height*.61)) * state.zoom;
     camera.left = -w/2/unit;
     camera.right = -camera.left;
     camera.top = h/2/unit;
@@ -87,7 +84,7 @@ export function createSystemView(dayMap) {
     camera.position.setFromSphericalCoords(5, Math.PI/2-state.pitch, state.yaw);
     camera.lookAt(0,0,0);
     if (portrait) camera.rotateZ(Math.PI/2);
-    camera.setViewOffset(w,h,-state.x + (portrait ? 25 : 0),-state.y,w,h);
+    camera.setViewOffset(w,h,-state.x - shift + (portrait ? 25 : 0),-state.y + lift,w,h);
     camera.updateMatrixWorld();
     paths.visible = showLines;
     const magnification = Math.min(2.5, Math.sqrt(state.zoom)) * Math.min(1, Math.max(.5, w/920));
@@ -95,6 +92,15 @@ export function createSystemView(dayMap) {
     const time = MakeTime(date);
     for (const item of items) {
       const {mesh,label,size,period,line} = item;
+      const focus = state.focus === item.name;
+      if (item.focus !== focus) {
+        item.focus = focus;
+        label.classList.toggle("lessonFocus", focus);
+        if (line) {
+          line.material.color.setHex(focus ? 0xffca68 : 0x91cfff);
+          line.material.opacity = focus ? .95 : .34;
+        }
+      }
       systemPosition(item, time, mesh.position);
       systemOrientation(item.name, time, mesh.quaternion);
       const r = size*magnification;

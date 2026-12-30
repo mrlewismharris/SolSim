@@ -1,0 +1,92 @@
+body.sputnik #telemetry.outsideSputnik, body.sputnik #map.outsideSputnik { display: none !important; }
+#sputnikBeacon canvas {
+  display: block;
+  width: 100%;
+  margin-block: var(--ui-tight);
+}
+#sputnikBeacon small { color: var(--ui-muted); }
+#sputnikTrack {
+  margin-block: var(--ui-tight);
+  padding-block: var(--ui-tight);
+  border-top: 1px solid var(--line);
+  color: var(--ui-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+#sputnikTrack div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-tight);
+  flex-wrap: wrap;
+}
+#sputnikTrack strong { color: var(--cyan); }
+#sputnikTrack canvas { display: block; width: 100%; margin-block: 3px; }
+body.sputnik[data-mission-dock="bottom"] #mission .estimate {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--mission-gap);
+}
+body.sputnik[data-mission-dock="bottom"] #flightNote { flex: 1 1 15rem; }
+@container (max-height: 760px) {
+  #sputnikTrack canvas { height: 28px; }
+}
+
+#sputnikLogOpen { pointer-events: auto; }
+#sputnikLogOpen, #sputnikLog button {
+  border-radius: var(--ui-radius);
+  color: var(--cyan);
+  background: var(--ui-field);
+  font: inherit;
+  padding: var(--ui-tight) var(--ui-gap);
+}
+#sputnikLogOpen:hover, #sputnikLog button:hover { background: var(--ui-hover); }
+#sputnikLog {
+  width: min(480px, 95vw / var(--scale, 1));
+  padding: var(--ui-pad);
+  margin: auto;
+  background: var(--ui-surface);
+  color: #edf7ff;
+  border: 1px solid var(--ui-outline);
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+  font-size: var(--ui-text);
+  max-height: calc(95dvh / var(--scale, 1));
+  overscroll-behavior: contain;
+}
+#sputnikLog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 17px;
+}
+#sputnikLogTitle { font-size: 17px; margin: 0; flex: 1; }
+#sputnikLog p { line-height: 1.55; margin: var(--ui-pad) 0; }
+#sputnikLog select { width: 100%; min-height: var(--ui-control); }
+#sputnikLog > div {
+  max-height: min(385px, 48dvh / var(--scale, 1));
+  margin: var(--ui-gap) 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#sputnikLog table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(10px, 3vw / var(--scale, 1), 13px);
+  width: 100%;
+  text-align: right;
+}
+#sputnikLog td { border-bottom: 1px solid var(--line); padding: var(--ui-tight) 0; }
+#sputnikLog th {
+  position: sticky;
+  top: 0;
+  background: #112334;
+  text-align: right;
+  padding: var(--ui-gap) 0;
+}
+#sputnikLog :is(td, th):first-child { text-align: left; }
+#sputnikLog td button { min-height: var(--ui-control); }
+#sputnikLog small { color: var(--ui-muted); }
+#sputnikTrack.ascent :is(div:first-child, canvas, div:last-child) { display: none; }
+#sputnikLog select { margin-top: var(--ui-pad); }

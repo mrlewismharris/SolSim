@@ -142,8 +142,13 @@ export function bootDust(surface, contacts, heightAt) {
         const h = age * (up - .81 * age);
         if (h < 0) continue;
         const along = .14 + speed * age;
-        position.setXYZ(n, step.x + Math.sin(angle) * along, y + h, step.z + Math.cos(angle) * along);
-        opacity.setX(n++, .19 * smooth(h, 0, .04));
+        const x = step.x + Math.sin(angle) * along;
+        const z = step.z + Math.cos(angle) * along;
+        // Fade each arc as it meets a slope, even above the original footprint.
+        const clearance = Math.min(h, y + h - heightAt(x, z));
+        if (clearance <= 0) continue;
+        position.setXYZ(n, x, y + h, z);
+        opacity.setX(n++, .19 * smooth(clearance, 0, .04));
       }
     }
     spray.visible = n > 0;

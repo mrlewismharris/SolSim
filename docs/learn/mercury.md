@@ -1,0 +1,34 @@
+# Mercury
+
+[Learn photography](../learn-photos.md) · [SolSim sources](../sources.md)
+
+## Reading notes
+
+- [NASA’s Mercury fact sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html) gives the mean radius, orbital distances, Earth distance range and periods. The lesson rounds these values and converts the Celsius extremes in [Mercury facts](https://science.nasa.gov/mercury/facts/) to Fahrenheit. NASA also describes Mercury’s thin exosphere, metal core, rocky shell, steep cliffs and double sunrises.
+- In 1965 [Pettengill and Dyce measured Mercury’s spin by radar](https://www.nature.com/articles/2061240a0). [Peale and Gold compared the result with the old 88-day model](https://www.nature.com/articles/2061240b0). [Colombo proposed the three-to-two relationship](https://www.nature.com/articles/208575a0). Relative to distant stars, the planet spins three times in two orbits. Relative to the Sun, this gives one cycle of daylight and darkness.
+- [The Met on Hermes and Mercury](https://www.metmuseum.org/art/collection/search/250955) explains the roles of messenger and god of commerce. [ESA’s Mercury observing notes](https://www.esa.int/articles/about-us/directorates/science/bepicolombo/three-reasons-why-we-know-so-little-about-mercury) cover twilight visibility. SolSim places the observer in Cape Town at 17:15 UTC on 19 September 2027.
+- [NASA’s StarChild guide](https://starchild.gsfc.nasa.gov/docs/StarChild/questions/question46.html) explains apparent retrograde motion. [An astrology column in The Scribe](https://scribe.uccs.edu/everything-you-need-to-know-about-mercury/) illustrates the symbolic association with communication. [NASA’s catalogue of transits](https://eclipse.gsfc.nasa.gov/transit/transit.html) identifies Gassendi’s observation.
+- [NASA on Mercury’s shifting orbit](https://www.nasa.gov/missions/nasa-team-studies-middle-aged-sun-by-tracking-motion-of-mercury/) distinguishes planetary perturbations from the effects of curved spacetime and the Sun’s shape. See also [NASA’s centenary of general relativity](https://assets.science.nasa.gov/content/dam/science/astro/programs/physics-of-the-cosmos/documents/brochures-factsheets/april-2016-aps/GR_Centennial_Brochure-Mar2016-final.pdf#page=2) and [Stanford’s numerical breakdown](https://einstein.stanford.edu/content/relativity/q1173.html). The illustration magnifies the orbital shift.
+- NASA’s accounts of [Mariner 10](https://science.nasa.gov/mission/mariner-10/) and [MESSENGER](https://science.nasa.gov/mission/messenger/) document the Venus flyby, magnetic field, six gravity assists, orbit and final impact. [The hollows](https://science.nasa.gov/missions/messenger/mercurys-strange-hollows/) still have several possible explanations. [Neutron measurements](https://science.nasa.gov/photojournal/neutron-spectrometer-measurements/) helped establish the presence of water ice at the poles.
+- The IAU’s gazetteer records [Discovery Rupes](https://planetarynames.wr.usgs.gov/Feature/1548), [Caloris Planitia](https://planetarynames.wr.usgs.gov/Feature/979), [Debussy](https://planetarynames.wr.usgs.gov/Feature/14647) and [Sander](https://planetarynames.wr.usgs.gov/Feature/14395). The globe uses east-positive longitudes, converted from the gazetteer’s west-positive Mercury coordinates. The Caloris marker points to the plain within the basin. [NASA on the names of cliffs](https://science.nasa.gov/photojournal/discovering-new-rupes-on-mercury/) identifies Cook’s ship.
+
+## Images
+
+The files in `public/learn/mercury/` are local WebP conversions, resized as needed. See [NASA’s media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) and the [JPL image policy](https://www.jpl.nasa.gov/jpl-image-use-policy/). The Met photograph is available under [CC0](https://www.metmuseum.org/about-the-met/policies-and-documents/open-access). The orbital diagram retains its own licence.
+
+| Image | Source | Credit |
+| --- | --- | --- |
+| globe.webp | [Mercury centred at 0° N, 0° E](https://science.nasa.gov/photojournal/mercury-globe-0n-0e/) · PIA15160 | NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington |
+| terminator.webp | [The boundary between day and night](https://science.nasa.gov/photojournal/the-terminator-is-here-in-color/) · PIA14357 | NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington |
+| crescent.webp | [Crescent Mercury from the south](https://science.nasa.gov/photojournal/crescent-view-of-mercury/) · PIA14250 | NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington |
+| resonance.webp | [Mercury’s orbital resonance](https://commons.wikimedia.org/wiki/File:Mercury%27s_orbital_resonance.svg) · 2008. The local WebP is a raster copy of the SVG. | Tos, after Worldtraveller · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| statue.webp | [Bronze statuette of Mercury](https://www.metmuseum.org/art/collection/search/246296) · 1st–2nd century CE, 96.9.282 | The Metropolitan Museum of Art, Purchase, 1896 · CC0 |
+| gravity.webp | [Radio tracking and the changing orbit](https://www.nasa.gov/missions/nasa-team-studies-middle-aged-sun-by-tracking-motion-of-mercury/) · illustration | NASA’s Goddard Space Flight Center |
+| transit.webp | [Mercury’s transit, 9 May 2016](https://science.nasa.gov/svs/mercury-transit-may-2016/) · zoomed still 00720 | NASA/Solar Dynamics Observatory, visualisation by Tom Bridgman |
+| mariner.webp | [Mariner 10’s first Mercury image](https://science.nasa.gov/photojournal/planet-mercury/) · PIA00437 | NASA/JPL/USGS |
+| discovery.webp | [Discovery Rupes](https://science.nasa.gov/photojournal/discovery-rupes-scarp/) · PIA02417 | NASA/JPL |
+| messenger.webp | [First and last views from orbit](https://science.nasa.gov/photojournal/from-the-first-to-the-last/) · PIA19449 | NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington |
+| caloris.webp | [Caloris in two missions](https://science.nasa.gov/photojournal/the-great-caloris-basin-on-mercury/) · PIA10383 | NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington/Brown University |
+| debussy.webp | [Debussy’s rays](https://science.nasa.gov/photojournal/debussy-and-its-hundreds-of-miles-of-rays/) · PIA13471 | NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington |
+| sander.webp | [Sander’s hollows](https://science.nasa.gov/photojournal/sanders-hollows/) · PIA16401 | NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington |
+| ice.webp | [Water ice on Mercury](https://science.nasa.gov/photojournal/water-ice-on-mercury/) · PIA19411 | NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington |

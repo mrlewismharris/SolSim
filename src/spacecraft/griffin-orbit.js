@@ -1,10 +1,6 @@
 import { MathUtils as M, Vector3 as V, Quaternion } from "three";
-import {
-  RotationAxis,
-  Rotation_EQJ_EQD,
-  RotateVector,
-  SiderealTime,
-} from "astronomy-engine";
+import { SiderealTime } from "astronomy-engine";
+import { lunarAxes } from "../rendering/lunar-axes.js";
 import { griffin1, events as e, padHeight } from "./griffin-events.mjs";
 import { surfaceState } from "./griffin-surface.js";
 import { pad39A } from "./apollo-launch.mjs";
@@ -92,27 +88,6 @@ function outbound(t, rotation) {
     .clone()
     .multiplyScalar(earth + altitude + (padHeight + 36) * .001 * (1 - smooth(t, 0, e.park)));
   return { point, up, forward, altitude };
-}
-
-// IAU pole and prime meridian in the same Earth-fixed axes as the sky.
-// Use the actual spin instead of pinning the lunar equator to Earth's.
-function lunarAxes(date, sidereal) {
-  const axis = RotationAxis("Moon", date);
-  const rotation = Rotation_EQJ_EQD(date);
-  function world(v) {
-    const q = RotateVector(rotation, v);
-    return new V(q.x, q.z, -q.y).applyAxisAngle(Y, -sidereal);
-  }
-  const pole = world(axis.north);
-  const ra = axis.ra * 15 * rad;
-  const node = world({
-    x: -Math.sin(ra),
-    y: Math.cos(ra),
-    z: 0,
-    t: axis.north.t,
-  });
-  const face = node.applyAxisAngle(pole, axis.spin * rad);
-  return { pole, face, east: pole.clone().cross(face) };
 }
 
 // Seconds before contact, height and remaining track (km), cross-track
@@ -315,12 +290,16 @@ export function griffinOrbit(date, moon) {
   // Ground speed belongs to the subject the camera is following.
   if (stage === "FLIP" || stage === "CubeRover") {
     const key = stage === "FLIP" ? "flip" : "cube";
-    state.speed =
-      surfaceState(t + 0.05)[key].distanceTo(surfaceState(t - 0.05)[key]) *
-      0.01;
+    // Keep the direction too. The lander's own trajectory stops at touchdown.
+    const delta = surfaceState(t + 0.05)[key].sub(surfaceState(t - 0.05)[key]);
+    state.speed = delta.length() * .01;
+    surface.velocity = forward.clone().multiplyScalar(delta.x)
+      .addScaledVector(up, delta.y).addScaledVector(forward.clone().cross(up), delta.z)
+      .multiplyScalar(.01);
   }
   const flight = {
     ...state,
+    moon,
     surface,
     stack,
     t,

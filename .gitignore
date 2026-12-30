@@ -6,3 +6,4 @@ orbit.exe
 /SolSim.exe
 /SolSim
 *.log
+.DS_Store

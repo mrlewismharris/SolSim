@@ -1,4 +1,5 @@
 import { MathUtils as M } from "three";
+import { landingLatitude, pdi, pdiAngle } from "./apollo-descent.mjs";
 import { events as e } from "./apollo-events.mjs";
 import { sample } from "./missions.js";
 
@@ -12,9 +13,9 @@ const meanHeight = 59.85 * nm;
 const a = radius + meanHeight;
 const n = Math.sqrt(4902.8 / a ** 3);
 const overhead = 122 * 3600 + 22 * 60 + 51; // Houston's predicted pass over Tranquility Base
-const pdiAngle = 0.36; // same downrange fix as apollo-descent.mjs
 // Eagle gains about two minutes on Columbia during the lower transfer.
 const pdiLead = 0.105;
+const pdiRate = pdi.forward / ((radius + pdi.altitude) * Math.cos(landingLatitude));
 
 // First-order eccentricity corrections. Fit the early ellipse to the
 // separation fix, then drift to the rendezvous ellipse during the stay.
@@ -47,6 +48,10 @@ export function columbiaOrbit(t) {
   const angle = rate * (overhead - t) + epochCorrection - correction - 10 * tau;
   return { angle, altitude };
 }
+
+// Extra angular speed gained on Columbia by the end of the transfer.
+const csmRate = (columbiaOrbit(e.pdi - 1).angle - columbiaOrbit(e.pdi + 1).angle) / 2;
+const closingRate = pdiRate - csmRate;
 
 // The Moon is drawn in the sky pass, so it cannot depth-test the CSM.
 // Test the closest point on the camera-to-Columbia segment in Eagle's
@@ -94,12 +99,15 @@ export function eagleOrbit(t, csm, altitude) {
     // Eagle is above Columbia. Only the subsequent separation burn
     // generates along-track drift, not the 40 ft inspection hold.
     const gap = 2 * impulse * (1 - Math.cos(n * elapsed));
+    // Cubic Hermite blend from the separation drift to the lead and
+    // closing rate at ignition. Match both position and velocity at PDI.
     const transfer = M.clamp((t - e.doi) / (e.pdi - e.doi), 0, 1);
-    // Downrange gain builds as the descent ellipse approaches perilune.
-    const gain = transfer - Math.sin(Math.PI * transfer) / Math.PI;
+    const gain = M.smoothstep(transfer, 0, 1);
     const coastHeight = csm.altitude + hold + impulse * Math.sin(n * elapsed);
+    const angle = csm.angle + M.lerp(gap / (radius + csm.altitude), -pdiLead, gain);
     return {
-      angle: csm.angle + M.lerp(gap / (radius + csm.altitude), -pdiLead, gain),
+      angle: angle + closingRate * (e.pdi - t) * transfer ** 2,
+      across: pdi.across * gain,
       // Ease onto the descent arc over several minutes. Forcing the two
       // rounded altitude fixes together during the brief burn causes a jump.
       altitude: M.lerp(

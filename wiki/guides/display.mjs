@@ -11,6 +11,8 @@ export default [
     "*Altitude* shows height above the reference world. *Velocity* shows speed.",
     "*Latitude* and *Longitude* locate the point below the craft.",
     "Near the Moon, check whether the label says Earth or Moon. Watch for changes in units.",
+    "Press `B` or turn on *Gimbal* under *Panels & overlays*. Amber wings mark the craft’s top. Cyan shows travel relative to the surface. *AFT* means the craft is moving backwards.",
+    "Heading runs clockwise from north. Pitch is the angle above or below the local horizon. The gimbal names the reference body.",
     "*Extrapolated orbit* means the position is far from the orbit data date. Check [about]."
   ]],
   ["track", "tracking", "Ground track", "Follow the point directly below a spacecraft.", "map", [
@@ -53,7 +55,8 @@ export default [
 
   ["settings", null, "Settings and shortcuts", "Make the controls easier to read, move or hide.", "interface", [
     "Press `S` or open *☰ → Settings*.",
-    "Adjust [ui-size|UI size], choose [panels|visible panels] or [windows|move a window].",
+    "Adjust [ui-density|UI density] for spacing or [ui-size|UI size] for overall scale.",
+    "Choose [panels|visible panels] or [windows|move a window].",
     "Toggle windows from the [ribbon|bottom ribbon]. Change shortcuts in [keys|Keybindings].",
     "For a clear screen, [hide|hide the interface] or enter [fullscreen].",
     "Use a circular arrow to [defaults|reset one setting]."
@@ -61,6 +64,13 @@ export default [
     "Tune [smooth|camera movement] and [history-limit|history length].",
     "Change [graphics|graphics], [atmosphere|atmosphere] or [performance|performance]."
   ]}],
+  ["ui-density", "settings", "UI density", "Adjust button height and spacing while keeping text the same size.", "interface", [
+    "Press `S`. Under *Interface*, open *UI density*.",
+    "Choose *Ultra-Compact* to fit more controls on screen. Choose *Standard* or *Comfortable* for more space between controls.",
+    "The layout changes immediately. SolSim remembers your choice the next time you open it.",
+    "Use the reset arrow beside *UI density* to return to *Compact*, the default.",
+    "To resize text and controls together, adjust [ui-size|UI size]."
+  ]],
   ["ui-size", "settings", "UI size", "Make buttons and text larger or fit more on screen.", "interface", [
     "Press `S`. Under *Interface*, drag *UI size*.",
     "Choose 75% to 150%. Release to resize the Settings menu too.",
@@ -239,7 +249,7 @@ export default [
   ]],
   ["clouds", "atmosphere", "Cloud layers", "Reveal Earth under low, middle and high clouds.", "atmosphere", [
     "Open *Settings → Atmosphere*. Look for the cloud map source.",
-    "Toggle *Low · 1.5 km*, *Middle · 4.2 km* or *High · 9.2 km* separately.",
+    "Toggle *Low · 0.9 mi (1.5 km)*, *Middle · 2.6 mi (4.2 km)* or *High · 5.7 mi (9.2 km)* separately.",
     "Drag the slider below an enabled layer to change its opacity.",
     "Try just the high layer, then switch the others back on.",
     "The source may be a local reference map. The scene is illustrative."

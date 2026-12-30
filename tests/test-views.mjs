@@ -231,8 +231,13 @@ try {
     assert.ok(await p.isVisible("#trackGlobe"));
     assert.ok(await p.isHidden("#relay"));
     assert.equal(await p.textContent("#map h1 span"), parent + " ground track");
-    const [height, speed] = await p.locator("#stats .stat > div").evaluateAll(
-      (fields) => fields.map((field) => parseFloat(field.textContent)));
+    const [altitude, velocity] = await p.locator("#stats .stat > div").allTextContents();
+    const [, miles, km] = altitude.replaceAll(",", "").match(/^([\d.]+) mi \(([\d.]+) km\)$/);
+    const [, milesPerSecond, kmPerSecond] = velocity.match(/^([\d.]+) mi\/s \(([\d.]+) km\/s\)$/);
+    const height = Number(km);
+    const speed = Number(kmPerSecond);
+    assert.ok(Math.abs(height / 1.609344 - Number(miles)) < 0.1);
+    assert.ok(Math.abs(speed / 1.609344 - Number(milesPerSecond)) < 0.01);
     assert.ok(height >= low && height <= high, name + " altitude " + height);
     assert.ok(speed > 0 && speed < 65);
     await p.waitForFunction((name) => {
@@ -408,6 +413,11 @@ try {
   await p.click("#playReplay");
   await p.selectOption("#missionDock", "bottom");
   await p.waitForFunction(() => sim.pickFrame().orbitModel?.getObjectByName("saturn"));
+  assert.ok(await p.isHidden("#navball"));
+  await p.keyboard.press("b");
+  await p.waitForSelector("#navball");
+  assert.equal(await p.innerText("#navBody"), "Earth");
+  assert.equal(await p.isChecked('[data-panel="#navball"]'), true);
   // Both phases were inside the old timed gap in Columbia's visibility.
   for (const t of [events.undock + 201, events.redock - 421, events.undock + 201]) {
     await p.locator("#missionScrub").evaluate(async (input, seconds) => {
@@ -422,6 +432,44 @@ try {
       return csm.visible && Math.max(Math.abs(centre.x), Math.abs(centre.y), Math.abs(centre.z)) <= 1;
     }), `Columbia should be in frame at ${t}`);
   }
+  assert.equal(await p.innerText("#navBody"), "Moon");
+  // Rewind from recovery to the Moon and back. The Sun is below the
+  // horizon throughout entry but diffuse twilight lights the parachutes.
+  async function returnView(phase) {
+    await p.selectOption("#phaseJump", phase);
+    await p.waitForFunction(key =>
+      document.querySelector("#events [aria-current=step]")?.dataset.event === key, phase);
+    return p.evaluate(() => {
+      const { sky, orbitModel, inspectionRoot } = sim.pickFrame();
+      const lights = inspectionRoot.parent.children;
+      return {
+        elevation: Math.asin(sky.eye.value.clone().normalize().dot(sky.sun.value)) * 180 / Math.PI,
+        haze: sky.launchSky.value,
+        direct: lights.find(light => light.isDirectionalLight).intensity,
+        fill: lights.find(light => light.isHemisphereLight).intensity,
+        attitude: orbitModel.quaternion.toArray(),
+      };
+    });
+  }
+  const entry = await returnView("entry");
+  assert.equal(await p.innerText("#navBody"), "Earth");
+  const entryDirections = await p.innerText("#navball table");
+  assert.ok(entry.elevation < -29 && entry.elevation > -31 && entry.haze === 0);
+  const drogue = await returnView("drogue");
+  assert.ok(drogue.haze > 0.8 && drogue.fill > 0.3 && drogue.direct === 0);
+  const splash = await returnView("splash");
+  assert.ok(splash.elevation < -2 && splash.elevation > -4 && splash.direct === 0);
+  assert.ok(splash.fill > drogue.fill);
+  await returnView("touch");
+  assert.equal(await p.innerText("#navBody"), "Moon");
+  assert.match(await p.innerText("#navTop"), /\+90°/);
+  assert.match(await p.innerText("#navTravel"), /Stationary/);
+  assert.deepEqual(await returnView("entry"), entry);
+  assert.equal(await p.innerText("#navball table"), entryDirections);
+  assert.deepEqual(await returnView("splash"), splash);
+  await p.click('[data-shortcut="panel:#navball"]');
+  assert.ok(await p.isHidden("#navball"));
+
   // Click the actual hardware in the 1280 × 800 bottom-docked replay framing.
   // The information panel must also work with Wikipedia requests blocked.
   for (const [phase, x, y, name] of [

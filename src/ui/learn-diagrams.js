@@ -1,3 +1,4 @@
+import { distance } from "./units.mjs";
 import "../styles/learn-diagrams.css";
 
 const cyan = "#69ddff", amber = "#ffc26d", white = "#e6f3ff", green = "#6affb4";
@@ -29,14 +30,14 @@ function earth(x, y, radius, id, tilt = 0) {
 
 function aurora(step, id) {
   if (step === 1) {
-    const bands = [[37, "250 km", "Oxygen", "#ff8b90"], [87, "110 km", "Oxygen", green],
-      [108, "90 km", "Nitrogen", "#baaeff"]];
+    const bands = [[37, 250, "Oxygen", "#ff8b90"], [87, 110, "Oxygen", green],
+      [108, 90, "Nitrogen", "#baaeff"]];
     return bands.map(([y, height, gas, colour]) =>
-      line(`M68 ${y}H236`, colour, 1, "2 4") + text(57, y + 4, height, colour, "end") +
+      line(`M117 ${y}H236`, colour, 1, "2 4") + text(110, y + 4, distance(height), colour, "end") +
       text(244, y + 4, gas, colour, "start")).join("") +
       Array.from({ length: 71 }, (_, i) => {
         const edge = 104 + 7 * Math.sin(i / 8) + 3 * Math.sin(i / 3);
-        return `<rect x="${80 + 2.1 * i}" y="${edge - 92}" width="2.3" height="92"
+        return `<rect x="${124 + 1.5 * i}" y="${edge - 92}" width="1.7" height="92"
           fill="url(#${id}curtain)" opacity="${.54 + .4 * Math.cos(i * i)}"/>`;
       }).join("") +
       `<path d="M0 145Q164 116 328 145V152H0Z" fill="#174e76" stroke="#6be6ff"/>`;

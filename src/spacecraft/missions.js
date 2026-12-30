@@ -84,7 +84,8 @@ export const starlink62 = {
 };
 import { apollo11 } from "./apollo-events.mjs";
 import { griffin1 } from "./griffin-events.mjs";
-export const missions = [starlink62, starlink313, apollo11, griffin1];
+import { sputnik1 } from "./sputnik-events.mjs";
+export const missions = [starlink62, starlink313, apollo11, griffin1, sputnik1];
 export const payloadMission = payload => payload?.group === "31-3" ? starlink313 : payload ? starlink62 : null;
 export const times = (m) =>
   Object.fromEntries(m.events.map(([key, t]) => [key, t]));
@@ -139,7 +140,8 @@ export function flight(m, t, followBooster = false) {
   const altitude = sample(keys, t, 1),
     pitch = sample(keys, t, 3);
   const vertical = (sample(keys, t + 0.05, 1) - sample(keys, t - 0.05, 1)) * 10;
-  const speed = Math.hypot(vertical, sample(keys, t, 2));
+  // A centred derivative spans the instant of liftoff or touchdown.
+  const speed = t <= e.lift || (booster && t >= e.touch) ? 0 : Math.hypot(vertical, sample(keys, t, 2));
   const km = booster
     ? distance(m.ascent, e.split) + distance(keys, t)
     : distance(keys, t);

@@ -1,0 +1,50 @@
+:is(#aimPoint[data-lunar],#lessonPin) {
+  width: clamp(32px, var(--ring, 4vmin), min(16vmin, 104px));
+  height: auto;
+  aspect-ratio: 1;
+  border: 2px solid #ffce77;
+  box-shadow: inset 0 0 0 1px #07101b9c, 0 0 0 1px #07101b9c, 0 0 12px #06101f55;
+}
+:is(#aimPoint[data-lunar],#lessonPin)::before,
+:is(#aimPoint[data-lunar],#lessonPin)::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+:is(#aimPoint[data-lunar],#lessonPin)::before {
+  content: "";
+  width: 2px;
+  height: 16px;
+  background: #ffce77;
+  box-shadow: 0 0 0 1px #07101b9c;
+}
+:is(#aimPoint[data-lunar],#lessonPin)::after {
+  content: attr(data-lunar);
+  margin-top: 15px;
+  padding: var(--ui-tight) var(--ui-pad);
+  border-radius: var(--ui-radius);
+  border: 1px solid #ffce77a8;
+  background: var(--ui-surface);
+  color: #ffdfaa;
+  font-size: var(--ui-text);
+  font-weight: 570;
+  white-space: nowrap;
+}
+body[data-chaptered] #ui #ageBar { display: none; }
+:is(#aimPoint[data-lunar],#lessonPin).sideLabel::before, :is(#aimPoint[data-lunar],#lessonPin).sideLabel::after {
+  top: 50%;
+  left: 100%;
+  transform: translateY(-50%);
+}
+:is(#aimPoint[data-lunar],#lessonPin).sideLabel::before { height: 2px; width: 16px; }
+:is(#aimPoint[data-lunar],#lessonPin).sideLabel::after { margin: 0 0 0 15px; }
+
+#lessonPin {
+  position: fixed;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+#lessonPin[data-feature]::after { content: attr(data-feature); }
+body:is(.ui-hidden, .systemView) :is(#lessonPin, #lessonMoons) { display: none; }

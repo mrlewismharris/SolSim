@@ -22,10 +22,29 @@ export function hardwareDetail(noise) {
         vec3 perturbation = normal - nonPerturbedNormal;
         vec3 sx = dFdx(perturbation), sy = dFdy(perturbation);
         float variance = min(.12, (dot(sx,sx) + dot(sy,sy)) / 12.);
+        #ifdef FILTERED_HARDWARE_NORMAL
+          variance = max(variance, min(.09, .24 * unresolved));
+        #endif
         float alpha = roughnessFactor * roughnessFactor;
         roughnessFactor = sqrt(sqrt(alpha * alpha + variance));
         #include <lights_physical_fragment>`);
-      if (material.normalMap) return;
+      if (material.normalMap) {
+        // A normal mip is an average of unit vectors. Its lost length
+        // captures creases smaller than a pixel, which screen derivatives
+        // miss once Three has normalized the vector. Broaden highlights
+        // there instead of letting isolated bright flecks flash in motion.
+        shader.fragmentShader = shader.fragmentShader.replace("#include <normal_fragment_maps>", `
+          #if defined(USE_NORMALMAP_TANGENTSPACE) && !defined(USE_PACKED_NORMALMAP)
+            #define FILTERED_HARDWARE_NORMAL
+            vec3 folds = texture2D(normalMap, vNormalMapUv, .65).xyz * 2. - 1.;
+            float unresolved = max(0., 1. - length(folds));
+            folds.xy *= normalScale;
+            normal = normalize(tbn * folds);
+          #else
+            #include <normal_fragment_maps>
+          #endif`);
+        return;
+      }
       shader.uniforms.finishNoise = noise;
       shader.vertexShader = "varying vec3 finishPos;\n" + shader.vertexShader.replace(
         "#include <begin_vertex>", `

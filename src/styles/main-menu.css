@@ -1,7 +1,7 @@
 #toolbarStart {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: min(var(--ui-gap), 8px);
 }
 @container (max-width: 840px) {
   #toolbarStart { position: absolute; top: calc(100% + 6px); left: 0; }
@@ -17,11 +17,11 @@
   header .time { padding: 0; gap: 1px; }
 }
 #menuBtn {
-  width: 38px;
-  height: 38px;
+  width: var(--ui-toolbar);
+  height: var(--ui-toolbar);
   border-radius: 50%;
   background: #061523ad;
-  border-color: #abcff04a;
+  border-color: var(--ui-outline);
 }
 #menuBtn:hover,
 #menuBtn[aria-expanded="true"] {
@@ -37,7 +37,9 @@
   height: 100%;
   max-width: none;
   max-height: none;
-  padding: 22px 18px;
+  padding: var(--ui-pad);
+  overflow-y: auto;
+  scrollbar-width: thin;
   overscroll-behavior: contain;
   color: #f4faff;
   background: linear-gradient(165deg, #0d2338, #071321 45%);
@@ -53,40 +55,40 @@
 #mainMenu .menuHeading {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 18px 10px;
-  font-size: 22px;
+  gap: var(--ui-gap);
+  margin: 0 0 var(--ui-pad) var(--ui-pad);
+  font-size: 21px;
   font-weight: 650;
   letter-spacing: -.03em;
 }
 #mainMenu .menuHeading > svg { color: var(--cyan); width: 26px; height: 26px; }
 #mainMenu button {
   width: 100%;
-  min-height: 48px;
-  padding: 0 13px;
+  min-height: calc(var(--ui-control) + var(--ui-gap));
+  padding: var(--ui-tight) var(--ui-pad);
   justify-content: flex-start;
-  gap: 14px;
+  gap: var(--ui-pad);
   color: #d9eafa;
-  font-size: 15px;
+  font-size: 14px;
 }
 #mainMenu button svg { color: #9fc6e4; width: 20px; height: 20px; flex: none; }
-#mainMenu button:hover { background-color: #28466180; }
-#mainMenu button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+#mainMenu button:hover { background-color: var(--ui-hover); }
+#mainMenu button:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 #mainMenu #closeMenu {
   margin-left: auto;
-  width: 40px;
-  min-height: 40px;
+  width: var(--ui-control);
+  min-height: var(--ui-control);
   padding: 0;
   justify-content: center;
 }
 #mainMenu #exploreMissions {
-  height: 154px;
+  height: clamp(90px, 24dvh, 154px);
   align-items: flex-end;
-  padding: 16px;
-  gap: 10px;
-  margin-bottom: 14px;
+  padding: var(--ui-pad);
+  gap: var(--ui-gap);
+  margin-bottom: var(--ui-gap);
   border: 1px solid #9edaff59;
-  border-radius: 12px;
+  border-radius: var(--ui-panel-radius);
   background: linear-gradient(transparent 25%, #031422 100%), url("/missions/starship.jpg") center top / cover;
   font-size: 17px;
   font-weight: 650;
@@ -96,4 +98,4 @@
 #exploreMissions svg:last-child,
 #userGuide svg:last-child { margin-left: auto; }
 #mainMenu #exploreMissions svg { color: var(--cyan); }
-#mainMenu hr { margin: 12px; border: none; border-top: 1px solid var(--line); }
+#mainMenu hr { margin: var(--ui-gap) var(--ui-pad); border: none; border-top: 1px solid var(--line); }

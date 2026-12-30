@@ -1,4 +1,17 @@
 export default [
+  ["sputnik", "missions", "Sputnik 1", "Follow the first satellite from its launch in October 1957 to re-entry in January 1958.", "sputnik", [
+    "Choose *☰ → Explore Missions → Sputnik 1 → Launch Guided Mission*.",
+    "Keep [highlights] and [auto] on. Compare the railway and flame trench with the 1957 aerial photograph.",
+    "Select *The Korolev cross* from the [chapters]. Watch the booster tails swing out first. Three oxygen jets turn their noses away. Pressure data suggest the fourth vent stayed shut.",
+    "Select *The first signal* and play at *1×* with sound on. The waveform follows a short NASA recording. The guide reuses this excerpt at the first return and the 7 October radio observation.",
+    "Use *PS-1 · close-up* to see Earth reflected in the spinning shell."
+  ], {"Compare two orbits": [
+    "Use [phases|Jump to phase] to visit *First apogee* and then *Apogee near 600 km* in December.",
+    "Read the altitude curve below the ground track. The white dot marks the current height. Atmospheric drag lowers the peaks and shortens each orbit.",
+    "Select *Range log* under *Jump to phase*. Compare the rocket’s height and speed with optical observations from Tyuratam. Select a time to pause the ascent there.",
+    "Select *Radio log* under *Jump to phase*. Compare the 27 northbound passes used in the fit with 25 southbound passes held back as checks.",
+    "The trajectory uses published radio observations. The precise path late in the flight and the final descent are estimates."
+  ]}],
   ["apollo", "missions", "Apollo 11", "Follow Eagle to the Moon and Columbia back to Earth.", "descent", [
     "Open *☰ → Explore Missions → Apollo 11*.",
     "Choose [archive|Launch Guided Mission] for NASA film and radio or [standard] for manual control.",
@@ -11,7 +24,7 @@ export default [
     "Use [auto] during launch or select a ground camera."
   ]}],
   ["archive", "apollo", "Apollo guided mission", "Watch the recorded countdown, archive film and stills beside the simulation.", "archive", [
-    "Choose *Apollo 11 → Launch Guided Mission*. Near launch, the guide starts at *T−30*.",
+    "Choose *Apollo 11 → Launch Guided Mission*. The countdown starts at *T−30*. During a replay, *Guided mission* keeps your current time.",
     "Leave [highlights] on to move through 30 chapters at *1×*.",
     "Choose a chapter at the bottom. Read the caption under the picture.",
     "Use the speaker for [audio|radio and commentary]. Try [subtitles|CC] if available.",
@@ -118,7 +131,7 @@ export default [
   ]}],
   ["booster", "missions", "Follow booster recovery", "Stay with the returning first stage after separation.", "payload", [
     "Start a Starlink replay. Jump to *Stage separation* or *Hot staging*.",
-    "Tick *Follow booster recovery*. This takes over from [auto].",
+    "Tick *Auto-follow booster recovery*. This takes over from [auto].",
     "For Falcon 9, try [recovery|Landing burn]. For Starship, choose [catch|Booster landing burn].",
     "Untick to return to the other stage. Re-enable automatic cameras for scheduled cuts."
   ]],
@@ -130,7 +143,7 @@ export default [
     "Choose *Drone ship landing* to see touchdown. Untick booster recovery to [upper|follow stage two]."
   ]],
   ["upper", "falcon", "Upper stage and release", "Ride with the second stage to satellite deployment.", "vacuum", [
-    "Launch *Starlink 6-2*. Turn off *Follow booster recovery*.",
+    "Launch *Starlink 6-2*. Turn off *Auto-follow booster recovery*.",
     "Select *Stage 2 ignition*. Choose *Merlin Vacuum* from the camera list.",
     "At *Fairing release*, try *Stage 2 · payload* to see the protective shell open.",
     "Jump to *Payload release*, then *Solar arrays*. Pick a [payload|satellite] to follow."
@@ -189,7 +202,7 @@ export default [
   ]],
   ["ship", "starship", "Follow Ship 43", "Keep the view on the dispenser as satellites leave.", "ship", [
     "Jump to *First V3 release*.",
-    "Tick *Follow Ship 43*. This switches off automatic camera cuts.",
+    "Tick *Auto-follow Ship 43*. This switches off automatic camera cuts.",
     "Watch the release count, or jump to *Last V3 release*.",
     "Untick to return to a [payload|satellite]. Choosing another satellite also clears ship follow."
   ]],

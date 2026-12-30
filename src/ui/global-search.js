@@ -6,6 +6,7 @@ import { departure, flightDuration } from "../camera/view-flight.js";
 import { lockPick, targetResult } from "../camera/targets.js";
 import { stars } from "../../data/sky-data.json";
 import { missions, starlink62, payloadMission } from "../spacecraft/missions.js";
+import { missionAliases, matchesMission, namedMission } from "./mission-browser.js";
 import { payloads, payloadFor } from "../spacecraft/starlink.js";
 import { sites } from "../rendering/surface.js";
 import moons from "../../data/moons.json";
@@ -106,9 +107,7 @@ function catalogue() {
       "Mission",
       "mission",
       mission.vehicle + " · " + mission.name + " · " + mission.motion,
-      (mission.id === "apollo11"
-        ? "NASA moon landing Apollo XI launch "
-        : mission.id === "griffin1" ? "Voyager Astrobotic FLIP BEACON CubeRover Moon Base Spacex launch Griffin 1 " : mission.id === "starlink313" ? "SpaceX Super Heavy Starbase Starship Flight 16 Starlink 31-3 Starlink V3 Group 31-3 B23 S43 launch " : "SpaceX launch ") + mission.id,
+      missionAliases(mission),
     );
     rows.push(row);
     if (mission.id === "apollo11") apollo.push(row);
@@ -352,8 +351,7 @@ export function setupGlobalSearch(view, choose, launchMission, leaveSystem) {
       ) {
         button.disabled = true;
         button.title = "Satellite catalogue unavailable";
-      }
-      if (item.mission)
+      } else if (item.mission)
         button.title =
           action === "Go to"
             ? "Start at T−5"
@@ -426,7 +424,12 @@ export function setupGlobalSearch(view, choose, launchMission, leaveSystem) {
     }
     const hits = [[], [], [], []];
     for (const row of rows) {
-      if (include(row) && row.terms.includes(q))
+      if (!include(row)) continue;
+      const mission = row.badge === "Mission" && row.item.mission;
+      // Keep a group number typed without punctuation ahead of the
+      // hundreds of satellites whose catalogue names start with it.
+      if (mission && namedMission(mission, q)) hits[0].push(row);
+      else if (mission ? matchesMission(row.terms, q) : row.terms.includes(q))
         hits[
           row.name === q || row.alias === q
             ? 0

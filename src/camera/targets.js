@@ -1,4 +1,6 @@
 import * as T from "three";
+import { distance } from "../ui/units.mjs";
+import { aimLunarView, beginLunarView, endLunarView, manualLunarZoom } from "../ui/lunar-view.js";
 import { record } from "../ui/history.js";
 import { stars } from "../../data/sky-data.json";
 import { starDirection } from "../rendering/stars.js";
@@ -130,6 +132,9 @@ export function focusSkyEvent(event) {
     };
     lockPick({ name: event.title, radiant });
     zoomChanged(Math.min(.8, 1.2 * fit));
+  } else if (event.type === "lunar") {
+    lockPick({ name: event.target });
+    beginLunarView(activeView);
   } else {
     lockPick({ name: event.target });
     // Reserve the outer quarter of the frame for controls and the label.
@@ -205,6 +210,7 @@ function open(value) {
   if (value) $("timePanel").hidden = true;
 }
 export function stopTracking() {
+  endLunarView();
   if (activeView?.pair?.apollo) {
     $("hint").textContent = previousHint;
     $("aimPoint").classList.remove("obscured");
@@ -239,13 +245,14 @@ export function stopTracking() {
   $("aimPoint").hidden = true;
 }
 export function cancelFlight() {
+  manualLunarZoom();
   flight = null;
 }
 export function setupTargets(view, change, sync, saveView) {
   remember = saveView;
   activeView = view;
   zoomChanged = sync;
-  group("Solar system", ["Moon", "Sun", ...Object.keys(planets)]);
+  group("Solar system", ["Moon", "Sun", ...Object.keys(planets), "Pluto"]);
   group("Earth orbit", ["ISS"]);
   group(
     "Named stars",
@@ -473,8 +480,8 @@ export function pointCamera(
       zoomChanged(earthZoom(orbit.eye.length() - orbit.radius));
     } else zoomChanged(logZoom(pair.z, 1, pair.progress));
     if (pair.progress === 1) flight = null;
-    const altitude = Math.round(orbit.position.length() - orbit.radius);
-    const status = "Tracking " + name + " · " + altitude.toLocaleString() + " km above " + view.body;
+    const altitude = orbit.position.length() - orbit.radius;
+    const status = "Tracking " + name + " · " + distance(altitude) + " above " + view.body;
     if ($("visibility").textContent !== status) $("visibility").textContent = status;
     sky.clearSky.value = false;
     $("clearLabel").hidden = true;
@@ -540,6 +547,7 @@ export function pointCamera(
     zoom = iss.length() * 0.0043;
   } else if (name === "Moon" || name === "Sun") {
     target.copy(sky[name.toLowerCase()].value);
+    if (sky.lunarLesson.value) aimLunarView(target, sky, zoomChanged);
     zoom = 0.255 / (name === "Moon" ? sky.moonRadius.value : 0.00465);
   } else if (!starDirection(picked?.index ?? stars[name], target)) {
     $("visibility").textContent = "Loading catalogue…";
@@ -580,8 +588,7 @@ export function pointCamera(
           : "Behind Earth"
         : "In view") +
       " · " +
-      Math.round(remote.delta.length()).toLocaleString() +
-      " km" +
+      distance(remote.delta.length()) +
       (ground ? " · " + ((pitch * 180) / Math.PI).toFixed(1) + "°" : "")
     : landmark
       ? "Local bearing"
@@ -592,7 +599,7 @@ export function pointCamera(
           "°"
         : view.body
           ? planet
-            ? Math.round(planet.distance).toLocaleString() + " km away"
+            ? distance(planet.distance) + " away"
             : "From " + view.body
           : place
             ? ground
@@ -644,7 +651,7 @@ export function pointCamera(
       }
       return;
     }
-    if (view.skyEvent?.type !== "conjunction") $("aimPoint").hidden =
+    if (!sky.lunarLesson.value && view.skyEvent?.type !== "conjunction") $("aimPoint").hidden =
       !!flight ||
       !!pattern ||
       !!picked?.radiant ||

@@ -1,4 +1,5 @@
 import { Vector3, Matrix3, Matrix4, Box3 } from "three";
+import { distance } from "./units.mjs";
 import { sites } from "../rendering/surface.js";
 
 const root = document.getElementById("labels");
@@ -76,7 +77,7 @@ function availableHalfWidth(x, y, width, occupied, rects) {
 }
 
 const obstacles = document.querySelectorAll(
-  "header,footer,#traffic,#observer,#map,#telemetry,#zoom,#viewMenu,#timePanel,#skyPanel,#mission,#aimPoint",
+  "header,footer,#traffic,#observer,#map,#telemetry,#navball,#engineStatus,#zoom,#viewMenu,#timePanel,#skyPanel,#mission,#aimPoint",
 );
 const modelProjection = new Matrix4();
 const box = new Box3();
@@ -137,9 +138,9 @@ export function drawLabels(camera, eye, view, station, body) {
     if (ground) {
       // A bearing along the local horizon, not a claim of line of sight.
       if (country || cosine > 0.99999998) continue;
-      const km = Math.round(6371 * Math.acos(cosine));
+      const km = 6371 * Math.acos(cosine);
       point.addScaledVector(up, -cosine).normalize().addScaledVector(up, 0.065);
-      text = name + " · " + km + " km";
+      text = name + " · " + distance(km);
     } else if (local) {
       point.multiplyScalar(body.radius).add(body.dir);
     } else {

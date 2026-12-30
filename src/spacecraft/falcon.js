@@ -648,6 +648,8 @@ export function createFalcon(m) {
     updateModelShadow(renderer, sun, local, 77, t);
     profile?.phase("Launch", true);
     renderer.render(scene, camera);
+    const tracked = booster ? craft.booster : t >= e.deploy ? craft.stack[state.payload.index] : craft.root;
+    state.top = v(0, 1, 0).transformDirection(tracked.matrixWorld);
     return scene;
   };
 }

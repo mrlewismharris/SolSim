@@ -112,13 +112,14 @@ export function createTrackGlobe(canvas, land) {
     paint.putImageData(globe, 0, 0);
   }
 
-  let orientation, lastImage;
-  function rotate(lon, lat, image) {
+  let orientation, lastImage, lastLake;
+  function rotate(lon, lat, image, lake) {
     // Keep the surface and track aligned to within a fraction of a pixel.
     const key = [lon, lat].map((angle) => Math.round(angle * 8) / 8);
-    if (orientation === String(key) && lastImage === image) return;
+    if (orientation === String(key) && lastImage === image && lastLake === lake) return;
     orientation = String(key);
     lastImage = image;
+    lastLake = lake;
     projection.rotate([-key[0], -key[1]]);
     paint.clearRect(0, 0, size, size);
     if (image) drawPlanet(image, key[0] / degrees, key[1] / degrees);
@@ -134,6 +135,12 @@ export function createTrackGlobe(canvas, land) {
       drawLand(key[0] / degrees, key[1] / degrees);
       paint.fillStyle = "#43576b";
       paint.fill("evenodd");
+      if (lake) {
+        paint.beginPath();
+        coastline(lake);
+        paint.fillStyle = "#192c40";
+        paint.fill();
+      }
     }
     paint.beginPath();
     paint.arc(mid, mid, radius, 0, Math.PI * 2);
@@ -158,9 +165,9 @@ export function createTrackGlobe(canvas, land) {
     return markers;
   }
 
-  const draw = (geo, samples, relay, body) => {
+  const draw = (geo, samples, relay, body, lake) => {
     const point = coordinates(geo);
-    rotate(...point, body ? body.image ?? null : undefined);
+    rotate(...point, body ? body.image ?? null : undefined, lake);
     ctx.clearRect(0, 0, size, size);
     ctx.drawImage(surface, 0, 0);
     const points = samples.map(coordinates);

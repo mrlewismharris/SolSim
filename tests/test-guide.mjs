@@ -240,6 +240,9 @@ try {
   await page.route("**/api/tle", (r) =>
     r.fulfill({ path: "data/fallback.txt" }),
   );
+  await page.route(url => url.hostname !== "127.0.0.1", r => r.abort());
+  // A transient outage of the speaker index must be recoverable via CC.
+  await page.route("**/radio.json", r => r.abort(), { times: 1 });
   await page.addInitScript(() => {
     window.tracks = [];
     const Audio = window.Audio;
@@ -259,6 +262,11 @@ try {
   assert(await page.isHidden("#guide"));
   await page.check("#autoBroadcast");
   await page.click("#guideStart");
+  // Opening the panel during a replay keeps the existing countdown.
+  // Explicitly replay the chapter for the first film and narration cues.
+  await page.click("#guideRestart");
+  assert.equal(await page.textContent("#guideProgress"), "Chapter 1 of 30");
+  assert.match(await page.getAttribute("#guideNext", "title"), /Next chapter.*spectators.*T\+00:00:20/);
   const shot = (name) =>
     process.env.GUIDE_SHOTS &&
     page.screenshot({ path: ".tools/apollo/" + name + ".jpg" });
@@ -273,6 +281,12 @@ try {
   assert.equal(subtitleRequests, 0);
   assert.equal(await page.textContent("#guideChannel"), "NASA PAO");
   assert.equal(await page.inputValue("#broadcastCamera"), "press");
+  await page.click("#systemButton");
+  await page.waitForFunction(() => document.getElementById("guideFilm").paused &&
+    window.tracks.every(t => t.paused));
+  await page.click("#exitSystem");
+  await page.waitForFunction(() => !document.getElementById("guideFilm").paused &&
+    window.tracks.some(t => !t.paused));
   await page.check("#guideInclude");
   await page.click("#playReplay");
   await page.waitForFunction(
@@ -281,6 +295,7 @@ try {
       window.tracks.every((t) => t.paused),
   );
   assert.equal(await page.textContent("#guideSpeaker"), "Paused");
+  await page.route("**/subtitles.json", r => r.abort(), { times: 1 });
   await page.click("#guideCC");
   assert.equal(await page.getAttribute("#guideCC", "aria-pressed"), "true");
   const seek = (t) =>
@@ -294,6 +309,10 @@ try {
       return rows.length === expected.length &&
         expected.every((name, i) => rows[i].textContent === name);
     }, names);
+  await seek(369963);
+  await page.waitForFunction(() => document.getElementById("guideSubtitles").textContent.includes("Subtitles unavailable"));
+  await page.click("#guideCC");
+  await page.click("#guideCC");
   await seek(3.8);
   await waitForSpeakers("Jack King", "Neil Armstrong");
   assert.deepEqual(await page.locator("#guideSpeakers small").allTextContents(), [
@@ -363,18 +382,53 @@ try {
   await page.click("#guideNext");
   await page.waitForSelector("#guideWatch");
   await shot("crowdguide");
+  // A blocked optional interview must release the film and the timeline.
+  await page.click("#guideWatch");
+  await page.waitForFunction(() => document.getElementById("guideWatch").textContent.includes("Retry"));
+  assert(await page.isHidden("#guideInterview"));
+  assert(await page.isVisible("#guideLink"));
+  await page.waitForSelector("#guideFilm");
+  await seek(40);
+  await page.waitForFunction(() => document.getElementById("guideChapters").value === "2");
+  assert(await page.isHidden("#guideLink"));
+  await page.click("#guidePrev");
   // Exercise the player callbacks without making the suite depend on YouTube.
   await page.evaluate(() => {
     window.YT = {
-      PlayerState: { PLAYING: 1, ENDED: 0 },
+      PlayerState: { PLAYING: 1, ENDED: 0, PAUSED: 2 },
       Player: class {
         constructor(node, { events }) {
-          queueMicrotask(() => events.onStateChange({ target: this, data: 1 }));
+          this.events = events;
+          window.interviewPlayer = this;
+          queueMicrotask(() => {
+            if (!window.playerRetried) events.onError({ target: this });
+            else if (!window.holdInterview) this.playVideo();
+            window.playerRetried = true;
+          });
         }
-        destroy() {}
+        playVideo() { this.events.onStateChange({ target: this, data: 1 }); }
+        pauseVideo() { this.events.onStateChange({ target: this, data: 2 }); }
+        destroy() { this.destroyed = true; }
       },
     };
   });
+  await page.click("#guideWatch");
+  await page.waitForFunction(() => window.playerRetried && document.getElementById("guideInterview").hidden);
+  // Pausing during iframe startup must not strand the player when the
+  // ready callback arrives with the replay clock stopped.
+  await page.evaluate(() => { window.holdInterview = true; });
+  await page.click("#guideWatch");
+  await page.click("#playReplay");
+  await page.evaluate(() => {
+    window.interviewPlayer.events.onReady({ target: window.interviewPlayer });
+    window.holdInterview = false;
+  });
+  await page.click("#playReplay");
+  await page.waitForFunction(() => document.getElementById("guideVoice").innerText.includes("Jay Foster"));
+  await page.click("#guidePrev");
+  assert(await page.evaluate(() => window.interviewPlayer.destroyed));
+  await page.check("#guideInclude");
+  await page.click("#guideNext");
   await seek(28);
   await page.waitForFunction(
     () =>
@@ -394,6 +448,39 @@ try {
     () => document.querySelector("#guideChapters").value === "3",
   );
   assert.deepEqual(remoteAudio, []);
+  await page.click("#playReplay");
+  await page.route("**/landing.mp4", r => r.abort());
+  await seek(369905);
+  await page.waitForFunction(() => document.getElementById("guideChapters").value === "14");
+  await page.waitForSelector("#guideRetryMedia");
+  assert(await page.isHidden("#guideFilm"));
+  await page.unroute("**/landing.mp4");
+  await page.click("#guideRetryMedia");
+  await page.waitForFunction(() => document.getElementById("guideFilm").readyState >= 2);
+  await page.click("#guideClose");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "guideStart");
+  await page.click("#guideStart");
+  assert.equal(await page.textContent("#guideProgress"), "Chapter 15 of 30");
+  assert.equal(await page.getAttribute("#playReplay", "title"), "Play");
+  assert.equal(Number(await page.inputValue("#missionScrub")), 369905);
+  await seek(545000);
+  await page.waitForSelector("#guideGap");
+  assert.match(await page.textContent("#guideNextInfo"), /Earth fills the window.*195:03:00.*43:39:40/);
+  await page.uncheck("#guideHighlights");
+  await page.check("#guideHighlights");
+  assert.equal(Number(await page.inputValue("#missionScrub")), 545000);
+  assert.equal(await page.getAttribute("#playReplay", "title"), "Play");
+  await page.click("#playReplay");
+  await page.waitForFunction(() => document.getElementById("guideChapters").value === "25");
+  await seek(545000);
+  await page.waitForSelector("#guideGap");
+  await page.click("#guideContinuous");
+  await page.waitForFunction(() => Number(document.getElementById("missionScrub").value) > 545000);
+  assert(!(await page.isChecked("#guideHighlights")));
+  assert(await page.isVisible("#guideGap"));
+  await page.click("#guideResume");
+  assert(await page.isChecked("#guideHighlights"));
+  await page.waitForFunction(() => document.getElementById("guideChapters").value === "25");
   await page.selectOption("#guideChapters", "14");
   await page.waitForFunction(() =>
     window.tracks.some(
@@ -436,7 +523,7 @@ try {
   await seek(703094);
   await waitForVoice("Recovery", "Swim 1");
   await waitForLine("Splashdown");
-  assert.equal(subtitleRequests, 1);
+  assert.equal(subtitleRequests, 2); // one failed attempt and one successful retry
   await page.selectOption("#phaseJump", "step");
   await page.waitForFunction(
     () =>
@@ -447,7 +534,17 @@ try {
   await page.waitForFunction(() => window.tracks.every((t) => t.paused));
   assert.equal(await page.textContent("#guideSpeaker"), "Audio at 1×");
   assert.equal(await page.textContent("#guideSubtitles"), "");
+  await page.click("#guideClose");
+  await page.click("#guideStart");
+  assert.equal(await page.inputValue("#missionRate"), "-1");
+  assert.equal(await page.inputValue("#guideChapters"), "15");
+  await page.route("**/AS11-40-5903.jpg", r => r.abort(), { times: 1 });
   await page.selectOption("#guideChapters", "18");
+  await page.waitForSelector("#guideRetryMedia");
+  assert(await page.isHidden("#guidePhoto"));
+  await page.click("#playReplay");
+  await seek(398555);
+  await page.click("#guideRetryMedia");
   await page.waitForFunction(
     () => document.querySelector("#guidePhoto").naturalWidth > 0,
   );
@@ -470,11 +567,30 @@ try {
       document.querySelector("#playReplay").title === "Play" &&
       window.tracks.every((t) => t.paused),
   );
+  await page.waitForFunction(() => document.getElementById("guideRestart").textContent === "Replay guide");
+  assert(await page.isVisible("#guideStory"));
+  assert(await page.isDisabled("#guideNext"));
+  assert.match(await page.getAttribute("#guidePrev", "title"), /Aboard USS Hornet/);
+  await page.click("#guideRestart");
+  await page.waitForFunction(() => document.getElementById("guideChapters").value === "0");
+  assert(await page.isDisabled("#guidePrev"));
   await page.click("#guideClose");
   await page.waitForFunction(() =>
     window.tracks.every((t) => t.paused && !t.hasAttribute("src")),
   );
   await page.click("#guideStart");
+  // A local audio outage must not disable the local transcript.
+  await page.route("**/contact.mp3", r => r.abort());
+  await page.selectOption("#guideChapters", "14");
+  await page.waitForFunction(() =>
+    document.getElementById("guideAudioStatus").textContent.includes("Audio unavailable"),
+  );
+  await seek(369962.5);
+  await waitForLine("The Eagle has landed");
+  assert.match(await page.textContent("#guideAudioStatus"), /replay time/);
+  await page.click("#playReplay");
+  await seek(369966);
+  await waitForLine("Roger, Tranquility");
   await page.keyboard.press("/");
   await page.fill("#globalSearch", "Griffin-1");
   await page
@@ -488,8 +604,46 @@ try {
   assert(await page.isHidden("#apolloGuide"));
   assert(await page.isHidden("#guideCC"));
   assert(await page.isHidden("#guideSubtitles"));
+  assert(await page.isHidden("#guideAudioStatus"));
+  await page.click("#playReplay");
+  await seek(50000);
+  await page.waitForSelector("#guideGap");
+  assert.equal(await page.textContent("#guideProgress"), "Previous highlight 8 of 25");
+  assert(await page.isHidden("#eventExplanation"));
+  assert.match(await page.textContent("#guideNextInfo"), /Lunar approach.*79:21:06.*65:27:46/);
+  await page.click("#playReplay");
+  await page.waitForFunction(() => document.getElementById("guidedEvents").value === "8");
+  assert(await page.isVisible("#eventExplanation"));
   assert(await page.isVisible("#broadcastControls"));
   assert(await page.getByRole("checkbox", { name: "Auto-Switch Cameras" }).isVisible());
+
+  // Both Starlink missions can leave the recorded flight for live viewing.
+  // A replay opens in place. LIVE needs an explicit return to the countdown.
+  for (const [id, label] of [["56287", /Booster entry burn/], ["starlink313", /Booster landing burn/]]) {
+    await page.click("#menuBtn");
+    await page.click("#exploreMissions");
+    await page.click(`#missionList button[value="${id}"]`);
+    await page.click("#standardLaunch");
+    await page.click("#playReplay");
+    await seek(372);
+    await page.click("#guideStart");
+    await page.waitForSelector("#eventGuide");
+    assert.match(await page.textContent("#guidedEvents option:checked"), label);
+    assert.equal(Number(await page.inputValue("#missionScrub")), 372);
+    assert.equal(await page.getAttribute("#playReplay", "title"), "Play");
+    for (let pass = 0; pass < 2; pass++) {
+      await page.click("#live");
+      await page.waitForSelector("#guide", { state: "hidden" });
+      await page.waitForFunction(() => document.getElementById("guideAction").textContent === "Start guided replay");
+      assert.equal(await page.getAttribute("#live", "data-status"), "LIVE");
+      await page.click("#guideStart");
+      await page.waitForSelector("#eventGuide");
+      await page.waitForFunction(() => document.getElementById("missionTime").textContent.includes("T−"));
+      assert.equal(await page.getAttribute("#live", "data-status"), "REPLAY");
+      assert.equal(await page.inputValue("#guidedEvents"), "0");
+      assert.match(await page.textContent("#guideProgress"), /^Highlight 1 of /);
+    }
+  }
   assert.deepEqual(errors, []);
   console.log(
     "Verified",

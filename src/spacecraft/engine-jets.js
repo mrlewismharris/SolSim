@@ -82,7 +82,8 @@ export function createJets(turbulence) {
       extent: { value: 0 },
       power: { value: 0 },
     };
-    const clustered = profile?.raptor || profile?.merlin;
+    const kerosene = profile?.merlin || profile?.r7;
+    const clustered = profile?.raptor || kerosene;
     const additive = !!profile && !clustered;
     if (!additive) u.ambient = ambient;
     if (profile?.fringe) {
@@ -93,7 +94,10 @@ export function createJets(turbulence) {
       volume,
       new T.ShaderMaterial({
         uniforms: u,
-        defines: clustered ? { [profile.merlin ? "MERLIN" : "RAPTOR"]: 1, MERGED: profile.merged ? 1 : 0 } :
+        defines: clustered ? {
+          [kerosene ? "MERLIN" : "RAPTOR"]: 1, MERGED: profile.merged ? 1 : 0, R7: profile.r7 ? 1 : 0,
+        } :
+          profile?.sphere ? { PLASMA: 1, SPHERE_ENTRY: 1 } :
           profile?.plasma ? { PLASMA: 1 } : profile ? { VACUUM: 1 } : {},
         blending: additive ? T.AdditiveBlending : T.NormalBlending,
         premultipliedAlpha: !additive,
@@ -106,13 +110,13 @@ export function createJets(turbulence) {
     mesh.position.set(x, y, z);
     if (direction) mesh.quaternion.setFromUnitVectors(down, direction);
     const shine = { value: 0 };
-    if (!profile || (profile.merlin && !profile.merged) || profile.flare)
+    if (!profile || (kerosene && !profile.merged) || profile.flare)
       flameFlare(
         mesh,
         -radius * (profile ? 1.35 : 3),
         profile?.flare ?? 1,
         shine,
-        !profile || !!profile.merlin,
+        !profile || !!kerosene,
       );
     mesh.boundingSphere = new T.Sphere();
     parent.add(mesh);
@@ -121,7 +125,7 @@ export function createJets(turbulence) {
       mesh.visible = power > 0.001 && limit > 0.001;
       u.power.value = power;
       if (!mesh.visible) return;
-      if ((!profile || profile.merlin) && (x || z)) mesh.quaternion.setFromAxisAngle(axis, cant);
+      if ((!profile || kerosene) && (x || z)) mesh.quaternion.setFromAxisAngle(axis, cant);
       u.spread.value = expansion;
       u.reach.value = length * (0.24 + 0.76 * power);
       u.extent.value = Math.min(limit, u.reach.value);

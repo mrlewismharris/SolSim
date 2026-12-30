@@ -12,7 +12,7 @@ export function missionLighting(light, fill) {
   const groundColor = fill.groundColor.clone();
   const ambient = fill.intensity;
   const direct = light.intensity;
-  return (altitude, lunar, incidence, night) => {
+  return (altitude, lunar, incidence, night, recovery = false) => {
     const radius = lunar ? 1737.4 : 6371;
     const height = Math.max(0, altitude);
     const vacuum = lunar ? 1 : MathUtils.smoothstep(height, 0.05, 35);
@@ -20,9 +20,12 @@ export function missionLighting(light, fill) {
     const sunlight = visibleSun(clearance);
     // The pad spotlights fade with distance even during a night launch.
     // Beyond the pad, use the actual horizon for direct light and skylight.
-    const airborne = lunar ? 1 : MathUtils.smoothstep(height, 0, 0.05);
-    const day = MathUtils.lerp(1 - night, sunlight, airborne);
-    light.intensity = direct * day;
+    const airborne = lunar || recovery ? 1 : MathUtils.smoothstep(height, 0, 0.05);
+    const beam = MathUtils.lerp(1 - night, sunlight, airborne);
+    light.intensity = direct * beam;
+    // Splashdown has no pad floodlights. Only diffuse skylight reaches
+    // Columbia before sunrise, including the last 50 metres and the sea.
+    const day = recovery ? MathUtils.smoothstep(incidence, -0.2, 0.1) : beam;
 
     const phase = MathUtils.smoothstep(incidence, -0.25, 0.95);
     const bounce = phase * (radius / (radius + height)) ** 2;

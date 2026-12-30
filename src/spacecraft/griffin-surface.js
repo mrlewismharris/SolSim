@@ -155,11 +155,13 @@ export function rovers(lander, materials) {
     cube = rover(lander, materials, true);
   cube.root.rotation.y = pi / 2;
   const ground = group(lander);
+  let heightAt;
   regolith(ground, {
     seed: 417,
     clearRadius: 2.3,
     relief: 1,
     roverRoutes: true,
+    onTerrain: lookup => heightAt = lookup,
   });
   const marks = surfaceMarks(ground, flip, cube);
   const cables = [],
@@ -234,15 +236,16 @@ export function rovers(lander, materials) {
       const p = dust.geometry.attributes.position;
       for (let i = 0; i < p.count; i++) {
         const u = ((t - e.vertical) * 0.86 + i * 0.618) % 1,
-          r = 1 + u * (5 + (i % 7));
-        p.setXYZ(
-          i,
-          r * Math.sin(i * 32),
-          u * (1 - u) * (1 + (i % 3)),
-          r * Math.cos(i * 32),
-        );
+          r = 1 + u * (5 + (i % 7)),
+          x = r * Math.sin(i * 32),
+          z = r * Math.cos(i * 32);
+        const lift = u * (1 - u) * (1 + (i % 3));
+        p.setXYZ(i, x, heightAt(x, z) + dust.material.size / 2 + lift, z);
       }
       p.needsUpdate = true;
     }
+    if (surface.subject === "FLIP") return flip.chassis;
+    if (surface.subject === "CubeRover") return cube.root;
+    return lander;
   };
 }

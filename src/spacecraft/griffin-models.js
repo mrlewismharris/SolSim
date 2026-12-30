@@ -33,7 +33,7 @@ function createLander(root, materials, jet) {
     engines.forEach((fire, i) =>
       fire(power[i], i ? 2.6 : 3.6, .31, .43 + Math.max(0, altitude) * 1000),
     );
-    updateRovers(state);
+    return updateRovers(state);
   };
 }
 
@@ -133,6 +133,7 @@ function create(renderer, camera) {
       lander.position.set(0, 0, 0);
       lander.quaternion.identity();
     }
+    let tracked = root;
     if (lander.visible) {
       // The reflection probe follows the local horizon, even as the
       // spacecraft rolls. Reduce indirect light in eclipse and deep space.
@@ -156,12 +157,14 @@ function create(renderer, camera) {
           .set(-surface.focus.x, stack.feet, -surface.focus.z)
           .applyQuaternion(lander.quaternion);
       }
-      updateLander(state, power.lander);
+      const payload = updateLander(state, power.lander);
+      if (!attached) tracked = payload;
     }
     profile?.phase("Shadow setup");
     updateModelShadow(renderer, light, world, span, t);
     profile?.phase("Griffin-1", true);
     renderer.render(scene, camera);
+    state.top = new T.Vector3(0, 1, 0).transformDirection(tracked.matrixWorld);
     return scene;
   };
 }

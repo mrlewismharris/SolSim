@@ -1,4 +1,5 @@
 import * as T from "three";
+import { ConvexGeometry } from "three/addons/geometries/ConvexGeometry.js";
 import { upperStageFinish } from "./apollo-sivb.js";
 import {
   blanketNormals,
@@ -116,6 +117,29 @@ function skins() {
   });
   map.wrapS = map.wrapT = T.RepeatWrapping;
   return map;
+}
+
+// The flat blanket around Eagle's nozzle folds back through itself in
+// the GLB. Its overlapping triangles have different normals and even
+// different diagonals. Keep its outer rim and a single outward face
+// across the bottom. The descent stage already closes the top.
+function engineBlanket(mesh) {
+  const p = mesh.geometry.attributes.position;
+  const { min, max } = new T.Box3().setFromBufferAttribute(p);
+  const hull = new ConvexGeometry(
+    Array.from({ length: p.count }, (_, i) => {
+      const point = new T.Vector3().fromBufferAttribute(p, i);
+      // Seat the four slightly recessed corners flush against the stage.
+      if (point.y > (min.y + max.y) / 2) point.y = max.y;
+      return point;
+    }),
+  );
+  const { normal } = hull.attributes;
+  const exterior = [];
+  for (let i = 0; i < normal.count; i += 3)
+    if (normal.getY(i) < 0.5) exterior.push(i, i + 1, i + 2);
+  hull.setIndex(exterior);
+  mesh.geometry = hull;
 }
 
 // Project onto the dominant plane of each face, including the ascent
@@ -262,6 +286,7 @@ export function apolloFinishes() {
         }
         const m = byName[name];
         if (!m) return;
+        if (o.name === "group13_p2") engineBlanket(o);
         if (m.map || m.normalMap) project(o);
         o.material = m;
       });

@@ -2,10 +2,9 @@ import { geoOrthographic, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import land from "world-atlas/land-110m.json";
 import { earthOrbit, earthRadius, orbitPoint, jupiterFlyby } from "./orbit-math.mjs";
+import { distance, speedPerSecond } from "./units.mjs";
 import "../styles/orbit-labs.css";
 
-const km = n => Math.round(n).toLocaleString("en-GB") + " km";
-const speed = n => n.toFixed(2) + " km/s";
 const dots = Array.from({ length: 20 }, (_, i) => i / 20);
 let coast, labId = 0;
 
@@ -52,11 +51,11 @@ function orbitPlot(step, value) {
     }).join("")}
     ${marker(x, y)}`;
   const details = [
-    [["Orbital speed", speed(current.speed)], ["Orbital period", Math.round(orbit.period / 60) + " min"]],
-    [["Speed at perigee", speed(current.speed)], ["Speed at apogee", speed(orbitPoint(orbit, .5).speed)]],
-    [["Altitude", km(current.altitude)], ["Orbital speed", speed(current.speed)]],
+    [["Orbital speed", speedPerSecond(current.speed)], ["Orbital period", Math.round(orbit.period / 60) + " min"]],
+    [["Speed at perigee", speedPerSecond(current.speed)], ["Speed at apogee", speedPerSecond(orbitPoint(orbit, .5).speed)]],
+    [["Altitude", distance(current.altitude)], ["Orbital speed", speedPerSecond(current.speed)]],
   ][step];
-  const result = step === 2 ? value + "% · " + Math.round(time * orbit.period / 60) + " min" : km(value);
+  const result = step === 2 ? value + "% · " + Math.round(time * orbit.period / 60) + " min" : distance(value);
   return { image, planet, details, result };
 }
 
@@ -81,11 +80,11 @@ function flybyPlot(step, value) {
     <polyline points="${points.join(" ")}" stroke="#55e0ff" stroke-width="1.8" fill="none"/>
     ${arrow(8)}${arrow(72)}${marker(...points[40])}`;
   const details = [
-    ["Before · Sun frame", speed(before)],
-    ["After · Sun frame", speed(after)],
+    ["Before · Sun frame", speedPerSecond(before)],
+    ["After · Sun frame", speedPerSecond(after)],
     ["Turn angle", Math.round(turn * 180 / Math.PI) + "°"],
   ];
-  const result = step === 1 ? radii.toFixed(1) + " Jupiter radii" : arrival + " km/s";
+  const result = step === 1 ? radii.toFixed(1) + " Jupiter radii" : speedPerSecond(arrival);
   return { image, planet, details, result };
 }
 
