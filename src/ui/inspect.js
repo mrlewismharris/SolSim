@@ -1,4 +1,5 @@
 import { Raycaster, Vector3, Sphere } from "three";
+import { windowBounds } from "./windows.js";
 import { distance as formatDistance } from "./units.mjs";
 import { pickFrame, view } from "../rendering/scene.js";
 import { intersectModel } from "../camera/view-flight.js";
@@ -10,7 +11,8 @@ import { sites } from "../rendering/surface.js";
 import { lockPick, stopTracking } from "../camera/targets.js";
 
 const $ = (id) => document.getElementById(id);
-const card = $("inspect"),
+const ui = $("ui"),
+  card = $("inspect"),
   lock = $("pickLock");
 const names = new Map(Object.entries(stars).map(([name, i]) => [i, name]));
 const degrees = 180 / Math.PI;
@@ -247,6 +249,7 @@ async function describe(item) {
     }
     if (data.type === "disambiguation" && !item.point)
       data = await summary(title + " (star)");
+    if (signal.aborted) return;
     if (!data.extract || data.type === "disambiguation") throw Error();
     text.textContent =
       (item.point && !item.article && title !== "Earth" ? "Nearby · " : "") +
@@ -264,47 +267,46 @@ async function describe(item) {
     link.hidden = false;
   }
 }
-let click;
+let anchor;
+
+// Prefer the far side of the pointer. Flip each axis independently before
+// clamping, so the selected part remains visible even along an edge.
+function adjacent(point, start, end, size) {
+  const margin = Math.min(8, Math.max(0, (end - start - size) / 2));
+  const low = start + margin, high = end - size - margin;
+  const after = point + 12, before = point - size - 12;
+  const value = after <= high || (before < low && point < (start + end) / 2)
+    ? after : before;
+  return Math.max(low, Math.min(value, high));
+}
+
 function position() {
-  if (card.hidden || card.classList.contains("placed")) return;
-  const { width, height } = $("ui").getBoundingClientRect();
-  const scale = width / $("ui").clientWidth;
-  const { width: w, height: h } = card.getBoundingClientRect();
-  const obstacles = [
-    ...document.querySelectorAll(
-      "header,footer,#skyPanel,#map,#traffic,#zoom,#observer,#telemetry,#viewMenu,#mission,#guide",
-    ),
-  ].map((e) => e.getBoundingClientRect());
-  let best = Infinity;
-  const right = width - w - 12;
-  const zoom = $("zoom").getBoundingClientRect();
-  const dock = zoom.width && zoom.left > w + 24 ? zoom.left - w - 12 : right;
-  const positions = [dock, 12, (width - w) / 2];
-  for (const x of positions)
-    for (const y of [(height - h) / 2, height - h - 12, 12, 90]) {
-      if (y + h > height) continue;
-      const overlap = (r) =>
-        Math.max(0, Math.min(x + w, r.right) - Math.max(x, r.left)) *
-        Math.max(0, Math.min(y + h, r.bottom) - Math.max(y, r.top));
-      const score =
-        obstacles.reduce((s, r) => s + overlap(r), 0) +
-        [click, [innerWidth / 2, innerHeight / 2]].filter(
-          ([a, b]) =>
-            a > x - 15 && a < x + w + 15 && b > y - 15 && b < y + h + 15,
-        ).length *
-          w *
-          h;
-      if (score < best) {
-        best = score;
-        card.style.left = x / scale + "px";
-        card.style.top = y / scale + "px";
-      }
-    }
+  if (card.hidden) return;
+  const frame = ui.getBoundingClientRect();
+  const { left, top, right, bottom } = windowBounds(card, frame);
+  if (right <= left || bottom <= top) return;
+  const scale = ui.currentCSSZoom || frame.width / ui.clientWidth;
+  card.style.setProperty("--inspect-width", (right - left) / scale + "px");
+  card.style.setProperty("--inspect-height", (bottom - top) / scale + "px");
+  // Once dragged, the window manager owns this selection's position.
+  if (card.classList.contains("placed")) return;
+  const { width, height } = card.getBoundingClientRect();
+  const x = anchor?.[0] ?? (left + right) / 2;
+  // Keep the clock and toolbar reachable when a long description grows
+  // past the halfway point. Use the full height on very short screens.
+  const toolbar = ui.querySelector("header").getBoundingClientRect();
+  const start = Math.max(top, Math.min(toolbar.bottom, bottom - height));
+  const y = anchor ? adjacent(anchor[1], start, bottom, height) : (top + bottom - height) / 2;
+  card.style.left = adjacent(x, left, right, width) / scale + "px";
+  card.style.top = y / scale + "px";
 }
 const layout = new ResizeObserver(position);
-layout.observe(card);
-layout.observe($("ui"));
+for (const element of [card, ui, $("mission")]) layout.observe(element);
+// Changing sides can move the UI without resizing it.
+new MutationObserver(position).observe(document.body, { attributeFilter: ["data-mission-dock"] });
 window.addEventListener("resize", position);
+window.visualViewport?.addEventListener("resize", position);
+window.visualViewport?.addEventListener("scroll", position);
 let pendingPick;
 function close() {
   clearTimeout(pendingPick);
@@ -332,7 +334,13 @@ $("space").addEventListener("click", (e) => {
   clearTimeout(pendingPick);
   pendingPick = setTimeout(() => showItem(item, x, y), 250);
 });
-export function showItem(item, x = innerWidth / 2, y = innerHeight / 2) {
+// Keyboard activation and programmatic clicks have no pointer position.
+export function showSelection(item, event) {
+  if (event?.detail) showItem(item, event.clientX, event.clientY);
+  else showItem(item);
+}
+
+export function showItem(item, x, y) {
   clearTimeout(pendingPick);
   view.station = item.groundStation ? item.point : null;
   $("stationKey").hidden = !view.station;
@@ -348,8 +356,10 @@ export function showItem(item, x = innerWidth / 2, y = innerHeight / 2) {
     document.dispatchEvent(new CustomEvent("teleport", { detail: item }));
     close();
   };
-  click = [x, y];
+  anchor = x == null || y == null ? null : [x, y];
+  if (anchor) card.classList.remove("placed");
   card.hidden = false;
+  card.scrollTop = 0;
   $("pickName").textContent = item.name;
   $("pickFacts").textContent = item.facts;
   $("pickStatus").textContent = "";
@@ -482,11 +492,11 @@ function suggest() {
     btn.textContent = hit.name;
     detail.textContent = hit.type;
     btn.append(detail);
-    btn.onclick = () => {
+    btn.onclick = (event) => {
       $("closeSky").click();
       search.value = "";
       suggest();
-      showItem(hit.get());
+      showSelection(hit.get(), event);
     };
     results.append(btn);
   }

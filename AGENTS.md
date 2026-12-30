@@ -1,5 +1,9 @@
 # SolSim repository instructions
 
+## Creating a mission
+
+Before building a new mission, read and follow the [mission creation rules](docs/mission-creation.md). Every new mission must surpass SolSim’s Apollo 11 mission in both visual quality and accuracy.
+
 ## Before every commit
 
 Review the staged changes. Update and include **both** `roadmap.md` and `changelog.md` in every commit, including small fixes, documentation and asset changes. Update **What's New** only for changes relevant to users.

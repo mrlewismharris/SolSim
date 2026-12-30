@@ -1,0 +1,55 @@
+body.wright #map :is(#trackViews, #relay, #followLabel),
+body.wright #map:has(#wrightTrack[hidden]),
+body.wright:has(#wrightTrack[hidden]) #telemetry { display: none !important; }
+#wrightTrack {
+  margin-block: var(--ui-tight);
+  color: var(--ui-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+#wrightTrack strong { color: var(--cyan); }
+#wrightTrack div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ui-gap);
+  flex-wrap: wrap;
+  padding-block: 2px;
+}
+#wrightTrack div:nth-last-child(2) { color: #ffcc83; }
+#wrightTrack canvas { display: block; width: 100%; max-height: 44px; margin-block: 3px; }
+body.wright[data-mission-dock="bottom"] #mission .estimate {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--mission-gap);
+}
+body.wright[data-mission-dock="bottom"] #flightNote { flex: 1 1 15rem; }
+
+/* Keep the instruments readable against backlit muslin and winter sky. */
+body.wright #telemetry {
+  text-shadow: 0 1px 3px #061521, 0 0 7px #061521;
+}
+@container (min-width: 750px) and (min-height: 600px) {
+  body.wright.mission-open #telemetry:not(.placed) { top: calc(var(--pad) + 65px); }
+  body.wright.mission-open #stats {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 15px;
+  }
+  body.wright.mission-open .stat { margin-top: 8px; }
+  body.wright.mission-open .stat div { font-size: 16px; }
+  body.wright.mission-open .stat .metric { font-size: 11px; }
+}
+#wrightTrack button {
+  pointer-events: auto;
+  border-radius: var(--ui-radius);
+  background: var(--ui-field);
+  color: var(--cyan);
+  font: inherit;
+  flex: 1;
+  padding: 5px 0;
+}
+#wrightTrack button:hover, #wrightTrack button[aria-current="step"] {
+  background: var(--ui-hover);
+  color: white;
+}

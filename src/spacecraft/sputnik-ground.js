@@ -22,7 +22,7 @@ export function steppeMap() {
 // image east points up, the rail approaches from below. Use the rail axis,
 // launcher centre and flame duct to align and scale the otherwise untied
 // photograph. Crossfade to the orbital image on the outskirts.
-function groundMaterial(grit) {
+function groundMaterial(grit, daylight) {
   const material = new T.MeshBasicMaterial({
     map: steppeMap(),
     transparent: true,
@@ -34,6 +34,7 @@ function groundMaterial(grit) {
   });
   const film = new T.TextureLoader().load("/sputnik/site/tyuratam-1957.gif");
   film.anisotropy = 8;
+  if (daylight) material.defines = { DAYLIGHT_SITE: 1 };
   material.onBeforeCompile = (shader) => {
     shader.uniforms.tyuratam = { value: film };
     shader.uniforms.grit = { value: grit };
@@ -77,7 +78,19 @@ function groundMaterial(grit) {
       // the remote tracking lens on the other side of the steppe.
       float grazing = 1. - smoothstep(.025,.2,abs(normalize(sightline).y));
       float haze = smoothstep(205.,1800.,r) * grazing;
-      diffuseColor.rgb = mix(exposure * surface * slopeLight,vec3(.008,.015,.038),haze);
+      #ifdef DAYLIGHT_SITE
+        // Match the Earth shader's morning exposure on the Sentinel mosaic.
+        vec3 sunlit = mix(vec3(.86,.94,1.), vec3(.88,1.04,1.2),high);
+        // Balance the dark film shadows and the brighter modern steppe.
+        // Return to unmodified tile values as the local relief fades.
+        vec3 soil = surface * slopeLight;
+        vec3 balanced = soil / (1. + .7 * max(soil.r, max(soil.g, soil.b)));
+        balanced += vec3(.048,.035,.022) * (1. - smoothstep(135.,450.,r));
+        soil = mix(balanced, soil, smoothstep(3000.,7500.,abs(sightline.y)));
+        diffuseColor.rgb = mix(sunlit * soil, vec3(.49,.62,.75), haze);
+      #else
+        diffuseColor.rgb = mix(exposure * surface * slopeLight,vec3(.008,.015,.038),haze);
+      #endif
       // From the ground the distant edge meets the sky. Keep the haze
       // opaque there so the darker orbital tile cannot form a stripe.
       diffuseColor.a *= 1. - (1. - grazing) * smoothstep(9000.,13800.,r);`,
@@ -136,10 +149,10 @@ function groundGeometry() {
   return geom;
 }
 
-export function steppe(parent, apron, levelY, grit) {
+export function steppe(parent, apron, levelY, grit, daylight = false) {
   const geom = groundGeometry();
   const { position } = geom.attributes;
-  const land = new T.Mesh(geom, groundMaterial(grit));
+  const land = new T.Mesh(geom, groundMaterial(grit, daylight));
   function patch(shape) {
     const near = new T.ShapeGeometry(shape).rotateX(-Math.PI / 2);
     const { uv } = near.attributes;
@@ -157,6 +170,9 @@ export function steppe(parent, apron, levelY, grit) {
   // the yard. At 1.5 km the gap clears every mast but stays behind the R-7.
   const infill = patch(new T.Shape(apron.getPoints()));
   infill.material = land.material.clone();
+  // MeshBasicMaterial.clone() drops custom defines. The aerial infill
+  // must use the same exposure as the surrounding relief.
+  if (daylight) infill.material.defines = land.material.defines;
   infill.material.depthWrite = false;
   infill.material.onBeforeCompile = shader => {
     land.material.onBeforeCompile(shader);

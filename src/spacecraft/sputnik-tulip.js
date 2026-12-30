@@ -98,7 +98,7 @@ function petal(m) {
 
 // The two service towers carry open work decks. Chertok's 1957 image
 // shows three levels, with the top bridge below the conical nose.
-function access(m) {
+function access(m, clearance) {
   const tower = sitePart(
     new T.Group(),
     "Access tower",
@@ -136,7 +136,7 @@ function access(m) {
   for (const [height, inner, half, clear] of [
     [5, 3.93, 1.96, 3.12],
     [12.2, 2.11, 1.85, 1.68],
-    [18.6, 1.3, 2.3, 1.29],
+    [18.6, clearance + 0.01, 2.3, clearance],
   ]) {
     const edge = 9.6 - (6.48 * height) / 18.6 + 1.03,
       w = edge - inner;
@@ -317,9 +317,9 @@ function stairs(base, m) {
   plate(base, 7.7, 7.91, 0, 1.21, 0.18, 1.67, m.paint);
 }
 
-export function tulip(deck, m) {
+export function tulipHardware(deck, m, yaw, clearance) {
   const parent = group(deck);
-  parent.rotation.y = tableYaw;
+  parent.rotation.y = yaw;
   const base = group(parent),
     arms = [],
     guides = [],
@@ -327,7 +327,7 @@ export function tulip(deck, m) {
     towers = [];
   const [guide, umbilical] = tailHardware(m);
   const support = petal(m),
-    bridge = access(m),
+    bridge = access(m, clearance),
     cable = mast(m);
   parent.add(cable);
   bearing(base, m, 6.2, 7.22, 0.91);
@@ -352,11 +352,16 @@ export function tulip(deck, m) {
     foot.rotation.y = service.rotation.y = pi / 2 + (i * pi) / 2;
     bearing(foot, m, 9.6, 7.5, 1.92);
     const tower = bridge.clone();
-    if (i === 0) coolingLine(tower, m);
     service.add(tower);
     towers.push(tower);
   }
   bake(base);
+  return { towers, cable, connectors, guides, arms };
+}
+
+export function tulip(deck, m) {
+  const { towers, cable, connectors, guides, arms } = tulipHardware(deck, m, tableYaw, 1.29);
+  coolingLine(towers[0], m);
   return (t) => {
     // Drive even the mechanical stops from elapsed time for reverse replay.
     for (const tower of towers) tower.rotation.z = -1.79 * smooth(t, e.retract, e.retract + 66);

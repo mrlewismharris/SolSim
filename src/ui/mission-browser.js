@@ -1,4 +1,6 @@
 import { missions, starlink62 } from "../spacecraft/missions.js";
+import { wrightChapters } from "../spacecraft/wright-guide.mjs";
+import { vostokChapters } from "../spacecraft/vostok-guide.mjs";
 import { sputnikChapters } from "../spacecraft/sputnik-guide.mjs";
 import { chapters } from "../spacecraft/apollo-guide.mjs";
 import { normalize, satelliteById } from "./subjects.js";
@@ -6,6 +8,14 @@ import "../styles/mission-browser.css";
 
 const $ = (id) => document.getElementById(id);
 export const missionDetails = {
+  wrightFlyer: {
+    program: "Early aviation",
+    aliases: "Wilbur Wright Orville Wright Wright brothers Kitty Hawk Kill Devil Hills North Carolina Flyer I first powered flight biplane airplane aeroplane",
+    guide: `${wrightChapters.length} chapters with three original photographs and all four flights`,
+    image: "/missions/wright.jpg",
+    alt: "The Flyer leaving the rail on 17 December 1903. John T. Daniels, Library of Congress.",
+    description: "Follow four flights into a North Carolina headwind. Watch the crew steady the wing, see the skids lift off the rail and compare twelve seconds in the air with the final 852-foot run.",
+  },
   sputnik1: {
     program: "Sputnik",
     aliases: "Спутник 1 Первый искусственный спутник Земли PS-1 СССР Soviet USSR R7 8K71PS Baikonur Tyuratam Korolev first artificial satellite",
@@ -13,6 +23,14 @@ export const missionDetails = {
     image: "/missions/sputnik.jpg",
     alt: "Simulated Sputnik 1 in orbit with Earth reflected in its polished shell",
     description: "Watch the R-7 lift off from the Kazakh steppe at night. Follow the four boosters as they fall away, hear Sputnik’s beeps and trace its shrinking orbit to re-entry.",
+  },
+  vostok1: {
+    program: "Vostok",
+    aliases: "Восток 1 Юрий Гагарин Yuri Yury Gagarin 3KA 8K72K Vostok-K R7 Kedr Baikonur Tyuratam СССР Soviet USSR first human spaceflight first man in space",
+    guide: `${vostokChapters.length} chapters following the first human spaceflight and two separate landings`,
+    image: "/missions/vostok.jpg",
+    alt: "The spherical Vostok descent module and its instrument compartment above Earth",
+    description: "Follow Yuri Gagarin’s flight from Baikonur. Watch the four boosters peel away, see why Vostok began to tumble after retrofire and follow the two parachute descents near the Volga.",
   },
   apollo11: {
     program: "Apollo",

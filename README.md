@@ -72,13 +72,15 @@ Open **☰ → Explore Missions**. Choose **Standard Launch** to control the rep
 
 | Mission | What to watch |
 |---|---|
+| [Wright Flyer](docs/missions.md#wright-flyer) · [Preview](docs/media/wright-crew.mp4) | Watch all four flights over the sand on 17 December 1903. Follow the wingtip attendant, look across the controls and compare the first takeoff with the original photograph. |
 | [Sputnik 1](docs/missions.md#sputnik-1) | Watch the R-7 lift off at night, hear the first satellite’s radio signal and follow its orbit to re-entry. |
+| [Vostok 1](docs/missions.md#vostok-1) | Follow Yuri Gagarin into orbit, watch the delayed separation and switch between two parachute descents. |
 | Apollo 11 | Follow Eagle to the lunar surface, then rejoin Columbia for the flight home. |
 | Starlink 6-2 | Switch between the Falcon 9 booster landing and the deployment of 21 satellites. |
 | Starlink Group 31-3 | Watch Starship deploy 24 V3 satellites and see the tower catch each stage at Starbase. |
 | Griffin-1 | Follow a simulated lunar landing and the deployment of two rovers. |
 
-The first four replays reconstruct historical flights. Griffin-1 uses a predicted flight plan. See the [mission guide](docs/missions.md) for camera controls, timing and sources.
+All missions except Griffin-1 reconstruct historical flights. Griffin-1 uses a predicted flight plan. See the [mission guide](docs/missions.md) for camera controls, timing and sources.
 
 ## Controls
 

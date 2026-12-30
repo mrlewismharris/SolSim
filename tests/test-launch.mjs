@@ -31,7 +31,6 @@ try {
   await p.click("#standardLaunch");
   await p.click("#playReplay");
   await p.check("#followBooster");
-  await p.keyboard.press("b");
   await p.waitForSelector("#navball");
   assert.equal(await p.innerText("#navBody"), "Earth");
   const dock = p.locator("#missionDock");

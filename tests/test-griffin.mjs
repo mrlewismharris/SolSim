@@ -270,7 +270,6 @@ try {
   await page.waitForFunction(() => !document.querySelector("#autoBroadcast").checked);
   assert.equal(await camera.inputValue(), "banana");
   await camera.selectOption("");
-  await page.keyboard.press("b");
   await page.waitForSelector("#navball");
   assert.equal(
     await page.locator("#events [data-source=Predicted]").count(),

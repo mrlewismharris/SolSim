@@ -10,6 +10,8 @@ import { griffinAvailable, griffinCamera, griffinCameras } from "../camera/griff
 import { falconAvailable, falconCamera, falconCameras } from "../camera/falcon-broadcast.mjs";
 import { flight16Available, flight16Camera, flight16Cameras } from "../camera/starship-broadcast.mjs";
 import { elapsedClock, setupEvents, setupScrubber, setupSeek } from "./replay-timeline.mjs";
+import { wrightAvailable, wrightCamera, wrightCameras } from "../camera/wright-broadcast.mjs";
+import { vostokAvailable, vostokCamera, vostokCameras } from "../camera/vostok-broadcast.mjs";
 import { sputnikAvailable, sputnikCamera, sputnikCameras } from "../camera/sputnik-broadcast.mjs";
 import "../styles/replay.css";
 const $ = (id) => document.getElementById(id);
@@ -18,6 +20,8 @@ function setText(element, value) {
 }
 // Starlink shots also depend on which stage the replay is following.
 const broadcasts = {
+  wrightFlyer: { camera: wrightCamera, available: wrightAvailable, options: wrightCameras },
+  vostok1: { camera: vostokCamera, available: vostokAvailable, options: vostokCameras },
   sputnik1: { camera: sputnikCamera, available: sputnikAvailable, options: sputnikCameras },
   "56287": { camera: falconCamera, available: falconAvailable, options: falconCameras },
   starlink313: { camera: flight16Camera, available: flight16Available, options: flight16Cameras },
@@ -32,6 +36,8 @@ function cameraOptions(mission) {
   const label = $("broadcastLabel");
   if (options) {
     label.parentElement.title = mission.id === "sputnik1" ? "Follow virtual views from Baikonur through satellite release and orbital decay" :
+      mission.id === "wrightFlyer" ? "Follow all four trials from the launch rail to the sand" :
+      mission.id === "vostok1" ? "Follow Vostok from Site 1 through orbit, re-entry and both parachute landings" :
       mission.id === "56287" ? "Follow the Starlink 6-2 launch and drone ship landing" :
       "Follow estimated Flight 16 broadcast cuts through both catches";
     select.title = "Choose a camera for this flight phase";
@@ -98,6 +104,7 @@ export function broadcastControls(view, choose, apollo) {
   }
   update.follow = tracking.follow;
   update.snapshot = tracking.snapshot;
+  update.vostokSubject = tracking.vostokSubject;
   update.recoveryFeed = tracking.recoveryFeed;
   return update;
 }
@@ -108,6 +115,8 @@ export function replayControls(m, exit, current, setTime, rate) {
   const apollo = m.id === "apollo11";
   const griffin = m.id === "griffin1";
   const sputnik = m.id === "sputnik1";
+  const vostok = m.id === "vostok1";
+  const wright = m.id === "wrightFlyer";
   const finite = !m.payloads;
   const starship = m.id === "starlink313";
   $("rocketLinks").parentElement.hidden = $("watchStaging").hidden = !starship;
@@ -117,7 +126,7 @@ export function replayControls(m, exit, current, setTime, rate) {
     m.motion + " trajectory · Event labels describe timing separately";
   $("followBooster").parentElement.hidden = finite;
   $("starlinkPayload").hidden = finite;
-  $("flightNote").textContent = sputnik
+  $("flightNote").textContent = wright ? "Reconstructed flight · Estimated intervals and control movements" : sputnik || vostok
     ? "Reconstructed path · Virtual cameras · Modern imagery"
     : griffin
     ? "Scenario only · 6 Jan 2027 UTC · Near Mons Mouton · Times, site and rover paths estimated"
@@ -226,7 +235,8 @@ export function replayControls(m, exit, current, setTime, rate) {
   $("restartReplay").onclick = () => seek(e.countdown, 1);
   const updateScrubber = setupScrubber($("missionScrub"), hint, e, elapsed, seek);
   setupSeek($("replaySeek"), e.pad, e.catalogue ?? e.end, elapsed, seek);
-  $("flightSpeed").title = sputnik ? "Speed relative to the rotating Earth" : "";
+  $("flightHeight").title = wright ? "Height above the resting skid position" : "";
+  $("flightSpeed").title = wright ? "Ground speed" : sputnik || vostok ? "Speed relative to the rotating Earth" : "";
   $("missionTitle").textContent = m.vehicle + " · " + m.title;
   $("cameraCue").dataset.mission = m.title;
   $("missionSite").textContent = m.site + " · " + m.name;
@@ -279,12 +289,12 @@ export function replayControls(m, exit, current, setTime, rate) {
     if (!state || t < e.pad || (finite && t > e.end)) {
       $("flightStage").textContent =
         t < e.pad
-          ? sputnik ? "Before launch preparations" : "Before rollout"
+          ? wright ? "Before the trials" : sputnik || vostok ? "Before launch preparations" : "Before rollout"
           : griffin
             ? "Scenario complete"
-            : apollo
+            : apollo || vostok
               ? "Recovered"
-              : sputnik ? "Re-entered" : "In orbit";
+              : wright ? "Trials ended" : sputnik ? "Re-entered" : "In orbit";
       $("flightHeight").textContent = $("flightSpeed").textContent = "";
       return;
     }
@@ -303,6 +313,11 @@ export function replayControls(m, exit, current, setTime, rate) {
           : t >= e.deploy
             ? state.payload.name
             : "Upper stage");
+    if (wright) {
+      setText($("flightHeight"), state.wright.height.toFixed(2) + " m");
+      setText($("flightSpeed"), (state.wright.speed / .44704).toFixed(1) + " mph");
+      return;
+    }
     if (state.landingMotion && state.altitude < 1) {
       const rover =
         state.stage === "FLIP"

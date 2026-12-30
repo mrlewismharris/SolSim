@@ -31,6 +31,8 @@ const chambers = [[-1,-1], [-1,1], [1,-1], [1,1]];
 const strapOns = [[-19,-19], [19,-19], [19,19], [-19,19]].flatMap(([u, v]) =>
   chambers.map(([x, z]) => ({ u: u + x * 6, v: v + z * 6, r: 5 })));
 const layouts = {
+  rd0109: ["RD-0109", "Block E · Main engine", single],
+  tdu: ["TDU-1", "Instrument module · Braking engine", single],
   rd107: ["RD-107", "Four side engines · Main chambers", strapOns],
   rd108: ["RD-108", "Block A engine · Main chambers", face(chambers, 15, 12)],
   booster: [
@@ -61,6 +63,12 @@ const layouts = {
 };
 
 function stages({ engines, t, e }) {
+  if (engines.rd0109) {
+    if (t < e.free + 6) return "rd107 rd108";
+    if (t < e.core + 5) return "rd108 rd0109";
+    if (t < e.deploy) return "rd0109";
+    return t < e.separate ? "tdu" : "";
+  }
   if (engines.rd107) return t < e.split + 6 ? "rd107 rd108" : t < e.deploy ? "rd108" : "";
   if (engines.booster) return "booster ship";
   if (engines.lander) {

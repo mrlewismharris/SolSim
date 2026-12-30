@@ -2,6 +2,7 @@ import * as T from "three";
 import { grade, sputnik1, trenchFloor } from "./sputnik-events.mjs";
 import { launchClouds } from "./launch-clouds.js";
 import { createJets } from "./engine-jets.js";
+import { entrySphere } from "../shaders/engine-exhaust.js";
 import smoke from "../shaders/sputnik-smoke.glsl?raw";
 
 const { smoothstep: smooth, euclideanModulo: mod } = T.MathUtils;
@@ -15,6 +16,7 @@ export function sputnikExhaust(turbulence) {
   return (site, vehicle, camera, light, { t, e, engines }) => {
     const power = engines.rd108[0] * (1 - smooth(t, 4, 12));
     if (!begin(site, camera, light, vehicle.getWorldPosition(nozzle), power, t < 46)) return;
+    const drain = e.drain ?? e.start;
     // Oxygen boil-off from the four side tanks and the higher core tank.
     for (let i = 0; i < 60; i++) {
       const age = mod(t * .23 + random(i), 1);
@@ -24,7 +26,7 @@ export function sputnikExhaust(turbulence) {
       const radius = vent === 4 ? 1.4 : 3;
       puff(Math.cos(angle) * radius + age * 6, (vent === 4 ? 22.6 : 15.7) - age * 7,
         Math.sin(angle) * radius + age * (2 + 4 * random(i+3)), .39 + 2.45 * age,
-        i * 3 + age, .45 * smooth(age, 0, .14) * (1-age) * (1-smooth(release, e.drain, e.drain + 1)), 0, 1);
+        i * 3 + age, .45 * smooth(age, 0, .14) * (1-age) * (1-smooth(release, drain, drain + 1)), 0, 1);
     }
     // The first eddies turn outward off the deflector, well below deck.
     // Sample this fast, hot stretch separately from the drifting plume.
@@ -110,19 +112,20 @@ function ablation(flow) {
 // Reuse the volumetric bow shock at the scale of a 29 cm radius sphere.
 // Its axis follows the airflow even while the satellite itself spins.
 export function sputnikEntry(world, turbulence) {
-  const { jet, setTime } = createJets(turbulence);
+  const { jet, setTime, clock } = createJets(turbulence);
   const flow = new T.Group();
-  const scale = .29 / 1.94;
+  const scale = .29 / entrySphere.radius;
   flow.scale.setScalar(scale);
   const shock = new T.Group();
   flow.add(shock);
-  const plasma = jet(shock, 0, 2.42, 0, 1.94, 0, { sphere: true });
+  const plasma = jet(shock, 0, entrySphere.centre, 0, entrySphere.radius, 0, { sphere: true, reflective: true });
   const particles = ablation(flow);
   const glow = new T.PointLight(0xff7028, 0, 4);
   glow.position.y = 3;
   shock.add(glow);
   world.add(flow);
   const Y = new T.Vector3(0, 1, 0);
+  const field = { turbulence: turbulence.value, worldToFlow: new T.Matrix4() };
   return ({ t, e, forward, up, altitude, pose }, satellite) => {
     flow.visible = t >= e.entry;
     const size = 1 - smooth(t, e.end-10, e.end);
@@ -139,5 +142,11 @@ export function sputnikEntry(world, turbulence) {
     plasma(heat, 39, .22);
     particles(t - e.entry, heat * smooth(t, e.end-65, e.end-19));
     glow.intensity = 2.6 * heat * size * size;
+    // Reflect the gas in the same frame and at the same phase as the jet.
+    // The sphere and shock shrink together, so only rotation is needed.
+    field.worldToFlow.makeRotationFromQuaternion(flow.quaternion).transpose();
+    field.heat = heat;
+    field.seconds = clock.value;
+    return field;
   };
 }

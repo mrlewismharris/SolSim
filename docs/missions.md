@@ -1,20 +1,22 @@
 # Mission guide
 
-[Back to SolSim](../README.md) · [Sputnik 1](#sputnik-1) · [Apollo 11](#apollo-11) · [Starlink 6-2](#starlink-6-2) · [Starlink Group 31-3](#starlink-group-31-3) · [Griffin-1](#griffin-1)
+[Back to SolSim](../README.md) · [Wright Flyer](#wright-flyer) · [Sputnik 1](#sputnik-1) · [Vostok 1](#vostok-1) · [Apollo 11](#apollo-11) · [Starlink 6-2](#starlink-6-2) · [Starlink Group 31-3](#starlink-group-31-3) · [Griffin-1](#griffin-1)
 
-Open **Main menu → Explore Missions** and choose a flight. **Standard Launch** starts five seconds before liftoff. **Launch Guided Mission** adds timed chapters. In **Mission control**, drag the timeline to seek or select an event. Hover over the timeline for UTC.
+Open **Main menu → Explore Missions** and choose a flight. **Standard Launch** starts five seconds before liftoff for rockets and ten seconds before the first Wright Flyer takeoff. **Launch Guided Mission** adds timed chapters. In **Mission control**, drag the timeline to seek or select an event. Hover over the timeline for UTC.
 
 On smaller screens, **Timeline** and **Guide** share a drawer. Switching panes preserves the replay. A short landscape window uses a side panel, while a narrow portrait window uses the bottom drawer. The controls shrink to fit when needed. Your preferred size and position return when there’s room. **Less** collapses the guide details and leaves the chapter controls and any enabled captions visible.
 
-Select the mission clock to enter an elapsed time or seconds. With the slider focused, the arrow keys step by one second on Sputnik 1 and the lunar missions and 0.1 seconds on Starlink. Hold Shift to step by ten seconds. Page Up and Page Down move one minute at a time. Home and End reach the replay limits. Pause to read the exact time, including fractions of a second. Changing the speed while paused sets the rate for the next press of Play.
+Select the mission clock to enter an elapsed time or seconds. With the slider focused, the arrow keys step by one second on Wright Flyer, Sputnik 1, Vostok 1 and the lunar missions and 0.1 seconds on Starlink. Hold Shift to step by ten seconds. Page Up and Page Down move one minute at a time. Home and End reach the replay limits. Pause to read the exact time, including fractions of a second. Changing the speed while paused sets the rate for the next press of Play.
 
 Tab into the event list at the current event. Use the arrow keys to browse and Enter to jump. If you set the camera manually, use the **Show** action beside the camera status to switch to the event’s subject. After dragging out of an automatic view, **Resume auto** restores the camera cuts.
 
-If the UTC clock falls outside Sputnik 1, Apollo 11 or Griffin-1, the third-person view shows the replay dates. Choose **Start replay** for the standard countdown or **Start guided replay** for the first chapter. Starlink satellites with catalogue orbits can still be followed beyond the replay.
+If the UTC clock falls outside Wright Flyer, Sputnik 1, Vostok 1, Apollo 11 or Griffin-1, the third-person view shows the replay dates. Choose **Start replay** for the standard countdown or **Start guided replay** for the first chapter. Starlink satellites with catalogue orbits can still be followed beyond the replay.
+
+Click or tap a model part to read its description beside the selected point. The card opens on the other side when space is tight. Drag the title to move it or press **Esc** to dismiss it.
 
 ## Flight instruments
 
-Press **B**, click **Gimbal** on the bottom ribbon or enable **Settings → Panels & overlays → Gimbal** in a spacecraft view. Drag the title to move the instrument. The reading stays with the craft as you rotate the camera.
+The gimbal opens in the lower-right corner of spacecraft views. Drag its title to move it. Toggle it with **B**, **Gimbal** on the bottom ribbon or **Settings → Panels & overlays → Gimbal**. SolSim remembers your visibility choice. The reading stays with the craft as you rotate the camera.
 
 - **Top** follows the model’s upward axis, marked by amber wings. The blue half of the ball is above the local horizon and the brown half is below it.
 - **Travel** shows motion relative to the rotating surface. A cyan ring marks forward travel. **AFT** means the craft is moving backwards. The rim arrow shows which way to turn, or a crossed ring marks travel directly behind you. A stationary vehicle has no travel direction.
@@ -22,7 +24,7 @@ Press **B**, click **Gimbal** on the bottom ribbon or enable **Settings → Pane
 
 The title names the reference body. On the Apollo and Griffin transfers the gimbal compares the gravitational pull of Earth and the Moon at the spacecraft. Other orbiters use their parent body. The instrument follows the simulated path and model orientation, including when you pause or rewind.
 
-The **engine indicators** use the same clock as the exhaust. White dots mark firing engines and grey dots mark idle engines. The count beside each group name shows how many engines are firing. On Sputnik 1, each dot represents a main combustion chamber. For example, **3/9** means three of the nine engines are firing.
+The **engine indicators** use the same clock as the exhaust. White dots mark firing engines and grey dots mark idle engines. The count beside each group name shows how many engines are firing. On the R-7 stages of Sputnik 1 and Vostok 1, each dot represents a main combustion chamber. For example, **3/9** means three of the nine engines are firing.
 
 - The upper blue bar shows **Throttle**, averaged across the engines currently firing.
 - The lower orange bar shows **Fuel remaining**, an estimate based on planned burn times, throttle and the number of engines firing. An empty bar means the planned burns have finished. The simulation has no measured tank levels or reserve quantities.
@@ -34,8 +36,28 @@ Hover over an engine group’s name to see its full name above the panel. Hover 
 The badge beside the title describes the flight path. Each timeline badge describes the **event time** independently of the animated motion.
 
 - **Recorded** — A time documented in a historical mission record, such as Apollo 11 touchdown.
-- **Reconstructed** — A historical path or estimated event time assembled from published information. This covers the Sputnik 1, Apollo 11, Starlink 6-2 and Starlink Group 31-3 trajectories.
+- **Reconstructed** — A historical path or estimated event time assembled from published information. This covers the Wright Flyer, Sputnik 1, Vostok 1, Apollo 11, Starlink 6-2 and Starlink Group 31-3 trajectories.
 - **Predicted** — An illustrative flight plan generated before the mission. All Griffin-1 times and motion use this label, including after the scenario date passes.
+
+## Wright Flyer
+
+17 December 1903, Kill Devil Hills, North Carolina. Choose **Wright Flyer → Launch Guided Mission** to watch all four attempts in just over three minutes. Search for **Kitty Hawk** or **Wright brothers**. The guide pairs 19 chapters with three original photographs. The animated figures are fictional demonstrators. [Watch the crew](media/wright-crew.mp4) in an 18-second clip. The [crew notes](wright-people.md) describe how their hands, feet and controls move together.
+
+**Highlights** plays every run at 1× and skips the long intervals for repairs and carrying the machine back. Turn it off to let the clock run through each interval. The view holds at the previous landing until the next preparation. Select **Flight 1–4** on the flight profile or use **Jump to phase**. Either keeps your current playback speed, including pause.
+
+| Mission time | Camera to try | What to watch |
+| --- | --- | --- |
+| T−19 s | Plate camera and bulb | The photographer has a rubber bulb in hand. Stay in this view through T+0.95 s to see the squeeze. |
+| T−5 s | Wingtip attendant | Watch the runner keep pace with the right wing, then let go. |
+| T+0.95 s | First photograph | Compare the tilt of the wings, the rail and the wing rest with the original glass negative. |
+| T+00:45:00 | Rail and truck | The second flight begins. Watch the truck coast away under the skids. |
+| T+01:05:13 | Trailing view | A gust raises the left wing. Two seconds later the same wing strikes the sand. |
+| T+01:25:00 | Prone controls | The fourth flight starts. Try **Engine and chains** and **Forward elevator** as the pitching subsides. |
+| T+01:25:59 | Sand-level tracker | The machine dives and the front frame breaks. The later overturn at camp is described in the guide. |
+
+**Flight profile** plots estimated height against distance from lift, with an expanded vertical scale. Each flight fills the width of the chart. The dotted curve shows the full flight and the blue line shows the distance covered. The instruments distinguish horizontal speed over the ground from estimated airspeed in the headwind. Engine and propeller speeds replace the rocket fuel gauges. Height measures the skid reference above its resting position. A tilted aircraft can touch the sand while that point is still above it.
+
+The [flight records](wright-history.md) explain the approximate local times, competing measurements and model limits. The [airframe](wright-airframe.md) and [site](wright-site.md) notes document dimensions and sources. See the [side-by-side views with Apollo 11](media/wright-quality.jpg) and the [replay audit](wright-audit.md) for comparisons in motion and remaining checks.
 
 ## Sputnik 1
 
@@ -66,6 +88,29 @@ After core cutoff, **Ground track** shows one orbit’s altitude profile. The so
 
 **Jump to phase → Radio fix · 40° N** takes you to one of 27 recorded northbound crossings used to reconstruct the first three weeks. Open **Radio log** from the ground track or the phase menu to see the recorded and simulated times side by side. Select an observation to pause the replay there. The 25 distinct southbound crossings provide a check outside the phase fit. The log shows the root mean square (RMS) and largest absolute timing errors for each direction. Later orbit numbers, battery exhaustion and the time and place of re-entry are estimates. See the [flight data and checks](sputnik-orbit.md), [R-7 and PS-1 models](sputnik-vehicle.md) and [launch site and imagery](sputnik-site.md).
 
+## Vostok 1
+
+12 April 1961, 06:06:59.700 UTC. Choose **Vostok 1 → Launch Guided Mission** to join Yuri Gagarin at Site 1, 90 minutes before liftoff. The 29 written chapters follow the hatch check, ascent, one circuit of Earth and the return near Engels. **Highlights** skips the gaps at 1×. Switch it off to keep the clock running between chapters. **Standard Launch** starts at T−5 s. Search for **Gagarin**, **Восток** or **8K72K** to find the flight.
+
+### What to watch
+
+| Elapsed time | Camera | Look for |
+| --- | --- | --- |
+| T−01:08:59.7 | Hatch · access deck | A failed contact check prompts the crew to remove the hatch and reseal it. The model condenses the work into 26 seconds. |
+| T−6.4 s | Engine pit · 20 chambers | Four RD-107s surround one RD-108. The four support arms swing clear as the load comes off. |
+| T+119.84 to 124 s | Korolev cross | The lower links unlock. Two measured nose contacts release 20 ms apart. The four boosters swing away. |
+| T+155.55 to 157 s | Fairing · broadside | The second half moves first. Pause at 156.3 s to see the spherical cabin between both halves. |
+| T+312 to 316 s | Block E · hot staging | The upper engine lights through the open lattice. Neither the ignition nor the exact core separation time is certain. |
+| T+687.1 s | Spacecraft separation | Vostok leaves Block E and unfolds its aerials. The track panel shows inertial speed alongside the Earth-fixed speed in Mission control. |
+| T+01:02:04 | Vostok · Earth limb | The Sun clears the horizon just before Gagarin reports daylight. |
+| T+01:18:06.7 | TDU · retrofire | The braking engine fires. Pressure drops early, the timer cuts thrust and the modules stay attached for about ten extra minutes. |
+| T+01:29:00.3 | Module separation | The instrument compartment finally detaches. The spherical capsule makes a ballistic entry. |
+| T+01:37:40.5 | Ejection port | The seat leaves the hatch. Follow **Recovery parachutes** or **Empty capsule** to track either descent. |
+
+At ejection, **Ground track** changes to **Two descents**. Cyan traces the pilot’s harness and amber traces the capsule. The selected camera controls which trajectory, height, speed and gimbal you see. The white canopy carries the empty capsule. The two orange canopies carry the harness. The model shows the recovery equipment without a portrait of the pilot.
+
+The timeline uses the OKB-1 engineering report’s 07:48 UTC capsule touchdown and 07:53 pilot landing. The commonly quoted 108 minutes uses a later end time. The last 20 seconds let you watch the parachutes settle. The whole path is reconstructed. Some recorded times refer to radio calls or switch contacts. The [flight history](vostok-history.md) explains the differing accounts, altitude datums, orbit checks and estimated descent. See also the [vehicle](vostok-vehicle.md), [launch and landing landscapes](vostok-site.md) and [open comparison with Apollo 11](vostok-audit.md).
+
 ## Apollo 11
 
 16 July 1969, 13:32 UTC. **Jump to phase** for rollout, launch, lunar landing, EVA, ascent, docking and splashdown. Camera follows Eagle after undocking.
@@ -76,7 +121,7 @@ Between undocking and redocking, select **Eagle** or **Columbia** in Mission tra
 
 Timing — [NASA SP-4029, Apollo by the Numbers](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf#page=115), [NASA’s rollout record](https://www.flickr.com/photos/nasacommons/47100795144/) and [Apollo Flight Journal](https://apollojournals.org/afj/ap11fj/27day9-entry.html).
 
-Descent — Jump to **Approach phase** and press `B` to compare Eagle’s attitude with its direction of travel. The gimbal measures pitch above the local horizon, so an upright lander reads +90°. Watch Eagle tip closer to upright over West Crater, then pitch back to brake again.
+Descent — Jump to **Approach phase** and use the gimbal to compare Eagle’s attitude with its direction of travel. The gimbal measures pitch above the local horizon, so an upright lander reads +90°. Watch Eagle tip closer to upright over West Crater, then pitch back to brake again.
 
 The reconstruction combines the [planned braking profile, Table I](https://www.nasa.gov/wp-content/uploads/static/history/alsj/nasa58040.pdf#page=9), the [Apollo 11 Mission Report](https://www.nasa.gov/wp-content/uploads/static/apollo50th/pdf/A11_MissionReport.pdf#page=72) and [the crew’s altitude and speed calls](https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html). Intermediate speeds, pitch and sideways drift are estimates. During manual control, changes in forward and downward speed determine the tilt of the engine.
 

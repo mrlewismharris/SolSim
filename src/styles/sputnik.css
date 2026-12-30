@@ -1,11 +1,11 @@
-body.sputnik #telemetry.outsideSputnik, body.sputnik #map.outsideSputnik { display: none !important; }
+body:is(.sputnik,.vostok) :is(#telemetry,#map).outsideSputnik { display: none !important; }
 #sputnikBeacon canvas {
   display: block;
   width: 100%;
   margin-block: var(--ui-tight);
 }
 #sputnikBeacon small { color: var(--ui-muted); }
-#sputnikTrack {
+:is(#sputnikTrack,#vostokTrack) {
   margin-block: var(--ui-tight);
   padding-block: var(--ui-tight);
   border-top: 1px solid var(--line);
@@ -13,24 +13,24 @@ body.sputnik #telemetry.outsideSputnik, body.sputnik #map.outsideSputnik { displ
   font-size: 10px;
   font-variant-numeric: tabular-nums;
 }
-#sputnikTrack div {
+:is(#sputnikTrack,#vostokTrack) div {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--ui-tight);
   flex-wrap: wrap;
 }
-#sputnikTrack strong { color: var(--cyan); }
-#sputnikTrack canvas { display: block; width: 100%; margin-block: 3px; }
-body.sputnik[data-mission-dock="bottom"] #mission .estimate {
+:is(#sputnikTrack,#vostokTrack) strong { color: var(--cyan); }
+:is(#sputnikTrack,#vostokTrack) canvas { display: block; width: 100%; margin-block: 3px; }
+body:is(.sputnik,.vostok)[data-mission-dock="bottom"] #mission .estimate {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--mission-gap);
 }
-body.sputnik[data-mission-dock="bottom"] #flightNote { flex: 1 1 15rem; }
+body:is(.sputnik,.vostok)[data-mission-dock="bottom"] #flightNote { flex: 1 1 15rem; }
 @container (max-height: 760px) {
-  #sputnikTrack canvas { height: 28px; }
+  :is(#sputnikTrack,#vostokTrack) canvas { height: 28px; }
 }
 
 #sputnikLogOpen { pointer-events: auto; }

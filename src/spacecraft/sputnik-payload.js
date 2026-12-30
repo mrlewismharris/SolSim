@@ -1,5 +1,6 @@
 import * as T from "three";
 import { aralShader } from "../rendering/sputnik-atlas.js";
+import { entrySphere, plasmaField } from "../shaders/engine-exhaust.js";
 import { bake, group, part, plate, rod, ring, v } from "./griffin-hardware.js";
 import { events as e } from "./sputnik-events.mjs";
 import { sputnikAttitude, sputnikCentre } from "./sputnik-power.mjs";
@@ -32,6 +33,11 @@ function polishedShell() {
     psLights: { value: null },
     psClouds: { value: null },
     psAtlas: { value: null },
+    psFlow: { value: new T.Matrix4() },
+    psHeat: { value: 0 },
+    psWear: { value: 0 },
+    turbulence: { value: null },
+    seconds: { value: 0 },
   };
   material.customProgramCacheKey = () => "ps-1-polished-shell";
   material.onBeforeCompile = (shader) => {
@@ -43,7 +49,35 @@ function polishedShell() {
       uniform mat4 modelViewMatrix;
       uniform vec4 psLengths;
       uniform sampler2D psLand, psLights, psClouds, psAtlas;
+      uniform mat4 psFlow;
+      uniform float psHeat, psWear, seconds;
+      uniform highp sampler3D turbulence;
       ${aralShader}
+      ${plasmaField}
+
+      // Trace outwards from the mirror through the detached shock. Pack
+      // samples close to the metal and spread them out into the wake.
+      vec3 reflectedPlasma(vec3 n, vec3 ray) {
+        vec3 origin = sphereCentre + ${entrySphere.radius} * n * vec3(1.,-1.,1.);
+        vec3 d = ray * vec3(1.,-1.,1.);
+        vec3 light = vec3(0.);
+        for (int i=0; i<12; i++) {
+          float s = float(i)+.5;
+          vec3 q = origin + d*(.05*s*s);
+          if (q.y <= 0.) break;
+          float h = max(0.,q.y-.08);
+          light += .1*s * smoothstep(0.,.1,q.y) * plasmaEmission(q,h,length(q.xz),sphereShock(h));
+        }
+        return 1. - exp(-light * psHeat);
+      }
+
+      // The uneven loss of polish stays attached to the spinning shell.
+      float mottling(vec3 p) {
+        vec4 patches = texture(turbulence, p*.45) - .5;
+        vec4 grain = texture(turbulence, p*1.8 + .07*patches.xyz) - .5;
+        float fine = texture(turbulence, p*6.5).z - .5;
+        return patches.x + .5*grain.y + .25*fine;
+      }
 
       vec3 reflectedEarth(vec3 ray) {
         float mu = dot(-ray, psUp);
@@ -118,6 +152,19 @@ function polishedShell() {
       // Fade the studio fill reflected in the clear sky during eclipse.
       outgoingLight *= mix(.007, .95, sunlight);
       outgoingLight = reflectedRods(outgoingLight + 1.09*reflectedEarth(reflection) + bounce, p, ray);
+      if (psHeat > 0. || psWear > 0.) {
+        vec3 n = mat3(psFlow) * (transpose(mat3(viewMatrix)) * normal);
+        vec3 gas = reflectedPlasma(n, mat3(psFlow) * reflection);
+        float grain = mottling(p);
+        float wear = smoothstep(.02,.98,psWear*(1. + .6*grain));
+        float polish = (1.-wear)*(1.-wear);
+        // As the mirror dulls, the windward side still scatters light
+        // from the hot cap. The cooler, sheltered side stays much darker.
+        float front = smoothstep(-.2,1.,n.y);
+        vec3 matte = vec3(.016,.018,.022) + psHeat * vec3(.23,.052,.009)*front*front;
+        outgoingLight = mix(matte*(1.-grain), outgoingLight, polish);
+        outgoingLight += gas * gas * mix(.036*(1.-grain),.92,polish);
+      }
       #include <opaque_fragment>
     `,
       );
@@ -125,7 +172,7 @@ function polishedShell() {
   return {
     material,
     lengths: uniforms.psLengths.value,
-    update({ altitude = 0, up, sun, dayMap, nightMap, clouds, atlas }, angle) {
+    update({ altitude = 0, up, sun, dayMap, nightMap, clouds, atlas, plasma }, angle) {
       uniforms.psRadius.value = 1 + Math.max(0, altitude) / 6371;
       uniforms.psOpening.value = angle;
       if (up) uniforms.psUp.value.copy(up).normalize();
@@ -134,6 +181,16 @@ function polishedShell() {
       uniforms.psLights.value = nightMap;
       uniforms.psClouds.value = clouds;
       uniforms.psAtlas.value = atlas;
+      // Dulling lags first light and persists as the plasma fades at breakup.
+      const wear = plasma ? 1 - T.MathUtils.smoothstep(altitude, 78, 105) : 0;
+      material.roughness = .22 + .48 * wear;
+      uniforms.psWear.value = wear;
+      uniforms.psHeat.value = plasma?.heat ?? 0;
+      if (plasma) {
+        uniforms.psFlow.value.copy(plasma.worldToFlow);
+        uniforms.turbulence.value = plasma.turbulence;
+        uniforms.seconds.value = plasma.seconds;
+      }
     },
   };
 }

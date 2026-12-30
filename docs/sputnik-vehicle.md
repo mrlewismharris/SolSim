@@ -27,6 +27,8 @@ The [17 October 1957 range report on 8K71PS No. M1-1](https://rvsn.info/library/
 
 ## Last pass
 
-The entry view uses a spherical bow shock with a turbulent wake. The thin antennas erode ahead of the shell. The heating, fragment trails, timing and breakup are illustrative. See [the orbit reconstruction](sputnik-orbit.md#decay-and-re-entry) for the limits of the available record.
+The polished shell reflects the bow shock and turbulent wake. As the thin antennas erode, the aluminium gradually loses its mirror finish. Dark, mottled patches rotate with the sphere while the leading side catches the strongest glow.
+
+[ESA plasma wind tunnel tests](https://blogs.esa.int/cleanspace/2017/03/02/how-do-materials-behave-during-atmospheric-re-entry/) found oxide layers on heated aluminium alloys. The replay uses a rougher surface to suggest that change. The colour, heating, fragment trails, timing and breakup are illustrative. See [the orbit reconstruction](sputnik-orbit.md#decay-and-re-entry) for the limits of the available record.
 
 Run `node tests/test-sputnik-vehicle.mjs` for the stack envelope, chamber counts, booster pivot and velocity checks, antenna clearance through the cap slots, reflector alignment, spin and replay checks.

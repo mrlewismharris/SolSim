@@ -1,3 +1,4 @@
+import { vostokPower } from "./vostok-power.mjs";
 import { sputnikPower } from "./sputnik-power.mjs";
 import { apolloPower } from "./apollo-burns.js";
 import { falconPower } from "./falcon-flight.js";
@@ -66,10 +67,10 @@ function integrate(e, powerAt) {
 // on every frame, so cache by vehicle layout rather than object identity.
 const budgets = new Map();
 export function fuelBudget({ engines, e }) {
-  const vehicle = engines.rd107 ? "sputnik" : engines.booster ? "starship" : engines.lander ? "heavy" : engines.core ? "falcon" : "apollo";
+  const vehicle = engines.rd0109 ? "vostok" : engines.rd107 ? "sputnik" : engines.booster ? "starship" : engines.lander ? "heavy" : engines.core ? "falcon" : "apollo";
   if (!budgets.has(vehicle)) {
     const powerAt = t =>
-      engines.rd107 ? sputnikPower(t) : engines.booster ? raptorState(t, e) : engines.core ? falconPower({ t, e }) : apolloPower(t);
+      engines.rd0109 ? vostokPower(t) : engines.rd107 ? sputnikPower(t) : engines.booster ? raptorState(t, e) : engines.core ? falconPower({ t, e }) : apolloPower(t);
     budgets.set(vehicle, integrate(e, powerAt));
   }
   return budgets.get(vehicle);

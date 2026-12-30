@@ -1,6 +1,27 @@
 // Also used to bound the screen pixels copied for refraction.
 export const heat = { cutoff: .005, full: .18, amplitude: .009, fine: .57 };
 
+// The camera and PS-1's mirror sample the same moving shock and wake.
+export const entrySphere = { centre: 2.42, radius: 1.94 };
+export const plasmaField = /* glsl */ `
+const vec3 sphereCentre = vec3(0.,${entrySphere.centre},0.);
+
+float sphereShock(float h) {
+  return sqrt(max(0., 2.34*2.34 - pow(max(0.,2.34-h),2.))) + h*.072;
+}
+
+vec3 plasmaEmission(vec3 p, float h, float r, float edge) {
+  vec2 uv = p.xz/max(edge,.25);
+  vec4 eddy = textureLod(turbulence, vec3(uv * 6., h*.54 - seconds*12.)/32.,0.) - .5;
+  float fine = textureLod(turbulence, (vec3(uv * 19., h*1.3 - seconds*29.) + 2.*eddy.xyz)/32.,0.).x - .5;
+  float noise = eddy.y + .55*fine;
+  float gap = abs(r - edge + noise * (.09 + h*.11));
+  float shock = exp(-gap*6. - h*.51);
+  float wake = exp(-gap*1.9 - h*.2) * max(0.,.89 + noise*2.7);
+  return shock * vec3(3.,1.48,.43) + wake * vec3(1.5,.25,.08);
+}
+`;
+
 export default /* glsl */ `
 // Integrate a moving density field through each expanding exhaust jet.
 // Local coordinates are metres with positive Y pointing downstream.
@@ -179,36 +200,45 @@ vec4 vacuumJet(vec3 d, float path) {
 #endif
 
 #ifdef PLASMA
+${plasmaField}
+
 // A detached bow shock wraps around the heat shield before shearing into
 // the wake. The capsule sits inside this volume, so stop at its near wall.
 vec4 entryPlasma(vec3 d, float path) {
   vec3 light = vec3(0.);
+  float exposure = power;
+#ifdef REFLECTIVE_SHELL
+  // End the foreground integral exactly at the mirror to avoid stepped
+  // rings. Leave headroom for reflected light under this additive pass,
+  // retaining the bright, long columns of gas at the limb.
+  vec3 start = entry - sphereCentre;
+  float along = -dot(start,d);
+  float halfChord = sqrt(max(0.,along*along - dot(start,start) + nozzle*nozzle));
+  if (halfChord > 0. && along > 0.) {
+    path = min(path, along - halfChord);
+    exposure *= mix(1.,.17,smoothstep(0.,.64,halfChord/nozzle));
+  }
+#endif
   float ds = path / 24.;
   for(int i = 0; i < 24; i++) {
     vec3 p = entry + d * ((float(i) + .5) * ds);
     float h = max(0.,p.y-.08);
     float r = length(p.xz);
 #ifdef SPHERE_ENTRY
-    // Sputnik's centre is 2.42 units aft of the shock. The shock wraps
-    // the leading hemisphere and opens into the trailing shear layer.
-    if (length(vec2(r,p.y-2.42)) < nozzle) break;
-    float edge = sqrt(max(0., 2.34*2.34 - pow(max(0.,2.34-h),2.))) + h*.072;
+    // The shock wraps the leading hemisphere and opens into the wake.
+    #ifndef REFLECTIVE_SHELL
+      if (length(p - sphereCentre) < nozzle) break;
+    #endif
+    float edge = sphereShock(h);
 #else
     if (p.y > .46 && r < 1.95 * (1. - (p.y - .46) * .29)) break;
     float edge = 2.24 * sqrt(max(0.,1. - pow(max(0.,1. - h/1.18),2.))) + h * .105;
 #endif
-    vec2 uv = p.xz/max(edge,.25);
-    vec4 eddy = textureLod(turbulence, vec3(uv * 6., h*.54 - seconds*12.)/32.,0.) - .5;
-    float fine = textureLod(turbulence, (vec3(uv * 19., h*1.3 - seconds*29.) + 2.*eddy.xyz)/32.,0.).x - .5;
-    float noise = eddy.y + .55*fine;
-    float gap = abs(r - edge + noise * (.09 + h*.11));
-    float shock = exp(-gap*6. - h*.51);
-    float wake = exp(-gap*1.9 - h*.2) * max(0.,.89 + noise*2.7);
     float fade = (1.-smoothstep(.78,.99,r/(nozzle*1.55+p.y*spread))) * smoothstep(0.,.1,p.y);
-    light += fade * ds * (shock * vec3(3.,1.48,.43) + wake * vec3(1.5,.25,.08))
+    light += fade * ds * plasmaEmission(p, h, r, edge)
         * (1.-smoothstep(.34,1.,h/reach));
   }
-  return vec4(1. - exp(-light * power),1.);
+  return vec4(1. - exp(-light * exposure),1.);
 }
 #endif
 

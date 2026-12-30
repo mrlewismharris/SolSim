@@ -5,9 +5,9 @@ import { build } from "vite";
 import { missions, times } from "../src/spacecraft/missions.js";
 import { elapsedClock, eventClock, parseElapsed, replayBounds } from "../src/ui/replay-timeline.mjs";
 
-const [falcon, starship, apollo, griffin, sputnik] = missions;
+const [falcon, starship, apollo, griffin, sputnik, vostok, wright] = missions;
 for (const mission of [undefined, falcon, starship]) assert.equal(replayBounds(mission), null);
-for (const mission of [apollo, griffin, sputnik]) {
+for (const mission of [apollo, griffin, sputnik, vostok, wright]) {
   const e = times(mission);
   assert.deepEqual(replayBounds(mission), {
     start: mission.start + e.pad * 1000, end: mission.start + e.end * 1000,
@@ -54,7 +54,7 @@ try {
   for (const mission of missions) {
     const e = times(mission);
     const finite = !mission.payloads;
-    const target = mission === sputnik ? "deploy" : "touch";
+    const target = mission === wright ? "lift2" : mission === sputnik ? "deploy" : mission === vostok ? "split" : "touch";
     const step = finite ? 1 : 0.1;
     const last = mission.events.at(-1);
     await page.evaluate(mission => {

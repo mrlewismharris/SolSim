@@ -1,8 +1,12 @@
+import { vostokCamera } from "../camera/vostok-broadcast.mjs";
 import { release313 } from "../spacecraft/starship-flight.js";
 
 // Use the same subject windows for an event jump and a scrub into that event.
 // The four-second lead-in lets highlights frame the vehicle before ignition.
 function subjectAt(id, t, e) {
+  if (id === "vostok1" && t >= e.eject && t <= e.end) {
+    return vostokCamera("auto", { t }) === "capsule" ? "capsule" : "canopy";
+  }
   if (id === "56287") {
     if (t >= e.entry - 5 && t < e.touch + 5) return "booster";
     if (Math.abs(t - e.ses) <= 4 || Math.abs(t - e.fairing) <= 4) return "upper";
@@ -22,6 +26,7 @@ function subjectAt(id, t, e) {
 }
 
 const labels = {
+  capsule: "empty capsule", canopy: "recovery harness",
   booster: "booster", ship: "Ship 43", payload: "payload",
   upper: "upper stage", first: "first V3",
   eagle: "Eagle", columbia: "Columbia", eva: "lunar EVA",
@@ -39,6 +44,8 @@ function viewing(flight, camera, fallback) {
 
 function matches(subject, flight, camera) {
   switch (subject) {
+    case "capsule": return flight?.followCapsule;
+    case "canopy": return !flight?.followCapsule;
     case "booster": return flight?.booster;
     case "upper": return !flight?.booster;
     case "ship": return flight?.stage === "Ship 43";
@@ -54,7 +61,7 @@ function matches(subject, flight, camera) {
 export function createMissionCamera(view, choose, { isColumbia, setColumbia }, $) {
   const booster = $("followBooster"), ship = $("followShip");
   const show = $("showEventSubject"), resume = $("resumeCamera"), status = $("cameraSubject");
-  let mission, events, subject, manual, requested, resumeUntil, earlyBooster;
+  let mission, events, subject, manual, requested, resumeUntil, earlyBooster, capsule;
   const automatic = () => view.broadcast === "auto" || view.broadcast === "staging";
 
   function apply(target) {
@@ -66,6 +73,7 @@ export function createMissionCamera(view, choose, { isColumbia, setColumbia }, $
   }
   function override(reason) {
     if (reason === "drag" && automatic()) resumeUntil = performance.now() + 6000;
+    if (reason !== "drag") capsule = false;
     if (reason === "apollo") view.broadcast = "";
     manual = true;
     requested = undefined;
@@ -89,7 +97,7 @@ export function createMissionCamera(view, choose, { isColumbia, setColumbia }, $
         return;
       }
     }
-    choose(subject === "eva" ? "eva" : "");
+    choose(["eva", "capsule", "canopy"].includes(subject) ? subject : "");
     apply(subject);
     manual = true;
   };
@@ -100,19 +108,23 @@ export function createMissionCamera(view, choose, { isColumbia, setColumbia }, $
     // An early Falcon booster shot precedes the usual recovery window.
     // Dragging out of the shot must retain the vehicle, not just the pose.
     recoveryFeed: () => !!view.broadcast || earlyBooster,
+    // The capsule may already be on the ground when the harness is
+    // kilometres above it. Dragging the view must keep the same subject.
+    vostokSubject: () => view.broadcast || (manual && capsule ? "capsule" : ""),
     snapshot() {
-      const savedManual = manual, savedTarget = requested, savedBooster = earlyBooster;
+      const savedManual = manual, savedTarget = requested, savedBooster = earlyBooster, savedCapsule = capsule;
       return () => {
         manual = savedManual;
         requested = savedTarget;
         earlyBooster = savedBooster;
+        capsule = savedCapsule;
       };
     },
     reset(m, e) {
       mission = m;
       events = e;
       manual = false;
-      earlyBooster = false;
+      earlyBooster = capsule = false;
       requested = subject = undefined;
       resumeUntil = 0;
     },
@@ -129,6 +141,13 @@ export function createMissionCamera(view, choose, { isColumbia, setColumbia }, $
       const auto = automatic();
       if (auto) manual = false;
       if (manual || view.pair?.apollo) return;
+      if (m.id === "vostok1" && !auto) {
+        // Keep the standard third-person view except when a requested
+        // event belongs to the other descent. Honour manual overrides.
+        const target = subjectAt(m.id, t, events);
+        if (requested === "capsule" && target === "capsule") view.broadcast = "capsule";
+        else if (view.broadcast === "capsule") view.broadcast = "";
+      }
       if (m.id === "apollo11") {
         const target = subjectAt(m.id, t, events);
         const columbia = target === "columbia";
@@ -147,6 +166,7 @@ export function createMissionCamera(view, choose, { isColumbia, setColumbia }, $
     },
     update(m, flight, camera, date) {
       if (m !== mission) return;
+      capsule = !!flight?.followCapsule;
       earlyBooster = m.id === "56287" && !!flight?.booster && flight.t < events.entry - 5;
       subject = subjectAt(m.id, (+date - m.start) / 1000, events);
       const mode = automatic() ? "Auto" : manual ? "Manual" : "Viewing";

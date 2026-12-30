@@ -42,6 +42,18 @@ try {
       const panels = [...document.querySelectorAll("#telemetry,#engineStatus,#navball,#map,#zoom,footer nav")]
         .filter(el => el.offsetWidth && getComputedStyle(el).visibility !== "hidden");
       const collisions = [];
+      const area = document.querySelector("#ui").getBoundingClientRect();
+      const ball = document.querySelector("#navball").getBoundingClientRect();
+      const bottom = document.body.dataset.missionDock === "bottom"
+        ? document.querySelector("#mission").getBoundingClientRect().top : area.bottom;
+      if (!ball.width || ball.right > area.right + 1 || ball.bottom > bottom + 1 ||
+          ball.left < area.left || ball.top < area.top ||
+          area.right - ball.right > 85 || bottom - ball.bottom > 105)
+        collisions.push("Gimbal outside lower right corner");
+      const guide = document.querySelector("#guide").getBoundingClientRect();
+      if (guide.right > ball.left + 1 && guide.left < ball.right - 1 &&
+          guide.bottom > ball.top + 1 && guide.top < ball.bottom - 1)
+        collisions.push("Gimbal overlaps guide");
       for (const [index, el] of panels.entries()) {
         const a = el.getBoundingClientRect();
         for (const other of panels.slice(index + 1)) {
@@ -68,7 +80,7 @@ try {
   await page.click("#guideCC");
   await seek(369963);
   await page.waitForFunction(() => document.querySelector("#guideSubtitles").innerText.includes("Eagle"));
-  await page.keyboard.press("b");
+  await page.waitForSelector("#navball");
   const scale = async value => page.locator("#uiScale").evaluate((slider, percent) => {
     slider.value = percent;
     slider.dispatchEvent(new Event("input"));
@@ -85,6 +97,7 @@ try {
     assert.equal(await page.inputValue("#uiScale"), String(size));
   }
   await page.keyboard.press("b");
+  assert.ok(await page.isHidden("#navball"));
   assert.equal(await page.getAttribute("#guideStart", "aria-controls"), "events");
   await page.press("#guideStart", "Enter");
   assert.ok(await page.evaluate(() => document.activeElement.closest("#events") !== null));

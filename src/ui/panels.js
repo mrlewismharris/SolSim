@@ -8,7 +8,7 @@ const options = [
   ["Sky controls", "#skyBtn", true],
   ["Place labels", "#labels", false],
   ["Telemetry", "#telemetry", true],
-  ["Gimbal", "#navball", false],
+  ["Gimbal", "#navball", true],
   ["Ground track", "#map", true],
   ["Satellite orbit lines", "#orbitTrajectory", true],
   ["Estimated TDRS link", "#relay", true],

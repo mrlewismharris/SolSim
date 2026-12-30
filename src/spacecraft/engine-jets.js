@@ -97,7 +97,7 @@ export function createJets(turbulence) {
         defines: clustered ? {
           [kerosene ? "MERLIN" : "RAPTOR"]: 1, MERGED: profile.merged ? 1 : 0, R7: profile.r7 ? 1 : 0,
         } :
-          profile?.sphere ? { PLASMA: 1, SPHERE_ENTRY: 1 } :
+          profile?.sphere ? { PLASMA: 1, SPHERE_ENTRY: 1, REFLECTIVE_SHELL: !!profile.reflective } :
           profile?.plasma ? { PLASMA: 1 } : profile ? { VACUUM: 1 } : {},
         blending: additive ? T.AdditiveBlending : T.NormalBlending,
         premultipliedAlpha: !additive,
@@ -134,5 +134,5 @@ export function createJets(turbulence) {
     };
   }
 
-  return { jet, heat, setTime };
+  return { jet, heat, setTime, clock };
 }

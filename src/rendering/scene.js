@@ -3,6 +3,9 @@ import { broadcastFrame, pressRight } from "../camera/apollo-broadcast.mjs";
 import { falconFrame } from "../camera/falcon-broadcast.mjs";
 import { rocketAnchor, starshipFrame } from "../camera/starship-broadcast.mjs";
 import { aralShader, sputnikAtlas } from "./sputnik-atlas.js";
+import { drawWright } from "../spacecraft/wright-models.js";
+import { vostokFrame } from "../camera/vostok-broadcast.mjs";
+import { drawVostok } from "../spacecraft/vostok-models.js";
 import { sputnikFrame } from "../camera/sputnik-broadcast.mjs";
 import { drawSputnik } from "../spacecraft/sputnik-models.js";
 import { steppeVisibility } from "../spacecraft/sputnik-ground.js";
@@ -411,9 +414,13 @@ export function reset() {
   view.turn = 0;
   view.pitch = { third: 26, free: -20, ground: 9 }[view.mode] || 0;
   view.yaw = view.mode === "third" ? 32 : 0;
-  if (view.mode === "third" && view.subject?.mission?.id === "sputnik1") {
+  if (view.mode === "third" && ["sputnik1", "vostok1"].includes(view.subject?.mission?.id)) {
     view.yaw = 68;
     view.pitch = 7;
+  }
+  if (view.mode === "third" && view.subject?.mission?.id === "wrightFlyer") {
+    view.yaw = 51;
+    view.pitch = 13;
   }
   if (view.mode === "third" && view.subject?.group === "31-3") {
     view.yaw = 61;
@@ -504,8 +511,8 @@ export function render(date, pos, geo, rate, remote, profile) {
   const forward = up.clone().cross(right);
   const point = up.clone().multiplyScalar(6371 + geo.height);
   const lunarMission = pos.lunarMission && !view.body && mode !== "ground";
-  const sputnik = pos.sputnik && !pos.absent && !view.body;
-  if (sputnik) {
+  const baikonur = (pos.sputnik || pos.vostok) && !pos.absent && !view.body;
+  if (baikonur) {
     const state = pos.flight;
     point.copy(state.pose.centre);
     forward.copy(state.forward);
@@ -595,23 +602,47 @@ export function render(date, pos, geo, rate, remote, profile) {
   const dock = uiHidden ? null : document.body.dataset.missionDock;
   const separateGuide = launch && mode === "third" && !uiHidden && !guidePanel.hidden &&
     !guidePanel.classList.contains("placed") && !guidePanel.parentElement.hasAttribute("data-shared-guide");
+  // Within a few metres of the sand, keep the entire frame in local
+  // metres. Use the simulator ephemeris for the winter sun at each trial.
+  if (pos.wright && launch && !trackingRemote && !ground && !view.body) {
+    const daylight = new V(sun.dot(forward), sun.dot(up), sun.dot(right)).normalize();
+    const layout = {
+      left: dock === "left" ? panelWidth + 24 : 0,
+      right: (dock === "right" ? panelWidth : 0) + (separateGuide ? guideWidth + 85 : uiHidden ? 0 : 66),
+      bottom: dock === "bottom" ? panelHeight : 0,
+    };
+    document.getElementById("labels").style.visibility = "hidden";
+    drawTrajectory(camera);
+    drawStationLink(camera);
+    drawStarlinkWeb(camera, point);
+    profile?.beginDraws(renderer.info);
+    profile?.phase("Kill Devil Hills", true);
+    const frame = drawWright(renderer, camera, flight, view, layout, daylight);
+    replayLift = frame.lift;
+    replayShift = frame.shift;
+    orbitModel = frame.plane;
+    inspectionRoot = frame.scene;
+    finishFrame({ profile });
+    return;
+  }
   // A bottom timeline lifts the optical centre. Preserve headroom above it,
   // especially for the vertical pair of boosters and the spinning antennas.
-  let sputnikFit = 1;
-  if (sputnik && mode === "third" && dock) {
+  let baikonurFit = 1;
+  if (baikonur && mode === "third" && dock) {
     if (dock === "bottom") {
       const height = T.MathUtils.clamp(1 - panelHeight / innerHeight, .35, .77);
-      sputnikFit = Math.min(.92, height / Math.min(1, camera.aspect));
+      baikonurFit = Math.min(.92, height / Math.min(1, camera.aspect));
     } else {
       // Allow space for the zoom rail and telemetry along the sides.
       const width = (innerWidth - panelWidth - 155) / innerHeight;
       const fit = Math.min(1, camera.aspect / 1.12);
       const height = T.MathUtils.clamp(1 - 80 / innerHeight, .7, separateGuide ? .86 : .94);
-      sputnikFit = Math.min(height, Math.max(.5, width) / fit);
+      baikonurFit = Math.min(height, Math.max(.5, width) / fit);
     }
   }
   const shot = mode === "third" && flight?.cameraId && !isTracking()
-    ? sputnik ? sputnikFrame(flight.cameraId, flight, camera.aspect)
+    ? pos.vostok ? vostokFrame(flight.cameraId, flight, camera.aspect)
+      : baikonur ? sputnikFrame(flight.cameraId, flight, camera.aspect)
       : flight.starship ? starshipFrame(flight.cameraId, flight, camera.aspect, point, group.quaternion)
       : flight.payload ? falconFrame(flight.cameraId, flight, camera.aspect, point, group.quaternion)
       : (flight.surface ? griffinFrame : broadcastFrame)(flight.cameraId, flight, camera.aspect)
@@ -726,8 +757,8 @@ export function render(date, pos, geo, rate, remote, profile) {
         look.projectOnPlane(up).normalize().addScaledVector(up,0.015).normalize();
       if (look.dot(up) < minHeight)
         look.addScaledVector(up, minHeight - look.dot(up)).normalize();
-    } else if (sputnik) {
-      range = flight.pose.range / sputnikFit;
+    } else if (baikonur) {
+      range = flight.pose.range / baikonurFit;
     } else if (launch && flight.starship) {
       const { t, e, age, deployed, booster, altitude } = flight;
       const settled = T.MathUtils.smoothstep(t,e.split,e.split+13);
@@ -771,14 +802,14 @@ export function render(date, pos, geo, rate, remote, profile) {
       camera.position.multiplyScalar(
         Math.pow(launch ? 3 : 80, approach.remaining),
       );
-    if (sputnik || (lunarMission && (flight.padOffset || uniforms.pacific.value))) {
+    if (baikonur || (lunarMission && (flight.padOffset || uniforms.pacific.value))) {
       // A steep orbit angle or a tall viewport can put the eye beneath
       // the launch site or ocean even when the nominal range is safe.
       const clearance = (point.length() - 6371) * 1000 + camera.position.dot(up);
       if (clearance < 2) camera.position.addScaledVector(up, 2 - clearance);
     }
     camera.lookAt(0, 0, 0);
-    if (!sputnik) camera.rotateZ(0.095);
+    if (!baikonur) camera.rotateZ(0.095);
     if (view.pair?.apollo) frameApollo(camera, view, flight, group.quaternion);
     if (launch || approach)
       uniforms.eye.value.addScaledVector(camera.position, 0.001);
@@ -819,10 +850,11 @@ export function render(date, pos, geo, rate, remote, profile) {
   }
   // The general onboard views normally draw only Earth and sky. At
   // Tyuratam the deck, nearby gantries and terrain fill those views too.
-  const overPad = sputnik && !ground && mode !== "third" && !trackingRemote &&
+  const overPad = baikonur && !ground && mode !== "third" && !trackingRemote &&
     steppeVisibility(geo.height * 1000) > 0;
   if (overPad) {
-    camera.position.copy(flight.pose.axis).multiplyScalar(20 * steppeVisibility(geo.height * 1000));
+    const height = pos.vostok && flight.t >= flight.e.eject ? 1.6 : 20;
+    camera.position.copy(flight.pose.axis).multiplyScalar(height * steppeVisibility(geo.height * 1000));
     uniforms.eye.value.addScaledVector(camera.position, .001);
   }
   if (view.thirdRotation && mode === "third" && !view.pair)
@@ -861,7 +893,7 @@ export function render(date, pos, geo, rate, remote, profile) {
       texasMap = loader.load("/boca-chica.jpg");
       texasMap.anisotropy = 8;
     }
-    if (!capeMap && !pos.flight.starship && !pos.sputnik) {
+    if (!capeMap && !pos.flight.starship && !baikonur) {
       capeMap = loader.load("/cape-canaveral.webp");
       capeMap.anisotropy = 8;
     }
@@ -879,20 +911,20 @@ export function render(date, pos, geo, rate, remote, profile) {
   const radius = Math.max(6371, eye.length());
   const limbChord = Math.sqrt(2 * (1 - 6371 / radius));
   uniforms.texas.value = !!pos.flight?.starship;
-  uniforms.baikonur.value = !!sputnik;
+  uniforms.baikonur.value = !!baikonur;
   // The regional photo fades on ascent. The Aral shoreline in the same
   // atlas stays available on every subsequent pass over Central Asia.
-  if (sputnik && !steppeMap) steppeMap = sputnikAtlas(loader);
-  const coastMap = sputnik ? steppeMap : uniforms.texas.value ? texasMap : capeMap;
+  if (baikonur && !steppeMap) steppeMap = sputnikAtlas(loader);
+  const coastMap = baikonur ? steppeMap : uniforms.texas.value ? texasMap : capeMap;
   uniforms.capeReady.value = uniforms.coastalLaunch.value &&
-    !!coastMap?.image && (sputnik || eye.dot(sun) / radius > 0.16 + limbChord);
+    !!coastMap?.image && (baikonur || eye.dot(sun) / radius > 0.16 + limbChord);
   uniforms.surfaceDetail.value = uniforms.capeReady.value ? coastMap : streets;
   if (uniforms.capeReady.value) {
     // Subtract the centre of the regional photo before rounding to GPU
     // floats. Match groundDelta's angular units and north-positive UVs.
     const lon = Math.atan2(-eye.z, eye.x);
     const lat = Math.atan2(eye.y, Math.hypot(eye.x, eye.z));
-    if (sputnik) {
+    if (baikonur) {
       uniforms.coastEye.value.set(lon - 63.46 * rad, lat - 46.16 * rad);
     } else if (uniforms.texas.value) {
       uniforms.coastEye.value.set(lon + 97.154444 * rad,
@@ -1015,7 +1047,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   const zoom = (earth || (view.body === "Earth" && view.pair?.orbit) ? 1 : view.zoom)
     * (guidedShot ? lunarFrame.scale : 1);
   if (!earth) alignOrbit(view, camera, solarOrbiter ?? group);
-  camera.fov = (2 * Math.atan((shot ? shot.tangent / sputnikFit : halfFovTangent) / zoom)) / rad;
+  camera.fov = (2 * Math.atan((shot ? shot.tangent / baikonurFit : halfFovTangent) / zoom)) / rad;
   // The station alone needs only a tight depth range around its ~110 m span.
   const distance = camera.position.distanceTo(group.position);
   camera.near = view.body ? 1 : Math.max(0.1, distance - 80);
@@ -1050,7 +1082,7 @@ export function render(date, pos, geo, rate, remote, profile) {
     const room = innerWidth - Math.abs(dockSide) * panelWidth;
     const margin = Math.max(0, guideWidth + 90 + innerHeight * .24 - room / 2);
     replayShift -= Math.min(margin, room * .17) / innerHeight;
-    if (sputnik && flight.cameraId === "core") {
+    if (pos.sputnik && flight.cameraId === "core") {
       // The nose climbs past the guide. As the vehicle levels out,
       // move the bells clear of the telemetry before engine cutoff.
       replayShift += .114 * T.MathUtils.smoothstep(flight.t, 170, 228) - .066;
@@ -1059,7 +1091,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   if (launch && mode === "third" && dockSide &&
       missionPanel.parentElement.hasAttribute("data-compact-mission")) {
     // The engines and track occupy the left edge of the remaining view.
-    replayShift += Math.min(sputnik ? 14 : 65, (innerWidth - panelWidth) * 0.08) / innerHeight;
+    replayShift += Math.min(baikonur ? 14 : 65, (innerWidth - panelWidth) * 0.08) / innerHeight;
   }
   if (launch && mode === "third" && dock === "bottom") {
     replayLift = 0.1;
@@ -1131,7 +1163,7 @@ export function render(date, pos, geo, rate, remote, profile) {
       !ground &&
       !uniforms.clearSky.value &&
       (missionView || Math.abs(rate) <= 10),
-    missionView && !lunarMission && !sputnik && !pos.flight.starship
+    missionView && !lunarMission && !baikonur && !pos.flight.starship
       ? {
           mission: pos.mission,
           state: pos.flight,
@@ -1251,8 +1283,9 @@ export function render(date, pos, geo, rate, remote, profile) {
   // A mission replaces the fleet for this frame. Only the scene we drew
   // can eclipse the Sun, including detached stages and fairing halves.
   let foreground = group.visible || train.visible ? scene : null;
-  if ((group.visible || overPad) && sputnik && !trackingRemote) {
-    const model = drawSputnik(renderer, camera, flight, uniforms, profile, overPad);
+  if ((group.visible || overPad) && baikonur && !trackingRemote) {
+    const draw = pos.vostok ? drawVostok : drawSputnik;
+    const model = draw(renderer, camera, flight, uniforms, profile, overPad);
     foreground = model.scene;
     orbitModel = overPad ? null : model.vehicle;
     inspectionRoot = model.world;

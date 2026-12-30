@@ -21,6 +21,7 @@ import { createEngines, ventAge } from "./sputnik-engines.js";
 const pi = Math.PI;
 const { smoothstep, lerp } = T.MathUtils;
 const pin = v(0, 19.516, 1.585);
+const designation = "8К71ПС  N М1-ПС";
 const boosterCentre = v(0, 10, 2.34);
 const skirtRadius = 0.535;
 const slot = 0.068;
@@ -61,7 +62,7 @@ function section(table, y) {
 
 // One continuous mipmapped wrap per tank, including welds, rivets, service
 // markings and a rough rime boundary at the base of the oxygen tank.
-function tankFinish(table) {
+function tankFinish(table, serial) {
   const height = table.at(-1)[0];
   const width = 1024,
     rows = Math.ceil(116 * height);
@@ -114,7 +115,7 @@ function tankFinish(table) {
         ctx.textAlign = "center";
         ctx.fillStyle = "#152328";
         ctx.font = "bold 15px sans-serif";
-        ctx.fillText("8К71ПС  N М1-ПС А", x, row(5.27));
+        ctx.fillText(serial + " А", x, row(5.27));
       }
       for (const sign of [-1, 1]) fill("#17242b", x + 86 * sign, row(4.3), 4, 42);
     }
@@ -132,13 +133,13 @@ function tankFinish(table) {
 
 // A shared stencil atlas keeps the block names and plane numerals distinct
 // while all four tank shells can still share a mesh and full-size wrap.
-function markings() {
+function markings(serial) {
   const map = texture(512, 1024, (ctx) => {
     ctx.textAlign = "center";
     ctx.fillStyle = "#152328";
     for (const [i, label] of [..."БВГД"].entries()) {
       ctx.font = "bold 34px sans-serif";
-      ctx.fillText("8К71ПС  N М1-ПС " + label, 256, 256 * i + 64);
+      ctx.fillText(serial + " " + label, 256, 256 * i + 64);
       ctx.font = "bold 75px sans-serif";
       ctx.fillText(i + 1, 256, 256 * i + 206);
     }
@@ -181,8 +182,8 @@ function finishes() {
   return { steel, graphite, alloy, ivory, copper, frost, enamel };
 }
 
-function shell(parent, table) {
-  const finish = tankFinish(table);
+function shell(parent, table, serial) {
+  const finish = tankFinish(table, serial);
   for (let i = 1; i < table.length; i++) {
     const [a, r, offset] = table[i - 1],
       [b, R, top] = table[i];
@@ -208,9 +209,9 @@ function shell(parent, table) {
   }
 }
 
-function skin(parent, table, m) {
-  shell(parent, table);
-  const side = table === sideBlock;
+function skin(parent, table, m, serial) {
+  shell(parent, table, serial);
+  const side = table !== blockA;
   for (const h of [
     0.58,
     0.78,
@@ -276,14 +277,17 @@ function lowerStruts(parent, m, collar) {
   }
 }
 
-function strapOn(m) {
+function strapOn(m, serial, joint, span) {
   const body = new T.Group();
-  skin(body, sideBlock, m);
+  // Later R-7 derivatives have a slightly longer shoulder. Preserve the
+  // position of the support shoes and stretch only the upper cone.
+  const side = sideBlock.map(([h, r, z]) => [h > 18 ? h + joint.y - pin.y : h, r, z]);
+  skin(body, side, m, serial);
   // Stabiliser, hinge barrel and reinforcing plates.
   const shape = new T.Shape();
   shape.moveTo(4.042, 0.94);
-  shape.lineTo(5.15, 1.04);
-  shape.lineTo(5.15, 1.13);
+  shape.lineTo(span / 2, 1.04);
+  shape.lineTo(span / 2, 1.13);
   shape.lineTo(4.04, 1.81);
   shape.closePath();
   const fin = new T.ExtrudeGeometry(shape, { depth: 0.065, bevelEnabled: false });
@@ -295,7 +299,7 @@ function strapOn(m) {
   for (const x of [-0.055, 0.055]) plate(body, x, 1.36, 4.095, 0.032, 0.89, 0.099, m.alloy, 0.014);
   // A spherical upper joint seats against Block A. The tulip arms meet the
   // support shoes below that joint at radius 2.10 m and elevation 18.0 m.
-  part(body, new T.SphereGeometry(0.084, 24, 16), m.steel, pin.x, pin.y, pin.z);
+  part(body, new T.SphereGeometry(0.084, 24, 16), m.steel, joint.x, joint.y, joint.z);
   plate(body, 0, 18.13, 2.032, 0.39, 0.26, 0.205, m.graphite, 0.025);
   for (const x of [-0.156, 0.156]) {
     plate(body, x, 18.122, 2.057, 0.071, 0.247, 0.21, m.alloy, 0.013);
@@ -385,11 +389,11 @@ function transferCone(parent, m) {
   rod(parent, v(0.43, 26.66, 1.08), v(0.43, 26.662, 1.08), 0.06, m.graphite);
 }
 
-function coreBody(core, m) {
+function coreBody(core, m, serial, seat, adapter) {
   const body = group(core);
   const collars = [];
-  skin(body, blockA, m);
-  transferCone(body, m);
+  skin(body, blockA, m, serial);
+  adapter(body, m);
   for (let i = 0; i < 4; i++) {
     const joint = group(body);
     joint.rotation.y = (pi * i) / 2;
@@ -399,13 +403,17 @@ function coreBody(core, m) {
     collar.name = "Lower link collars";
     lowerStruts(joint, m, collar);
     collars.push(bake(collar));
-    plate(joint, 0, 19.79, 1.474, 0.58, 0.36, 0.16, m.alloy, 0.021);
-    plate(joint, 0, 19.6362, pin.z, 0.242, 0.072, 0.178, m.graphite);
+    plate(joint, 0, 19.79 + seat.y - pin.y, 1.474, 0.58, 0.36, 0.16, m.alloy, 0.021);
+    plate(joint, 0, seat.y + .1202, seat.z, 0.242, 0.072, 0.178, m.graphite);
     for (const sign of [-1, 1])
-      rod(joint, v(sign * 0.23, 19.635, 1.512), v(sign * 0.452, 19.16, 1.376), 0.049, m.steel);
+      rod(joint, v(sign * 0.23, seat.y + .119, 1.512), v(sign * 0.452, 19.16, 1.376), 0.049, m.steel);
   }
   bake(body);
 
+  return collars;
+}
+
+function reflectors(core, m, collars) {
   // A folding corner reflector. The upper and lower panels swing apart
   // before the third leaf can open into the space between them.
   const hinge = inspect(
@@ -524,55 +532,24 @@ function cap(parent, m) {
   return bake(fairing);
 }
 
-export function createSputnikVehicle(parent, turbulence = { value: launchNoise() }) {
+// Shared R-7 hardware. Pass the flown upper adapter, markings and control
+// history explicitly so a later launcher never inherits PS-1 anomalies.
+export function r7Hardware(parent, turbulence, {
+  serial, seat, span, adapter, makeBooster, core, engineOptions, unlock, jointTime, vent,
+}) {
   const m = finishes();
-  const core = inspect(
-    group(parent),
-    "Block A · R-7",
-    "Central stage · 8K71PS",
-    "The core burned from ignition on the pad until orbital insertion. The large object that observers could most easily see in the night sky was this spent stage.",
-  );
-  const moveCoreHardware = coreBody(core, m);
-  const fairing = cap(parent, m);
-  core.pivot = v(0, 14, 0);
-  fairing.pivot = v(0, 0.32, 0);
-  const payload = createPayload(parent, m);
-  const prototype = strapOn(m);
-  const stencil = markings();
+  const collars = coreBody(core, m, serial, seat, adapter);
+  const prototype = strapOn(m, serial, seat, span);
+  const stencil = markings(serial);
   const boosters = ["B", "V", "G", "D"].map((name, i) => {
     const mount = group(parent);
     mount.rotation.y = (i * pi) / 2;
-    const booster = inspect(
-      group(mount),
-      "Block " + name + " · R-7",
-      "Strap-on booster · 19.6 m",
-      [
-        "Block B and its opposite, Block G, lay in the pitch plane. The four boosters spread apart in the pattern called the Korolev cross.",
-        "Tracking film showed Block V lagging behind. Tank pressure suggests its separation nozzle never opened.",
-        "Block G reached full thrust late. It also moved away slowly at separation, possibly because its oxygen vent opened late.",
-        "Block D and its opposite, Block V, helped correct a pitch error as the rocket rose from the pad.",
-      ][i],
-    );
+    const booster = makeBooster(mount, name, i);
     booster.add(prototype.clone());
     stencil(booster, i);
-    if (i === 0) {
-      // Telemetry loop on Block B.
-      wire(
-        booster,
-        [
-          [-0.28, 6.93, 3.59],
-          [-0.25, 6.93, 3.86],
-          [0, 6.93, 3.91],
-          [0.25, 6.93, 3.86],
-          [0.28, 6.93, 3.59],
-        ],
-        0.015,
-        m.steel,
-      );
-    }
     return booster;
   });
-  const fire = createEngines(parent, core, boosters, m, turbulence);
+  const fire = createEngines(parent, core, boosters, m, turbulence, engineOptions);
   const rudders = boosters.map((b) => b.getObjectByName("Air rudder"));
   core.traverse(hardwareDetail(turbulence));
   boosters[0].traverse(hardwareDetail(turbulence));
@@ -584,21 +561,20 @@ export function createSputnikVehicle(parent, turbulence = { value: launchNoise()
     // Lower links release first. While the engines run down, the tanks
     // rotate about the upper ball joints. Carry the tangential velocity
     // of each centre of mass into the free flight after it unseats.
-    const held = e.joints - e.unlocked;
-    const free = Math.max(0, t - e.joints);
-    const rate = -0.235;
-    const swing = (rate * T.MathUtils.clamp(t - e.unlocked, 0, held) ** 2) / (2 * held);
-    offset.subVectors(boosterCentre, pin).applyAxisAngle(xAxis, swing);
-    centre.addVectors(pin, offset);
-    // In the frame of the accelerating core. The film and tank pressure
-    // records show an asymmetric cross, especially on Block V.
-    const vz = rate * offset.y;
-    centre.y += -rate * offset.z * free - 6.65 * free ** 2;
-    centre.z += vz * free;
     for (const [i, booster] of boosters.entries()) {
-      const vent = Math.max(0, ventAge(t, i));
-      const u = Math.min(1, vent / 1.5);
-      const impulse = 1.5 * u ** 2 * (1 - u / 3) + Math.max(0, vent - 1.5);
+      const held = jointTime(i) - unlock;
+      const free = Math.max(0, t - jointTime(i));
+      const rate = -0.235;
+      const swing = (rate * T.MathUtils.clamp(t - unlock, 0, held) ** 2) / (2 * held);
+      offset.subVectors(boosterCentre, seat).applyAxisAngle(xAxis, swing);
+      centre.addVectors(seat, offset);
+      // Express the free drift in the frame of the accelerating core.
+      const vz = rate * offset.y;
+      centre.y += -rate * offset.z * free - 6.65 * free ** 2;
+      centre.z += vz * free;
+      const age = Math.max(0, vent(t, i));
+      const u = Math.min(1, age / 1.5);
+      const impulse = 1.5 * u ** 2 * (1 - u / 3) + Math.max(0, age - 1.5);
       const tilt = swing + rate * free + (0.24 - rate) * impulse;
       offset.copy(boosterCentre).applyAxisAngle(xAxis, tilt);
       booster.rotation.x = tilt;
@@ -607,6 +583,46 @@ export function createSputnikVehicle(parent, turbulence = { value: launchNoise()
     }
   }
 
+  return { m, boosters, collars, fire, rudders, separate };
+}
+
+export function createSputnikVehicle(parent, turbulence = { value: launchNoise() }) {
+  const core = inspect(
+    group(parent),
+    "Block A · R-7",
+    "Central stage · 8K71PS",
+    "The core burned from ignition on the pad until orbital insertion. The large object that observers could most easily see in the night sky was this spent stage.",
+  );
+  const { m, boosters, collars, fire, rudders, separate } = r7Hardware(parent, turbulence, {
+    core, serial: designation, seat: pin, span: 10.3, adapter: transferCone,
+    unlock: e.unlocked, jointTime: () => e.joints, vent: ventAge,
+    makeBooster(mount, name, i) {
+      return inspect(
+        group(mount),
+        "Block " + name + " · R-7",
+        "Strap-on booster · 19.6 m",
+        [
+          "Block B and its opposite, Block G, lay in the pitch plane. The four boosters spread apart in the pattern called the Korolev cross.",
+          "Tracking film showed Block V lagging behind. Tank pressure suggests its separation nozzle never opened.",
+          "Block G reached full thrust late. It also moved away slowly at separation, possibly because its oxygen vent opened late.",
+          "Block D and its opposite, Block V, helped correct a pitch error as the rocket rose from the pad.",
+        ][i],
+      );
+    },
+  });
+  const moveCoreHardware = reflectors(core, m, collars);
+  // Telemetry loop on Block B.
+  wire(boosters[0], [
+    [-0.28, 6.93, 3.59],
+    [-0.25, 6.93, 3.86],
+    [0, 6.93, 3.91],
+    [0.25, 6.93, 3.86],
+    [0.28, 6.93, 3.59],
+  ], 0.015, m.steel);
+  const fairing = cap(parent, m);
+  core.pivot = v(0, 14, 0);
+  fairing.pivot = v(0, 0.32, 0);
+  const payload = createPayload(parent, m);
   function update(t, context = {}) {
     payload.update(t, context);
     const correction = (pi / 180) * smoothstep(t, 0, e.pitch) * (1 - smoothstep(t, e.pitch, 8));

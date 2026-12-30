@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { chromium } from "playwright";
+import { PNG } from "pngjs";
 import { preview } from "vite";
 import { sputnik1, events as e } from "../src/spacecraft/sputnik-events.mjs";
 import { sputnikOrbit } from "../src/spacecraft/sputnik-orbit.js";
@@ -174,6 +175,33 @@ try {
   assert.match(await p.innerText("#sputnikTrack"), /91\.00 min/);
   await jump("entry");
   assert.equal(await p.inputValue("#broadcastCamera"), "wake");
+  // In the close-up, the upper shell reflects space and the lower shell
+  // reflects Earth. Sample broad areas clear of the bright outer shock.
+  await p.selectOption("#broadcastCamera", "shell");
+  const shellSample = async gap => {
+    const t = e.end - gap;
+    await p.locator("#missionScrub").fill(String(t));
+    await p.waitForFunction(clock => document.querySelector("#missionTime").textContent === clock, elapsedClock(t));
+    const { data, width, height } = PNG.sync.read(await p.screenshot({
+      clip: { x: 675, y: 325, width: 130, height: 210 },
+    }));
+    const count = width * Math.floor(height / 3);
+    let warmth = 0, blue = 0;
+    for (let i = 0; i < 4 * count; i += 4) {
+      warmth += data[i] - data[i + 2];
+      blue += data[data.length - 4 * count + i + 2];
+    }
+    return { warmth: warmth / count, blue: blue / count };
+  };
+  const cold = await shellSample(120);
+  const lit = await shellSample(60);
+  const dull = await shellSample(15);
+  assert(lit.warmth > cold.warmth + 40, "the polished shell reflects the plasma");
+  assert(dull.blue < cold.blue * .7, "the Earth reflection fades as the shell roughens");
+  const rewind = await shellSample(120);
+  assert(Math.abs(rewind.warmth - cold.warmth) < 3 && Math.abs(rewind.blue - cold.blue) < 3,
+    "rewinding restores the polished shell");
+  await p.check("#autoBroadcast");
   await jump("end");
   assert.equal(await p.innerText("#flightStage"), "Burn-up");
   assert.match(await p.innerText("#guideProgress"), /complete/);

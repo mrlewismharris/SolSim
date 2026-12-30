@@ -56,7 +56,8 @@ function create() {
     vehicle.quaternion.copy(pose.rotation);
     vehicle.position.copy(pose.offset).addScaledVector(pose.axis, -pose.focus);
     vehicle.visible = !overPad && t < e.end;
-    launcher.update(t, { altitude, up, sun, engines, dayMap: sky.dayMap.value,
+    const plasma = entry(state, launcher.satellite);
+    launcher.update(t, { altitude, up, sun, engines, plasma, dayMap: sky.dayMap.value,
       atlas: sky.capeReady.value ? sky.surfaceDetail.value : null,
       nightMap: sky.nightMap.value, clouds: sky.clouds.value, viewport: sky.viewportHeight.value });
     site.visible = t < e.split && steppeVisibility(height) > 0;
@@ -69,7 +70,6 @@ function create() {
       pad.update(t, height);
       smoke(site, vehicle, camera, key.position, state);
     }
-    entry(state, launcher.satellite);
     profile?.phase("Shadow setup");
     const span = height < 70 ? 57 : t < e.deploy + 5 ? 35 : 3.5;
     // Refit shadows when switching to a view without the launcher while

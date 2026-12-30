@@ -1,3 +1,7 @@
+import { wrightFlyer } from "../spacecraft/wright-events.mjs";
+import { wrightChapters } from "../spacecraft/wright-guide.mjs";
+import { vostok1 } from "../spacecraft/vostok-events.mjs";
+import { vostokChapters } from "../spacecraft/vostok-guide.mjs";
 import { sputnik1, events as sputnikEvents } from "../spacecraft/sputnik-events.mjs";
 import { sputnikChapters, beaconCue } from "../spacecraft/sputnik-guide.mjs";
 import { beaconDisplay } from "./sputnik-beacon.js";
@@ -17,6 +21,7 @@ import { clock } from "../spacecraft/missions.js";
 import "../styles/mission-guide.css";
 
 const $ = (id) => document.getElementById(id);
+const guides = new Map([[apollo11, chapters], [sputnik1, sputnikChapters], [vostok1, vostokChapters], [wrightFlyer, wrightChapters]]);
 const elapsed = (ms) => (ms - apollo11.start) / 1000;
 
 // Text tours use the replay's own event times, including the predicted
@@ -268,9 +273,8 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
   };
 
   function setupNavigation(mission) {
-    const apollo = mission === apollo11;
-    const chaptered = apollo || mission === sputnik1;
-    steps = apollo ? chapters : mission === sputnik1 ? sputnikChapters : eventTour(mission);
+    const chaptered = guides.has(mission);
+    steps = guides.get(mission) ?? eventTour(mission);
     guideEnd = mission.payloads ? steps.at(-1).end : mission.events.at(-1)[1];
     // Preserve the uninterrupted webcast through the upper stage cutoff.
     continuousUntil = mission.payloads ? steps.find(step => step.key === "seco").end : -Infinity;
@@ -294,7 +298,7 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
       index = i;
       inWindow = active;
       complete = finished;
-      const chaptered = activeMission === apollo11 || activeMission === sputnik1;
+      const chaptered = guides.has(activeMission);
       const unit = chaptered ? "chapter" : "highlight";
       const label = active ? (chaptered ? "Chapter" : "Highlight") : "Previous " + unit;
       $("guideProgress").textContent = finished
@@ -520,7 +524,8 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
           ? "NASA film"
           : "Flight log");
     if (still) {
-      photo.src = activeMission === sputnik1 ? "/sputnik/" + media : archive + media + ".jpg";
+      photo.src = activeMission === wrightFlyer ? "/missions/" + media
+        : activeMission === sputnik1 ? "/sputnik/" + media : archive + media + ".jpg";
       photo.alt = chapter.alt ?? title;
       photo.hidden = false;
     } else if (media) film.hidden = false;
@@ -594,6 +599,7 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
       if ((crossed || resumed) && steps[i + 1]) return playStep(i + 1);
     }
     if (interview.hidden) navigation(t, i, active);
+    if (mission === vostok1 || mission === wrightFlyer) return story(active ? steps[i] : null);
     if (mission === sputnik1) return sputnikStory(t, active ? steps[i] : null, speed);
     if (mission !== apollo11) {
       if (mission.id === "starlink313") webcast.sync(t);
@@ -706,16 +712,17 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
     activeMission = mission;
     highlights.checked = highlightChoices.get(mission) ?? true;
     const apollo = mission === apollo11;
-    const chaptered = apollo || mission === sputnik1;
+    const chaptered = guides.has(mission);
     $("guideCC").hidden = !apollo;
     voice.title = apollo ? "Audio channels and estimated speakers or call signs" : "Sputnik radio beacon";
     subtitle.hidden = !apollo || !captionsOn;
     audioStatus.hidden = true;
     audioStatus.textContent = "";
     for (const id of [
-      "apolloGuide", "guideSound", "guideVoice", "apolloNavigation",
+      "apolloGuide", "apolloNavigation",
     ])
       $(id).hidden = !chaptered;
+    $("guideSound").hidden = voice.hidden = !apollo && mission !== sputnik1;
     for (const id of ["eventGuide", "eventHint"])
       $(id).hidden = chaptered;
     panel.hidden = false;
@@ -723,10 +730,8 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
     setupNavigation(mission);
     if (apollo) return startApollo(fresh);
     webcast.panel.hidden = mission.id !== "starlink313";
-    if (mission === sputnik1) {
-      radio.volume = .65;
-      if (fresh) playStep(0);
-    }
+    if (mission === sputnik1) radio.volume = .65;
+    if (chaptered && fresh) playStep(0);
     frame(current(), mission, false);
   }
   return { frame, start, suspend };

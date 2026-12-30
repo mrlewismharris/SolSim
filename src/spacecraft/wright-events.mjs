@@ -1,0 +1,88 @@
+// 17 December 1903. Interpret the journal's local clock as Eastern standard
+// time. Keep the intervals on the simulator clock, including in reverse.
+// Each reported minute anchors lift. See docs/wright-history.md.
+export const trials = [
+  // lift (s), time aloft (s), range (ft), estimated headwind (mph)
+  [0,    12, 120, 22],
+  [2700, 12, 175, 21],
+  [3900, 15, 200, 21],
+  [5100, 59, 852, 20.5],
+].map(([lift, duration, feet, wind], i) => ({
+  trial: i + 1, lift, duration, feet, wind, distance: feet * .3048,
+  start: lift - (i ? 13 : 24), roll: lift - 7, land: lift + duration,
+  stop: lift + duration + (i === 3 ? 11 : 7),
+}));
+
+const [one, two, three, four] = trials;
+const timeline = [
+  ["pad", one.start, "Kill Devil Hills"],
+  ["engine", -17, "Chain drive"],
+  ["countdown", -10, "Ready on the rail"],
+  ["release", one.roll, "Restraint released"],
+  ["lift", one.lift, "1 · Orville takes off"],
+  ["plate", .95, "The first photograph · est."],
+  ["pitch", 4.2, "Pitch oscillations"],
+  ["touch", one.land, "1 · 120 ft in about 12 s"],
+  ["repair", one.stop, "Interval · repairs"],
+  ["ready2", two.start, "Back on the rail"],
+  ["roll2", two.roll, "Second run"],
+  ["lift2", two.lift, "2 · Wilbur takes off"],
+  ["touch2", two.land, "2 · About 175 ft"],
+  ["return2", two.stop, "Interval · carry back"],
+  ["ready3", three.start, "A third attempt"],
+  ["roll3", three.roll, "Third run"],
+  ["lift3", three.lift, "3 · Orville takes off"],
+  ["gust", three.lift + 12.4, "A gust from the left"],
+  ["touch3", three.land, "3 · Left wing first"],
+  ["return3", three.stop, "Interval · carry back"],
+  ["ready4", four.start, "The last attempt"],
+  ["roll4", four.roll, "Fourth run"],
+  ["lift4", four.lift, "4 · Wilbur takes off"],
+  ["steady", four.lift + 25, "A steadier course"],
+  ["hummock", four.lift + 55.4, "Over the sand hummock"],
+  ["dive", four.lift + 58, "Final pitch down"],
+  ["touch4", four.land, "4 · 852 ft in 59 s"],
+  ["after", four.land + 4, "Damage and aftermath"],
+  ["end", four.stop, "End of the trials"],
+];
+
+export const events = Object.fromEntries(timeline.map(([key, t]) => [key, t]));
+export const wrightFlyer = {
+  id: "wrightFlyer", title: "Wright Flyer", name: "Four flights", vehicle: "1903",
+  site: "Kill Devil Hills, NC", motion: "Reconstructed",
+  start: Date.UTC(1903, 11, 17, 15, 35),
+  lat: 36.01985, lon: -75.66875, heading: 0,
+  events: timeline,
+  phases: timeline.map(([key]) => key),
+  notes: {
+    pad: "17 December 1903 · Level sand and a strong north wind. The engine has already been warmed up.",
+    engine: "One four-cylinder engine drives two pusher propellers. A crossed chain reverses one shaft.",
+    countdown: "The small truck under the skids rolls on a single rail. The wind is blowing at about 22 mph.",
+    release: "Engine power alone accelerates the Flyer along the rail. A helper steadies the right wing.",
+    lift: "About 10:35 a.m. EST · Orville Wright lifts off after a run of about 40 feet. Times of day are approximate.",
+    plate: "John Daniels made the glass negative. The exact shutter time and virtual viewpoint are estimates.",
+    pitch: "The sensitive forward elevator sends the Flyer up and down. The intermediate heights are estimates.",
+    touch: "Orville covered 120 feet. The watch was stopped late. A skid and the engine cut-off lever needed repairs.",
+    repair: "Repairs off screen · View held at landing. Jump to the next event for the 11:20 a.m. attempt.",
+    ready2: "The crew has repaired the machine. Wilbur takes his turn in a slightly lighter wind.",
+    roll2: "Watch the truck. The skids will lift free and the truck will continue along the rail.",
+    lift2: "11:20 a.m. EST · Wilbur Wright. The diary puts the duration close to the first flight’s.",
+    touch2: "Orville estimated 175 feet without measuring. Published accounts differ by a second.",
+    return2: "Carry back off screen · View held at landing. Jump to the next event for the 11:40 a.m. attempt.",
+    ready3: "Orville takes the controls again. Wilbur will photograph this flight.",
+    roll3: "With wind already flowing over the wings, a short run is enough.",
+    lift3: "About 11:40 a.m. EST · Orville Wright. The third flight covers roughly 200 feet.",
+    gust: "A gust lifts the left wing and pushes the Flyer to the right. Orville lowers the nose and warps the wings.",
+    touch3: "The left wing touches first. The correction has rolled the machine back through level.",
+    return3: "Carry back off screen · View held at landing. Jump to the next event for the noon attempt.",
+    ready4: "The fourth run will be the longest. The wind at the site has eased to about 20½ mph.",
+    roll4: "The revolution counter includes time on the rail and a fraction of a second after landing.",
+    lift4: "Noon EST · Wilbur Wright. The Flyer initially pitches up and down as on the earlier runs.",
+    steady: "After 300 to 400 feet the pitching subsides. The track shows height over the sand, vertically exaggerated.",
+    hummock: "About 800 feet out, the machine pitches again as it crosses a low rise.",
+    dive: "Wilbur reverses the elevator too late to stop the descent.",
+    touch4: "The forward elevator frame breaks on landing. The main frame survives the impact.",
+    after: "Later, back at camp, a gust overturns the machine. The model shows the landing damage only.",
+    end: "Four flights on 17 December 1903. The crew’s telegram reported 57 seconds. The journal gives 59.",
+  },
+};

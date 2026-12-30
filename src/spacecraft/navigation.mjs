@@ -63,6 +63,9 @@ export function navigation(date, state, parent, sample) {
   if (body === "Moon" && f?.top) top = moonFixed(top, f);
   if (f?.surface?.velocity)
     return { body, ...directions(point, top, moonFixed(f.surface.velocity, f)) };
+  // These missions supply Earth-fixed velocity directly. In particular,
+  // avoid differencing across ejection or the returns to the rail.
+  if (pos.vostok || pos.wright) return { body, ...directions(point, top, f.motion) };
   // At the exact instant of contact a centred sample includes the last
   // fraction of a second of descent. Respect the mission's full stop.
   if (f?.speed === 0) return { body, ...directions(point, top, new V()) };

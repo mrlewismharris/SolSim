@@ -195,7 +195,8 @@ body.apollo #engineStatus { --track-gap: max(102px, var(--track-height, 0px) + 7
   }
 }
 @container (max-height: 820px) {
-  body.apollo:not([data-mission-dock="bottom"]) #ui #engineStatus {
+  /* Keep the engines above the map when the gimbal occupies the right corner. */
+  body.apollo:not([data-mission-dock="bottom"]) #ui:not(:has(#navball:not([hidden],.suppressed,.placed))) #engineStatus {
     left: auto;
     right: calc(var(--pad) + 56px);
     bottom: 118px;

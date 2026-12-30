@@ -4,7 +4,31 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-30 · What's New and test flight tracking
+## 2026-12-30 · Wright Flyer and Vostok 1 replays
+
+### Major changes
+
+- **Added** [Wright Flyer](docs/missions.md#wright-flyer) with four flights, 19 guided chapters, ten cameras, original photographs and a flight profile with trial shortcuts.
+- **Added** the 1903 aircraft with working chain drive, valve gear and controls, a moving launch truck and seven articulated figures in period clothing.
+- **Added** the Kill Devil Hills camp, wind-shaped sand, landing marks and reflected winter light on muslin, timber and metal.
+- **Added** [Vostok 1](docs/missions.md#vostok-1) with 29 guided chapters and 18 camera angles from the Tyuratam hatch check to the two landings near Engels.
+- **Added** the Vostok-K launcher, Block E, 3KA spacecraft, ejection seat and parachutes, with a daylight launch site and reconstructed recovery fields.
+- **Added** a reconstructed orbit, braking burn, delayed module separation, ballistic entry and separate capsule and harness tracks.
+- **Modified** the shared R-7 hardware, site, camera controls and engine indicators to support both Soviet flights.
+
+### Minor changes
+
+- **Added** [mission creation rules](docs/mission-creation.md) for historical research, visual comparisons with Apollo 11 and playback checks.
+- **Added** [Wright Flyer records, before-and-after footage and an Apollo 11 comparison](docs/wright-audit.md) with tests for motion, clearances, materials, lighting, crew contact, camera framing and playback.
+- **Added** a mission card, source notes, [paired views and video with Apollo 11](docs/vostok-audit.md) and tests for flight history, hardware, terrain, cameras and replay controls.
+- **Added** browser checks for inspection cards at screen edges, changing text, resizing and gimbal placement on desktop and mobile.
+- **Modified** the Wright Flyer camp roofs, siding and camera depth to [stabilise the buildings during playback](docs/wright-audit.md#camp-shimmer-during-playback). Corrected rail fasteners, truck clearance, spectator gloves and distant shadows.
+- **Modified** mission search, the guide and the roadmap to include Wright Flyer and Vostok 1 and retain 20 recommendations in each mission list. Both mission comparisons with Apollo 11 remain open.
+- **Modified** the gimbal to open at the lower right by default and object descriptions to appear beside the click or tap, keeping the card on screen.
+- **Modified** the Apollo selection test to check Eagle at touchdown and both astronauts and the flag in the surface close-up.
+- **Removed** repeated suggestion labels and replay instructions from the roadmap. The [mission guide](docs/missions.md) covers playback controls.
+
+## 2026-12-30 · What's New and test flight tracking · [`e74cd70`](https://github.com/mrlewismharris/SolSim/commit/e74cd7062daad653f057026320c0109e5ac17997)
 
 ### Major changes
 

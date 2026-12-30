@@ -28,6 +28,7 @@ function inspect(route, terminal, event) {
     description: "The diamond marks a nominal relay position above the equator. A Tracking and Data Relay Satellite passes signals between the ISS and a ground station when they cannot see each other directly.\n\n" + link,
     viewOnly: true,
   };
+  if (event.detail) return showItem({ ...item, source }, event.clientX, event.clientY);
   // Keyboard clicks have no pointer coordinates.
   const rect = event.currentTarget.getBoundingClientRect();
   showItem({ ...item, source }, rect.left + rect.width / 2, rect.top + rect.height / 2);

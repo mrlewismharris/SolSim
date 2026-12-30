@@ -1,5 +1,5 @@
 import { normalize, searchCatalogue, satelliteById } from "./subjects.js";
-import { showItem } from "./inspect.js";
+import { showSelection } from "./inspect.js";
 import { pickFrame } from "../rendering/scene.js";
 import { constellations, showCulture } from "../rendering/patterns.js";
 import { departure, flightDuration } from "../camera/view-flight.js";
@@ -251,7 +251,7 @@ export function setupGlobalSearch(view, choose, launchMission, leaveSystem) {
     results.hidden = true;
     input.blur();
   }
-  function act(item, action) {
+  function act(item, action, event) {
     close();
     input.value = "";
     $("closeSky").click();
@@ -275,9 +275,9 @@ export function setupGlobalSearch(view, choose, launchMission, leaveSystem) {
       document.activeElement.blur();
       dialog.close();
     }
-    navigate(item, action);
+    navigate(item, action, event);
   }
-  function navigate(item, action) {
+  function navigate(item, action, event) {
     leaveSystem();
     if (item.constellation) showCulture(item.constellation.culture);
     if (item.mission) {
@@ -293,11 +293,11 @@ export function setupGlobalSearch(view, choose, launchMission, leaveSystem) {
         view.departure = flight;
         return;
       }
-      showItem({
+      showSelection({
         ...item,
         article: item.article || item.name,
         facts: item.facts || "Named star",
-      });
+      }, event);
       // Stars and constellations have a direction but no orbitable model.
       lockPick(item, true, flightDuration());
       $("pickLock").textContent = "Unlock";
@@ -343,7 +343,7 @@ export function setupGlobalSearch(view, choose, launchMission, leaveSystem) {
         button.title = localSatellite
           ? "Rotate " + view.body + " to follow " + item.name
           : "Track " + item.name + " in the current view";
-      button.onclick = () => act(item, action);
+      button.onclick = (event) => act(item, action, event);
       if (
         item.mission &&
         item.mission === starlink62 &&

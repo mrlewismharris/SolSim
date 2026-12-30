@@ -1,18 +1,33 @@
 import "../styles/windows.css";
 import { record } from "./history.js";
 
+// The UI rectangle already excludes the ribbon, side dock and settings
+// drawer. The bottom timeline is inside that rectangle. A touch keyboard
+// or pinch zoom may further reduce the visible part of the viewport.
+export function windowBounds(panel, area) {
+  if (panel.id !== "inspect") return area;
+  const viewport = window.visualViewport;
+  const x = viewport?.offsetLeft ?? 0, y = viewport?.offsetTop ?? 0;
+  const bottom = document.body.dataset.missionDock === "bottom"
+    ? document.getElementById("mission").getBoundingClientRect().top
+    : area.bottom;
+  return {
+    left: Math.max(area.left, x),
+    top: Math.max(area.top, y),
+    right: Math.min(area.right, x + (viewport?.width ?? innerWidth)),
+    bottom: Math.min(area.bottom, bottom || area.bottom, y + (viewport?.height ?? innerHeight)),
+  };
+}
+
 // Work in viewport pixels during the gesture, then convert to UI coordinates.
 export function setupWindows() {
   const panels = document.querySelectorAll(
     "#inspect,#skyPanel,#traffic,#map,#telemetry,#navball,#profiler,#guide,#observer,#timePanel,#systemPanel,#ui > dialog",
   );
   const ui = document.getElementById("ui");
-  const clamp = (value, max) => Math.max(0, Math.min(value, max));
-  // Placed panels are fixed to the viewport. The dock limits their travel
-  // but does not change the origin of their CSS left position.
-  const clampLeft = (left, area, width) =>
-    Math.max(area.left, Math.min(left, area.right - width));
-  // Preserve the user's horizontal placement while the drawer takes space.
+  const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+  // Fixed windows use viewport coordinates. Preserve the user's preferred
+  // horizontal position while the drawer limits the available space.
   const preferredLeft = new WeakMap();
   function placement(panel) {
     const placed = panel.classList.contains("placed");
@@ -30,27 +45,31 @@ export function setupWindows() {
     if (!rect.width) return;
     const scale = panel.currentCSSZoom || rect.width / panel.offsetWidth;
     panel.classList.add("placed");
-    const area = ui.getBoundingClientRect();
-    const x = clampLeft(left, area, rect.width) / scale;
+    const area = windowBounds(panel, ui.getBoundingClientRect());
+    const x = clamp(left, area.left, area.right - rect.width) / scale;
     preferredLeft.set(panel, x);
     panel.style.left = x + "px";
-    panel.style.top = clamp(top, area.bottom - rect.height) / scale + "px";
+    panel.style.top = clamp(top, area.top, area.bottom - rect.height) / scale + "px";
   }
   function constrain() {
-    const area = ui.getBoundingClientRect();
+    const frame = ui.getBoundingClientRect();
     for (const panel of panels) {
       if (!panel.classList.contains("placed")) continue;
       const rect = panel.getBoundingClientRect();
       if (!rect.width) continue;
       const scale = panel.currentCSSZoom || rect.width / panel.offsetWidth;
-      const left = clampLeft(preferredLeft.get(panel) * scale, area, rect.width);
+      const area = windowBounds(panel, frame);
+      const left = clamp(preferredLeft.get(panel) * scale, area.left, area.right - rect.width);
       panel.style.left = left / scale + "px";
-      if (rect.bottom > area.bottom)
-        panel.style.top = Math.max(0, area.bottom - rect.height) / scale + "px";
+      if (rect.top < area.top || rect.bottom > area.bottom)
+        panel.style.top = clamp(rect.top, area.top, area.bottom - rect.height) / scale + "px";
     }
   }
   const bounds = new ResizeObserver(constrain);
   bounds.observe(ui);
+  bounds.observe(document.getElementById("mission"));
+  window.visualViewport?.addEventListener("resize", constrain);
+  window.visualViewport?.addEventListener("scroll", constrain);
   // Switching sides moves the UI without changing its width.
   document.getElementById("missionDock").addEventListener("change", () => requestAnimationFrame(constrain));
   window.addEventListener("resize", constrain);
@@ -106,7 +125,7 @@ export function setupWindows() {
       }
       if (resize) {
         const scale = panel.currentCSSZoom || rect.width / panel.offsetWidth;
-        const area = ui.getBoundingClientRect();
+        const area = windowBounds(panel, ui.getBoundingClientRect());
         const width = Math.min(
           area.right - rect.left,
           Math.max(180 * scale, rect.width + dx),
@@ -128,7 +147,9 @@ export function setupWindows() {
   }
   return () => {
     for (const panel of panels) {
-      if (!panel.classList.contains("placed")) continue;
+      // A fresh selection reanchors the inspector but keeps a custom size.
+      const sized = panel.id === "inspect" && panel.style.width;
+      if (!panel.classList.contains("placed") && !sized) continue;
       record(() => placement(panel));
       panel.classList.remove("placed");
       for (const key of ["left", "top", "width", "height"])

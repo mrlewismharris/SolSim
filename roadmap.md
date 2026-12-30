@@ -45,13 +45,14 @@
 
 | Program | Mission | Launch | Implemented | Full mission | HQ Models | Guided Mission |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
+| Early aviation | [Wright Flyer](docs/missions.md#wright-flyer) · four powered flights · [historical comparison open](docs/wright-audit.md) | 1903-12-17 | ✓ | | ✓ | ✓ |
 | Sputnik | [Sputnik 1](docs/missions.md#sputnik-1) · first artificial satellite | 1957-10-04 | ✓ | ✓ | ✓ | ✓ |
+| Vostok | [Vostok 1](docs/missions.md#vostok-1) · first human spaceflight · [audit open](docs/vostok-audit.md) | 1961-04-12 | ✓ | | | ✓ |
 | Apollo | Apollo 11 | 1969-07-16 | ✓ | ✓ | ✓ | ✓ |
 | Starlink | Starlink 6-2 | 2023-04-19 | ✓ | ✓ | | ✓ |
 | Starlink | [Starlink Group 31-3](https://www.spacex.com/launches/starship-flight-16/) · Starship Flight 16 | 2026-12-21 | ✓ | ✓ | ✓ | ✓ |
 | CLPS | Griffin-1 · predicted | 2027-01-06 | ✓ | ✓ | ✓ | ✓ |
 | Apollo | **[Apollo 13](https://www.nasa.gov/mission/apollo-13/)** · lunar flyby and emergency return | 1970-04-11 | | | | |
-| Vostok | **[Vostok 1](https://science.nasa.gov/resource/yuri-gagarin-first-human-in-space/)** · first human spaceflight, by Yuri Gagarin | 1961-04-12 | | | | |
 | Space Shuttle | **[STS-1](https://www.nasa.gov/mission/sts-1/)** · first Space Shuttle flight | 1981-04-12 | | | | |
 | Apollo | **[Apollo 8](https://www.nasa.gov/mission/apollo-8/)** · first crewed lunar orbit | 1968-12-21 | | | | |
 | Voyager | **[Voyager 1](https://science.nasa.gov/mission/voyager/voyager-1/)** · Jupiter and Saturn flybys, then the crossing into interstellar space | 1977-09-05 | | | | |
@@ -70,219 +71,189 @@
 | Chandrayaan | **[Chandrayaan-3](https://www.isro.gov.in/ISRO_EN/Release_of_Chandrayaan-3_science_data_to_the_Scientific_Community.html)** · Vikram and Pragyan near the lunar south pole | 2023-07-14 | | | | |
 | Artemis | **[Artemis I](https://www.nasa.gov/mission/artemis-i/)** · Orion’s uncrewed trip around the Moon and back | 2022-11-16 | | | | |
 | Sputnik | **[Sputnik 2](https://www.nasa.gov/history/60-years-ago-the-first-animal-in-orbit/)** · Laika, the first animal to orbit Earth | 1957-11-03 | | | | |
-| Explorer | Explorer 1 · *suggestion* | 1958-02-01 | | | | |
-| Vanguard | Vanguard 1 · *suggestion* | 1958-03-17 | | | | |
-| Sputnik | Sputnik 3 · *suggestion* | 1958-05-15 | | | | |
-| Luna | Luna 1 · *suggestion* | 1959-01-02 | | | | |
-| Luna | Luna 2 · *suggestion* | 1959-09-12 | | | | |
-| Luna | Luna 3 · *suggestion* | 1959-10-04 | | | | |
-| Sputnik | Sputnik 5 · *suggestion* | 1960-08-19 | | | | |
-| Mercury | [Freedom 7](https://www.nasa.gov/mission/mercury-redstone-3-freedom-7/) · *suggestion* | 1961-05-05 | | | | |
-| Mercury | [Liberty Bell 7](https://www.nasa.gov/mission/mercury-redstone-4-liberty-bell-7/) · *suggestion* | 1961-07-21 | | | | |
-| Vostok | Vostok 2 · *suggestion* | 1961-08-06 | | | | |
-| Mercury | Friendship 7 · *suggestion* | 1962-02-20 | | | | |
-| Mercury | Aurora 7 · *suggestion* | 1962-05-24 | | | | |
-| Vostok | Vostok 3 · *suggestion* | 1962-08-11 | | | | |
-| Vostok | Vostok 4 · *suggestion* | 1962-08-12 | | | | |
-| Mariner | Mariner 2 · *suggestion* | 1962-08-27 | | | | |
-| Mercury | Sigma 7 · *suggestion* | 1962-10-03 | | | | |
-| Mercury | Faith 7 · *suggestion* | 1963-05-15 | | | | |
-| Vostok | Vostok 5 · *suggestion* | 1963-06-14 | | | | |
-| Ranger | Ranger 7 · *suggestion* | 1964-07-28 | | | | |
-| Voskhod | Voskhod 1 · *suggestion* | 1964-10-12 | | | | |
-| Mariner | Mariner 4 · *suggestion* | 1964-11-28 | | | | |
-| Ranger | Ranger 9 · *suggestion* | 1965-03-21 | | | | |
-| Gemini | Gemini 3 · *suggestion* | 1965-03-23 | | | | |
-| Gemini | Gemini 4 · *suggestion* | 1965-06-03 | | | | |
-| Gemini | Gemini 5 · *suggestion* | 1965-08-21 | | | | |
-| Venera | Venera 3 · *suggestion* | 1965-11-16 | | | | |
-| Gemini | Gemini 7 · *suggestion* | 1965-12-04 | | | | |
-| Gemini | Gemini 6A · *suggestion* | 1965-12-15 | | | | |
-| Luna | Luna 9 · *suggestion* | 1966-01-31 | | | | |
-| Gemini | Gemini 8 · *suggestion* | 1966-03-16 | | | | |
-| Surveyor | Surveyor 1 · *suggestion* | 1966-05-30 | | | | |
-| Gemini | Gemini 9A · *suggestion* | 1966-06-03 | | | | |
-| Gemini | Gemini 10 · *suggestion* | 1966-07-18 | | | | |
-| Lunar Orbiter | Lunar Orbiter 1 · *suggestion* | 1966-08-10 | | | | |
-| Gemini | Gemini 11 · *suggestion* | 1966-09-12 | | | | |
-| Gemini | Gemini 12 · *suggestion* | 1966-11-11 | | | | |
-| Surveyor | Surveyor 3 · *suggestion* | 1967-04-17 | | | | |
-| Soyuz | Soyuz 1 · *suggestion* | 1967-04-23 | | | | |
-| Venera | Venera 4 · *suggestion* | 1967-06-12 | | | | |
-| Mariner | Mariner 5 · *suggestion* | 1967-06-14 | | | | |
-| Lunar Orbiter | Lunar Orbiter 5 · *suggestion* | 1967-08-01 | | | | |
-| Apollo | Apollo 4 · *suggestion* | 1967-11-09 | | | | |
-| Surveyor | Surveyor 7 · *suggestion* | 1968-01-07 | | | | |
-| Apollo | Apollo 5 · *suggestion* | 1968-01-22 | | | | |
-| Apollo | Apollo 6 · *suggestion* | 1968-04-04 | | | | |
-| Apollo | Apollo 7 · *suggestion* | 1968-10-11 | | | | |
-| Soyuz | Soyuz 4 · *suggestion* | 1969-01-14 | | | | |
-| Mariner | Mariner 6 · *suggestion* | 1969-02-25 | | | | |
-| Apollo | Apollo 9 · *suggestion* | 1969-03-03 | | | | |
-| Mariner | Mariner 7 · *suggestion* | 1969-03-27 | | | | |
-| Apollo | Apollo 10 · *suggestion* | 1969-05-18 | | | | |
-| Apollo | Apollo 12 · *suggestion* | 1969-11-14 | | | | |
-| Venera | Venera 7 · *suggestion* | 1970-08-17 | | | | |
-| Luna | Luna 16 · *suggestion* | 1970-09-12 | | | | |
-| Luna | Luna 17 · *suggestion* | 1970-11-10 | | | | |
-| Apollo | Apollo 14 · *suggestion* | 1971-01-31 | | | | |
-| Salyut | Salyut 1 · *suggestion* | 1971-04-19 | | | | |
-| Mariner | Mariner 9 · *suggestion* | 1971-05-30 | | | | |
-| Soyuz | Soyuz 11 · *suggestion* | 1971-06-06 | | | | |
-| Apollo | Apollo 15 · *suggestion* | 1971-07-26 | | | | |
-| Pioneer | Pioneer 10 · *suggestion* | 1972-03-03 | | | | |
-| Venera | Venera 8 · *suggestion* | 1972-03-27 | | | | |
-| Apollo | Apollo 16 · *suggestion* | 1972-04-16 | | | | |
-| Pioneer | Pioneer 11 · *suggestion* | 1973-04-06 | | | | |
-| Skylab | Skylab 1 · *suggestion* | 1973-05-14 | | | | |
-| Skylab | Skylab 2 · *suggestion* | 1973-05-25 | | | | |
-| Skylab | Skylab 3 · *suggestion* | 1973-07-28 | | | | |
-| Mariner | Mariner 10 · *suggestion* | 1973-11-03 | | | | |
-| Skylab | Skylab 4 · *suggestion* | 1973-11-16 | | | | |
-| Salyut | Salyut 3 · *suggestion* | 1974-06-24 | | | | |
-| Salyut | Salyut 4 · *suggestion* | 1974-12-26 | | | | |
-| Venera | Venera 9 · *suggestion* | 1975-06-08 | | | | |
-| Venera | Venera 10 · *suggestion* | 1975-06-14 | | | | |
-| Apollo–Soyuz | Soyuz 19 · *suggestion* | 1975-07-15 | | | | |
-| Viking | Viking 2 · *suggestion* | 1975-09-09 | | | | |
-| Luna | Luna 24 · *suggestion* | 1976-08-09 | | | | |
-| Voyager | Voyager 2 · *suggestion* | 1977-08-20 | | | | |
-| Salyut | Salyut 6 · *suggestion* | 1977-09-29 | | | | |
-| Venera | Venera 13 · *suggestion* | 1981-10-30 | | | | |
-| Venera | Venera 14 · *suggestion* | 1981-11-04 | | | | |
-| Salyut | Salyut 7 · *suggestion* | 1982-04-19 | | | | |
-| Space Shuttle | STS-7 · *suggestion* | 1983-06-18 | | | | |
-| Mir | Mir core module · *suggestion* | 1986-02-19 | | | | |
-| Venus exploration | Magellan · *suggestion* | 1989-05-04 | | | | |
-| Jupiter exploration | Galileo · *suggestion* | 1989-10-18 | | | | |
-| Mars exploration | Mars Observer · *suggestion* | 1992-09-25 | | | | |
-| Space Shuttle | STS-61 · Hubble servicing · *suggestion* | 1993-12-02 | | | | |
-| Space Shuttle | STS-71 · Mir docking · *suggestion* | 1995-06-27 | | | | |
-| Mars exploration | Mars Global Surveyor · *suggestion* | 1996-11-07 | | | | |
-| Mars exploration | Mars Pathfinder · Sojourner · *suggestion* | 1996-12-04 | | | | |
-| Discovery | Lunar Prospector · *suggestion* | 1998-01-07 | | | | |
-| ISS | Zarya · *suggestion* | 1998-11-20 | | | | |
-| Space Shuttle | STS-88 · Unity · *suggestion* | 1998-12-04 | | | | |
-| Discovery | Stardust · *suggestion* | 1999-02-07 | | | | |
-| Space Shuttle | STS-93 · Chandra deployment · *suggestion* | 1999-07-23 | | | | |
-| Shenzhou | Shenzhou 1 · *suggestion* | 1999-11-19 | | | | |
-| Space astronomy | XMM-Newton · *suggestion* | 1999-12-10 | | | | |
-| Earth observation | Terra · *suggestion* | 1999-12-18 | | | | |
-| Space Shuttle | STS-98 · Destiny · *suggestion* | 2001-02-07 | | | | |
-| Mars exploration | 2001 Mars Odyssey · *suggestion* | 2001-04-07 | | | | |
-| Space Shuttle | STS-104 · Quest · *suggestion* | 2001-07-12 | | | | |
-| Earth observation | Aqua · *suggestion* | 2002-05-04 | | | | |
-| Hayabusa | Hayabusa · *suggestion* | 2003-05-09 | | | | |
-| Mars exploration | Mars Express · Beagle 2 · *suggestion* | 2003-06-02 | | | | |
-| Mars exploration | Spirit · *suggestion* | 2003-06-10 | | | | |
-| Mars exploration | Opportunity · *suggestion* | 2003-07-08 | | | | |
-| Shenzhou | Shenzhou 5 · *suggestion* | 2003-10-15 | | | | |
-| Earth observation | Aura · *suggestion* | 2004-07-15 | | | | |
-| Mercury exploration | MESSENGER · *suggestion* | 2004-08-03 | | | | |
-| Space astronomy | Neil Gehrels Swift Observatory · *suggestion* | 2004-11-20 | | | | |
-| Space Shuttle | STS-114 · *suggestion* | 2005-07-26 | | | | |
-| Mars exploration | Mars Reconnaissance Orbiter · *suggestion* | 2005-08-12 | | | | |
-| Venus exploration | Venus Express · *suggestion* | 2005-11-09 | | | | |
-| New Frontiers | New Horizons · *suggestion* | 2006-01-19 | | | | |
-| Heliophysics | Hinode · *suggestion* | 2006-09-22 | | | | |
-| Heliophysics | THEMIS · *suggestion* | 2007-02-17 | | | | |
-| Mars exploration | Phoenix · *suggestion* | 2007-08-04 | | | | |
-| Discovery | Dawn · *suggestion* | 2007-09-27 | | | | |
-| Chang’e | Chang’e 1 · *suggestion* | 2007-10-24 | | | | |
-| Space astronomy | Fermi Gamma-ray Space Telescope · *suggestion* | 2008-06-11 | | | | |
-| Shenzhou | Shenzhou 7 · *suggestion* | 2008-09-25 | | | | |
-| Heliophysics | IBEX · *suggestion* | 2008-10-19 | | | | |
-| Chandrayaan | Chandrayaan-1 · *suggestion* | 2008-10-22 | | | | |
-| Discovery | Kepler · *suggestion* | 2009-03-07 | | | | |
-| Space Shuttle | STS-125 · Hubble servicing · *suggestion* | 2009-05-11 | | | | |
-| Lunar exploration | Lunar Reconnaissance Orbiter · LCROSS · *suggestion* | 2009-06-18 | | | | |
-| Heliophysics | Solar Dynamics Observatory · *suggestion* | 2010-02-11 | | | | |
-| Chang’e | Chang’e 2 · *suggestion* | 2010-10-01 | | | | |
-| Dragon | COTS Demo 1 · *suggestion* | 2010-12-08 | | | | |
-| Space Shuttle | STS-135 · *suggestion* | 2011-07-08 | | | | |
-| Jupiter exploration | Juno · *suggestion* | 2011-08-05 | | | | |
-| Tiangong | Tiangong-1 · *suggestion* | 2011-09-29 | | | | |
-| Earth observation | Suomi NPP · *suggestion* | 2011-10-28 | | | | |
-| Mars exploration | Mars Science Laboratory · Curiosity · *suggestion* | 2011-11-26 | | | | |
-| Dragon | COTS Demo 2+ · *suggestion* | 2012-05-22 | | | | |
-| Shenzhou | Shenzhou 9 · *suggestion* | 2012-06-16 | | | | |
-| Dragon | CRS-1 · *suggestion* | 2012-10-08 | | | | |
-| Earth observation | Landsat 8 · *suggestion* | 2013-02-11 | | | | |
-| Mars exploration | Mars Orbiter Mission · Mangalyaan · *suggestion* | 2013-11-05 | | | | |
-| Mars exploration | MAVEN · *suggestion* | 2013-11-18 | | | | |
-| Chang’e | Chang’e 3 · *suggestion* | 2013-12-01 | | | | |
-| Space astronomy | Gaia · *suggestion* | 2013-12-19 | | | | |
-| Earth observation | GPM Core Observatory · *suggestion* | 2014-02-27 | | | | |
-| Earth observation | OCO-2 · *suggestion* | 2014-07-02 | | | | |
-| Hayabusa | Hayabusa2 · *suggestion* | 2014-12-03 | | | | |
-| Orion | Exploration Flight Test 1 · *suggestion* | 2014-12-05 | | | | |
-| Heliophysics | Magnetospheric Multiscale · *suggestion* | 2015-03-13 | | | | |
-| Mars exploration | ExoMars · Trace Gas Orbiter and Schiaparelli · *suggestion* | 2016-03-14 | | | | |
-| New Frontiers | OSIRIS-REx / OSIRIS-APEX · *suggestion* | 2016-09-08 | | | | |
-| Tiangong | Tiangong-2 · *suggestion* | 2016-09-15 | | | | |
-| Earth observation | GOES-R · *suggestion* | 2016-11-19 | | | | |
-| Earth observation | CYGNSS · *suggestion* | 2016-12-15 | | | | |
-| Space astronomy | TESS · *suggestion* | 2018-04-18 | | | | |
-| Mars exploration | InSight · *suggestion* | 2018-05-05 | | | | |
-| Earth observation | GRACE Follow-On · *suggestion* | 2018-05-22 | | | | |
-| Heliophysics | Parker Solar Probe · *suggestion* | 2018-08-12 | | | | |
-| Earth observation | ICESat-2 · *suggestion* | 2018-09-15 | | | | |
-| Mercury exploration | BepiColombo · *suggestion* | 2018-10-20 | | | | |
-| Crew Dragon | Demo-1 · *suggestion* | 2019-03-02 | | | | |
-| Chandrayaan | Chandrayaan-2 · *suggestion* | 2019-07-22 | | | | |
-| Heliophysics | Solar Orbiter · *suggestion* | 2020-02-10 | | | | |
-| Mars exploration | Hope · Al-Amal · *suggestion* | 2020-07-19 | | | | |
-| Mars exploration | Tianwen-1 · Zhurong · *suggestion* | 2020-07-23 | | | | |
-| Crew Dragon | Crew-1 · *suggestion* | 2020-11-16 | | | | |
-| Earth observation | Sentinel-6 Michael Freilich · *suggestion* | 2020-11-21 | | | | |
-| Chang’e | Chang’e 5 · *suggestion* | 2020-11-23 | | | | |
-| Tiangong | Tianhe · *suggestion* | 2021-04-29 | | | | |
-| Shenzhou | Shenzhou 12 · *suggestion* | 2021-06-17 | | | | |
-| Crew Dragon | Inspiration4 · *suggestion* | 2021-09-16 | | | | |
-| Earth observation | Landsat 9 · *suggestion* | 2021-09-27 | | | | |
-| Discovery | Lucy · *suggestion* | 2021-10-16 | | | | |
-| Space astronomy | James Webb Space Telescope · *suggestion* | 2021-12-25 | | | | |
-| Lunar exploration | CAPSTONE · *suggestion* | 2022-06-28 | | | | |
-| Jupiter exploration | Juice · *suggestion* | 2023-04-14 | | | | |
-| Space astronomy | Euclid · *suggestion* | 2023-07-01 | | | | |
-| Lunar exploration | SLIM · *suggestion* | 2023-09-06 | | | | |
-| Discovery | Psyche · *suggestion* | 2023-10-13 | | | | |
-| CLPS | IM-1 · Odysseus · *suggestion* | 2024-02-15 | | | | |
-| Chang’e | Chang’e 6 · *suggestion* | 2024-05-03 | | | | |
-| Planetary defence | Hera · *suggestion* | 2024-10-07 | | | | |
-| Jupiter exploration | Europa Clipper · *suggestion* | 2024-10-14 | | | | |
-| CLPS | Blue Ghost Mission 1 · *suggestion* | 2025-01-15 | | | | |
-| Artemis | Artemis II · *suggestion* | 2026-04-01 | | | | |
-
-### Live engine indicators
-
-All five playable missions use the same firing sequence for the [engine indicators](src/ui/engine-display.js) and the 3D exhausts. White dots show firing engines and grey dots show idle ones. Pause, scrub or rewind to inspect a burn. The bars show throttle and estimated fuel remaining. Press `B` for the flight gimbal. After dragging the camera, choose **Resume auto** to rejoin the automatic shots at the current mission time.
-
-- **Sputnik 1** shows 16 main chambers on the four side boosters and four on the core. The boosters’ steering chambers shut down at T+116.38 s. The booster main engines receive the cutoff command at T+117.005 s, about half a second before the upper joints release.
-- **Apollo 11** follows the three Saturn V stages, then shows Columbia and Eagle’s main engines and modelled attitude thrusters. Try powered descent to watch Eagle’s descent engine fire.
-- **Griffin-1** shows all three Falcon Heavy cores separately. After the side boosters separate, the display follows the centre core, upper stage and seven lander engines.
-
-### Sputnik 1 replay
-
-Follow the [20 guided chapters](docs/missions.md#sputnik-1) from Tyuratam to re-entry, or choose among 13 camera angles as the flight progresses. Look down at Site 1 during liftoff, pause **Korolev cross** at T+118.7 s to see the uneven booster departure, then watch PS-1 separate at T+314.5 s. The [historical audit](docs/sputnik-history.md) distinguishes recorded times from reconstructed motion.
-
-Open **Ground track → Range log** to compare the climb with 17 optical positions and 16 speed readings. In orbit, **Radio log** compares 52 crossings of 40° N. The largest timing errors are 0.848 s for the 27 northbound crossings used in the phase fit and 2.400 s for the 25 southbound crossings held out of that fit. See the [tracking checks and limits](docs/sputnik-orbit.md#checks-and-limits).
-
-### Starlink 6-2 replay
-
-**Launch Guided Mission** enables [11 automatic camera angles](src/camera/falcon-broadcast.mjs) from the SLC-40 tower to satellite deployment. The sequence follows the [SpaceX webcast](https://www.youtube.com/watch?v=kpoMcjTvylk&t=541s), alternating between stages during split screens. The late orbit trim and deployment views are illustrative.
-
-- **Booster entry burn** shows the centre Merlin and two opposing engines firing. **Landing burn** uses the centre engine alone. The upper-stage dial stays active through the drone ship landing.
-- **Merlin Vacuum** shows the heated nozzle extension. The launch views use local USGS aerial imagery, a moving strongback and detailed service platforms.
-
-### Starlink Group 31-3 replay
-
-[Starship Flight 16](src/spacecraft/starship-flight.js) runs from Starbase Pad 2 through both tower catches. The reconstructed pad includes moving tower arms, a water deluge and terrain based on USGS aerial imagery. The guided mission includes [automatic camera cuts](src/camera/starship-broadcast.mjs) and optional [launch](https://www.youtube.com/watch?v=sZ1Q-9AcoAs) and [return](https://www.youtube.com/watch?v=gF_CCoCEYy8) recordings.
-
-- **Booster** and **Ship** show all [39 Raptor positions](src/spacecraft/raptors.js). Jump to **Booster landing burn** to watch the reconstructed firing pattern step down from 12 engines to five and then two.
-- **Watch hot staging** switches from inside the booster ring to the ship’s engine skirt as the stages separate.
-- **Watch selected release** follows any of the 24 V3 satellites through the payload bay and dispenser, then looks back at Ship 43 from the satellite. Each satellite transitions to its own catalogue orbit.
-- **Rocket ↔ Starlink · estimated** shows distances and bearings to up to three satellites above the rocket’s local horizon. Actual radio traffic is unknown.
+| Mercury | **[Freedom 7](https://www.nasa.gov/mission/mercury-redstone-3-freedom-7/)** · Alan Shepard, first American in space | 1961-05-05 | | | | |
+| Explorer | Explorer 1 | 1958-02-01 | | | | |
+| Vanguard | Vanguard 1 | 1958-03-17 | | | | |
+| Sputnik | Sputnik 3 | 1958-05-15 | | | | |
+| Luna | Luna 1 | 1959-01-02 | | | | |
+| Luna | Luna 2 | 1959-09-12 | | | | |
+| Luna | Luna 3 | 1959-10-04 | | | | |
+| Sputnik | Sputnik 5 | 1960-08-19 | | | | |
+| Mercury | [Liberty Bell 7](https://www.nasa.gov/mission/mercury-redstone-4-liberty-bell-7/) | 1961-07-21 | | | | |
+| Vostok | Vostok 2 | 1961-08-06 | | | | |
+| Mercury | Friendship 7 | 1962-02-20 | | | | |
+| Mercury | Aurora 7 | 1962-05-24 | | | | |
+| Vostok | Vostok 3 | 1962-08-11 | | | | |
+| Vostok | Vostok 4 | 1962-08-12 | | | | |
+| Mariner | Mariner 2 | 1962-08-27 | | | | |
+| Mercury | Sigma 7 | 1962-10-03 | | | | |
+| Mercury | Faith 7 | 1963-05-15 | | | | |
+| Vostok | Vostok 5 | 1963-06-14 | | | | |
+| Ranger | Ranger 7 | 1964-07-28 | | | | |
+| Voskhod | Voskhod 1 | 1964-10-12 | | | | |
+| Mariner | Mariner 4 | 1964-11-28 | | | | |
+| Ranger | Ranger 9 | 1965-03-21 | | | | |
+| Gemini | Gemini 3 | 1965-03-23 | | | | |
+| Gemini | Gemini 4 | 1965-06-03 | | | | |
+| Gemini | Gemini 5 | 1965-08-21 | | | | |
+| Venera | Venera 3 | 1965-11-16 | | | | |
+| Gemini | Gemini 7 | 1965-12-04 | | | | |
+| Gemini | Gemini 6A | 1965-12-15 | | | | |
+| Luna | Luna 9 | 1966-01-31 | | | | |
+| Gemini | Gemini 8 | 1966-03-16 | | | | |
+| Surveyor | Surveyor 1 | 1966-05-30 | | | | |
+| Gemini | Gemini 9A | 1966-06-03 | | | | |
+| Gemini | Gemini 10 | 1966-07-18 | | | | |
+| Lunar Orbiter | Lunar Orbiter 1 | 1966-08-10 | | | | |
+| Gemini | Gemini 11 | 1966-09-12 | | | | |
+| Gemini | Gemini 12 | 1966-11-11 | | | | |
+| Surveyor | Surveyor 3 | 1967-04-17 | | | | |
+| Soyuz | Soyuz 1 | 1967-04-23 | | | | |
+| Venera | Venera 4 | 1967-06-12 | | | | |
+| Mariner | Mariner 5 | 1967-06-14 | | | | |
+| Lunar Orbiter | Lunar Orbiter 5 | 1967-08-01 | | | | |
+| Apollo | Apollo 4 | 1967-11-09 | | | | |
+| Surveyor | Surveyor 7 | 1968-01-07 | | | | |
+| Apollo | Apollo 5 | 1968-01-22 | | | | |
+| Apollo | Apollo 6 | 1968-04-04 | | | | |
+| Apollo | Apollo 7 | 1968-10-11 | | | | |
+| Soyuz | Soyuz 4 | 1969-01-14 | | | | |
+| Mariner | Mariner 6 | 1969-02-25 | | | | |
+| Apollo | Apollo 9 | 1969-03-03 | | | | |
+| Mariner | Mariner 7 | 1969-03-27 | | | | |
+| Apollo | Apollo 10 | 1969-05-18 | | | | |
+| Apollo | Apollo 12 | 1969-11-14 | | | | |
+| Venera | Venera 7 | 1970-08-17 | | | | |
+| Luna | Luna 16 | 1970-09-12 | | | | |
+| Luna | Luna 17 | 1970-11-10 | | | | |
+| Apollo | Apollo 14 | 1971-01-31 | | | | |
+| Salyut | Salyut 1 | 1971-04-19 | | | | |
+| Mariner | Mariner 9 | 1971-05-30 | | | | |
+| Soyuz | Soyuz 11 | 1971-06-06 | | | | |
+| Apollo | Apollo 15 | 1971-07-26 | | | | |
+| Pioneer | Pioneer 10 | 1972-03-03 | | | | |
+| Venera | Venera 8 | 1972-03-27 | | | | |
+| Apollo | Apollo 16 | 1972-04-16 | | | | |
+| Pioneer | Pioneer 11 | 1973-04-06 | | | | |
+| Skylab | Skylab 1 | 1973-05-14 | | | | |
+| Skylab | Skylab 2 | 1973-05-25 | | | | |
+| Skylab | Skylab 3 | 1973-07-28 | | | | |
+| Mariner | Mariner 10 | 1973-11-03 | | | | |
+| Skylab | Skylab 4 | 1973-11-16 | | | | |
+| Salyut | Salyut 3 | 1974-06-24 | | | | |
+| Salyut | Salyut 4 | 1974-12-26 | | | | |
+| Venera | Venera 9 | 1975-06-08 | | | | |
+| Venera | Venera 10 | 1975-06-14 | | | | |
+| Apollo–Soyuz | Soyuz 19 | 1975-07-15 | | | | |
+| Viking | Viking 2 | 1975-09-09 | | | | |
+| Luna | Luna 24 | 1976-08-09 | | | | |
+| Voyager | Voyager 2 | 1977-08-20 | | | | |
+| Salyut | Salyut 6 | 1977-09-29 | | | | |
+| Venera | Venera 13 | 1981-10-30 | | | | |
+| Venera | Venera 14 | 1981-11-04 | | | | |
+| Salyut | Salyut 7 | 1982-04-19 | | | | |
+| Space Shuttle | STS-7 | 1983-06-18 | | | | |
+| Mir | Mir core module | 1986-02-19 | | | | |
+| Venus exploration | Magellan | 1989-05-04 | | | | |
+| Jupiter exploration | Galileo | 1989-10-18 | | | | |
+| Mars exploration | Mars Observer | 1992-09-25 | | | | |
+| Space Shuttle | STS-61 · Hubble servicing | 1993-12-02 | | | | |
+| Space Shuttle | STS-71 · Mir docking | 1995-06-27 | | | | |
+| Mars exploration | Mars Global Surveyor | 1996-11-07 | | | | |
+| Mars exploration | Mars Pathfinder · Sojourner | 1996-12-04 | | | | |
+| Discovery | Lunar Prospector | 1998-01-07 | | | | |
+| ISS | Zarya | 1998-11-20 | | | | |
+| Space Shuttle | STS-88 · Unity | 1998-12-04 | | | | |
+| Discovery | Stardust | 1999-02-07 | | | | |
+| Space Shuttle | STS-93 · Chandra deployment | 1999-07-23 | | | | |
+| Shenzhou | Shenzhou 1 | 1999-11-19 | | | | |
+| Space astronomy | XMM-Newton | 1999-12-10 | | | | |
+| Earth observation | Terra | 1999-12-18 | | | | |
+| Space Shuttle | STS-98 · Destiny | 2001-02-07 | | | | |
+| Mars exploration | 2001 Mars Odyssey | 2001-04-07 | | | | |
+| Space Shuttle | STS-104 · Quest | 2001-07-12 | | | | |
+| Earth observation | Aqua | 2002-05-04 | | | | |
+| Hayabusa | Hayabusa | 2003-05-09 | | | | |
+| Mars exploration | Mars Express · Beagle 2 | 2003-06-02 | | | | |
+| Mars exploration | Spirit | 2003-06-10 | | | | |
+| Mars exploration | Opportunity | 2003-07-08 | | | | |
+| Shenzhou | Shenzhou 5 | 2003-10-15 | | | | |
+| Earth observation | Aura | 2004-07-15 | | | | |
+| Mercury exploration | MESSENGER | 2004-08-03 | | | | |
+| Space astronomy | Neil Gehrels Swift Observatory | 2004-11-20 | | | | |
+| Space Shuttle | STS-114 | 2005-07-26 | | | | |
+| Mars exploration | Mars Reconnaissance Orbiter | 2005-08-12 | | | | |
+| Venus exploration | Venus Express | 2005-11-09 | | | | |
+| New Frontiers | New Horizons | 2006-01-19 | | | | |
+| Heliophysics | Hinode | 2006-09-22 | | | | |
+| Heliophysics | THEMIS | 2007-02-17 | | | | |
+| Mars exploration | Phoenix | 2007-08-04 | | | | |
+| Discovery | Dawn | 2007-09-27 | | | | |
+| Chang’e | Chang’e 1 | 2007-10-24 | | | | |
+| Space astronomy | Fermi Gamma-ray Space Telescope | 2008-06-11 | | | | |
+| Shenzhou | Shenzhou 7 | 2008-09-25 | | | | |
+| Heliophysics | IBEX | 2008-10-19 | | | | |
+| Chandrayaan | Chandrayaan-1 | 2008-10-22 | | | | |
+| Discovery | Kepler | 2009-03-07 | | | | |
+| Space Shuttle | STS-125 · Hubble servicing | 2009-05-11 | | | | |
+| Lunar exploration | Lunar Reconnaissance Orbiter · LCROSS | 2009-06-18 | | | | |
+| Heliophysics | Solar Dynamics Observatory | 2010-02-11 | | | | |
+| Chang’e | Chang’e 2 | 2010-10-01 | | | | |
+| Dragon | COTS Demo 1 | 2010-12-08 | | | | |
+| Space Shuttle | STS-135 | 2011-07-08 | | | | |
+| Jupiter exploration | Juno | 2011-08-05 | | | | |
+| Tiangong | Tiangong-1 | 2011-09-29 | | | | |
+| Earth observation | Suomi NPP | 2011-10-28 | | | | |
+| Mars exploration | Mars Science Laboratory · Curiosity | 2011-11-26 | | | | |
+| Dragon | COTS Demo 2+ | 2012-05-22 | | | | |
+| Shenzhou | Shenzhou 9 | 2012-06-16 | | | | |
+| Dragon | CRS-1 | 2012-10-08 | | | | |
+| Earth observation | Landsat 8 | 2013-02-11 | | | | |
+| Mars exploration | Mars Orbiter Mission · Mangalyaan | 2013-11-05 | | | | |
+| Mars exploration | MAVEN | 2013-11-18 | | | | |
+| Chang’e | Chang’e 3 | 2013-12-01 | | | | |
+| Space astronomy | Gaia | 2013-12-19 | | | | |
+| Earth observation | GPM Core Observatory | 2014-02-27 | | | | |
+| Earth observation | OCO-2 | 2014-07-02 | | | | |
+| Hayabusa | Hayabusa2 | 2014-12-03 | | | | |
+| Orion | Exploration Flight Test 1 | 2014-12-05 | | | | |
+| Heliophysics | Magnetospheric Multiscale | 2015-03-13 | | | | |
+| Mars exploration | ExoMars · Trace Gas Orbiter and Schiaparelli | 2016-03-14 | | | | |
+| New Frontiers | OSIRIS-REx / OSIRIS-APEX | 2016-09-08 | | | | |
+| Tiangong | Tiangong-2 | 2016-09-15 | | | | |
+| Earth observation | GOES-R | 2016-11-19 | | | | |
+| Earth observation | CYGNSS | 2016-12-15 | | | | |
+| Space astronomy | TESS | 2018-04-18 | | | | |
+| Mars exploration | InSight | 2018-05-05 | | | | |
+| Earth observation | GRACE Follow-On | 2018-05-22 | | | | |
+| Heliophysics | Parker Solar Probe | 2018-08-12 | | | | |
+| Earth observation | ICESat-2 | 2018-09-15 | | | | |
+| Mercury exploration | BepiColombo | 2018-10-20 | | | | |
+| Crew Dragon | Demo-1 | 2019-03-02 | | | | |
+| Chandrayaan | Chandrayaan-2 | 2019-07-22 | | | | |
+| Heliophysics | Solar Orbiter | 2020-02-10 | | | | |
+| Mars exploration | Hope · Al-Amal | 2020-07-19 | | | | |
+| Mars exploration | Tianwen-1 · Zhurong | 2020-07-23 | | | | |
+| Crew Dragon | Crew-1 | 2020-11-16 | | | | |
+| Earth observation | Sentinel-6 Michael Freilich | 2020-11-21 | | | | |
+| Chang’e | Chang’e 5 | 2020-11-23 | | | | |
+| Tiangong | Tianhe | 2021-04-29 | | | | |
+| Shenzhou | Shenzhou 12 | 2021-06-17 | | | | |
+| Crew Dragon | Inspiration4 | 2021-09-16 | | | | |
+| Earth observation | Landsat 9 | 2021-09-27 | | | | |
+| Discovery | Lucy | 2021-10-16 | | | | |
+| Space astronomy | James Webb Space Telescope | 2021-12-25 | | | | |
+| Lunar exploration | CAPSTONE | 2022-06-28 | | | | |
+| Jupiter exploration | Juice | 2023-04-14 | | | | |
+| Space astronomy | Euclid | 2023-07-01 | | | | |
+| Lunar exploration | SLIM | 2023-09-06 | | | | |
+| Discovery | Psyche | 2023-10-13 | | | | |
+| CLPS | IM-1 · Odysseus | 2024-02-15 | | | | |
+| Chang’e | Chang’e 6 | 2024-05-03 | | | | |
+| Planetary defence | Hera | 2024-10-07 | | | | |
+| Jupiter exploration | Europa Clipper | 2024-10-14 | | | | |
+| CLPS | Blue Ghost Mission 1 | 2025-01-15 | | | | |
+| Artemis | Artemis II | 2026-04-01 | | | | |
 
 ## Test Flights, Inner Atmospheric, Failed, and Scrubbed Missions
 
@@ -290,7 +261,6 @@ The Launch column shows the flight or event date, including scrubbed attempts an
 
 | Flight or programme | Launch | Implemented | Full Mission | HQ Models | Guided Mission | Type | Milestone or outcome |
 | --- | --- | :---: | :---: | :---: | :---: | --- | --- |
-| **[Wright Flyer](https://www.nps.gov/articles/firstflight.htm)** | 1903-12-17 | | | | | Flight test | The Wright brothers made the first sustained, controlled, powered aeroplane flights |
 | **[Starship SN15](https://www.spacex.com/launches/starship-sn15-flight-test)** | 2021-05-05 | | | | | Landing test | First successful high-altitude Starship flight from launch through landing at Boca Chica |
 | **[Montgolfier balloon over Paris](https://www.guinnessworldrecords.com/world-records/385167-first-free-manned-balloon-flight)** | 1783-11-21 | | | | | Balloon | Jean-François Pilâtre de Rozier and the Marquis d’Arlandes made the first untethered human flight |
 | **[Bell X-1 · sound barrier](https://www.nasa.gov/aeronautics/first-generation-x-1/)** | 1947-10-14 | | | | | Record | Chuck Yeager reached Mach 1.06 at 43,000 feet in the first confirmed supersonic flight |
@@ -310,6 +280,7 @@ The Launch column shows the flight or event date, including scrubbed attempts an
 | **[Artemis I · first attempt](https://www.nasa.gov/blogs/missions/2022/08/29/launch-attempt-scrubbed/)** | 2022-08-29 | | | | | Scrub | Teams could not confirm that all four main engines had cooled sufficiently |
 | **[Apollo 18 and 19](https://www.nasa.gov/history/50-years-ago-preparations-for-apollo-14-15-and-16/)** | 1970-09-02 | | | | | Cancelled mission | NASA cut the original flights 15 and 19, then renumbered 16–18 as 15–17 |
 | **[X-20 Dyna-Soar](https://www.nro.gov/Portals/65/documents/foia/declass/mol/6.pdf#page=1)** | 1963-12-10 | | | | | Cancelled programme | The US Air Force switched from a piloted space glider to an orbiting laboratory |
+| **[Wright Flyer II](https://www.loc.gov/collections/wilbur-and-orville-wright-papers/articles-and-essays/the-wilbur-and-orville-wright-timeline-1846-to-1948/1901-to-1910/)** | 1904-09-20 | | | | | Flight test | Wilbur Wright flew a complete circle over Huffman Prairie |
 | [Gusmão’s model balloon](https://www.gov.br/esg/pt-br/composicao/divisao-de-memoria-institucional-e-biblioteca-dmib/copy_of_memoria-institucional/patronos-do-caepe-ate-2024.pdf#page=19) | 1709-08-08 | | | | | Balloon | Gusmão demonstrated a small paper balloon before the Portuguese court in Lisbon |
 | [Montgolfier No. 4](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=1) | 1783-06-04 | | | | | Balloon | The Montgolfier brothers launched an uncrewed hot-air balloon in Annonay |
 | [Charlière No. 1](https://www.fai.org/sites/default/files/documents/rpt_f_first_flights.pdf#page=1) | 1783-08-27 | | | | | Balloon | An uncrewed hydrogen balloon drifted from Paris to Gonesse |
@@ -335,7 +306,6 @@ The Launch column shows the flight or event date, including scrubbed attempts an
 | [Santos-Dumont No. 6](https://www.fai.org/page/fai-individual-discipline-awards) | 1901-10-19 | | | | | Airship | Alberto Santos-Dumont rounded the Eiffel Tower to win the Deutsch prize |
 | [Great Aerodrome, first attempt](https://sirismm.si.edu/EADpdfs/NASM.XXXX.0494.pdf#page=11) | 1903-10-07 | | | | | Failed test | Charles Manly and Langley’s full-size machine fell into the Potomac on launch |
 | [Great Aerodrome, second attempt](https://sirismm.si.edu/EADpdfs/NASM.XXXX.0494.pdf#page=11) | 1903-12-08 | | | | | Failed test | The rebuilt aircraft broke apart on its second catapult launch |
-| [Wright Flyer II](https://www.loc.gov/collections/wilbur-and-orville-wright-papers/articles-and-essays/the-wilbur-and-orville-wright-timeline-1846-to-1948/1901-to-1910/) | 1904-09-20 | | | | | Flight test | Wilbur Wright flew a complete circle over Huffman Prairie |
 | [Wright Flyer III](https://www.nps.gov/daav/learn/historyculture/huffman-prairie-flying-field.htm) | 1905-10-05 | | | | | Flight test | Wilbur Wright covered more than 24 miles in circuits over Huffman Prairie |
 | [Santos-Dumont 14-bis](https://www.gov.br/cbpf/pt-br/divulgacao-cientifica/livros/santosdumont.pdf#page=15) | 1906-10-23 | | | | | Flight test | A 60 m flight at Bagatelle in Paris won the Archdeacon prize |
 | [14-bis distance trials](https://www.gov.br/cbpf/pt-br/divulgacao-cientifica/livros/santosdumont.pdf#page=12) | 1906-11-12 | | | | | Record | Santos-Dumont flew 220 m in 21 seconds at Bagatelle |

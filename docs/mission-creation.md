@@ -1,0 +1,70 @@
+# Mission creation rules for AI agents
+
+**Every new SolSim mission must surpass the current Apollo 11 mission in both visual quality and accuracy.** This requirement applies to the whole replay, from the first view to the final event. A stronger model cannot compensate for a less accurate trajectory, and a good orbital fit cannot excuse a visibly unstable launch.
+
+## 1. Establish the Apollo 11 benchmark
+
+Run [Apollo 11](apollo-guide.md) in the current build before designing the mission. Inspect the pad, engine deck, liftoff, staging, independent spacecraft, orbital views and return. Use the same viewport, graphics settings and comparable camera distances when reviewing the new mission.
+
+| Area | Evidence required for the comparison |
+| --- | --- |
+| Visual quality | Paired views or clips showing improvements in geometry, materials, terrain, lighting, motion and framing. Include close-ups and moving shots. |
+| Accuracy | Source-backed comparisons of dimensions, site layout, event timing and flight data. Quantify errors in comparable units where the records allow. |
+
+Identify specific improvements in both areas. Compare equivalent tasks when the flights differ. For a scrub, for example, compare the pad, countdown and shutdown sequence. Explain any gaps in the evidence. If you cannot substantiate an improvement, report that part of the benchmark as unverified and keep it open.
+
+## 2. Reconstruct the actual mission
+
+- Establish the exact date, launch site, vehicle variant, payload, objectives and outcome. Cover the entire relevant flight, including failures, delays, anomalies, deployments, recovery or decay. For a scrub or cancellation, stop at the documented outcome.
+- Prioritise flight reports, engineering drawings, mission logs, tracking records, film and dated imagery. Cross-check critical events against independent sources. Record links, page or table numbers, units, time conventions, disagreements and the reasons for your choices.
+- Follow the [mission data labels](missions.md#how-to-read-mission-data). Grade event times separately from motion. A recorded cutoff time does not establish the exact trajectory between observations. Identify estimates, modern imagery, compressed intervals and predicted scenarios explicitly.
+- Audit the finished replay against the original records. Check what the viewer sees, the instruments display and the guide says. Correct discrepancies in the underlying model and repeat the audit.
+
+## 3. Build the vehicle, launch site and terrain
+
+- **Vehicle and payload.** Match measured dimensions, proportions and stage interfaces. Check engine and nozzle counts, fairings, mounts, antennas, landing gear and other visible fittings against the flown configuration. Inspect the undersides, interiors exposed by separation and deployed spacecraft at the closest available zoom.
+- **Launch geometry.** Verify coordinates, elevation, azimuth, vehicle orientation and the relationships between engines, supports, service structures and exhaust paths. Model the correct era’s towers, umbilicals, hold-downs, access routes, flame trench and nearby buildings. Check moving hardware for clearance throughout release.
+- **Terrain and satellite imagery.** Use the best available licensed elevation data and imagery at pad, local and downrange scales. Register them to the same coordinates and height datum. Check against identifiable landmarks, period photographs and historical shorelines. Correct visible anachronisms and document remaining substitutions, imagery dates, resolution and credits.
+- **Surface transitions.** Follow the ascent from ground level to the global view. Check for floating buildings, buried supports, duplicate structures baked into imagery, texture seams, abrupt changes in relief and shifts in scale or position. Repeat on descent where applicable.
+
+See the Sputnik 1 [site reconstruction](sputnik-site.md) and [hardware audit](sputnik-vehicle.md) for examples of the required detail.
+
+## 4. Reconstruct motion and separation
+
+- Drive the vehicle, exhaust, instruments, ground track, guide, camera cuts and audio from the same mission clock and event data. Verify UTC, elapsed time, countdown, ignition, thrust changes, pitch and roll, peak dynamic pressure, cutoff and insertion against the available records.
+- Distinguish commands from physical events. Model thrust decay, attachment release, joint motion, venting, braking, fairing departure, payload release and deployment in their actual order. Preserve documented delays and asymmetry.
+- At each separation, verify the attachment points immediately before release. Each object must inherit the correct position, velocity and attitude, then follow its own forces and rotation. Check clearance, relative speed and distance over time. Inspect every departing part from both sides of the separation.
+- Pause immediately before, at and after each event. Step through it, seek directly into it, rewind and play again. The same timestamp must reproduce the same state without jumps, intersections, duplicate hardware or lost subjects.
+
+## 5. Validate the trajectory and orbit
+
+- Identify the tracked object and distinguish it from spent stages and other payloads. Document the epoch, time scale, units, reference frame, body shape and rotation. Check geographic versus geocentric latitude, altitude datum and surface-relative versus inertial velocity.
+- Compare ascent positions, speeds and flight-path angles with observations. Check continuity across powered flight, coasting, staging and changes of reference body. Validate applicable orbital elements, period, apsides, inclination, ground track, manoeuvres and decay across the full replay.
+- Separate observations used to fit the model from those reserved for validation. For crossings, compare the same latitude, direction, time convention and orbit. Report sample count, signed timing bias, RMS error and worst absolute error **separately for northbound and southbound passes**. Define the sign of the error.
+- Compare before and after results on the same observations. Improve the weaker direction without degrading the stronger one. Investigate systematic errors in coordinates, timing, phase or precession before applying offsets. A fit at one latitude cannot establish accuracy elsewhere.
+- Set regression tolerances from the evidence and preserve the checks in tests. Where data are sparse, document the supported interval, interpolation method and limits of any extrapolation. For a non-orbital flight, use the available trajectory and event measurements instead.
+
+The Sputnik 1 [historical audit](sputnik-history.md) and [orbit validation](sputnik-orbit.md#checks-and-limits) show how to document competing accounts, held-out observations and remaining uncertainty.
+
+## 6. Audit every camera in motion
+
+Run the built replay in a browser. Make a checklist of **every automatic and manually selectable camera against every phase in which it is available**. Record the time range, viewport, findings and retest result. Watch each view in motion, including its first and last usable moments, cuts and changes of subject. Sample long coast intervals throughout the mission and inspect every transition at normal speed.
+
+| View | Required inspection |
+| --- | --- |
+| Ground, tower, engine deck and tracking | Check sightlines, scale, lighting, shadows, plume origin, moving arms, foreground occlusion and long-range tracking. |
+| Rocket-mounted, looking down | Watch continuously from ignition until the site leaves view. Inspect roofs, roads, pad edges and terrain for flicker, shimmer, clipping and sudden disappearance. |
+| Staging and deployment | Review at normal speed and frame by frame. Keep the release mechanism and departing objects visible through the critical motion. |
+| Chase, free orbit, onboard and close-up | Check framing, focus, surface detail, reflections and camera clearance at both zoom limits. Check the horizon and reference body during transfers. |
+| Landing, recovery or entry | Check contact with terrain or water, attitude, braking, dust, heating, breakup and the final frame against the evidence. |
+
+Reproduce visual defects before changing code. Save the camera, timestamp and short before-and-after clips for motion issues. Inspect the [shared camera depth logic](../src/camera/mission-depth.js) and confirm the affected camera uses it. Check near and far planes against actual foreground clearance, overlapping faces, depth precision, texture filtering, shadows and terrain blending. Correct the cause, retest the same shot and check other missions affected by shared changes.
+
+## 7. Verify the complete replay
+
+- Exercise standard and guided launch, highlights and continuous playback, manual camera control, **Resume auto**, event jumps, seeking, rewind and speed changes. Test desktop and narrow portrait and landscape layouts. Confirm controls and captions leave the action visible.
+- Check the selected subject, trajectory, clock, gimbal, engine indicators, estimated fuel and guide against the rendered flight. Check that leaving, restarting and switching missions clears the previous mission’s state.
+- Add automated checks for geometry, timing, clearances, trajectory, camera availability and replay behaviour. Use the [Sputnik camera tests](../tests/test-sputnik-cameras.mjs) and [depth tests](../tests/test-mission-depth.mjs) as examples. Run the production build, the new mission’s tests and relevant shared suites such as `npm run test:depth`, `npm run test:engines`, `npm run test:mission-ui` and `npm run test:apollo`.
+- Update the [mission guide](missions.md), [sources and credits](sources.md) and [roadmap](../roadmap.md). Put implemented missions first in date order, followed by 20 bold recommendations in priority order, then the remaining suggestions in date order. Follow the [repository commit instructions](../AGENTS.md#before-every-commit).
+
+**Only mark the mission complete after both the visual and historical accuracy audits pass.** Report the Apollo 11 comparison, camera coverage, measured errors, fixes and retests, tests run and remaining uncertainties. Distinguish checks you performed from any that remain unverified.

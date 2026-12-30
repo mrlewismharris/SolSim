@@ -436,7 +436,7 @@ function trench(parent, m) {
   }
 }
 
-function turntable(parent, m) {
+function turntable(parent, m, yaw) {
   const pad = group(parent);
   surface(pad, rectangle(20), circle(10.9), 6, m.concrete);
   // Cover the 15 cm step from the slab to the surrounding yard.
@@ -458,7 +458,7 @@ function turntable(parent, m) {
   }
   for (let i = 0; i < 64; i++) {
     const sector = group(pad);
-    sector.rotation.y = tableYaw + (i * pi) / 32;
+    sector.rotation.y = yaw + (i * pi) / 32;
     plate(sector, 8.1, 6.05, 0, 3.55, 0.02, 0.025, m.iron);
     plate(sector, 6.19, 6.08, 0, 0.14, 0.08, 0.115, m.steel);
     if (!(i % 4)) {
@@ -570,7 +570,7 @@ function turntable(parent, m) {
 
 // A cluster of reflector lamps on the lightning masts. The optical
 // halo remains depth-tested, including when the vehicle eclipses a bank.
-function lights(parent, m) {
+function lights(parent, m, daylight) {
   const glow = texture(128, 128, (c) => {
     const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
     g.addColorStop(0, "#fffdec");
@@ -597,7 +597,7 @@ function lights(parent, m) {
       const at = v(x, y, z);
       const aim = v(0, upper ? 22 : 11, 0);
       // Three real spotlights cover the four banks of reflectors.
-      if (upper || z > 0) {
+      if (!daylight && (upper || z > 0)) {
         const spot = new T.SpotLight(tint, upper ? 4360 : 3160, 92, 0.59, 0.72);
         spot.position.copy(at);
         spot.target.position.copy(aim);
@@ -616,6 +616,7 @@ function lights(parent, m) {
         rod(bank, v(dx, 0, 0.75), v(dx, 0, 1.14), 0.21, m.iron, 0.349, 16);
         rod(bank, v(dx, 0, 1.14), v(dx, 0, 1.17), 0.313, m.lamp, 0.313, 16);
       }
+      if (daylight) continue;
       const halo = new T.Sprite(
         new T.SpriteMaterial({
           map: glow,
@@ -657,11 +658,12 @@ function lights(parent, m) {
   bake(towers);
 }
 
-function range(parent, m) {
+function range(parent, m, yaw, daylight) {
   const yard = group(parent);
   const cradles = group(yard);
-  cradles.rotation.y = tableYaw;
+  cradles.rotation.y = yaw;
   const lights = group(parent);
+  lights.visible = !daylight;
   const pool = new T.MeshBasicMaterial({
     map: texture(128, 128, (c) => {
       const gradient = c.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -805,7 +807,9 @@ function range(parent, m) {
   for (const obj of yard.children) obj.castShadow = false;
 }
 
-export function createSputnikSite(parent) {
+// The turntable, supports and landing cradles turn as one unit. The
+// flame channel and the railway remain fixed in geographic coordinates.
+export function createTyuratamSite(parent, { yaw = tableYaw, daylight = false, install } = {}) {
   const site = sitePart(
     group(parent, 0, deckOffset, 0),
     "Tyuratam · Site 1/5",
@@ -814,13 +818,13 @@ export function createSputnikSite(parent) {
   const apron = rectangle(250);
   apron.holes.push(new T.Path(opening.map(([x, z]) => new T.Vector2(x, -z))));
   const m = finishes();
-  const { land, yard, infill } = steppe(site, apron, soil, m.grit);
+  const { land, yard, infill } = steppe(site, apron, soil, m.grit, daylight);
   const hardware = group(site);
-  range(hardware, m);
+  range(hardware, m, yaw, daylight);
   trench(hardware, m);
-  turntable(hardware, m);
-  const move = tulip(hardware, m);
-  lights(hardware, m);
+  turntable(hardware, m, yaw);
+  lights(hardware, m, daylight);
+  const move = install ? install(hardware, m, yaw) : tulip(hardware, m);
   return {
     update(t, altitude) {
       land.material.opacity = steppeVisibility(altitude);
@@ -832,4 +836,8 @@ export function createSputnikSite(parent) {
       if (hardware.visible) move(t);
     },
   };
+}
+
+export function createSputnikSite(parent) {
+  return createTyuratamSite(parent);
 }

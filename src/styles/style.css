@@ -1880,15 +1880,25 @@ body.ground:has(#traffic:not([hidden])) #observer {
 }
 
 #inspect {
+  position: fixed;
   display: flex;
   flex-direction: column;
   width: min(360px, 90cqw);
-  max-height: 88cqh;
+  max-width: var(--inspect-width, 100cqw);
+  max-height: min(88cqh, var(--inspect-height, 100cqh));
+  overflow-wrap: anywhere;
   overflow: auto;
   padding: var(--ui-pad);
   z-index: 6;
   font-size: 12px;
   background: var(--ui-surface);
+}
+#inspect.placed {
+  max-height: var(--inspect-height, 100cqh) !important;
+}
+#inspect img {
+  max-width: 100%;
+  height: auto;
 }
 #inspect h2 {
   margin: 0 calc(var(--ui-small) + var(--ui-tight)) var(--ui-tight) 0;
@@ -1915,7 +1925,7 @@ body.ground:has(#traffic:not([hidden])) #observer {
   overflow: auto;
   padding-right: 6px;
 }
-#inspect:not(.placed):has(#wikiLicense[hidden]) #pickText {
+#inspect:has(#wikiLicense[hidden]) #pickText {
   flex-basis: auto;
 }
 #inspect > :not(#pickText) {

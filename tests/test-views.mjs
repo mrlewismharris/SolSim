@@ -413,6 +413,8 @@ try {
   await p.click("#playReplay");
   await p.selectOption("#missionDock", "bottom");
   await p.waitForFunction(() => sim.pickFrame().orbitModel?.getObjectByName("saturn"));
+  assert.ok(await p.isVisible("#navball"));
+  await p.keyboard.press("b");
   assert.ok(await p.isHidden("#navball"));
   await p.keyboard.press("b");
   await p.waitForSelector("#navball");
@@ -478,8 +480,10 @@ try {
     ["arrive", 618, 271, "Mobile launcher"],
     ["park", 592, 261, "Saturn V · S-IVB"],
     ["loi", 657, 316, "Columbia · Service module"],
-    ["flag", 642, 278, "Eagle · Ascent stage"],
-    ["flag", 562, 530, "Neil Armstrong"],
+    ["touch", 642, 278, "Eagle · Ascent stage"],
+    ["flag", 520, 315, "Neil Armstrong"],
+    ["flag", 805, 300, "Buzz Aldrin"],
+    ["flag", 640, 224, "Lunar Flag Assembly"],
     ["splash", 640, 493, "Columbia"],
   ]) {
     await p.selectOption("#phaseJump", phase);
@@ -490,6 +494,10 @@ try {
     await p.mouse.click(x, y);
     await p.waitForSelector("#inspect", { timeout: 4000 });
     assert.equal(await p.innerText("#pickName"), name);
+    const info = await box("#inspect");
+    assert.ok(Math.abs(info.x - x - 12) < 1.5, name + " opens beside the click");
+    assert.ok(info.y >= 0 && info.y + info.height <= (await box("#mission")).y + 1,
+      name + " stays above the docked timeline");
     if (phase === "loi") {
       const dockedShadow = await modelShadow();
       assert.equal(dockedShadow.id, stationShadow.id, "Reuse the fleet shadow target");

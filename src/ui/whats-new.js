@@ -4,17 +4,20 @@ import "../styles/whats-new.css";
 // Keep one entry per UTC day, newest first. Bump published for same-day additions too.
 const updates = [
   {
-    published: "2026-12-30T16:18:52Z",
+    published: "2026-12-30T16:42:14Z",
     Features: [
       "Look for a blue dot beside What's New in the main menu when there are updates you haven’t seen.",
       "Explore the eight planets, Pluto and the Moon in illustrated lessons under Learn.",
       "Jump to a mission time, then choose Resume auto to follow the camera cuts again.",
-      "Press B during a replay to see the flight gimbal.",
+      "The flight gimbal now opens in the lower-right corner of spacecraft views. Press B to hide or show it.",
     ],
     Missions: [
+      "Wright Flyer · Watch all four flights at Kill Devil Hills and compare them with the original photographs.",
       "Sputnik 1 · Listen to the beacon and follow the satellite’s 92 days in orbit.",
+      "Vostok 1 · Follow Yuri Gagarin around Earth, then track the pilot and capsule to their separate landings.",
     ],
     Fixes: [
+      "Object descriptions stay on screen when you tap near an edge.",
       "The mission clock, guide and camera now stay in sync when you rewind or skip ahead.",
     ],
   },
