@@ -33,6 +33,11 @@ try {
     assert.equal(await p.getAttribute("#menuBtn", "aria-expanded"), "true");
     assert.ok(await p.locator("#mainMenu").evaluate(el => el.scrollWidth <= el.clientWidth));
     assert.ok(await userGuide.isVisible());
+    assert.ok(await p.locator("#exploreMissions").evaluate(tile => {
+      const style = getComputedStyle(tile);
+      return style.backgroundOrigin.split(", ").every(x => x === "border-box") &&
+        style.backgroundRepeat.split(", ").every(x => x === "no-repeat");
+    }));
     await p.keyboard.press("Escape");
     await p.waitForSelector("#mainMenu", { state: "hidden" });
     assert.equal(await p.evaluate(() => document.activeElement.id), "menuBtn");

@@ -4,6 +4,10 @@
 
 Open **Main menu → Explore Missions** and choose a flight. **Standard Launch** starts four seconds before liftoff for Sputnik 1, five seconds before liftoff for other rockets, ten seconds before the first Wright Flyer takeoff, 50 seconds before the Spirit of St. Louis lifts off and 33 seconds before the Blackbird lifts off. **Launch Guided Mission** adds timed chapters. In **Mission control**, drag the timeline to seek or select an event. Hover over the timeline for UTC.
 
+In Guided mode, **Auto-Switch Cameras** uses **Focus** to frame landmarks as the guide describes them. Check the camera status for the name of the landmark. Choose a camera to take over and turn **Auto-Switch Cameras** back on to rejoin the tour.
+
+Watch for ground cameras that track the departing vehicle in a wide shot and zoom in quickly. You can also select **Ground spectator** during the fourth Wright flight or the Spirit and Blackbird takeoff runs. Reduced motion skips the quick zoom.
+
 When a guided replay reaches a critical equipment issue, the clock pauses and the camera zooms in on the affected part. Look for the **orange exclamation mark (!)** in the guide. Choose **Continue** or press **Play** to resume at the selected speed. Rewind past the event to see the close-up again. With reduced motion enabled, the close-up appears immediately.
 
 On smaller screens, **Timeline** and **Guide** share a drawer. Switching panes preserves the replay. A short landscape window uses a side panel, while a narrow portrait window uses the bottom drawer. The controls shrink to fit when needed. Your preferred size and position return when there’s room. **Less** collapses the guide details and leaves the chapter controls and any enabled captions visible.
@@ -67,7 +71,7 @@ The [flight records](wright-history.md) explain the approximate local times, com
 
 20–21 May 1927 · Roosevelt Field, New York to Le Bourget, France. Charles Lindbergh flew the single-engine Ryan NYP **N-X-211** alone across the Atlantic in **33 hours 30 minutes**. [Watch the replay preview](media/spirit.mp4).
 
-Search for **Lindbergh** or **Spirit of St. Louis** in **Explore Missions**. **Launch Guided Mission** begins before the engine starts. With **Highlights** on, the 27 chapters take about nine and a half minutes at 1×, plus your stop to inspect the ice. Clear Highlights to keep the clock running between chapters. **Standard Launch** begins just before the takeoff run and continues through icing without a pause.
+Search for **Lindbergh** or **Spirit of St. Louis** in **Explore Missions**. **Launch Guided Mission** begins before the engine starts. With **Highlights** on, the 28 chapters take just under ten minutes at 1×, plus your stop to inspect the ice. Clear Highlights to keep the clock running between chapters. **Standard Launch** begins just before the takeoff run and continues through icing without a pause.
 
 | Mission time | Camera to try | What to watch |
 | --- | --- | --- |
@@ -76,7 +80,8 @@ Search for **Lindbergh** or **Spirit of St. Louis** in **Explore Missions**. **L
 | T+03:00:00 | Chase | Look for whitecaps below the low-flying Spirit. |
 | T+13:00:00 | Wing leading edge | Guided playback freezes as sleet sticks to the wing. Inspect the ice, choose **Continue** and watch the turn out of the cloud. |
 | T+26:00:00 | Fishing boat | Lindbergh calls down for directions after circling a boat. |
-| T+33:10:00 | Eiffel Tower | Pick out the illuminated tower below the wing. |
+| T+29:41:40 | Guided Focus | Look north across Plymouth Sound to the city as the Spirit passes offshore. |
+| T+33:10:00 | Guided Focus | Follow the illuminated Eiffel Tower through the circuit. Select **Eiffel Tower** for the view beside the wing. |
 | T+33:30:00 | Airfield tracker | The wheels touch down. Switch to **Wheels and tail skid** for the rollout, then **Whirlwind engine** to see the blades stop. |
 
 The **Atlantic crossing** map shows the route already flown in cyan and the remaining route in dashes. The arrow follows the nose. Compare **Heading** with the gimbal’s **Travel** during the sideslip on final approach. The distance counter includes turns and detours. The [FAI record](https://www.fai.org/athlete/charles-lindbergh) measures the straight line between the two fields. Heights refer to the main axle above mean sea level.

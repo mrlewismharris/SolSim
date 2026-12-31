@@ -91,7 +91,7 @@ export function falconCamera(mode, f) {
   return falconAvailable(f, id) ? id : "";
 }
 
-export function falconFrame(id, f, aspect, point, orientation) {
+export function falconFrame(id, f, aspect, point, orientation, auto = false) {
   const { t, e, altitude } = f;
   const { focus, angle, core, tilt, pad } = falconPose(f);
   const position = new Vector3(),
@@ -132,8 +132,8 @@ export function falconFrame(id, f, aspect, point, orientation) {
       target.y = -12 * smoothstep(t, 0, 8);
       break;
     case "wide":
-      fixed(-440, 10, 980, 490);
-      target.y = -120;
+      fixed(-440, 10, 980, auto ? 164 : 490);
+      target.y = auto ? -14 : -120;
       break;
     case "track": {
       const pull = smoothstep(t, 37, 78);

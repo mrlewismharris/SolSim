@@ -258,13 +258,14 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
     speaking = false,
     restart = false;
   const issuePanel = $("guideIssue");
-  let issues = [], nextIssue, focus;
+  let issues = [], nextIssue, focus, releasedChapter;
 
   // The clock stops at the next event, even if a frame would jump past
   // several of them. A seek or resume starts a new interval, open on the
   // left so that resuming at the very same millisecond is safe.
   function seek(time) {
     focus = undefined;
+    releasedChapter = undefined;
     if (!issuePanel.hidden) issuePanel.hidden = true;
     nextIssue = time == null ? undefined : issues.find(issue => issue.time > time);
   }
@@ -781,6 +782,15 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
     nextIssue: mission => mission === activeMission ? nextIssue : undefined,
     issueFor: key => issues.find(issue => issue.key === key),
     get focus() { return focus; },
-    releaseCamera() { focus = undefined; },
+    // Export samples the guide without advancing its UI or skipping gaps.
+    chapterAt(mission, t) {
+      if (mission !== activeMission || !steps || focus || !issuePanel.hidden) return;
+      const step = steps.findLast(step => step.start <= t);
+      if (step && step !== releasedChapter && t < step.end) return step;
+    },
+    releaseCamera(zoom = false) {
+      focus = undefined;
+      releasedChapter = zoom ? steps?.[index] : undefined;
+    },
   };
 }

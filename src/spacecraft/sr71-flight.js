@@ -1,7 +1,7 @@
 import { MathUtils, Vector3 } from "three";
 import { gstime } from "satellite.js";
 import { sample } from "./missions.js";
-import { beale } from "./sr71-site.mjs";
+import { beale, edwards } from "./sr71-site.mjs";
 import { events as e, gateDistance, sr71 } from "./sr71-events.mjs";
 
 const { DEG2RAD: rad, clamp, smoothstep } = MathUtils;
@@ -17,8 +17,7 @@ const exitSpeed = entrySpeed + 2 * (returnSpeed - entrySpeed) *
 
 // Azimuthal equidistant chart centred at modern Edwards AFB. X runs along
 // the estimated timing line, Z to starboard. All distances here are metres.
-const lat0 = (34 + 54/60 + 29.1182/3600) * rad;
-const lon0 = -(117 + 53/60 + 7.9027/3600) * rad;
+const { latitude: lat0, longitude: lon0 } = edwards;
 // A metre east and a metre north at Edwards subtend different angles.
 // Match the WGS84 first fundamental form on the course axis. Retain
 // SolSim’s spherical radius for rendering, including the sky horizon.

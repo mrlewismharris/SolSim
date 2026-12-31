@@ -147,7 +147,7 @@ for (const r of trials) {
         const distance = s.position.distanceTo(s.target);
         assert.ok(s.near >= .04 && s.near < distance && s.far > distance);
         assert.ok(s.fov > 0 && s.fov < 180 && s.position.y > 0);
-        if (["dunes","profile","bird","chase","front"].includes(id)) {
+        if (["dunes","profile","spectator","bird","chase","front"].includes(id)) {
           // Even zoomed out in portrait, the near plane must stay clear
           // of the ground. Include the downward angle of the sightline.
           const down = (s.position.y-s.target.y)/distance;
@@ -161,7 +161,7 @@ for (const r of trials) {
           assert.ok(range**2 / (2**24*s.near) < .005, "camp depth at "+state.t);
         }
         if (id === "motor" || id === "controls") assert.ok(s.near <= .2);
-        if (zoom === 1 && ["dunes","chase","profile"].includes(id)) {
+        if (zoom === 1 && ["dunes","chase","profile","spectator"].includes(id)) {
           const extent = frameExtent(s,state.wright,width,height);
           assert.ok(extent <= .95, id + " at " + state.t + " fills " + extent + " of half-frame");
           largestExtent = Math.max(largestExtent,extent);

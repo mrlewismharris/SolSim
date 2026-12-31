@@ -71,6 +71,20 @@ at(e.first);
 const aft = right.position.clone();
 near(forward.distanceTo(aft), 0.6604, 1e-6);
 assert.ok(jet.visible);
+// Both plumes vary independently, but neither moves away from its nozzle.
+const portJet = node("Port afterburner");
+const nozzle = () => new Vector3(5,0,0).applyMatrix4(jet.matrix);
+const lip = nozzle(), lengths = [], differences = [];
+for (let i = 0; i < 60; i++) {
+  at(e.first+i/60);
+  lengths.push(jet.scale.x);
+  differences.push(Math.abs(jet.scale.x-portJet.scale.x));
+  near(nozzle().distanceTo(lip), 0, 1e-6);
+}
+assert.ok(Math.max(...lengths)-Math.min(...lengths) > .2);
+assert.ok(Math.max(...differences) > .1);
+at(e.first);
+assert.equal(jet.scale.x, lengths[0]);
 for (let seek = 0; seek < 2; seek++) {
   at(e.unstart - 0.01);
   near(right.position.distanceTo(aft), 0, 1e-6);

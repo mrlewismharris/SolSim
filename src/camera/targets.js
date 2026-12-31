@@ -1,4 +1,5 @@
 import * as T from "three";
+import { focusTarget, logZoom } from "./guide-focus.mjs";
 import { cameraTime } from "./photo.js";
 import { distance } from "../ui/units.mjs";
 import { aimLunarView, beginLunarView, endLunarView, manualLunarZoom } from "../ui/lunar-view.js";
@@ -229,6 +230,7 @@ export function stopTracking() {
     activeView.earthLon = T.MathUtils.radToDeg(Math.atan2(-orbit.eye.z, orbit.eye.x));
     activeView.pitch = activeView.yaw = 0;
   }
+  delete $("aimPoint").dataset.landmark;
   delete $("aimPoint").dataset.craft;
   $("aimPoint").style.left = $("aimPoint").style.top = "";
   $("aimPoint").classList.remove("satelliteTarget");
@@ -337,9 +339,6 @@ export function setupTargets(view, change, sync, saveView) {
   $("goto").onclick = () => aim(true);
 }
 const smooth = (t, a, b) => T.MathUtils.smoothstep(t, a, b);
-function logZoom(a, b, t) {
-  return a * Math.pow(b / a, t);
-}
 function framePair(camera, view, sky, vertical, north, side, size, companion) {
   const pair = view.pair;
   pair.target = target.clone();
@@ -404,6 +403,23 @@ export function frameApollo(camera, view, state, orientation) {
 }
 
 // Project after the mission panel's view offset has been applied.
+export function markLandmark(camera, landmark) {
+  const marker = $("aimPoint");
+  if (!landmark?.pin) {
+    if (marker.hasAttribute("data-landmark")) {
+      delete marker.dataset.landmark;
+      marker.hidden = true;
+      marker.style.left = marker.style.top = "";
+    }
+    return;
+  }
+  const screen = landmark.target.clone().project(camera);
+  marker.hidden = Math.max(Math.abs(screen.x), Math.abs(screen.y), Math.abs(screen.z)) > 1;
+  marker.style.left = (50 + screen.x * 50) + "%";
+  marker.style.top = (50 - screen.y * 50) + "%";
+  if (marker.dataset.landmark !== landmark.name) marker.dataset.landmark = landmark.name;
+}
+
 export function markApollo(camera, pair) {
   const marker = $("aimPoint");
   marker.hidden = pair.progress < 1 || pair.position.length() < 120;
@@ -660,24 +676,18 @@ export function pointCamera(
       (isISS && !remote) ||
       (hidden && !sky.clearSky.value) ||
       size * innerHeight * view.zoom > 9;
-    camera.up.copy(vertical);
-    if (Math.abs(vertical.dot(target)) > 0.99999999) camera.up.copy(north);
-    camera.lookAt(target);
+    const top = Math.abs(vertical.dot(target)) > 0.99999999 ? north : vertical;
     if (flight) {
       const t = flight.duration
         ? Math.min(1, (cameraTime(view) - flight.time) / flight.duration)
         : 1;
-      // Pull back from a telescope view before turning, then resolve the target.
-      const wide = Math.min(flight.z, 1);
-      camera.quaternion.slerp(flight.start, 1 - smooth(t, 0, 0.59));
       view.offset.copy(flight.offset).multiplyScalar(1 - smooth(t, 0, 0.4));
       const fit = zoom * Math.min(1, camera.aspect);
-      zoomChanged(
-        t < 0.38
-          ? logZoom(flight.z, wide, smooth(t, 0, 0.38))
-          : logZoom(wide, fit, smooth(t, 0.38, 1)),
-      );
+      zoomChanged(focusTarget(camera, target, top, flight.start, flight.z, fit, t));
       if (t >= 1) flight = null;
+    } else {
+      camera.up.copy(top);
+      camera.lookAt(target);
     }
     // Hand the current orientation back to free look without a jump on unlock.
     zenith.set(0, 0, -1).applyQuaternion(camera.quaternion);

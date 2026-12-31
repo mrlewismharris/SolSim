@@ -107,6 +107,7 @@ export const chapters = [
     "landing.mp4",
     "Tranquility Base",
     "Film from Aldrin’s window shows the final approach in time-lapse. The radio runs in real time. Listen for Aldrin’s contact call and Armstrong’s report to Houston.",
+    "base",
   ],
   [
     e.step - 38,
@@ -128,6 +129,7 @@ export const chapters = [
     "AS11-40-5875",
     "A flag in a vacuum",
     "A horizontal rod holds the flag out in the airless lunar environment. The creases are left over from packing.",
+    "flag",
   ],
   [
     e.gear + 500,
@@ -142,6 +144,7 @@ export const chapters = [
     "AS11-40-5948",
     "Science at Tranquility Base",
     "Aldrin stands by the seismometer. The reflector in the background returns laser pulses to Earth so scientists can measure the Moon’s distance.",
+    "laser",
   ],
   [
     e.close - 6,
@@ -156,6 +159,7 @@ export const chapters = [
     null,
     "Leaving Tranquility Base",
     "The upper half of Eagle lifts off. The lower half stays on the Moon, serving one last purpose as a launch platform.",
+    "ascent",
   ],
   [
     e.redock - 14,
@@ -213,12 +217,13 @@ export const chapters = [
     "Mission complete",
     "In Houston the flight controllers celebrate. The astronauts are back on Earth, eight days after they left Kennedy.",
   ],
-].map(([start, duration, media, title, caption]) => ({
+].map(([start, duration, media, title, caption, landmark]) => ({
   start: Math.round(start),
   end: Math.round(start) + duration,
   media,
   title,
   caption,
+  landmark,
 }));
 
 // NASA Mission Control recorder 1, CAPCOM left (14) or right (15).

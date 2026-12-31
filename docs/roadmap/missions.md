@@ -4,7 +4,7 @@
 
 | Program | Mission | Launch | Implemented | Full mission | HQ Models | Guided Mission |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
-| Early aviation | [Wright Flyer](../../docs/missions.md#wright-flyer) · four powered flights · [historical comparison open](../../docs/wright-audit.md) | 1903-12-17 | ✓ | | ✓ | ✓ |
+| Early aviation | [Wright Flyer](../../docs/missions.md#wright-flyer) · four powered flights, guided rail and camp views, fourth-flight spectator zoom · [historical comparison open](../../docs/wright-audit.md) | 1903-12-17 | ✓ | | ✓ | ✓ |
 | Sputnik | [Sputnik 1](../../docs/missions.md#sputnik-1) · first artificial satellite | 1957-10-04 | ✓ | ✓ | ✓ | ✓ |
 | Vostok | [Vostok 1](../../docs/missions.md#vostok-1) · first human spaceflight · [audit open](../../docs/vostok-audit.md) | 1961-04-12 | ✓ | | | ✓ |
 | Soyuz | [Soyuz 5](../../docs/missions.md#soyuz-5) · docking, two spacewalks with braced exits, a pivoting handrail and separate entries into Soyuz 4, seven guided equipment close-ups, emergency and planned returns, capsule exit, passenger aircraft sighting and parachute rescue · [ascent and recovery evidence open](../../docs/soyuz-audit.md#remaining-evidence) | 1969-01-15 | ✓ | | ✓ | ✓ |

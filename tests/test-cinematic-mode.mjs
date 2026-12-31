@@ -21,8 +21,11 @@ try {
   await page.addInitScript(() => {
     window.showSaveFilePicker = undefined;
     window.cuts = [];
+    window.lowQualityFrames = 0;
+    localStorage.setItem("orbit-panels", JSON.stringify({ lowQuality: true, bloomAmount: 35 }));
     const encode = VideoEncoder.prototype.encode;
     VideoEncoder.prototype.encode = function (frame, options) {
+      if (document.getElementById("lowQuality").checked) window.lowQualityFrames++;
       window.cuts.push(document.getElementById("broadcastCamera").value);
       return encode.call(this, frame, options);
     };
@@ -62,7 +65,12 @@ try {
     await page.waitForSelector("#startCinematic:enabled");
   }
 
+  const savedQuality = () => page.evaluate(() => JSON.parse(localStorage.getItem("orbit-panels")).lowQuality);
+  assert.ok(await page.isChecked("#lowQuality"));
   await open();
+  assert.equal(await page.isChecked("#lowQuality"), false);
+  assert.equal(await savedQuality(), true);
+  assert.equal(await page.inputValue("#cinematicBloom"), "35");
   await page.selectOption("#cinematicSize", "1080x1920");
   assert.deepEqual((await display()).slice(0, 2), [405, 720], "preview matches portrait export");
   await page.selectOption("#cinematicSize", "1920x1080");
@@ -71,6 +79,8 @@ try {
   await page.fill("#cinematicFps", "60");
   await page.keyboard.press("Escape");
   await page.waitForSelector('#live[data-status="LIVE"]');
+  assert.ok(await page.isChecked("#lowQuality"));
+  assert.equal(await page.inputValue("#resolution"), "75");
   assert.ok(await page.isDisabled("#undo"));
 
   await page.click("#menuBtn");
@@ -83,6 +93,7 @@ try {
   await page.waitForFunction(() => document.getElementById("broadcastCamera").value === "pad");
   const original = await display();
   await open();
+  const preview = await display();
   await page.fill("#cinematicRate", "100000000");
   assert.ok(await page.isDisabled("#startCinematic"), "clip must fit within the mission");
   await page.fill("#cinematicRate", "30");
@@ -93,7 +104,7 @@ try {
   // at T+5.5 and T+10 must land at frames 1 and 10, even on a slow GPU.
   await exportClip(640, 360, 12);
   assert.deepEqual(await page.evaluate(() => window.cuts), ["pad", ...Array(9).fill("tower"), "cape", "cape"]);
-  assert.deepEqual(await display(), original);
+  assert.deepEqual(await display(), preview);
   assert.equal(await page.inputValue("#missionScrub"), "5");
 
   await page.click("#cinematicSampling summary");
@@ -110,7 +121,7 @@ try {
   await page.evaluate(() => { window.cuts = []; });
   await exportClip(640, 360, 12);
   assert.deepEqual(await page.evaluate(() => window.cuts), ["pad", ...Array(9).fill("tower"), "cape", "cape"]);
-  assert.deepEqual(await display(), original);
+  assert.deepEqual(await display(), preview);
 
   // Cancel a long exposure while it still has subframes to render.
   await page.selectOption("#cinematicSpatial", "16");
@@ -123,10 +134,15 @@ try {
   await page.waitForSelector("#startCinematic:enabled");
   assert.match(await page.innerText("#cinematicStatus"), /cancelled/i);
   await page.click("#closeCinematic");
+  await page.waitForFunction(() => document.getElementById("lowQuality").checked);
   await page.waitForFunction(() => document.getElementById("broadcastCamera").value === "pad");
   assert.equal(await page.inputValue("#missionScrub"), "5");
+  assert.ok(await page.isChecked("#lowQuality"));
+  assert.equal(await savedQuality(), true);
+  assert.equal(await page.evaluate(() => window.lowQualityFrames), 0);
   assert.deepEqual(await display(), original);
 
+  await page.evaluate(() => document.getElementById("lowQuality").click());
   await page.selectOption("#missionRate", "5");
   await page.click("#playReplay");
   await page.waitForSelector('#playReplay[aria-label="Pause"]');

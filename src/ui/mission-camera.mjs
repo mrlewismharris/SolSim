@@ -185,7 +185,8 @@ export function createMissionCamera(view, choose, { isColumbia, setColumbia }, $
       earlyBooster = m.id === "56287" && !!flight?.booster && flight.t < events.entry - 5;
       subject = subjectAt(m.id, (+date - m.start) / 1000, events);
       const mode = automatic() ? "Auto" : manual ? "Manual" : "Viewing";
-      const active = mode + " · " + viewing(flight, camera, view.subject?.name ?? m.vehicle);
+      const active = flight?.landmark ? "Focus · " + flight.landmark.name
+        : mode + " · " + viewing(flight, camera, view.subject?.name ?? m.vehicle);
       if (status.textContent !== active) status.textContent = active;
       const action = matches(subject, flight, camera) ? "" : "Show " + labels[subject];
       if (show.textContent !== action) show.textContent = action;

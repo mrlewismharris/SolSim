@@ -60,7 +60,7 @@ Elapsed seconds, including the real clock gaps. Each entry below runs until the 
 | 1 · −24 / 0 / 12 / 19 | −24 camp, −20 station, −17 engine, −10 attendant, −1.8 photograph, 4.2 tracker, 14 elevator |
 | 2 · 2687 / 2700 / 2712 / 2719 | 2687 controls, 2693 truck, 2703.2 trailing, 2708 tracker |
 | 3 · 3887 / 3900 / 3915 / 3922 | 3887 attendant, 3893 camp, 3901 controls, 3908 trailing, 3917 tracker |
-| 4 · 5087 / 5100 / 5159 / 5170 | 5087 engine, 5093 attendant, 5099.3 tracker, 5106 trailing, 5114 controls, 5122 camp, 5130 elevator, 5137 engine, 5144 trailing, 5152.4 tracker, 5160.6 elevator, 5164 camp |
+| 4 · 5087 / 5100 / 5159 / 5170 | 5087 engine, 5093 attendant, 5099.3 tracker, 5106 trailing, 5114 controls, 5122 spectator, 5130 elevator, 5137 engine, 5144 trailing, 5152.4 tracker, 5160.6 elevator, 5164 camp |
 
 **All phases** below means preparation, roll, lift, flight, contact and settling on each of the four rows, the three held intervals and the final frame. Restricted windows are inclusive, relative to the specified lift. The model tests check the full matrix every 50 ms in the active scenes. The browser checks use 1280 × 720 with additional guide and control checks at 390 × 844 and 844 × 390.
 
@@ -74,6 +74,7 @@ Elapsed seconds, including the real clock gaps. Each entry below runs until the 
 | Plate camera and bulb | −24 to +3 s, flight 1 | Moved desktop telemetry above the face. At high zoom the fingers and the bulb are centred. The lowermost tripod and legs can extend behind the instrument panel. |
 | First photograph | −3 to +5 s, flight 1 | Fixed the low wing and revised the rest, battery and tool positions. The fixed optical centre at 1× preserves the comparison. Higher zoom moves towards the aircraft. |
 | Trailing view | All phases | Wings, rudders and off-axis shadow visible through takeoff and the reversal of bank at 3915. Checked the distant witnesses after adding projected shadows. |
+| Ground spectator | Fourth flight, 5100 to 5159 s | A fixed observer follows the Flyer during the steady stretch. The lens zooms in after the cut at 5122 s. |
 | Sand-level tracker | All phases | Retested pitch reversals, wing contact, the fourth dive and the transition onto the roller. Ground clearance is tied to actual mesh vertices. |
 | Forward elevator | All phases | Corrected ribs extending through cloth. Retested the folded structure at 5162. Uprights naturally cross the pilot at this angle. |
 | Third person | All phases | Tested orbit drag, manual framing, resume, direct seeks and return to the start. Low orbit is constrained above the sand. |

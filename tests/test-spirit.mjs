@@ -98,7 +98,9 @@ try {
     if (key==="touch") assert.match(values,/33 h 30 min/);
     assert(await page.isHidden("#guideIssue"));
   }
-  for (const asset of ["long-island.webp","paris.webp","west.webp","east.webp","west.png","east.png","breton.png","kerry.png","breton.webp","kerry.webp"]) assert(assets.has(asset),asset);
+  for (const name of ["cape","nova","johns","dingle","cornwall","plymouth","cherbourg",
+    "long-island","paris","west","east","breton","kerry"]) assert(assets.has(name+".webp"),name);
+  for (const name of ["west","east","breton","kerry"]) assert(assets.has(name+".png"),name);
   // Step across every event in both directions at one second per key.
   const slider = page.locator("#missionScrub");
   for (const [,t] of spirit.events.slice(1,-1)) {
@@ -120,6 +122,22 @@ try {
   assert(Math.abs((await scrub())-e.countdown)<5);
   await launch(true);
   assert.equal(await page.locator("#guideChapters option").count(),spiritChapters.length);
+  await seek(e.plymouth);
+  const marker = page.locator("#aimPoint");
+  assert(await marker.isVisible());
+  assert.equal(await marker.getAttribute("data-landmark"), "Plymouth");
+  assert(await page.evaluate(() => window.shotRange > 10000));
+  await seek(e.paris);
+  assert(await marker.isHidden());
+  assert.equal(await page.innerText("#cameraSubject"), "Focus · Eiffel Tower");
+  const towerRange = await page.evaluate(() => window.shotRange);
+  assert(towerRange > 900);
+  await page.selectOption("#broadcastCamera", "profile");
+  await frame();
+  assert(await page.evaluate(() => window.shotRange < 40));
+  await page.check("#autoBroadcast");
+  await frame();
+  assert.equal(await page.evaluate(() => window.shotRange), towerRange);
   await seek(e.nova);
   await page.mouse.move(710,435);
   await page.mouse.down();

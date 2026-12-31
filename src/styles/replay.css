@@ -407,8 +407,9 @@ body.apollo #apolloTrack {
 }
 .trackHeading button[data-focus] { color: #d2e4f4; }
 .trackHeading button:hover { background: var(--ui-hover); }
-#aimPoint[data-craft]::after {
-  content: attr(data-craft);
+#aimPoint[data-craft]::after { content: attr(data-craft); }
+#aimPoint[data-landmark]::after { content: attr(data-landmark); }
+#aimPoint:is([data-craft], [data-landmark])::after {
   position: absolute;
   top: 100%;
   left: 50%;

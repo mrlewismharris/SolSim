@@ -119,6 +119,7 @@ import {
   stopTracking,
   cancelFlight,
 } from "./camera/targets.js";
+import { missionLandmark } from "./camera/mission-landmarks.mjs";
 import { ommElements } from "./spacecraft/starlink-v3.mjs";
 import { twoline2satrec, propagate, eciToGeodetic, gstime } from "satellite.js";
 import land from "world-atlas/land-110m.json";
@@ -379,7 +380,7 @@ function spacecraftOrbit() {
   return view.mode === "third" && !globeOrbit() && !payloadFor(view.subject) && ![wrightFlyer, sr71, spirit].includes(view.subject?.mission);
 }
 function requestZoom(value, x = 0, y = 0, group) {
-  guide.releaseCamera();
+  guide.releaseCamera(true);
   if (view.lessonShot) view.lessonShot.flight = null;
   if (view.system) {
     rememberView(group);
@@ -1399,7 +1400,7 @@ $("guideStart").onclick = event => {
   if (live || ($("guide").hidden && outsideTimeline(mission, current()))) {
     launchMission(mission, true, payloadFor(view.subject));
   } else if (!layout.switchPane()) {
-    if ((mission.payloads || mission === sputnik1 || mission === vostok1 || isSoyuz(mission) || [wrightFlyer, sr71, spirit].includes(mission)) && $("guide").hidden) {
+    if ($("guide").hidden) {
       change("third");
       view.broadcast = "auto";
     }
@@ -1772,14 +1773,6 @@ function sceneState(date, payloadFlight, profile) {
   updateBroadcast.follow(payloadFlight ?? view.subject?.mission, date);
   profile?.phase("Orbit & mission");
   const state = orbit(date);
-  if (payloadFlight || state.pos.mission) {
-    const flight = state.pos.flight;
-    const id = updateBroadcast(payloadFlight ?? state.pos.mission, flight, date);
-    if (flight) {
-      flight.cameraId = id;
-      flight.guideFocus = guide.focus;
-    }
-  }
   const vehicle = state.pos.flight;
   if ((state.pos.vostok || state.pos.soyuz) && !state.pos.absent) {
     vehicle.pose = state.pos.soyuz ? soyuzPose(vehicle) : vostokPose(vehicle);
@@ -1788,6 +1781,18 @@ function sceneState(date, payloadFlight, profile) {
     sputnikRelease ??= sputnikOrbit(new Date(sputnik1.start + sputnikEvents.deploy * 1000)).pos.flight;
     vehicle.pose = sputnikPose(vehicle, sputnikRelease);
     vehicle.top = vehicle.pose.top;
+  }
+  const mission = payloadFlight ?? state.pos.mission;
+  if (mission) {
+    if (vehicle && !state.pos.absent && view.broadcast === "auto" && view.mode === "third" && !isTracking()) {
+      const step = guide.chapterAt(mission, vehicle.t);
+      if (step) vehicle.landmark = missionLandmark(mission.id, step, vehicle);
+    }
+    const id = updateBroadcast(mission, vehicle, date);
+    if (vehicle) {
+      vehicle.cameraId = id;
+      vehicle.guideFocus = guide.focus;
+    }
   }
   profile?.phase("Engine display");
   if (vehicle && !state.pos.absent && !state.pos.wright) {
@@ -1850,7 +1855,7 @@ async function renderVideo(options, signal, onProgress) {
     if (view.system) return { date };
     const state = sceneState(date, payload);
     const flight = state.pos.flight;
-    const shot = flight && [flight.cameraId, flight.booster, flight.ship, flight.followCapsule, followColumbia].join("/");
+    const shot = flight && [flight.cameraId, flight.landmark?.name, flight.booster, flight.ship, flight.followCapsule, followColumbia].join("/");
     return { date, state, shot };
   }
 

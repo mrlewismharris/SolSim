@@ -5,6 +5,12 @@ const rad = Math.PI / 180, earth = 6371;
 const pole = new V(0, 1, 0);
 export const spin = 2 * Math.PI / 86164.0905;
 
+// WGS84 distances per radian at the geodetic latitude, in metres.
+export function metresPerRadian(lat) {
+  const w = Math.sqrt(1 - .00669437999014 * Math.sin(lat) ** 2);
+  return { north: 6335439.32729 / w ** 3, east: 6378137 * Math.cos(lat) / w };
+}
+
 // Propagation uses Z north. SolSim renders Y north and −Z east.
 const world = v => new V(v.x, v.z, -v.y);
 const normal = ({ latitude, longitude }) =>

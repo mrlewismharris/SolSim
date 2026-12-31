@@ -1,3 +1,4 @@
+import { aimAircraft } from "../camera/guide-focus.mjs";
 import * as T from "three";
 import { cameraTime, frameCapture } from "../camera/photo.js";
 import { spiritRotation, spiritFrame } from "../camera/spirit-broadcast.mjs";
@@ -41,11 +42,15 @@ export function drawSpirit(renderer, camera, f, view, layout, daylight, moonligh
   const { bottom } = layout;
   // Keep the near wingtip clear of the track panel on wide displays.
   const extra = T.MathUtils.smoothstep(innerWidth-layout.left-layout.right,400,660);
-  const left = layout.left + (layout.left && !bottom ? 136*extra : 0);
+  const clearance = layout.landmark ? 352 : 136;
+  // Above the portrait drawer, the engine gauge and gimbal occupy both
+  // lower corners and the telemetry sits just above the tower.
+  const portraitFocus = bottom && layout.landmark;
+  const left = layout.left + (layout.left && !bottom ? clearance*extra : 0);
   const right = Math.max(0,layout.right - (layout.right > 360 ? 56*extra : 0));
   const room = layout.room ?? {
     width: Math.max(.26,(innerWidth-left-right)/innerHeight),
-    height: Math.max(.22,1-(bottom+139)/innerHeight),
+    height: Math.max(.22,1-(bottom+(portraitFocus ? 242 : 139))/innerHeight),
   };
   let progress = 0;
   const focus = f.guideFocus;
@@ -55,17 +60,11 @@ export function drawSpirit(renderer, camera, f, view, layout, daylight, moonligh
     progress = reduced.matches ? 1 : T.MathUtils.smootherstep(now-focus.start,120,1720);
   }
   const shot = spiritFrame(f,view,room,progress);
-  camera.position.copy(shot.position);
-  camera.up.copy(shot.up);
-  camera.lookAt(shot.target);
-  camera.rotateY((1-progress)*view.turn*T.MathUtils.DEG2RAD);
-  camera.fov = shot.fov;
-  camera.near = shot.near;
-  camera.far = shot.far;
-  const shift = (left-right)/(2*innerHeight);
+  const framing = aimAircraft(camera, shot, view, room, layout.landmark, progress);
+  const shift = portraitFocus ? 0 : (left-right)/(2*innerHeight);
   const lift = (bottom + (layout.left ? 62*extra : 0))/(2*innerHeight);
-  camera.setViewOffset(camera.aspect,1,-view.offset.x*(1-progress)/2-shift,
-    view.offset.y*(1-progress)/2+lift,camera.aspect,1);
+  camera.setViewOffset(camera.aspect,1,-view.offset.x*framing/2-shift,
+    view.offset.y*framing/2+lift,camera.aspect,1);
   frameCapture(camera,view);
   camera.updateMatrixWorld();
   terrain.update(f,camera,daylight);

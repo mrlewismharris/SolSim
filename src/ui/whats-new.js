@@ -4,10 +4,19 @@ import "../styles/whats-new.css";
 // Keep one entry per UTC day, newest first. Bump published for same-day additions too.
 const updates = [
   {
-    published: "2026-12-31T00:10:44Z",
+    published: "2026-12-31T01:13:42Z",
     Features: [
       "The User Guide now shows how to save photos, render videos and follow the Wright Flyer, Spirit of St. Louis, Vostok 1, Soyuz 5 and SR-71 replays.",
       "Open Mission ideas in the User Guide’s Catalogue to explore shelved Europa missions, lunar launch rails and more. Filter by destination or status and select a name to read its source.",
+    ],
+    Missions: [
+      "Guided missions now focus on landmarks as they come up. Look across Plymouth Sound and circle the Eiffel Tower in the Spirit of St. Louis.",
+      "Watch ground cameras zoom in as you launch or take off. Try Ground spectator on the Wright Flyer, Spirit of St. Louis and SR-71.",
+      "The SR-71’s afterburners now flicker and ripple independently.",
+    ],
+    Fixes: [
+      "Cinematic previews and exports now turn off Low quality until you close the panel.",
+      "The Explore Missions image no longer shows through the bottom edge of the tile.",
     ],
   },
   {

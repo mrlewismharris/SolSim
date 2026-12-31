@@ -137,7 +137,7 @@ function coverage(e, planned) {
   }
   const cuts = [
     [e.pad, "site"], [e.towers - 4, "pad"], [e.towers + 68, "site"],
-    [e.mast - 5, "pad"], [e.ignite - 4, "engines"], [-2, "pad"], [8, "climb"],
+    [e.mast - 5, "pad"], [e.ignite - 4, "engines"], [-2, "pad"], [4.5, "tracker"], [8, "climb"],
     [31, "tracker"], [e.maxq + 8, ""], [e.split - 7, "cross"], [e.free + 10, ""],
     [e.escape - 5, "fairing"], [e.fairing + 10, ""],
     [e.third - 6, "lattice"], [e.skirt + 8, ""], [e.thirdCut - 4, "deploy"],

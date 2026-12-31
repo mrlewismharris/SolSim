@@ -4,7 +4,21 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-31 · Spirit of St. Louis, the Blackbird speed record, photos, video and mission ideas
+## 2026-12-31 · Guided landmark views and ground camera zooms
+
+### Major changes
+
+- **Added** automatic [landmark Focus](docs/missions.md) across guided missions, with map labels, a Plymouth chapter and a closer view of the Eiffel Tower.
+- **Added** quick ground tracking zooms to launch and flight replays, plus selectable spectator cameras for the Wright Flyer, Spirit of St. Louis and SR-71.
+- **Modified** Cinematic render mode to disable Low quality during preview and export and restore it on close.
+
+### Minor changes
+
+- **Added** seven [coastal imagery insets](docs/spirit-terrain.md) and regression checks for camera framing, exhaust motion, menu rendering and capture settings.
+- **Modified** the SR-71 afterburners to vary plume length, brightness and turbulence independently.
+- **Modified** the Explore Missions gradient to cover the image through the bottom border.
+
+## 2026-12-31 · Spirit of St. Louis, the Blackbird speed record, photos, video and mission ideas · [`1fc029e`](https://github.com/mrlewismharris/SolSim/commit/1fc029e5e3d6374aadebf7152b9f60039640a265)
 
 ### Major changes
 

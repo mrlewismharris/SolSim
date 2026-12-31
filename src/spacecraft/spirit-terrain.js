@@ -2,6 +2,7 @@ import * as T from "three";
 import { surfaceGrain } from "./sr71-terrain-grain.js";
 import { bourget, roosevelt, tower } from "./spirit-site.mjs";
 import { regions } from "./spirit-terrain-height.js";
+import { metresPerRadian } from "./earth-flight.js";
 import { createAirfields, createLandmarks } from "./spirit-terrain-sites.js";
 
 // Flight-centred mesh in metres. Cells grow continuously from 6 m near
@@ -175,27 +176,42 @@ const colour = `
   totalEmissiveRadiance += lights+glint;
 `;
 
+// Reuse the airport detail sampler along the route. Bounds are degrees
+// west/south plus spans. Switch well clear of the detailed coast.
+export const routeInsets = {
+  cape: [-70.47, 41.79, .47, .42],
+  nova: [-66.42, 44.005, .42, .38],
+  johns: [-52.98, 47.4, .54, .36],
+  dingle: [-10.65, 51.75, .65, .53],
+  cornwall: [-5.89, 50, .56, .4],
+  plymouth: [-4.36, 50.21, .36, .3],
+  cherbourg: [-1.92, 49.48, .54, .36],
+};
+
 function createLandscape() {
   const textures = new T.TextureLoader();
   const loading = [];
-  const maps = regions.map(({ name, detail, coast }) => {
-    const load = (file, elevation=false) => {
-      let texture;
-      loading.push(new Promise((resolve,reject) => {
-        texture = textures.load("/spirit/"+file,resolve,undefined,reject);
-      }));
-      if (elevation) {
-        texture.generateMipmaps = false;
-        texture.minFilter = T.LinearFilter;
-      } else {
-        texture.colorSpace = T.SRGBColorSpace;
-        texture.anisotropy = 4;
-      }
-      return texture;
-    };
-    return { regional: load(name+".webp"), detail: load(detail+".webp"), dem: load(name+".png",true),
-      coastal: load(coast+".webp"), coastalDEM: load(coast+".png",true) };
-  });
+  const load = (file, elevation=false) => {
+    let texture;
+    loading.push(new Promise((resolve,reject) => {
+      texture = textures.load("/spirit/"+file,resolve,undefined,reject);
+    }));
+    if (elevation) {
+      texture.generateMipmaps = false;
+      texture.minFilter = T.LinearFilter;
+    } else {
+      texture.colorSpace = T.SRGBColorSpace;
+      texture.anisotropy = 4;
+    }
+    return texture;
+  };
+  const maps = regions.map(({ name, detail, coast }) => ({
+    regional: load(name+".webp"), detail: load(detail+".webp"), dem: load(name+".png",true),
+    coastal: load(coast+".webp"), coastalDEM: load(coast+".png",true),
+  }));
+  const insets = Object.entries(routeInsets).map(([name, bounds]) => ({
+    bounds, texture: load(name+".webp"),
+  }));
   const uniforms = {
     area: { value: new T.Vector4() }, inset: { value: new T.Vector4() },
     degreesXY: { value: new T.Vector4() }, runway: { value: new T.Vector4() },
@@ -230,13 +246,16 @@ function createLandscape() {
       u.towerOffset.value.set(f.towerX,f.towerZ);
       u.boatOffset.value.set(f.boatX,f.boatZ);
       u.area.value.fromArray(regions[region].bounds);
-      u.inset.value.fromArray(regions[region].inset);
+      const degree = T.MathUtils.RAD2DEG;
+      const lon = f.longitude*degree, lat = f.latitude*degree;
+      const inset = insets.find(({ bounds: [x,y,w,h] }) =>
+        Math.abs(lon-x-w/2) < .7 && Math.abs(lat-y-h/2) < .6);
+      if (inset) u.detail.value = inset.texture;
+      u.inset.value.fromArray(inset?.bounds ?? regions[region].inset);
       u.shore.value.fromArray(regions[region].shore);
       u.altitude.value = f.altitude*1000;
-      const degree = T.MathUtils.RAD2DEG;
-      const scale = Math.sqrt(1-.00669437999*Math.sin(f.latitude)**2);
-      u.degreesXY.value.set(f.longitude*degree,f.latitude*degree,
-        degree*scale/(6378137*Math.cos(f.latitude)),-degree*scale**3/6335439.327);
+      const scale = metresPerRadian(f.latitude);
+      u.degreesXY.value.set(lon, lat, degree/scale.east, -degree/scale.north);
       // One continuous chart across the ocean, independent of the change
       // of airport at dawn. All texture scales divide the wrap distance.
       u.phase.value.set((f.longitude*4400000)%2048,(-f.latitude*6371000)%2048);

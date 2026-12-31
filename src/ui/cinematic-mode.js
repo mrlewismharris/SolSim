@@ -1,6 +1,7 @@
 import { downloadLimit, supportsVideo } from "../rendering/video-export.js";
 import { sampleCount } from "../rendering/video-sampling.mjs";
 import { previewVideo, supportsVideoSampling } from "../rendering/scene.js";
+import { cinematicQuality } from "./panels.js";
 import "../styles/cinematic-mode.css";
 
 const $ = id => document.getElementById(id);
@@ -55,7 +56,7 @@ export function setupCinematicMode(view, freeze, run) {
   const bar = $("cinematicBar"), status = $("cinematicStatus"), estimate = $("cinematicEstimate");
   const work = $("cinematicWork"), exposure = $("cinematicExposureTime");
   const lens = { exposure: $("cinematicExposure"), bloom: $("cinematicBloom"), dof: $("cinematicDof") };
-  let clock, wasHidden, job, settings;
+  let clock, wasHidden, job, settings, restoreQuality;
 
   function message(text, error = false) {
     status.classList.toggle("error", error);
@@ -198,6 +199,7 @@ export function setupCinematicMode(view, freeze, run) {
     window.removeEventListener("keydown", stopShortcut, true);
     settings = view.cinematicPreview = null;
     previewVideo();
+    restoreQuality?.();
     document.body.classList.toggle("ui-hidden", wasHidden);
     clock.resume();
     if (!wasHidden) $("menuBtn").focus();
@@ -206,6 +208,7 @@ export function setupCinematicMode(view, freeze, run) {
   return () => {
     if (dialog.open) return;
     clock = freeze();
+    restoreQuality = cinematicQuality();
     wasHidden = document.body.classList.contains("ui-hidden");
     document.body.classList.add("ui-hidden");
     $("cinematicStart").textContent = "Start · " + clock.date.toISOString().replace("T", " ").replace("Z", " UTC");

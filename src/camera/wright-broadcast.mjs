@@ -3,6 +3,7 @@ import { events as e } from "../spacecraft/wright-events.mjs";
 import { attitude, runX, runZ, gripPoint, leverAngle } from "../spacecraft/wright-flight.js";
 import { bulbCentre, plateLens, plateYaw } from "../spacecraft/wright-photograph.js";
 import { missionNear } from "./mission-depth.js";
+import { spectatorScale } from "./spectator.mjs";
 
 export const wrightCameras = {
   dunes: "Camp and launch rail",
@@ -14,6 +15,7 @@ export const wrightCameras = {
   negative: "First photograph",
   chase: "Trailing view",
   profile: "Sand-level tracker",
+  spectator: "Ground spectator",
   front: "Forward elevator",
 };
 
@@ -24,7 +26,7 @@ export const cuts = [
   [e.lift2 + 8, "profile"], [e.ready3, "balance"], [e.roll3, "dunes"],
   [e.lift3 + 1, "controls"], [e.lift3 + 8, "chase"], [e.touch3 + 2, "profile"],
   [e.ready4, "motor"], [e.roll4, "balance"], [e.lift4 - .7, "profile"],
-  [e.lift4 + 6, "chase"], [e.lift4 + 14, "controls"], [e.steady - 3, "dunes"],
+  [e.lift4 + 6, "chase"], [e.lift4 + 14, "controls"], [e.steady - 3, "spectator"],
   [e.steady + 5, "front"], [e.steady + 12, "motor"], [e.steady + 19, "chase"],
   [e.hummock - 3, "profile"], [e.touch4 + 1.6, "front"], [e.after + 1, "dunes"],
 ];
@@ -36,6 +38,7 @@ export function wrightAvailable(flight, id) {
   if (id === "negative") return trial === 1 && airborneTime >= -3 && airborneTime <= 5;
   if (id === "balance") return airborneTime <= 2.5;
   if (id === "truck") return airborneTime <= 3.5;
+  if (id === "spectator") return trial === 4 && airborneTime >= 0 && flight.t <= e.touch4;
   return true;
 }
 export function wrightCamera(mode, flight) {
@@ -68,6 +71,12 @@ export function wrightFrame(flight, view, room) {
     h = height;
   }
   switch (id) {
+    case "spectator": {
+      position = vector(160,1.68,-39);
+      const scale = spectatorScale(flight.t - (e.steady - 3));
+      w = 7.9*scale; h = 3.5*scale;
+      break;
+    }
     case "motor":
       mounted([1.53,1.52,1.19], [.02,.9,.45], 1.13, .88);
       break;
@@ -160,7 +169,7 @@ export function wrightFrame(flight, view, room) {
   // two detail mounts clear the forward stays by at least 45 cm. Reserve
   // extra space for the lower edge of the frustum at wide angles.
   const detailMount = id === "motor" || id === "controls";
-  const exterior = !id || detailMount || ["dunes", "profile", "chase", "bird", "front"].includes(id);
+  const exterior = !id || detailMount || ["dunes", "profile", "spectator", "chase", "bird", "front"].includes(id);
   // missionNear uses half the clearance. Keep the lower edge within
   // two thirds of the camera height even at maximum portrait field of view.
   const edge = Math.hypot(1,tangent);

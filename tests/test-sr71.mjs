@@ -104,7 +104,12 @@ try {
   assert(Math.abs((await scrub())-e.countdown)<5);
   await launch(true);
   assert.equal(await page.locator("#guideChapters option").count(),sr71Chapters.length);
+  await seek(e.tower);
+  assert.equal(await page.innerText("#cameraSubject"), "Focus · Beale control tower");
+  await seek(e.first-4);
+  assert.equal(await page.getAttribute("#aimPoint", "data-landmark"), "Edwards AFB");
   await seek(e.first);
+  assert(await page.isHidden("#aimPoint"));
   await page.mouse.move(710,435);
   await page.mouse.down();
   await page.mouse.move(760,475,{steps:4});

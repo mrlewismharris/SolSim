@@ -1,5 +1,6 @@
 import { MathUtils, Vector3 } from "three";
 import { gstime } from "satellite.js";
+import { metresPerRadian } from "./earth-flight.js";
 import { sample } from "./missions.js";
 import { roosevelt, bourget, tower, fishery } from "./spirit-site.mjs";
 import { events as e, spirit } from "./spirit-events.mjs";
@@ -12,24 +13,18 @@ const liftSpeed = 2 * (liftX - 50) / -e.roll;
 const turnX = 96, touchX = -260, touchSpeed = 25.3;
 const depart = roosevelt.elevation + axle, arrive = bourget.elevation + axle;
 
-// WGS84 distances per radian at the geodetic latitude. Only the rendering
-// sphere below uses SolSim's mean radius. The local charts have east/west
-// runways with increasing Z to starboard.
-function scale(lat) {
-  const w = Math.sqrt(1 - .00669437999014 * Math.sin(lat) ** 2);
-  return { north: 6335439.32729 / w ** 3, east: 6378137 * Math.cos(lat) / w };
-}
+// The local charts have east/west runways with increasing Z to starboard.
 function local(site, lat, lon) {
-  const { north, east } = scale(site.latitude), s = Math.sin(site.heading);
+  const { north, east } = metresPerRadian(site.latitude), s = Math.sin(site.heading);
   return [(lon - site.longitude) * east * s, (site.latitude - lat) * north * s];
 }
 const path = [];
 function station(t, site, x, z, vx, vz) {
-  const { north, east } = scale(site.latitude), s = Math.sin(site.heading);
+  const { north, east } = metresPerRadian(site.latitude), s = Math.sin(site.heading);
   path.push([t, site.latitude - z*s/north, site.longitude + x*s/east, -vz*s/north, vx*s/east]);
 }
 function fix(t, lat, lon, speed, heading) {
-  const { north, east } = scale(lat * rad);
+  const { north, east } = metresPerRadian(lat * rad);
   path.push([t, lat*rad, lon*rad, speed*Math.cos(heading*rad)/north, speed*Math.sin(heading*rad)/east]);
 }
 // Successive arcs share position and tangent. Sample each 30 degrees or
@@ -77,7 +72,7 @@ fix(97200, 51.64, -10.58, 45, 66);
 fix(97740, 51.81, -10.34, 43, 98);
 fix(100800, 51.14, -8.14, 54, 111);
 fix(e.england, 50.19, -5.67, 51, 107);
-fix(106900, 50.26, -4.15, 49, 94);
+fix(e.plymouth, 50.26, -4.15, 49, 94);
 fix(e.cherbourg, 49.64, -1.62, 48, 103);
 
 // Pass around the Eiffel Tower, overfly Le Bourget and continue about
@@ -109,7 +104,7 @@ function track(t, i = segment(t)) {
   const rate = k => (b[k]-a[k])*6*u*(1-u)/dt +
     (1-u)*(1-3*u)*a[k+2] + u*(3*u-2)*b[k+2];
   const latitude = angle(1), longitude = angle(2);
-  const { north, east } = scale(latitude);
+  const { north, east } = metresPerRadian(latitude);
   const vn = north*rate(1), ve = east*rate(2);
   return { latitude, longitude, vn, ve, speed: Math.hypot(vn, ve) };
 }
@@ -145,7 +140,7 @@ const profile = [
   [72000,1500*feet], [78900,1500*feet], [82000,48], [86400,10*feet],
   [90500,36], [e.boats-160,31], [e.boats-23,25], [e.boats,7],
   [e.boats+70,41], [97200,55], [97740,460], [98500,643], [100800,153],
-  [e.england,1500*feet], [106900,1500*feet], [108900,231], [e.cherbourg,390],
+  [e.england,1500*feet], [e.plymouth,1500*feet], [108900,231], [e.cherbourg,390],
   [115200,650], [e.paris-70,4000*feet], [e.paris+70,4000*feet], [119815,975],
   [120000,633], [120076,501], [e.field,104], [120320,232], [120470,196],
   [e.approach,107], [e.touch-10,58], [e.touch-3,45], [e.touch,arrive],

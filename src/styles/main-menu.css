@@ -89,7 +89,9 @@
   margin-bottom: var(--ui-gap);
   border: 1px solid #9edaff59;
   border-radius: var(--ui-panel-radius);
-  background: linear-gradient(transparent 25%, #031422 100%), url("/missions/starship.jpg") center top / cover;
+  background: linear-gradient(transparent 25%, #031422 99%), url("/missions/starship.jpg") center top / cover;
+  background-origin: border-box;
+  background-repeat: no-repeat;
   font-size: 17px;
   font-weight: 650;
   color: white;

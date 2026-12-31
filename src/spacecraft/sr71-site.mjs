@@ -11,3 +11,9 @@ export const beale = {
   towerX: 1745,
   towerZ: -803,
 };
+
+// Centre of the reconstructed timing course.
+export const edwards = {
+  latitude: (34 + 54/60 + 29.1182/3600) * rad,
+  longitude: -(117 + 53/60 + 7.9027/3600) * rad,
+};

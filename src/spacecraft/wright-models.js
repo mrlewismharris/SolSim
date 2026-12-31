@@ -1,3 +1,4 @@
+import { aimAircraft } from "../camera/guide-focus.mjs";
 import * as T from "three";
 import { frameCapture } from "../camera/photo.js";
 import { fieldLight } from "./wright-daylight.js";
@@ -113,17 +114,11 @@ export function drawWright(renderer, camera, flight, view, layout, daylight) {
     height: Math.max(.24,1-(bottom+135)/innerHeight),
   };
   const shot = wrightFrame(flight, view, room);
-  camera.position.copy(shot.position);
+  const framing = aimAircraft(camera, shot, view, room, layout.landmark);
   sky.position.copy(camera.position);
-  camera.up.copy(shot.up);
-  camera.lookAt(shot.target);
-  camera.rotateY(view.turn * Math.PI / 180);
-  camera.fov = shot.fov;
-  camera.near = shot.near;
-  camera.far = shot.far;
   const shift = (left-right)/(2*innerHeight);
   const lift = bottom/(2*innerHeight);
-  camera.setViewOffset(camera.aspect,1,-view.offset.x/2-shift,view.offset.y/2+lift,camera.aspect,1);
+  camera.setViewOffset(camera.aspect,1,-view.offset.x*framing/2-shift,view.offset.y*framing/2+lift,camera.aspect,1);
   frameCapture(camera, view);
   camera.updateMatrixWorld();
   renderer.clear();

@@ -110,7 +110,7 @@ Press `Esc` or select **×** to restore the camera. Live views return to the cur
 
 ### Cinematic render mode
 
-Frame a shot, then choose **☰ → Cinematic render mode** beside Photo mode. The clip starts at the time shown in the panel. For a mission, scrub to the start first and enable **Auto-Switch Cameras** if you want the broadcast cuts.
+Frame a shot, then choose **☰ → Cinematic render mode** beside Photo mode. The clip starts at the time shown in the panel. For a mission, scrub to the start first and enable **Auto-Switch Cameras** if you want the broadcast cuts. Preview and export temporarily turn off **Low quality**. Closing the panel restores your previous settings.
 
 Choose a resolution, frame rate, duration, simulation speed and quality. You can enter custom dimensions and bitrate, or adjust exposure, bloom and centre-focused depth of field under **Lens settings**. The preview shows the output shape. Check the frame count and estimated file size, then select **Start rendering**.
 

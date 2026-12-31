@@ -28,12 +28,13 @@ The baseline used a production build of Apollo 11 before adding the Blackbird. R
 
 ## Camera checklist
 
-The [camera schedule](../src/camera/sr71-broadcast.mjs) has 43 automatic shots. Times below are elapsed seconds from liftoff. Each shot runs until the next cut or the end at +5,260. **All** means every phase from −44 through +5,260. This includes departure, tanker contact and release, acceleration, both passes, reversal, descent, tower pass, approach, touchdown and rollout.
+The [camera schedule](../src/camera/sr71-broadcast.mjs) has 44 automatic shots. Times below are elapsed seconds from liftoff. Each shot runs until the next cut or the end at +5,260. **All** means every phase from −44 through +5,260. This includes departure, tanker contact and release, acceleration, both passes, reversal, descent, tower pass, approach, touchdown and rollout.
 
 The production browser test plays across each cut at 1×. Manual motion samples at 1,280 × 800 used −44, −10, 0, 3.62, 72, 260, 300, 741.6, 972.3, 1,800, 2,128, 2,276, 2,605, 3,660, 3,662, 4,120, 4,959.7, 5,110, 5,204, 5,210, 5,216, 5,231.5 and 5,259.65 where available. The 12 selectable cameras were also inspected at 0.38× and 8×. Long intervals were sampled. The review does not cover every frame, orbit angle or combination of user-moved panels.
 
 | View | Availability | Automatic starts | Findings and retest |
 | --- | --- | --- | --- |
+| Ground spectator | −28 to 0 | −21 | The lens tracks from 174 m beside the runway. The zoom finishes before rotation. |
 | Runway tracker | −44 to 4 and 5,204 to 5,260 | −24, 5,205 | Moving lens tracks from beside the runway. The underside clears the ground through rotation, flare and touchdown. |
 | Chase | All | −6, 740, 994.3, 1,499.3, 2,137, 2,486, 3,671, 4,966 | Widened the lens through the bank reversal to hold the tail and both jets. |
 | Port wing | All | 3, 976.3, 2,240, 3,685.731, 4,956, 5,110 | Extended the first side view through most of the gear cycle. Rechecked the tower pass and approach. |
@@ -53,6 +54,6 @@ The production browser test plays across each cut at 1×. Manual motion samples 
 
 ## Repeating the checks
 
-Run `npm run test:sr71` for the flight, aircraft, terrain, 135,432 camera frames, production build and replay. Set `SR71_AUDIT=1` for the additional normal-speed cuts and screenshots in `screenshots/sr71-audit`. The mathematical camera checks include the [shared depth logic](../src/camera/mission-depth.js), camera availability, gimbal axes, lens clearance, inlet aim and boom contact.
+Run `npm run test:sr71` for the flight, aircraft, terrain, 135,954 camera frames, production build and replay. Set `SR71_AUDIT=1` for the additional normal-speed cuts and screenshots in `screenshots/sr71-audit`. The mathematical camera checks include the [shared depth logic](../src/camera/mission-depth.js), camera availability, gimbal axes, lens clearance, inlet aim and boom contact.
 
 The browser checks cover Standard and Guided launch, all 24 event jumps, restarting, manual selection, Resume auto, seeking, reverse playback and switching to Wright Flyer. Highlights and continuous playback stop at the same millisecond at 1× and 20×. The engine display changes from two powered J58s to one at the stop. The right side is illustrative. The warning and Continue control were checked at 1,280 × 800, 390 × 844 and 844 × 390. A separate Photo mode check saved a PNG during the first pass.

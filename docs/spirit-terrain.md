@@ -29,12 +29,19 @@ The [bundled maps](../public/spirit/) use longitude and latitude in degrees on W
 | west | −76.5, 38.25, −49.5, 51.75 | 6144 × 3072 | 4320 × 2160 |
 | east | −13.5, 47.25, 4.5, 54 | 4096 × 1536 | 2880 × 1080 |
 | long-island | −73.8, 40.6, −73.2, 40.95 | 2048 × 1536 | Regional |
+| cape | −70.47, 41.79, −70, 42.21 | 1024 × 1024 | Regional |
+| nova | −66.42, 44.005, −66, 44.385 | 1024 × 1024 | Regional |
+| johns | −52.98, 47.4, −52.44, 47.76 | 1024 × 1024 | Regional |
+| dingle | −10.65, 51.75, −10, 52.28 | 1024 × 1024 | Regional and Kerry |
+| cornwall | −5.89, 50, −5.33, 50.4 | 1024 × 1024 | Regional |
+| plymouth | −4.36, 50.21, −4, 50.51 | 1536 × 1536 | Regional |
+| cherbourg | −1.92, 49.48, −1.38, 49.84 | 1024 × 1024 | Regional |
 | paris | 2.23, 48.816, 2.47, 48.99 | 2880 × 2088 | Regional |
 | breton | −60.25, 45.85, −59.75, 46.15 | 2048 × 1536 | 512 × 384 |
 | kerry | −10.65, 51.62, −10, 52 | 2048 × 1536 | 512 × 384 |
 
 The two wide maps use [NASA Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/) via NASA GIBS, 500 m product at level 7, 0.0043945° per pixel. The service returned a static composite for the May 2004 request. The image cannot establish weather on either flight day.
 
-The four insets use [2021 ESA WorldCover annual Sentinel-2 composites](https://registry.opendata.aws/esa-worldcover-vito-composites/) distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. The 10 m RGBNIR data were cropped, resampled, colour scaled and compressed. The coastal near-infrared channel helps exclude water from the height grids. Tiles are N40W074, N48E002, N45W061, N45W060, N46W061, N46W060 and N51W011.
+The eleven insets use [2021 ESA WorldCover annual Sentinel-2 composites](https://registry.opendata.aws/esa-worldcover-vito-composites/) distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. The 10 m RGBNIR data were cropped, resampled, colour scaled and compressed. The coastal near-infrared channel helps exclude water from the height grids. Tiles are N40W074, N41W071, N42W071, N44W067, N45W061, N45W060, N46W061, N46W060, N47W053, N48E002, N49W002, N50W006, N50W005, N51W011 and N52W011. The seven coastal insets added for Guided Focus use the existing relief grids. They show modern shorelines and settlement patterns.
 
 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) in Terrarium format at zooms 8 and 11 were reprojected and resampled into the PNG grids. The decoded elevation in metres is the square of the greyscale value divided by 40. Negative elevations are clamped to sea level. The ocean uses moving procedural wave slopes and reflections without bathymetry. [Terrain provider credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) apply. US 3DEP, GMTED2010 and SRTM courtesy of the US Geological Survey. Global ETOPO1 courtesy of NOAA, National Centers for Environmental Information. Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). European relief produced using Copernicus data and information funded by the European Union, EU-DEM layers. UK terrain © Environment Agency copyright and/or database right 2015. All rights reserved.

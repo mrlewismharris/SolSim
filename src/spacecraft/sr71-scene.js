@@ -1,3 +1,4 @@
+import { aimAircraft } from "../camera/guide-focus.mjs";
 import * as T from "three";
 import { cameraTime, frameCapture } from "../camera/photo.js";
 import { airframeRotation, sr71Frame } from "../camera/sr71-broadcast.mjs";
@@ -103,17 +104,11 @@ export function drawSR71(renderer, camera, f, view, layout, daylight) {
     progress = reduced.matches ? 1 : T.MathUtils.smootherstep(now-focus.start, 120, 1720);
   }
   const shot = sr71Frame(f, view, room, progress);
-  camera.position.copy(shot.position);
-  camera.up.copy(shot.up);
-  camera.lookAt(shot.target);
-  camera.rotateY((1-progress)*view.turn*T.MathUtils.DEG2RAD);
-  camera.fov = shot.fov;
-  camera.near = shot.near;
-  camera.far = shot.far;
+  const framing = aimAircraft(camera, shot, view, room, layout.landmark, progress);
   const shift = (left-right)/(2*innerHeight);
   const lift = (bottom + (layout.left ? 62*extra : 0))/(2*innerHeight);
-  camera.setViewOffset(camera.aspect, 1, -view.offset.x*(1-progress)/2-shift,
-    view.offset.y*(1-progress)/2+lift, camera.aspect, 1);
+  camera.setViewOffset(camera.aspect, 1, -view.offset.x*framing/2-shift,
+    view.offset.y*framing/2+lift, camera.aspect, 1);
   frameCapture(camera, view);
   camera.updateMatrixWorld();
   terrain.update(f, camera);

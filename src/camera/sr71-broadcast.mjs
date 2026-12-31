@@ -1,9 +1,12 @@
 import { Euler, MathUtils, Quaternion, Vector3 } from "three";
 import { events as e } from "../spacecraft/sr71-events.mjs";
 import { missionNear } from "./mission-depth.js";
+import { beale } from "../spacecraft/sr71-site.mjs";
+import { spectatorScale } from "./spectator.mjs";
 
 export const sr71Cameras = {
   runway: "Runway tracker",
+  spectator: "Ground spectator",
   chase: "Chase",
   profile: "Port wing",
   nose: "Forward quarter",
@@ -21,7 +24,7 @@ export const sr71Cameras = {
 // elapsed time, including on a reverse seek into a chapter.
 export const sr71Cuts = [
   [e.pad, "nose"], [e.countdown, "cockpit"], [e.roll - 2, "engines"],
-  [e.roll + 4, "runway"], [e.rotate - 2, "chase"], [e.lift + 3, "profile"],
+  [e.roll + 4, "runway"], [e.roll + 7, "spectator"], [e.rotate - 2, "chase"], [e.lift + 3, "profile"],
   [e.gearUp + 13, "dorsal"], [e.gearUp + 24, "nose"],
   [e.refuel - 35, "tanker"], [e.refuel - 7, "boom"], [e.refuel + 9, "tanker"],
   [e.release - 4, "boom"], [e.release + 6, "tanker"], [e.release + 20, "chase"],
@@ -41,6 +44,7 @@ export function sr71Available(f, id) {
   if (!f || f.t < e.pad || f.t > e.end || !Object.hasOwn(sr71Cameras, id)) return false;
   if (id === "tanker" || id === "boom") return f.t >= e.refuel - 40 && f.t <= e.release + 22;
   if (id === "runway") return f.t <= e.lift + 4 || f.t >= e.touch - 6;
+  if (id === "spectator") return f.t >= e.roll && f.t <= e.lift;
   if (id === "brake") return f.t >= e.touch && f.t <= e.jettison + 1.9;
   return true;
 }
@@ -79,6 +83,14 @@ export function sr71Frame(f, view, room, focus = 0) {
   const drift = Math.sin(f.t * .031);
   let width = 18.5, height = 7, mounted = false;
   switch (id) {
+    case "spectator": {
+      position.set(610 - f.runwayX, 1.7 - f.agl, 174 - f.runwayZ);
+      position.applyAxisAngle(up, Math.PI/2 - beale.heading - basis.y);
+      const scale = spectatorScale(f.t - (e.roll + 7));
+      width *= scale;
+      height *= scale;
+      break;
+    }
     case "runway":
       position.set(20, 1.15 - f.agl, 65);
       height += Math.min(9, f.agl * .18);

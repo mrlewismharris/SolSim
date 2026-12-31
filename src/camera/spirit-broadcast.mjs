@@ -2,9 +2,11 @@ import { Euler, MathUtils, Quaternion, Vector3 } from "three";
 import { events as e } from "../spacecraft/spirit-events.mjs";
 import { tower } from "../spacecraft/spirit-site.mjs";
 import { missionNear } from "./mission-depth.js";
+import { spectatorScale } from "./spectator.mjs";
 
 export const spiritCameras = {
   field: "Airfield tracker",
+  spectator: "Ground spectator",
   crossing: "Tractor and telephone line",
   quarter: "Forward quarter",
   chase: "Chase",
@@ -23,7 +25,7 @@ export const spiritCameras = {
 export const spiritCuts = [
   [e.pad,"quarter"], [e.start-4,"radial"], [e.start+9,"profile"],
   [e.countdown,"quarter"], [e.roll+4,"radial"], [e.tail-6,"skid"],
-  [e.tail+5,"chase"], [e.lift-4,"field"], [e.lift+3,"crossing"],
+  [e.tail+5,"chase"], [e.tail+9,"spectator"], [e.lift-4,"field"], [e.lift+3,"crossing"],
   [e.tractor+2,"chase"], [e.wires-3,"crossing"], [e.wires+2,"dorsal"], [e.wires+12,"quarter"],
   [e.sound-10,"survey"], [e.sound+4,"profile"], [e.cape-8,"strut"],
   [e.cape+8,"quarter"], [e.waves-8,"chase"], [e.waves+5,"profile"],
@@ -34,6 +36,7 @@ export const spiritCuts = [
   [e.dawn+4,"profile"], [e.blind-10,"strut"], [e.blind+8,"quarter"],
   [e.boats-7,"boats"], [e.boats+6,"profile"], [e.ireland-10,"chase"],
   [e.ireland+7,"quarter"], [e.england-10,"survey"], [e.england+6,"profile"],
+  [e.plymouth-9,"quarter"], [e.plymouth+6,"profile"],
   [e.cherbourg-10,"quarter"], [e.cherbourg+7,"chase"], [e.paris-14,"tower"],
   [e.paris+23,"profile"], [e.field-12,"dorsal"], [e.field+4,"quarter"],
   [e.approach-8,"chase"], [e.touch-19,"profile"], [e.touch-5,"field"],
@@ -43,6 +46,7 @@ export const spiritCuts = [
 export function spiritAvailable(f, id) {
   if (!f || f.t < e.pad || f.t > e.end || !Object.hasOwn(spiritCameras, id)) return false;
   if (id === "crossing") return f.t >= 2 && f.t <= e.wires+4;
+  if (id === "spectator") return f.t >= e.tail && f.t <= e.lift;
   if (id === "field") return Math.abs(f.t) <= 6 || Math.abs(f.t-e.touch) <= 7;
   if (id === "boats") return Math.abs(f.t-e.boats) <= 9;
   if (id === "tower") return Math.abs(f.t-e.paris) <= 65;
@@ -101,6 +105,10 @@ export function spiritFrame(f, view, room, focus = 0) {
   const drift = Math.sin(f.t*.054);
   let level = false, world = false, detail = false, w = 5.6, h = 2.9;
   switch (id) {
+    case "spectator":
+      position.set(515-f.runwayX, 1.68-f.agl, 94-f.runwayZ);
+      world = true;
+      break;
     case "field":
       // A fixed lens on the side of each grass strip, looking across it.
       position.set((f.t < e.touch/2 ? 844 : -247)-f.runwayX, 2.1-f.agl, 48-f.runwayZ);
@@ -199,7 +207,8 @@ export function spiritFrame(f, view, room, focus = 0) {
   const range = position.distanceTo(target);
   const half = (x,y) => Math.max(x/room.width,y/room.height)/range;
   const framing = Math.max(half(w,h),detail ? 0 : fit(position,target,up,body,room));
-  const tangent = Math.min(2.6,lerp(framing/view.zoom,half(1.02,.57),focus));
+  const scale = id === "spectator" ? spectatorScale(f.t - (e.tail+9)) : 1;
+  const tangent = Math.min(2.6,lerp(scale*framing/view.zoom,half(1.02,.57),focus));
   const clearance = (position.y+f.agl)/Math.hypot(1,tangent);
   const near = missionNear(range,detail ? {position} : null,id,clearance);
   return {position,target,up,near,far: 180000,fov: 2*Math.atan(tangent)/rad};

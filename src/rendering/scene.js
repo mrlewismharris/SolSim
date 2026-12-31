@@ -8,7 +8,9 @@ import { soyuzSiteHistory } from "./soyuz-site-history.js";
 import { drawSpirit } from "../spacecraft/spirit-scene.js";
 import { drawSR71 } from "../spacecraft/sr71-scene.js";
 import { drawWright } from "../spacecraft/wright-models.js";
-import { approachPart } from "../camera/guide-focus.mjs";
+import { launchScale } from "../camera/spectator.mjs";
+import { orientLandmark } from "../camera/mission-landmarks.mjs";
+import { approachPart, focusLandmark } from "../camera/guide-focus.mjs";
 import { soyuzFrame, soyuzIssueFrame } from "../camera/soyuz-broadcast.mjs";
 import { drawSoyuz } from "../spacecraft/soyuz-models.js";
 import { isSoyuz } from "../spacecraft/soyuz-scenarios.mjs";
@@ -49,7 +51,7 @@ import {
 } from "astronomy-engine";
 import { updatePlanets, renderPlanets } from "./planets.js";
 import { drawPatterns } from "./patterns.js";
-import { focusedReceiver, isTracking, pointCamera, frameApollo, markApollo, markConjunction, selectedRadiant } from "../camera/targets.js";
+import { focusedReceiver, isTracking, pointCamera, frameApollo, markApollo, markLandmark, markConjunction, selectedRadiant } from "../camera/targets.js";
 import { renderStars, updateStarFrame } from "./stars.js";
 import { renderMeteors } from "./meteors.js";
 import { drawLabels } from "../ui/labels.js";
@@ -694,6 +696,7 @@ export function render(date, pos, geo, rate, remote, profile) {
     ]));
   }
   profile?.phase("Camera");
+  const landmark = flight?.landmark;
   const uiHidden = !!videoViewport || document.body.classList.contains("ui-hidden");
   const dock = uiHidden ? null : document.body.dataset.missionDock;
   const separateGuide = launch && mode === "third" && !uiHidden && !guidePanel.hidden &&
@@ -706,6 +709,7 @@ export function render(date, pos, geo, rate, remote, profile) {
     const daylight = pos.sr71 || pos.spirit ? new V(sun.dot(east), sun.dot(up), sun.dot(south))
       : new V(sun.dot(forward), sun.dot(up), sun.dot(right)).normalize();
     const layout = {
+      landmark,
       room: videoViewport && { width: camera.aspect, height: 1 },
       left: dock === "left" ? panelWidth + 24 : 0,
       right: (dock === "right" ? panelWidth : 0) + (separateGuide ? guideWidth + 85 : uiHidden ? 0 : 66),
@@ -721,6 +725,7 @@ export function render(date, pos, geo, rate, remote, profile) {
     const moon = uniforms.moon.value;
     const moonlight = pos.spirit && new V(moon.dot(east), moon.dot(up), moon.dot(south));
     const frame = draw(renderer, camera, flight, view, layout, daylight, moonlight);
+    markLandmark(camera, !uiHidden && landmark);
     replayLift = frame.lift;
     replayShift = frame.shift;
     orbitModel = frame.plane;
@@ -733,9 +738,11 @@ export function render(date, pos, geo, rate, remote, profile) {
       : pos.vostok ? vostokFrame(flight.cameraId, flight, camera.aspect)
       : baikonur ? sputnikFrame(flight.cameraId, flight, camera.aspect)
       : flight.starship ? starshipFrame(flight.cameraId, flight, camera.aspect, point, group.quaternion)
-      : flight.payload ? falconFrame(flight.cameraId, flight, camera.aspect, point, group.quaternion)
+      : flight.payload ? falconFrame(flight.cameraId, flight, camera.aspect, point, group.quaternion, view.broadcast === "auto")
       : (flight.surface ? griffinFrame : broadcastFrame)(flight.cameraId, flight, camera.aspect)
     : null;
+  if (shot?.ground && view.broadcast === "auto")
+    shot.tangent *= launchScale(pos.mission, flight);
   // A bottom timeline lifts the optical centre. Preserve headroom above it,
   // especially for the vertical pair of boosters and the spinning antennas.
   // A short landscape screen leaves a narrow gap between the engine
@@ -982,6 +989,20 @@ export function render(date, pos, geo, rate, remote, profile) {
     shot = approachPart(camera, shot, part, progress, point, halfFovTangent * baikonurFit, view.zoom);
     uniforms.eye.value.copy(shot.eye);
     framing = 1 - progress;
+  }
+  if (landmark) {
+    const focus = baikonur ? landmark : orientLandmark(landmark, group.quaternion);
+    // Keep the subject in the gap between the instruments and the guide.
+    const side = dock === "left" || dock === "right";
+    const reserved = (side ? panelWidth : 0) + (separateGuide ? guideWidth + 100 : 0);
+    const room = {
+      width: Math.max(.32, camera.aspect - reserved / innerHeight),
+      height: uiHidden ? 1 : dock === "bottom" ? Math.max(.32, 1 - panelHeight / innerHeight) : .86,
+    };
+    const tangent = focusLandmark(camera, focus, (shot?.tangent ?? halfFovTangent) / view.zoom, room);
+    uniforms.eye.value.copy(point).addScaledVector(camera.position, .001);
+    shot = { tangent: tangent * view.zoom, range: camera.position.distanceTo(focus.target), ground: true };
+    framing = 0;
   }
   profile?.phase("Sky updates");
   const lunarLesson = uniforms.lunarLesson.value = lunarViewActive(view);
@@ -1254,6 +1275,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   camera.updateMatrixWorld();
   if (lunarLesson) markLunarView(camera, uniforms);
   markPlanetView(view, camera, uniforms);
+  markLandmark(camera, !uiHidden && landmark);
   if (view.pair?.apollo) markApollo(camera, view.pair);
   if (view.skyEvent?.type === "conjunction") markConjunction(camera, view.skyEvent.other, uniforms);
   profile?.phase("Trajectory & links");

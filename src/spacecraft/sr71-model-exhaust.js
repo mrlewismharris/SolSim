@@ -24,18 +24,27 @@ export function afterburner(root, s) {
       void main() {
         vec3 d=normalize(p-eye);
         vec3 back=(sign(d)*vec3(5.,1.05,1.05)-p)/(d+vec3(.000001));
-        float stepSize=min(min(back.x,back.y),back.z)/24.;
+        const int samples=36;
+        float stepSize=min(min(back.x,back.y),back.z)/float(samples);
         vec3 ray=p+d*.5*stepSize;
         float column=0., core=0.;
-        for (int i=0;i<24;i++) {
-          float x=5.-ray.x, r=length(ray.yz);
-          float lobe=sin(x*3.81-phase*.08)*.14;
-          float ripple=sin(x*17.-phase+ray.z*10.)*sin(x*3.5-phase+ray.y*14.);
-          float radius=.565+lobe+.052*ripple+.16*smoothstep(2.,8.,x);
+        for (int i=0;i<samples;i++) {
+          float x=5.-ray.x;
+          // Hot packets travel downstream through a nearly stationary
+          // shock pattern. The shear layer breaks up towards the tip.
+          float wake=smoothstep(0.,8.,x);
+          float flow=2.1*x-phase;
+          vec2 drift=vec2(sin(flow),cos(1.34*flow+.8))*wake*.17;
+          vec2 q=ray.yz-drift;
+          float r=length(q);
+          float surge=sin(flow+.8*sin(3.7*x-1.4*phase));
+          float eddy=sin(6.3*x-2.7*phase+q.x*8.)*cos(4.2*x-phase*1.8+q.y*9.);
+          float shock=1.9*x+.14*surge;
+          float radius=.56+.13*sin(2.*shock)+.08*surge+(.06+.15*wake)*eddy;
           float heat=1.-smoothstep(.05,radius,r);
-          float fade=1.-smoothstep(.5,10.,x);
-          float cell=1.-smoothstep(.0,.087,abs(r-.4*abs(cos(x*1.9-.06))));
-          column+=fade*(.58*heat+.14*cell+.10*(1.-smoothstep(.3,.97,r)));
+          float fade=(1.-smoothstep(1.,10.,x))*(1.+.38*surge+.34*eddy);
+          float cell=1.-smoothstep(.0,.087,abs(r-.4*abs(cos(shock))));
+          column+=fade*(.58*heat+.14*cell+.09*(1.-smoothstep(.3,.86,r)));
           core+=fade*fade*(heat*heat+.13*cell);
           ray+=stepSize*d;
         }
@@ -53,15 +62,17 @@ export function afterburner(root, s) {
   return (t, power, mach) => {
     jet.visible = power > 0.004;
     if (!jet.visible) return;
-    const k = 0.25 + 0.75 * power + 0.017 * sinWave(t, s);
+    // Resize about the nozzle, keeping the two engines out of phase.
+    const pulse = sinWave(t, s);
+    const k = 0.25 + power * (0.75 + 0.105 * pulse);
     const centre = 11.32 + 5 * k;
     jet.scale.set(k, 0.85 + 0.16 * k, 0.85 + 0.16 * k);
     jet.position.set(-2.12 - centre * Math.cos(0.027), 0.2 + centre * Math.sin(0.027), 4.22 * s);
-    glow.uniforms.phase.value = t * 13 + s * 3.6;
-    glow.uniforms.power.value = power * (1 - 0.42 * T.MathUtils.smoothstep(mach, 1, 3));
+    glow.uniforms.phase.value = t * (21 + s * .7) + s * 3.6;
+    glow.uniforms.power.value = power * (1 + .14 * pulse) * (1 - 0.42 * T.MathUtils.smoothstep(mach, 1, 3));
   };
 }
 
 function sinWave(t, s) {
-  return Math.sin(24 * t + 3 * s) + 0.4 * Math.cos(41 * t);
+  return Math.sin(17 * t + 1.2 * s) + 0.48 * Math.cos(39 * t + 2 * s) + 0.3 * Math.sin(55 * t);
 }

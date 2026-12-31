@@ -11,6 +11,8 @@ import { createAirfields, createLandmarks } from "../src/spacecraft/spirit-terra
 const asset = name => readFileSync(new URL("../public/spirit/"+name,import.meta.url));
 for (const [name,width,height] of [
   ["west",6144,3072],["east",4096,1536],["long-island",2048,1536],
+  ["plymouth",1536,1536],
+  ...["cape","nova","johns","dingle","cornwall","cherbourg"].map(name=>[name,1024,1024]),
   ["paris",2880,2088],["breton",2048,1536],["kerry",2048,1536],
 ]) {
   const image = asset(name+".webp");

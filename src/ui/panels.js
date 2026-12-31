@@ -352,8 +352,14 @@ const qualityControls = [
   resolution, stretch, fxaa, $("bloomAmount"), ...atmosphere,
   ...menu.querySelectorAll("#cloudLevels input"),
 ];
-function loadQuality() {
-  const low = saved.lowQuality ?? automaticLow;
+// Apply the same individual settings as switching Low quality off,
+// without writing preferences or adding a history entry.
+export function cinematicQuality() {
+  if (!lowQuality.checked) return;
+  loadQuality(false);
+  return () => loadQuality();
+}
+function loadQuality(low = saved.lowQuality ?? automaticLow) {
   lowQuality.checked = low;
   $("qualityHint").textContent = (automaticLow && saved.lowQuality == null ? "Enabled automatically. " : "") +
     "75% 3D resolution with clouds and extra effects off.";
