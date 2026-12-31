@@ -131,6 +131,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
   add("Camera", "minus", "Zoom out", "Shift+,", e => zoom(false, e.repeat));
   add("Camera", "zoomInAlt", "Zoom in (alternate)", "Control+ArrowUp", e => zoom(true, e.repeat));
   add("Camera", "zoomOutAlt", "Zoom out (alternate)", "Control+ArrowDown", e => zoom(false, e.repeat));
+  add("Camera", "openPhoto", "Photo mode", "P");
   add("Camera", "smoothCamera", "Smooth camera", "C");
   for (const pan of [false, true]) {
     for (const direction of ["Left", "Right", "Up", "Down"]) {
@@ -219,10 +220,10 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
         hint.hidden = !key || key.length > 3;
       }
     }
-    for (const [selector, id] of [["#viewMenu h2 kbd", "viewBtn"], [".uiShortcut kbd", "interface"], ["#globalBox kbd", "globalSearch"], ["#smoothKey", "smoothCamera"]]) {
+    for (const [selector, id] of [["#viewMenu h2 kbd", "viewBtn"], [".uiShortcut kbd", "interface"], ["#globalBox kbd", "globalSearch"], ["#smoothKey", "smoothCamera"], ["#openPhoto kbd", "openPhoto"]]) {
       const kbd = document.querySelector(selector);
       kbd.textContent = display(bindings.get(id));
-      kbd.hidden = !kbd.textContent || (id === "globalSearch" && kbd.textContent.length > 3);
+      kbd.hidden = !kbd.textContent || (["globalSearch", "openPhoto"].includes(id) && kbd.textContent.length > 3);
     }
     for (const id of ["viewBtn", "plus", "minus"]) {
       $(id).title = shortcutTitle(actions.find(a => a.id === id).label, id);

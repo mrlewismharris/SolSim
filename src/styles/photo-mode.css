@@ -1,0 +1,198 @@
+#openPhoto kbd {
+  margin-left: auto;
+  color: var(--ui-muted);
+  font: 12px var(--mono);
+}
+#photoMode {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  color: white;
+  border: 0;
+  background: transparent;
+}
+#photoMode::backdrop { background: transparent; }
+body:has(#photoMode[open]) > #uiTooltip { visibility: visible; }
+#photoFrame, #photoCaption {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#photoFrame { cursor: grab; touch-action: none; user-select: none; }
+#photoFrame:active { cursor: grabbing; }
+#photoFrame:focus-visible { outline-offset: -2px; outline-color: #55e0ff88; }
+#photoCaption, #photoFocus { pointer-events: none; }
+#photoFrame.grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  --guide: transparent calc(100% / 3 - .5px), #fff7 calc(100% / 3 - .5px) calc(100% / 3 + .5px),
+    transparent calc(100% / 3 + .5px) calc(200% / 3 - .5px), #fff7 calc(200% / 3 - .5px) calc(200% / 3 + .5px),
+    transparent calc(200% / 3 + .5px);
+  background: linear-gradient(to right, var(--guide)), linear-gradient(var(--guide));
+  filter: drop-shadow(0 1px 1px #0007);
+}
+#photoFocus {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--cyan);
+  border-radius: 7px;
+  mask: radial-gradient(circle, transparent 16px, black 17px);
+}
+#photoPanel {
+  --edge: clamp(10px, 2.2vw, 28px);
+  --pad: clamp(12px, var(--ui-pad), 18px);
+  position: absolute;
+  right: var(--edge);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(290px, 100vw / var(--menu-scale, 1) - 2 * var(--edge));
+  max-height: calc(100dvh / var(--menu-scale, 1) - 2 * var(--edge));
+  padding: var(--pad);
+  zoom: var(--menu-scale, 1);
+  display: flex;
+  flex-direction: column;
+  background: #071624eb;
+  font-size: 14px;
+}
+.photoHeading, #photoTitle, #photoPanel label, .photoOverlays {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.photoHeading { gap: 2px; }
+#photoTitle {
+  flex: 1;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  margin: 0;
+}
+#photoTitle svg { width: 20px; height: 20px; color: var(--cyan); }
+.photoHeading button {
+  flex: none;
+  width: max(30px, var(--ui-control));
+  height: max(30px, var(--ui-control));
+  padding: 0;
+  color: var(--ui-muted);
+}
+.photoHeading button:hover { color: white; }
+#togglePhoto[aria-expanded=true] { color: var(--cyan); background: var(--ui-selected); }
+#photoControls {
+  min-height: 0;
+  padding: 4px 6px;
+  margin: 2px -6px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+#photoControls p {
+  margin: 0 0 16px;
+  color: var(--ui-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+#photoControls output { margin-left: auto; font: 13px var(--mono); color: var(--cyan); }
+#photoControls input[type=range] {
+  display: block;
+  width: 100%;
+  margin: 3px 0 9px;
+  height: max(20px, var(--touch-small, 0px));
+}
+#photoControls .photoCheck { min-height: var(--ui-control); cursor: pointer; }
+.photoCheck input { width: 16px; height: 16px; margin: 0; }
+.photoCheck small { margin-left: auto; color: var(--ui-muted); }
+#photoControls h3 {
+  margin: 10px 0 5px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--ui-muted);
+}
+.photoOverlays { gap: 24px; margin-bottom: 14px; }
+#photoSize {
+  min-width: 0;
+  margin-left: auto;
+  background: var(--ui-field);
+  height: max(32px, var(--ui-control));
+  padding-inline: 6px;
+  font: 12px var(--mono);
+}
+.photoExport { display: grid; gap: 10px; }
+#capturePhoto {
+  background: var(--cyan);
+  color: #021924;
+  flex: none;
+  min-height: max(40px, var(--ui-control));
+  font-weight: 650;
+}
+#capturePhoto:enabled:hover { background: #a1eefe; }
+#photoPanel:has(#photoControls[hidden]) {
+  top: var(--edge);
+  bottom: auto;
+  transform: none;
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+}
+#photoPanel:has(#photoControls[hidden]) :is(#photoTitle,#resetPhoto,label,span) { display: none; }
+#photoPanel:has(#photoControls[hidden]) #capturePhoto {
+  width: max(32px, var(--ui-control));
+  min-height: max(32px, var(--ui-control));
+}
+#photoStatus:not(:empty) {
+  position: absolute;
+  left: 50%;
+  top: 3%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  color: white;
+  font-size: 13px;
+  background: #071624ed;
+  border-radius: var(--ui-radius);
+  padding: 9px 14px;
+  text-align: center;
+}
+@media (max-width: 900px), (max-height: 580px) {
+  #photoPanel { --menu-scale: 1; --pad: 10px; font-size: 13px; }
+  .photoExport { display: flex; }
+  .photoExport label { flex: 1; min-width: 0; }
+  .photoExport label span { display: none; }
+  #photoSize { width: 100%; height: 40px; }
+  #capturePhoto { padding-inline: 12px; }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  #photoPanel {
+    top: auto;
+    bottom: var(--edge);
+    transform: none;
+    width: min(450px, 100vw - 2 * var(--edge));
+    max-height: 39dvh;
+  }
+}
+@media (max-width: 900px) and (orientation: portrait), (max-height: 580px) {
+  .photoSliders {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+  }
+  #photoControls .photoSliders label { font-size: 12px; gap: 2px; }
+  #photoControls output { font-size: 11px; }
+  #photoControls #photoHint { margin-bottom: 9px; }
+  #photoControls input[type=range] { margin: 0 0 4px; }
+  #photoControls h3 { display: none; }
+  .photoOverlays { margin-bottom: 0; border-top: 1px solid var(--line); }
+}

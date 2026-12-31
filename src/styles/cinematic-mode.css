@@ -1,0 +1,117 @@
+#cinematicMode {
+  --edge: clamp(10px, 2vw, 28px);
+  --gutter: clamp(14px, var(--ui-pad), 20px);
+  zoom: var(--menu-scale, 1);
+  width: min(390px, 100vw / var(--menu-scale, 1) - 2 * var(--edge));
+  max-width: none;
+  max-height: calc(100dvh / var(--menu-scale, 1) - 2 * var(--edge));
+  margin: auto var(--edge) auto auto;
+  padding: var(--gutter);
+  background: #071624f2;
+  font-size: var(--ui-text);
+  line-height: 1.45;
+  overscroll-behavior: contain;
+}
+#cinematicMode::backdrop { background: transparent; }
+body:has(#cinematicMode[open]) > #uiTooltip { visibility: visible; }
+.cinematicHeading, #cinematicTitle, #cinematicLens label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#cinematicTitle {
+  margin-right: auto;
+  font-size: 18px;
+  letter-spacing: -.025em;
+  font-weight: 620;
+  margin-block: 0;
+}
+#cinematicTitle svg { color: var(--cyan); width: 21px; height: 21px; flex: none; }
+.cinematicHeading { gap: 3px; }
+.cinematicHeading button {
+  width: max(30px, var(--ui-control));
+  height: max(30px, var(--ui-control));
+  padding: 0;
+  color: var(--ui-muted);
+  flex: none;
+}
+#toggleCinematic[aria-expanded=true] { color: var(--cyan); background: var(--ui-selected); }
+#cinematicMode:has(#cinematicForm[hidden]) {
+  margin: var(--edge) var(--edge) auto auto;
+  width: max-content;
+  padding: 5px;
+}
+#cinematicMode:has(#cinematicForm[hidden]) #cinematicTitle { display: none; }
+.cinematicShot {
+  margin: 12px 0 var(--gutter);
+  padding: 10px 12px;
+  border-radius: var(--ui-radius);
+  background: #24c4fc12;
+  overflow-wrap: anywhere;
+}
+.cinematicShot strong { display: block; font-weight: 600; }
+#cinematicStart { color: var(--ui-muted); font: 12px var(--mono); }
+.cinematicFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.cinematicFields label { display: grid; gap: 5px; min-width: 0; }
+.cinematicFields :is(input,select) {
+  background: var(--ui-field);
+  border: 1px solid var(--ui-outline);
+  padding: 0 7px;
+  width: 100%;
+  min-width: 0;
+  height: max(36px, var(--ui-control));
+  font-variant-numeric: tabular-nums;
+}
+.cinematicFields input:invalid { border-color: #ffbf8e; }
+#cinematicMode details { border-top: 1px solid var(--line); }
+#cinematicMode summary { cursor: pointer; padding-block: 10px; font-weight: 550; }
+#cinematicMode summary::marker { color: var(--cyan); }
+#cinematicSampling { margin-top: var(--gutter); }
+#cinematicSamplingHint { padding-bottom: 10px; }
+#cinematicSampling label:has(:disabled) { opacity: .6; }
+#cinematicExposureTime {
+  display: flex;
+  align-items: center;
+  min-height: max(36px, var(--ui-control));
+  color: var(--cyan);
+  font: 13px var(--mono);
+}
+#cinematicLens { border-bottom: 1px solid var(--line); margin-bottom: var(--gutter); }
+#cinematicLens output { color: var(--cyan); font: 12px var(--mono); }
+#cinematicLens input { display: block; width: 100%; margin: 1px 0 6px; height: max(20px, var(--touch-small, 0px)); }
+#cinematicEstimate, #cinematicFrames, #cinematicWork {
+  color: var(--cyan);
+  font: 13px/1.5 var(--mono);
+}
+#cinematicMode p { color: var(--ui-muted); margin: 5px 0 0; font-size: 12px; }
+#cinematicStatus { overflow-wrap: anywhere; color: var(--cyan); }
+#cinematicStatus:not(:empty) { margin-top: 12px; }
+#cinematicStatus.error { color: #ffbf8e; }
+#cinematicOutput { margin-top: 10px; }
+#cinematicBar { width: 100%; height: 13px; accent-color: var(--cyan); margin: 10px 0; }
+#startCinematic, #cancelCinematic {
+  margin-top: var(--gutter);
+  width: 100%;
+  min-height: max(40px, var(--ui-control));
+  font-size: 14px;
+  font-weight: 650;
+}
+#startCinematic { background: var(--cyan); color: #021924; }
+#startCinematic:enabled:hover { background: #a1eefe; }
+#cancelCinematic { border: 1px solid var(--ui-outline); }
+@media (max-width: 900px), (max-height: 580px) {
+  #cinematicMode { --menu-scale: 1; --edge: 8px; --gutter: 12px; }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  #cinematicMode { margin: auto auto var(--edge); max-height: 43dvh; }
+}
+@media (max-width: 370px) {
+  #cinematicTitle { font-size: 16px; }
+  .cinematicFields { gap: 8px; font-size: 12px; }
+  #cinematicEstimate, #cinematicWork { font-size: 12px; }
+}

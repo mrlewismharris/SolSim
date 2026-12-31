@@ -73,17 +73,13 @@
 #lessonOutline { margin: var(--lesson-gutter) 0; padding: 0; counter-reset: steps; }
 #lessonOutline li { display: flex; align-items: center; padding: var(--ui-tight) 0; gap: var(--ui-pad); }
 #lessonOutline li::before { counter-increment: steps; content: counter(steps, decimal-leading-zero); color: var(--cyan); font: 12px var(--mono); }
-#lessonStarts { display: flex; gap: var(--ui-gap); margin: var(--lesson-gutter) 0; }
-#lessonStarts button,.lessonActions button {
+#startLesson { margin: var(--lesson-gutter) 0; }
+#startLesson,.lessonActions button {
   min-height: var(--ui-control); padding: 2px var(--lesson-gutter);
   font-size: var(--ui-text); gap: var(--ui-gap);
 }
 #startLesson,#lessonNext { background: var(--cyan); color: #04141f; }
 #startLesson:hover,#lessonNext:hover { background: #91f4ff; }
-#startHitchhiker {
-  color: #ffda9a; background: #f7bc580d; border: 1px solid #f7bc5866;
-}
-#startHitchhiker:hover { background: #f7bc5824; border-color: #ffda9a; }
 @container lessons (max-width: 760px) {
   .learnLayout { display: flex; }
   #learnTopics,#learnPreview { width: 100%; }
@@ -98,17 +94,12 @@
   .readingLesson #learnPreview { display: block; }
   #learnPreview h3 { font-size: 23px; }
   #learnHero { height: min(32cqh, 46cqw); }
-  #lessonStarts button { flex: auto; }
-}
-@container lessons (max-width: 440px) {
-  #lessonStarts { gap: var(--ui-tight); }
-  #lessonStarts button { padding-inline: var(--ui-tight); gap: var(--ui-tight); }
+  #startLesson { width: 100%; }
 }
 @container lessons (max-width: 350px) {
   .learnHeading,#learnTopics,#learnPreview { padding-inline: var(--ui-gap); }
   #learnBack { padding-inline: var(--ui-tight); gap: var(--ui-tight); }
   #learnTopics button { padding-inline: var(--ui-gap); gap: var(--ui-gap); }
-  #lessonStarts:has(#startHitchhiker:not([hidden])) svg { display: none; }
 }
 
 #learnGuide {

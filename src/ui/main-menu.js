@@ -5,7 +5,7 @@ import "../styles/main-menu.css";
 
 const $ = (id) => document.getElementById(id);
 
-export function setupMainMenu(launchMission, visitEvent, replayMission, openLearn) {
+export function setupMainMenu(launchMission, visitEvent, replayMission, openLearn, openPhoto, openCinematic) {
   const menu = $("mainMenu");
   const trigger = $("menuBtn");
   const missions = setupMissionBrowser(launchMission);
@@ -34,6 +34,8 @@ export function setupMainMenu(launchMission, visitEvent, replayMission, openLear
     menu.close();
     if (button.id === "exploreMissions") missions.open();
     else if (button.id === "openLearn") openLearn();
+    else if (button.id === "openPhoto") openPhoto();
+    else if (button.id === "openCinematic") openCinematic();
     else if (button.id === "openCalendar") calendar.open();
     else if (button.id === "openWhatsNew") openWhatsNew();
     else if (button.id === "userGuide")

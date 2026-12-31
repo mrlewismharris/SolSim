@@ -1,3 +1,7 @@
+import { spirit } from "../spacecraft/spirit-events.mjs";
+import { spiritChapters, spiritIssues } from "../spacecraft/spirit-guide.mjs";
+import { sr71 } from "../spacecraft/sr71-events.mjs";
+import { sr71Chapters, sr71Issues } from "../spacecraft/sr71-guide.mjs";
 import { wrightFlyer } from "../spacecraft/wright-events.mjs";
 import { wrightChapters } from "../spacecraft/wright-guide.mjs";
 import { soyuz5, soyuz5Planned } from "../spacecraft/soyuz-events.mjs";
@@ -24,9 +28,9 @@ import "../styles/mission-guide.css";
 
 const $ = (id) => document.getElementById(id);
 const guides = new Map([
-  [soyuz5, soyuzChapters], [soyuz5Planned, plannedChapters],
+  [spirit, spiritChapters], [sr71, sr71Chapters], [soyuz5, soyuzChapters], [soyuz5Planned, plannedChapters],
   [apollo11, chapters], [sputnik1, sputnikChapters], [vostok1, vostokChapters], [wrightFlyer, wrightChapters]]);
-const criticalIssues = new Map([[soyuz5, soyuzIssues]]);
+const criticalIssues = new Map([[soyuz5, soyuzIssues], [sr71, sr71Issues], [spirit, spiritIssues]]);
 const elapsed = (ms) => (ms - apollo11.start) / 1000;
 
 // Text tours use the replay's own event times, including the predicted

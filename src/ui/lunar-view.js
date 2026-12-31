@@ -1,4 +1,5 @@
 import { MathUtils, Vector3 } from "three";
+import { cameraTime } from "../camera/photo.js";
 import { flightDuration, halfFovTangent } from "../camera/view-flight.js";
 import "../styles/lunar-view.css";
 
@@ -82,7 +83,7 @@ export function aimLunarView(target, sky, setZoom) {
       .multiplyScalar(Math.cos(latitude)).addScaledVector(pole, Math.sin(latitude));
     marker.hidden = direction.dot(target) >= -radius;
     direction.multiplyScalar(radius).add(target).normalize();
-    const now = performance.now();
+    const now = cameraTime(observer);
     start ??= now;
     const progress = duration ? MathUtils.smoothstep(now - start, 0, duration) : 1;
     // Keep the pan relative to the moving Moon, with constant framing

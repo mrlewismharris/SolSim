@@ -304,8 +304,8 @@ const positions = {},
   spin = {};
 let last = -Infinity,
   family;
-function update(date, parent, extra) {
-  if (parent + "|" + extra === family && Math.abs(+date - last) < 250) return;
+function update(date, parent, extra, exact) {
+  if (parent + "|" + extra === family && (exact ? +date === last : Math.abs(+date - last) < 250)) return;
   last = +date;
   family = parent + "|" + extra;
   const days = +date / 86400000 - 10957.5;
@@ -337,7 +337,8 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky, pos) {
   const name = view.body ?? "Earth",
     craft = orbiterByName.get(name),
     parent = craft?.parent ?? moons[name]?.[0] ?? name;
-  update(date, parent, extra);
+  update(date, parent, extra, view.cinematic);
+  const height = view.cinematic ? sky.viewportHeight.value : innerHeight;
   const onboard = craft && view.mode !== "third";
   const radial = craft && toEquatorial(pos.position.clone(), axes[parent]);
   if (craft) positions[name] = radial.clone().add(positions[parent]);
@@ -482,7 +483,7 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky, pos) {
     // Earth and its Sun and Moon discs are composited by the ISS sky shader.
     if (view.body === "Earth" && ["Earth", "Sun", "Moon"].includes(key)) continue;
     if (site && key === name) continue;
-    if (size * innerHeight * view.zoom < 0.25 && moons[key]) continue;
+    if (size * height * view.zoom < 0.25 && moons[key]) continue;
     const mesh = model(key, sky);
     if (
       key === name &&
@@ -495,7 +496,7 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky, pos) {
     }
     mesh.visible = true;
     if (mesh.userData.aurora)
-      mesh.userData.aurora.visible = sky.auroraEnabled.value && size * innerHeight * view.zoom > 4;
+      mesh.userData.aurora.visible = sky.auroraEnabled.value && size * height * view.zoom > 4;
     if (key !== "Sun") {
       mesh.userData.sunlight
         .copy(fixed(positions.Sun.clone().sub(positions[key])))

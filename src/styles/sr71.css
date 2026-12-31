@@ -1,0 +1,37 @@
+body:is(.sr71,.spirit) #map :is(#trackViews,#relay,#followLabel),
+body.spirit #map:has(#spiritTrack[hidden]),
+body.spirit:has(#spiritTrack[hidden]) #telemetry,
+body.sr71 #map:has(#sr71Track[hidden]),
+body.sr71:has(#sr71Track[hidden]) #telemetry { display: none !important; }
+:is(#spiritTrack,#sr71Track) {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  margin-block: var(--ui-tight);
+  color: var(--ui-muted);
+}
+:is(#spiritTrack,#sr71Track) strong { color: var(--cyan); }
+:is(#spiritTrack,#sr71Track) div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 2px;
+}
+:is(#spiritTrack,#sr71Track) canvas { display: block; width: 100%; margin-block: 3px; border-radius: 4px; }
+body:is(.sr71,.spirit) #telemetry { text-shadow: 0 1px 3px #071423, 0 0 7px #071423; }
+body:is(.sr71,.spirit)[data-mission-dock="bottom"] #mission .estimate {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--mission-gap);
+}
+body:is(.sr71,.spirit)[data-mission-dock="bottom"] #flightNote { flex: 1 1 15rem; }
+@container (max-height: 740px) {
+  :is(#spiritTrack,#sr71Track) canvas { max-height: 62px; object-fit: contain; }
+}
+@container (min-width: 750px) and (min-height: 600px) {
+  body:is(.sr71,.spirit).mission-open #telemetry:not(.placed) { top: calc(var(--pad) + 65px); }
+  body:is(.sr71,.spirit).mission-open #stats { display: grid; grid-template-columns: auto auto; gap: 0 15px; }
+  body:is(.sr71,.spirit).mission-open .stat { margin-top: 8px; }
+  body:is(.sr71,.spirit).mission-open .stat div { font-size: 16px; }
+  body:is(.sr71,.spirit).mission-open .stat .metric { font-size: 11px; }
+}

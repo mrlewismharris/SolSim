@@ -57,22 +57,32 @@ function expandHeatBounds(mesh, camera) {
 
 // The source and destination rectangles match, including on MSAA canvases.
 // Keep canvas coordinates in the shader and avoid reallocating on every zoom.
-function blit(renderer, x, y, right, top) {
+function blit(renderer, x, y, right, top, depth = false) {
   copy.setSize(size.x, size.y);
   const gl = renderer.getContext();
   renderer.setRenderTarget(copy);
   try {
     // Three binds both sides. Read from the canvas while writing to copy.
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
-    gl.blitFramebuffer(x, y, right, top, x, y, right, top, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    const mask = gl.COLOR_BUFFER_BIT | (depth ? gl.DEPTH_BUFFER_BIT : 0);
+    gl.blitFramebuffer(x, y, right, top, x, y, right, top, mask, gl.NEAREST);
   } finally {
     renderer.setRenderTarget(null);
   }
 }
 
-export function captureFrame(renderer) {
+// Only Photo mode needs the depth attachment. Keep the same colour texture
+// and skip copying depth for the intermediate heat and bloom snapshots.
+export function setFrameDepth(texture) {
+  if (copy.depthTexture === texture) return;
+  copy.dispose();
+  copy.depthTexture = texture;
+  copy.depthBuffer = copy.stencilBuffer = !!texture;
+}
+
+export function captureFrame(renderer, depth = false) {
   renderer.getDrawingBufferSize(size);
-  blit(renderer, 0, 0, size.x, size.y);
+  blit(renderer, 0, 0, size.x, size.y, depth);
 }
 
 // Capture every live cluster before drawing the first one. Overlapping

@@ -3,10 +3,34 @@ export default [
     "Choose a view along the bottom. Start with [third] to orbit a subject.",
     "Try [bird] to look down, [horizon] to face the horizon or [free] to look around.",
     "Choose [ground|Ground] to stand on the surface.",
-    "Use [movement|drag controls] and [zoom]. Select [reset-view] to start again."
+    "Use [movement|drag controls] and [zoom]. Select [reset-view] to start again.",
+    "Save a still in [photo] or export a video with [cinematic]."
   ], {"Make movement easier": [
     "Turn on [smooth] for softer starts and stops.",
     "Adjust [scroll] or change how long [flights|camera flights] take."
+  ]}],
+  ["photo", "camera", "Photo mode", "Pause the view, focus on a subject and save a PNG.", "photo", [
+    "Press `P` or choose *☰ → Photo mode*. You can change the shortcut in [keys].",
+    "Drag or use the arrow keys to pan. Scroll towards a detail to zoom in, or adjust *Field of view*. Turn on *Thirds grid* to line up the shot.",
+    "Adjust *Exposure* for brightness and *Bloom* for the glow around bright objects. Raise *Depth of field*, then tap the part of the preview you want to keep sharp."
+  ], {"Save the shot": [
+    "Tick *Subject* or *UTC time* to include those labels. The grid, focus marker and controls stay out of the image.",
+    "Choose *Display* or a longer edge of 1920, 2560 or 3840 pixels. Select *Save PNG* to download the image in the preview’s proportions.",
+    "Press `Esc` or select *×* to restore the camera. Live views return to the current time. A replay resumes at its previous speed or stays paused."
+  ]}],
+  ["cinematic", "camera", "Cinematic render mode", "Export a silent MP4 or WebM at a fixed frame rate, even when playback runs slowly.", "cinematic", [
+    "Frame the view. For a replay, [timeline|seek to the first frame] and turn on [auto] if you want the broadcast cuts.",
+    "Open *☰ → Cinematic render mode*. Check the camera and start time. Choose a resolution or enter custom dimensions, then check the crop in the preview.",
+    "Set the frame rate, duration and simulation speed. At 60 fps and 5× speed, a 10-second clip covers 50 seconds of flight in 600 frames. Use a negative speed to rewind.",
+    "Choose *MP4* (H.264) or *WebM* (VP9) and a quality preset or custom bitrate. Available formats depend on your browser and resolution."
+  ], {"Fine-tune the image": [
+    "Open *Lens settings* for exposure, bloom and depth of field. The centre of the shot stays in focus.",
+    "Open *Supersampling & motion blur* to smooth edges or blend motion during export. Try a 180° shutter for a half-frame exposure. Lower the angle for sharper movement.",
+    "Both effects require floating-point rendering support. Their sample counts multiply. Four spatial samples and eight motion samples can take 32 renders per frame."
+  ], "Render and save": [
+    "Use a browser with WebCodecs on HTTPS or localhost. Check the workload and file size, then select *Start rendering*. Try a short clip first.",
+    "Choose a destination if prompted. Otherwise the file downloads when rendering finishes, with a 512 MiB limit. The video excludes sound and interface overlays.",
+    "Keep the tab open until the export finishes or select *Cancel render*. Close the panel to restore playback."
   ]}],
   ["third", "camera", "3rd person", "Orbit a spacecraft or rotate a planet.", "start", [
     "Select *3rd person* at the bottom.",

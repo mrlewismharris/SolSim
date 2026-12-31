@@ -109,12 +109,12 @@ export function starDirection(index, out) {
     .applyMatrix3(equatorialToWorld);
 }
 
-export function renderStars(renderer, camera, zoom) {
+export function renderStars(renderer, camera, zoom, width = innerWidth) {
   if (!records) return;
   uniforms.equatorialToView.value
     .setFromMatrix4(camera.matrixWorldInverse)
     .multiply(equatorialToWorld);
-  uniforms.pixelRatio.value = renderer.domElement.width / Math.max(1, innerWidth);
+  uniforms.pixelRatio.value = renderer.domElement.width / Math.max(1, width);
   const gain = Math.min(5, 2.5 * Math.log10(Math.max(1, zoom)));
   uniforms.gain.value = gain;
   let low = 0,

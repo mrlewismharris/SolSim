@@ -38,10 +38,15 @@ try {
   assert.equal(await p.inputValue("#subject"), "Mars");
   await p.click("#menuBtn");
   await p.click("#exploreMissions");
+  await p.click('#missionList button[value="apollo11"]');
   await p.click("#standardLaunch");
   await undo.click();
   assert.equal(await p.inputValue("#subject"), "Mars");
   assert.equal(await p.innerText("#live"), "PAUSED");
+  // A temporary shot must leave the undone launch available for redo.
+  await p.keyboard.press("p");
+  await p.fill("#photoFov", "30");
+  await p.keyboard.press("Escape");
   await redo.click();
   assert.equal(await p.inputValue("#subject"), "apollo11");
   assert.ok(await p.isVisible("#mission"));

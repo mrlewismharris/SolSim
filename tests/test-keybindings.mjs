@@ -97,8 +97,8 @@ try {
   await press("Shift+t");
   assert.equal(await telemetry.textContent(), "[Shift + T] Telemetry");
   await binding.click();
-  await press("p");
-  assert.equal(await telemetry.textContent(), "[P] Telemetry");
+  await press("j");
+  assert.equal(await telemetry.textContent(), "[J] Telemetry");
   await press("Escape");
   await editor.waitFor({ state: "hidden" });
   await press("s");
@@ -113,10 +113,10 @@ try {
   await p.reload();
   await p.waitForSelector("#loading", { state: "detached" });
   assert.ok(await ribbon.isHidden());
-  assert.equal(await telemetry.textContent(), "[P] Telemetry");
+  assert.equal(await telemetry.textContent(), "[J] Telemetry");
   await press("t");
   assert.ok(await p.isVisible("#telemetry"));
-  await press("p");
+  await press("j");
   assert.ok(await p.isHidden("#telemetry"));
   await press("s");
   assert.ok(!await showRibbon.isChecked());

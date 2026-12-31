@@ -81,6 +81,8 @@ try {
   }
   await categories.getByLabel("Missions").check();
   for (const [query, expected] of [["Orville", "Wright Flyer"], ["Kitty Hawk", "Wright Flyer"],
+    ["Lindbergh", "Spirit of St. Louis"], ["NX211", "Spirit of St. Louis"],
+    ["Blackbird", "SR-71 Blackbird"], ["SR71", "SR-71 Blackbird"], ["Joersz", "SR-71 Blackbird"],
     ["Volynov", "Soyuz 5"], ["Gagarin", "Vostok 1"], ["8K72K", "Vostok 1"], ["Sputnik-1", "Sputnik 1"], ["8K71PS", "Sputnik 1"],
     ["Armstrong", "Apollo 11"], ["Griffin1", "Griffin-1"],
     ["Starlink6-2", "Starlink 6-2"], ["Starlink 31‑3", "Starlink Group 31-3"],

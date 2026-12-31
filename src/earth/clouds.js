@@ -102,14 +102,16 @@ async function refresh() {
   }
 }
 refresh();
-export function updateClouds(date) {
+export function updateClouds(date, frameStep) {
   updateWind(date);
   const now = Date.now();
   const recent = Math.abs(+date - now) < 3 * hour;
   const available = received > 0 && now - received < 6 * hour;
   const target = recent && available ? 1 : 0;
   const mix = cloudUniforms.weatherMix;
-  const step = Math.min(0.12, Math.max(0, now - lastFrame) / 1600);
+  const step = frameStep == null
+    ? Math.min(0.12, Math.max(0, now - lastFrame) / 1600)
+    : frameStep / 1600;
   lastFrame = now;
   mix.value += T.MathUtils.clamp(target - mix.value, -step, step);
   cloudUniforms.cloudShadows.value = shadows.checked;

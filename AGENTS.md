@@ -6,11 +6,17 @@ Before building a new mission, read and follow the [mission creation rules](docs
 
 ## Before every commit
 
-Review the staged changes. Update and include **both** `roadmap.md` and `changelog.md` in every commit, including small fixes, documentation and asset changes. Update **What's New** only for changes relevant to users.
+Review the staged changes. Update and include **both** the relevant roadmap files and `changelog.md` in every commit, including small fixes, documentation and asset changes. Update **What's New** only for changes relevant to users.
 
 ### Roadmap
 
-Keep the relevant feature, mission or satellite entries in `roadmap.md` current. Reflect completed work, changes in status and remaining work. Preserve unrelated entries and table formatting.
+Use [`roadmap.md`](roadmap.md) as the index. Edit the relevant tables in [`docs/roadmap/`](docs/roadmap/). Update the index when pages are added, renamed, moved or removed. Keep a link back to the index on each page.
+
+- **Features** — [Exploration](docs/roadmap/exploration.md), [Missions and cameras](docs/roadmap/missions-and-cameras.md), [Earth, space weather and graphics](docs/roadmap/earth-space-weather-and-graphics.md) and [Settings and search](docs/roadmap/settings-and-search.md).
+- **Missions** — Use [Missions](docs/roadmap/missions.md) for the main list and [Test flights](docs/roadmap/test-flights.md) for test flights, atmospheric flights, failures, scrubs and cancellations.
+- **Satellites** — Keep the [satellite table and its sources](docs/roadmap/satellites.md) together.
+
+Reflect completed work, changes in status and remaining work. Preserve unrelated entries, links and each table’s column order and formatting.
 
 ### Changelog
 
@@ -26,4 +32,4 @@ Keep the relevant feature, mission or satellite entries in `roadmap.md` current.
 
 ### Final check
 
-Stage the roadmap, changelog and any applicable What's New update with the changes they describe. Review the final staged diff for completeness and unrelated work. If the staged changes change, repeat the review and revise and stage the affected files before committing.
+Stage the updated roadmap pages, any index changes, the changelog and any applicable What's New update with the changes they describe. Review the final staged diff for completeness and unrelated work. If the staged changes change, repeat the review and revise and stage the affected files before committing.

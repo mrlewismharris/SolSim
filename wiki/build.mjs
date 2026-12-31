@@ -7,6 +7,7 @@ import flights from "./guides/flights.mjs";
 import controls from "./guides/controls.mjs";
 import display from "./guides/display.mjs";
 import { diagrams, clips, extra } from "./media.mjs";
+import { buildCatalogue } from "./catalogue.mjs";
 
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 const output = "dist";
@@ -46,11 +47,11 @@ for (const file of ["style.css", "site.js", "orbit.svg"]) copy(file);
 copy("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2", "inter.woff2");
 copy("../node_modules/@fontsource-variable/inter/LICENSE", "inter-license.txt");
 copy("../node_modules/lucide/LICENSE", "lucide-license.txt");
-for (const name of ["mission-launches", "drone-ship-landing"])
+for (const name of ["mission-launches", "drone-ship-landing", "spirit", "sr71", "soyuz-returns"])
   copy("../docs/media/" + name + ".mp4", "videos/" + name + ".mp4");
 for (const name of ["ground", "cameras", "search", "launch", "lightning"]) copy("videos/" + name + ".mp4");
 
-const assets = { aurora: "iss-aurora", clouds: "iss-clouds", burn: "starship-t-plus-25", flare: "solar-flare" };
+const assets = { "sr71-inlet": "sr71-inlet", "spirit-ice": "spirit-ice", aurora: "iss-aurora", clouds: "iss-clouds", burn: "starship-t-plus-25", flare: "solar-flare" };
 const used = new Set();
 function image(name) {
   const path = "images/" + name + ".jpg";
@@ -81,29 +82,34 @@ function list(items) {
   return "<ul>" + items.map(line => "<li>" + inline(line) + "</li>").join("") + "</ul>";
 }
 function layout(id, title, summary, body) {
+  const catalogue = id === "catalogue";
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(title)} · SolSim user guide</title>
+<title>${escape(title)} · SolSim${catalogue ? "" : " user guide"}</title>
 <meta name="description" content="${escape(summary)}">
 <link rel="icon" href="orbit.svg"><link rel="stylesheet" href="style.css">
-<script src="search-index.js" defer></script><script src="site.js" defer></script>
+${catalogue
+    ? '<link rel="stylesheet" href="catalogue.css"><script src="catalogue-data.js" defer></script><script src="catalogue.js" defer></script>'
+    : '<script src="search-index.js" defer></script><script src="site.js" defer></script>'}
 </head><body class="${id}">
 <a class="skip" href="#content">Skip to content</a>
 <header><div class="wrap top">
-<a class="brand" href="index.html"><img src="orbit.svg" alt="" width="35" height="35">SolSim <span>User guide</span></a>
-<button id="find" type="button" hidden>${icon("Search")}<span>Search guides</span><kbd>/</kbd></button>
-<a class="browse" href="guides.html">${icon("BookOpen")}All guides</a>
+<a class="brand" href="index.html"><img src="orbit.svg" alt="" width="35" height="35">SolSim${catalogue ? "" : " <span>User guide</span>"}</a>
+${catalogue ? `<a class="browse" href="index.html">${icon("BookOpen")}User guide</a>` : `
+<button id="find" type="button" aria-label="Search guides" hidden>${icon("Search")}<span>Search guides</span><kbd>/</kbd></button>
+<a class="browse all-guides" href="guides.html" aria-label="All guides">${icon("BookOpen")}<span>All guides</span></a>`}
+<a class="browse catalogue-link" href="catalogue.html"${catalogue ? ' aria-current="page"' : ""}>${icon("LibraryBig")}Catalogue</a>
 </div></header>
 <main id="content" class="wrap">${body}</main>
 <footer class="wrap"><a href="index.html">SolSim user guide</a><a href="guides.html">All guides</a>
 <a href="${root}">SolSim on GitHub ${icon("ArrowUpRight",15)}</a></footer>
-<dialog id="search" aria-label="Search guides">
+${catalogue ? "" : `<dialog id="search" aria-label="Search guides">
 <div class="input">${icon("Search")}<input autofocus type="search" id="query" aria-label="Search guides" placeholder="Search guides" autocomplete="off">
 <button data-close aria-label="Close search">${icon("X")}</button></div>
 <p role="status"></p><div class="matches"></div></dialog>
-<dialog id="picture" aria-label="Enlarged screenshot"><button data-close aria-label="Close image">${icon("X",24)}</button><img alt=""></dialog>
+<dialog id="picture" aria-label="Enlarged screenshot"><button data-close aria-label="Close image">${icon("X",24)}</button><img alt=""></dialog>`}
 </body></html>`;
 }
 function row(p) {
@@ -174,6 +180,13 @@ const descriptions = {
   start: "ISS over Earth, with the main controls marked around the edges",
   map: "ISS ground track with the camera wedge, relay path and globe",
   sky: "Viewing and Camera target fields above Focus and Zoom to",
+  wrightFlyer: "First takeoff beside the original photograph and flight profile",
+  vostok1: "Two orange parachutes above the harness, with both descent tracks on the map",
+  soyuz5: "Twisted parachute lines, the Continue button and the two Soyuz descent curves",
+  "sr71-inlet": "Guided close-up of the Blackbird’s inlet on desktop and mobile",
+  photo: "Apollo 11 in Photo mode with the thirds grid and subject label enabled",
+  cinematic: "Apollo 11 framed for a widescreen WebM export with the frame count and size estimate",
+  "spirit-ice": "Guided wing icing inspection on desktop and mobile",
   guided: "Guided mission with Highlights and event arrows",
   missions: "Explore Missions with Apollo 11 and both launch buttons",
   phase: "Mission control with time, phase and camera controls",
@@ -184,6 +197,7 @@ const descriptions = {
 };
 write("index.html",layout("home","Explore","Learn SolSim with short illustrated guides.",home()));
 write("guides.html",layout("all","All guides","Browse every SolSim feature by topic.",index()));
+buildCatalogue({ layout, icon, image, copy, write });
 const search = [];
 for (const p of pages.values()) {
   write(p.id + ".html", layout("reader-page",p.title,p.summary,article(p)));

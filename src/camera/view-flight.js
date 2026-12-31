@@ -1,3 +1,4 @@
+import { cameraTime } from "./photo.js";
 import { MathUtils, Quaternion, Raycaster, Vector3 } from "three";
 
 export const halfFovTangent = Math.tan(MathUtils.degToRad(23));
@@ -236,7 +237,7 @@ export function departure({ camera, sky }) {
 export function updateApproach(view, tracking) {
   const flight = view.departure;
   if (!flight) return;
-  const t = (performance.now() - flight.start) / flight.duration;
+  const t = (cameraTime(view) - flight.start) / flight.duration;
   if (t >= 1 || tracking || !flightDuration()) {
     view.departure = null;
     return;

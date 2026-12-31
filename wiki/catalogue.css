@@ -1,0 +1,119 @@
+.catalogue .wrap{max-width:1110px}
+.catalogue .hero{margin:30px 0 12px;min-height:186px;padding:30px 4%;border-radius:16px}
+.catalogue .hero img{width:59%;height:100%;object-position:50% 51%}
+.catalogue .hero:after{background:linear-gradient(96deg,#030b17 43%,transparent 66%)}
+.catalogue .hero h1{font-size:clamp(34px,4vw,46px)}
+.catalogue .hero p{margin:10px 0 0;font-size:16px;max-width:385px}
+.lists,.lists a,.tools,.lookup,.filters,.pager,.results,.sheet a,td div,th button{
+  display:flex;align-items:center;gap:10px
+}
+.lists{gap:32px;border-bottom:1px solid var(--line)}
+.lists a{padding:16px 3px 14px;font-weight:620;color:var(--soft);border-bottom:3px solid transparent}
+.lists a:hover,.lists a[aria-current]{text-decoration:none;color:var(--accent)}
+.lists a[aria-current]{border-color:var(--accent)}
+.lists span{font-size:12px;font-variant-numeric:tabular-nums;border-radius:6px;padding:1px 7px;background:var(--mist)}
+.lists [aria-current] span{background:#def5f5}
+.tools{margin:20px 0 16px;flex-wrap:wrap}
+.lookup,select{border:1px solid #cbd7e0;background:white;border-radius:9px;height:42px;font-size:14px}
+.lookup{padding-inline:12px;color:var(--soft);flex:1;min-width:230px}
+.lookup:focus-within,select:focus-visible,.sheet:focus-visible{outline:2px solid #1295bd;outline-offset:1px}
+.lookup input{outline:none;min-width:0;flex:1;padding:0;height:100%;color:var(--ink)}
+.lookup input::placeholder{color:var(--soft)}
+select{cursor:pointer;font-family:inherit;color:var(--text);padding:0 10px;font-weight:540}
+select:hover,.lookup:hover,.pager button:enabled:hover{border-color:#83a6b9}
+.clear{color:var(--accent);font-weight:580;font-size:14px}
+.clear:hover{text-decoration:underline}
+.sheet{border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:max(340px,70dvh)}
+table{width:100%;border-spacing:0;text-align:left;font-size:14px;line-height:1.45;color:var(--text);font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;z-index:1;background:var(--mist);padding:0;border-bottom:1px solid var(--line)}
+th button{font-size:13px;font-weight:630;gap:7px;white-space:nowrap;padding:14px 16px;width:100%}
+th svg{color:#6c8195}
+th[aria-sort],th[aria-sort] svg,th button:hover{color:var(--accent)}
+th button:hover{background:#e6f2f4}
+th button:focus-visible{outline-offset:-3px}
+th:not([aria-sort]) svg+svg,th[aria-sort] svg:first-child{display:none}
+th[aria-sort=descending] svg+svg{transform:rotate(180deg)}
+td{padding:12px 16px}
+tbody tr{background:#fff}
+td:first-child,td:has(small){color:var(--ink);font-weight:580}
+tr+tr td{border-top:1px solid #e7eef2}
+tbody tr:hover{background:#f7fbfc}
+td div{gap:14px}
+td img{width:66px;height:44px;object-fit:cover;flex:none;border-radius:6px;background:var(--ink)}
+td small{margin-top:2px;font-size:12px;font-weight:450}
+td.timing{white-space:nowrap;font-size:13px}
+.timing:before{content:"";display:inline-block;width:7px;height:7px;background:#5982ba;border-radius:50%;margin:0 8px 1px 0}
+.recorded:before{background:#13856b}
+.predicted:before{background:#d48410}
+.sheet a{font-weight:620;gap:6px;width:fit-content}
+table[aria-label=missions] td:last-child a{margin:auto}
+table[aria-label=milestones] td:nth-child(4){white-space:nowrap}
+table[aria-label=ideas] td:first-child:not([colspan]){width:23%}
+table[aria-label=ideas] td:nth-child(2){width:13%}
+table[aria-label=ideas] td:nth-child(3){white-space:nowrap}
+table[aria-label=ideas] td:nth-child(4){min-width:28ch}
+td[colspan]{text-align:center;padding:36px}
+.results,.scope{color:var(--soft);font-size:13px}
+.results{margin:14px 0;justify-content:space-between;flex-wrap:wrap}
+.pager{gap:6px;font-variant-numeric:tabular-nums}
+.pager button{padding:6px;border:1px solid var(--line);border-radius:7px;line-height:1;color:var(--accent)}
+.pager button:disabled{color:#99a8b8;cursor:default}
+.pager span{margin:0 6px}
+.scope{max-width:90ch}
+.tools[hidden],.pager[hidden]{display:none}
+@media(max-width:950px){
+ .catalogue .hero img{width:53%}
+ .catalogue .hero:after{background:linear-gradient(95deg,#030b17 49%,transparent 71%)}
+ .catalogue .hero p{max-width:330px}
+ td,th button{padding-inline:10px}
+ th:first-child,td:first-child:not([colspan]){position:sticky;left:0;box-shadow:1px 0 var(--line)}
+ th:first-child{z-index:2}
+ td:first-child{background:inherit;overflow-wrap:anywhere}
+ td:first-child:not([colspan]){min-width:160px;max-width:205px}
+ td img{width:52px;height:40px}
+ td div{gap:10px}
+}
+@media(max-width:840px){
+ .lists svg{display:none}
+}
+@media(max-width:770px){
+ .catalogue .hero{min-height:156px;padding:20px 4%}
+ .catalogue .hero p{max-width:258px;font-size:14px}
+ .lists{gap:18px}
+ .lists a{font-size:14px;gap:6px}
+ .lookup{flex:1;order:0}
+ .filters{order:2;flex-basis:100%}
+ .filters{flex-wrap:wrap;gap:8px;max-width:100%}
+ select{font-size:13px;max-width:100%}
+}
+@media(max-width:570px){
+ .catalogue .hero{margin:16px 0 8px;min-height:206px}
+ .catalogue .hero h1{font-size:29px}
+ .catalogue .hero p{font-size:13px;max-width:310px;margin-top:5px}
+ .catalogue .hero img{width:100%;height:66%;object-position:50% 49%}
+ .catalogue .hero:after{background:linear-gradient(#030b17 38%,transparent 67%)}
+ .lists{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+ .lists a{padding:10px 0;gap:4px;font-size:13px;justify-content:space-between}
+ .lists span{font-size:11px;padding:1px 4px}
+ .tools{margin:14px 0 12px;gap:8px}
+ .lookup input{font-size:16px}
+ .lookup input::placeholder{font-size:13px}
+ select{height:38px;padding-inline:6px}
+ td,th button{padding:11px 10px;font-size:13px}
+ td div{gap:8px}
+ td img{width:44px;height:36px}
+ td:first-child:not([colspan]){min-width:125px;max-width:38vw}
+ table[aria-label=missions] td:first-child:not([colspan]){min-width:143px}
+ table[aria-label=milestones] td:nth-child(2){min-width:104px}
+ table[aria-label=ideas] td:nth-child(4){min-width:min(28ch,calc(90vw - 128px))}
+ .filters{display:grid;grid-template-columns:1fr 1fr;flex:1 1 100%}
+ .filters select{min-width:0;height:38px}
+ .filters select:nth-child(3){grid-column:1/-1}
+ .results{justify-content:center}
+}
+@media(max-width:380px){
+ .catalogue .hero{min-height:220px}
+ .catalogue .hero img{height:58%}
+ td img{display:none}
+ table[aria-label=missions] td:first-child:not([colspan]){min-width:105px}
+}

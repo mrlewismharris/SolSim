@@ -79,7 +79,7 @@ body:has(> #windowRibbon.suppressed) {
 #space:active {
   cursor: grabbing;
 }
-body.ui-hidden > :not(#space, #scaledSpace, #loading),
+body.ui-hidden > :not(#space, #scaledSpace, #loading, #photoMode, #cinematicMode),
 #loading ~ #ui,
 #loading ~ #windowRibbon {
   visibility: hidden;

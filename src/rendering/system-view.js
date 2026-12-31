@@ -1,4 +1,5 @@
 import * as T from "three";
+import { frameCapture } from "../camera/photo.js";
 import { renderStars, updateStarFrame } from "./stars.js";
 import { texture } from "./solar.js";
 import { ecliptic, systemOrientation, systemPosition } from "./system-frame.mjs";
@@ -9,6 +10,7 @@ const bodies = [
   ["Jupiter", 18], ["Saturn", 14], ["Uranus", 11], ["Neptune", 11], ["Pluto", 5],
 ];
 export const systemBodies = new Set(bodies.map(([name]) => name));
+export const systemFov = 49;
 const day = 86400000;
 
 function halo() {
@@ -27,7 +29,7 @@ function halo() {
 
 export function createSystemView(dayMap) {
   const scene = new T.Scene();
-  const sky = new T.PerspectiveCamera(49,1,.1,100);
+  const sky = new T.PerspectiveCamera(systemFov,1,.1,100);
   const camera = new T.OrthographicCamera(-1,1,1,-1,.01,20);
   const sphere = new T.SphereGeometry(1,64,40);
   const light = new T.PointLight(0xfff8ee,3.1,0,0);
@@ -71,8 +73,8 @@ export function createSystemView(dayMap) {
     return {name,size,mesh,label,line,period,scale};
   });
 
-  return function draw(renderer, date, state, showLines, profile, shift, lift) {
-    const w = innerWidth, h = innerHeight;
+  return function draw(renderer, date, state, showLines, profile, shift, lift, view, viewport) {
+    const w = viewport?.width ?? innerWidth, h = viewport?.height ?? innerHeight;
     const available = w - 2 * shift, height = h - 2 * Math.abs(lift);
     const portrait = height > available * 1.15;
     const unit = (portrait ? Math.min((available-65)*.63, height*.30) :
@@ -84,7 +86,9 @@ export function createSystemView(dayMap) {
     camera.position.setFromSphericalCoords(5, Math.PI/2-state.pitch, state.yaw);
     camera.lookAt(0,0,0);
     if (portrait) camera.rotateZ(Math.PI/2);
+    camera.zoom = 1;
     camera.setViewOffset(w,h,-state.x - shift + (portrait ? 25 : 0),-state.y + lift,w,h);
+    frameCapture(camera, view);
     camera.updateMatrixWorld();
     paths.visible = showLines;
     const magnification = Math.min(2.5, Math.sqrt(state.zoom)) * Math.min(1, Math.max(.5, w/920));
@@ -130,17 +134,19 @@ export function createSystemView(dayMap) {
       label.style.transform = "translate("+(x+u)+"px,"+(y+v)+"px) translate(-50%,-50%)";
     }
     glow.scale.setScalar(180*magnification/unit);
-    sky.aspect = w/h;
+    sky.fov = systemFov;
     sky.quaternion.copy(camera.quaternion);
-    sky.updateProjectionMatrix();
+    sky.setViewOffset(w,h,0,0,w,h);
+    frameCapture(sky, view);
     sky.updateMatrixWorld();
     updateStarFrame(date,ecliptic,0);
     profile?.phase("Clear", true);
     renderer.clear();
     profile?.phase("Stars", true);
-    renderStars(renderer,sky,1);
+    renderStars(renderer,sky,1,w);
     profile?.phase("Solar system", true);
     renderer.render(scene,camera);
     state.targets = items.map(({name,screen}) => ({name,...screen}));
+    return camera;
   };
 }

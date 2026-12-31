@@ -4,14 +4,27 @@ import "../styles/whats-new.css";
 // Keep one entry per UTC day, newest first. Bump published for same-day additions too.
 const updates = [
   {
-    published: "2026-12-30T21:30:46Z",
+    published: "2026-12-31T00:10:44Z",
     Features: [
+      "The User Guide now shows how to save photos, render videos and follow the Wright Flyer, Spirit of St. Louis, Vostok 1, Soyuz 5 and SR-71 replays.",
+      "Open Mission ideas in the User Guide’s Catalogue to explore shelved Europa missions, lunar launch rails and more. Filter by destination or status and select a name to read its source.",
+    ],
+  },
+  {
+    published: "2026-12-30T23:57:48Z",
+    Features: [
+      "Save an MP4 or WebM with Cinematic render mode. Choose the resolution and frame rate, and SolSim renders every frame even when playback runs slowly.",
+      "Smooth fine edges with supersampling and add motion blur to your videos. Adjust the sample counts and shutter angle before rendering.",
+      "Press P for Photo mode. Frame a shot, tap to focus and save a high-resolution PNG with optional subject and time labels.",
+      "Open Catalogue at the top of the User Guide to search and sort missions, flight milestones and satellites.",
       "Look for a blue dot beside What's New in the main menu when there are updates you haven’t seen.",
-      "Explore the eight planets, Pluto and the Moon in illustrated lessons under Learn.",
+      "Explore the eight planets and Pluto in Learn. The Moon/Luna now has a single Start Lesson button for the 26-slide documentary.",
       "Jump to a mission time, then choose Resume auto to follow the camera cuts again.",
       "The flight gimbal now opens in the lower-right corner of spacecraft views. Press B to hide or show it.",
     ],
     Missions: [
+      "Spirit of St. Louis · Fly from New York to Paris. Inspect ice on the wing in Guided mode and follow the lights to Le Bourget.",
+      "SR-71 Blackbird · Fly both speed record passes over Edwards. Guided mode pauses at the inlet unstart before the crew return to Beale.",
       "Wright Flyer · Watch all four flights at Kill Devil Hills and compare them with the original photographs.",
       "Sputnik 1 · Listen to the beacon and follow the satellite’s 92 days in orbit.",
       "Vostok 1 · Follow Yuri Gagarin around Earth, then track the pilot and capsule to their separate landings.",

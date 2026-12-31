@@ -80,8 +80,8 @@ export const planets = Object.fromEntries(
   Object.keys(radii).map((name) => [name, disk(name)]),
 );
 let last = -Infinity;
-export function updatePlanets(date, rotation, sidereal, observer, sun) {
-  const update = Math.abs(+date - last) > 1000;
+export function updatePlanets(date, rotation, sidereal, observer, sun, exact) {
+  const update = exact ? +date !== last : Math.abs(+date - last) > 1000;
   if (update) last = +date;
   for (const p of Object.values(planets)) {
     if (update) {
@@ -111,9 +111,10 @@ const rotation = new T.Matrix3(),
   right = new T.Vector3(),
   vertical = new T.Vector3(),
   toward = new T.Vector3();
-export function renderPlanets(renderer, camera, sky) {
+export function renderPlanets(renderer, camera, sky, viewport) {
+  const width = viewport?.width ?? innerWidth, height = viewport?.height ?? innerHeight;
   rotation.setFromMatrix4(camera.matrixWorldInverse);
-  const focal = (innerHeight * camera.projectionMatrix.elements[5]) / 2;
+  const focal = (height * camera.projectionMatrix.elements[5]) / 2;
   for (const p of Object.values(planets).sort(
     (a, b) => b.distance - a.distance,
   )) {
@@ -123,16 +124,16 @@ export function renderPlanets(renderer, camera, sky) {
     const pixelRadius = (p.radius * focal) / -center.z;
     const margin = (3 * Math.max(2, pixelRadius)) / -center.z;
     const x =
-      ((1 - camera.projectionMatrix.elements[8]) * innerWidth) / 2 -
+      ((1 - camera.projectionMatrix.elements[8]) * width) / 2 -
       (focal * center.x) / center.z;
     const y =
-      ((1 + camera.projectionMatrix.elements[9]) * innerHeight) / 2 +
+      ((1 + camera.projectionMatrix.elements[9]) * height) / 2 +
       (focal * center.y) / center.z;
     if (
       x < -margin ||
       y < -margin ||
-      x > innerWidth + margin ||
-      y > innerHeight + margin
+      x > width + margin ||
+      y > height + margin
     )
       continue;
     if (pixelRadius > 1 && !u.surface.value) {

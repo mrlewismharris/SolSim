@@ -10,6 +10,8 @@ import { griffinAvailable, griffinCamera, griffinCameras } from "../camera/griff
 import { falconAvailable, falconCamera, falconCameras } from "../camera/falcon-broadcast.mjs";
 import { flight16Available, flight16Camera, flight16Cameras } from "../camera/starship-broadcast.mjs";
 import { elapsedClock, setupEvents, setupScrubber, setupSeek } from "./replay-timeline.mjs";
+import { spiritAvailable, spiritCamera, spiritCameras } from "../camera/spirit-broadcast.mjs";
+import { sr71Available, sr71Camera, sr71Cameras } from "../camera/sr71-broadcast.mjs";
 import { wrightAvailable, wrightCamera, wrightCameras } from "../camera/wright-broadcast.mjs";
 import { soyuzAvailable, soyuzCamera, soyuzCameras } from "../camera/soyuz-broadcast.mjs";
 import { isSoyuz, soyuzScenarios } from "../spacecraft/soyuz-scenarios.mjs";
@@ -24,6 +26,8 @@ function setText(element, value) {
 const broadcasts = {
   ...Object.fromEntries(soyuzScenarios.map(({ id }) => [id,
     { camera: soyuzCamera, available: soyuzAvailable, options: soyuzCameras }])),
+  spirit: { camera: spiritCamera, available: spiritAvailable, options: spiritCameras },
+  sr71: { camera: sr71Camera, available: sr71Available, options: sr71Cameras },
   wrightFlyer: { camera: wrightCamera, available: wrightAvailable, options: wrightCameras },
   vostok1: { camera: vostokCamera, available: vostokAvailable, options: vostokCameras },
   sputnik1: { camera: sputnikCamera, available: sputnikAvailable, options: sputnikCameras },
@@ -40,6 +44,8 @@ function cameraOptions(mission) {
   const label = $("broadcastLabel");
   if (options) {
     label.parentElement.title = mission.id === "sputnik1" ? "Follow virtual views from Baikonur through satellite release and orbital decay" :
+      mission.id === "spirit" ? "Follow the Ryan NYP from Roosevelt Field to Le Bourget" :
+      mission.id === "sr71" ? "Follow the Blackbird from Beale through both passes and back" :
       mission.id === "wrightFlyer" ? "Follow all four trials from the launch rail to the sand" :
       isSoyuz(mission) ? "Follow Soyuz 5 from Baikonur through docking and return" :
       mission.id === "vostok1" ? "Follow Vostok from Site 1 through orbit, re-entry and both parachute landings" :
@@ -127,6 +133,9 @@ export function replayControls(m, exit, current, setTime, rate, inspectIssue) {
   const scenario = $("replayScenario");
   scenario.hidden = !soyuz;
   if (soyuz) scenario.value = m.id;
+  const blackbird = m.id === "sr71";
+  const spirit = m.id === "spirit";
+  const aircraft = blackbird || spirit;
   const wright = m.id === "wrightFlyer";
   const finite = !m.payloads;
   const starship = m.id === "starlink313";
@@ -137,7 +146,9 @@ export function replayControls(m, exit, current, setTime, rate, inspectIssue) {
     m.motion + " trajectory · Event labels describe timing separately";
   $("followBooster").parentElement.hidden = finite;
   $("starlinkPayload").hidden = finite;
-  $("flightNote").textContent = wright ? "Reconstructed flight · Estimated intervals and control movements" : sputnik || vostok || soyuz
+  $("flightNote").textContent = blackbird ? "Estimated times and flight path · Modern terrain"
+    : spirit ? "Reconstructed route, weather and fuel · Times between takeoff and landing estimated"
+    : wright ? "Reconstructed flight · Estimated intervals and control movements" : sputnik || vostok || soyuz
     ? m.motion + " path · Virtual cameras · Modern imagery"
     : griffin
     ? "Scenario only · 6 Jan 2027 UTC · Near Mons Mouton · Times, site and rover paths estimated"
@@ -246,9 +257,9 @@ export function replayControls(m, exit, current, setTime, rate, inspectIssue) {
   $("restartReplay").onclick = () => seek(e.countdown, 1);
   const updateScrubber = setupScrubber($("missionScrub"), hint, e, elapsed, seek);
   setupSeek($("replaySeek"), e.pad, e.catalogue ?? e.end, elapsed, seek);
-  $("flightHeight").title = wright ? "Height above the resting skid position" : "";
-  $("flightSpeed").title = wright ? "Ground speed" : sputnik || vostok || soyuz ? "Speed relative to the rotating Earth" : "";
-  $("missionTitle").textContent = m.vehicle + " · " + m.title;
+  $("flightHeight").title = aircraft ? "Altitude above mean sea level" : wright ? "Height above the resting skid position" : "";
+  $("flightSpeed").title = wright || aircraft ? "Ground speed" : sputnik || vostok || soyuz ? "Speed relative to the rotating Earth" : "";
+  $("missionTitle").textContent = blackbird ? m.title + " · 61-7958" : m.vehicle + " · " + m.title;
   $("cameraCue").dataset.mission = m.title;
   $("missionSite").textContent = m.site + " · " + m.name;
   return function frame(date, state, orbit) {
@@ -300,12 +311,12 @@ export function replayControls(m, exit, current, setTime, rate, inspectIssue) {
     if (!state || t < e.pad || (finite && t > e.end)) {
       $("flightStage").textContent =
         t < e.pad
-          ? wright ? "Before the trials" : sputnik || vostok || soyuz ? "Before launch preparations" : "Before rollout"
+          ? aircraft ? "Before the flight" : wright ? "Before the trials" : sputnik || vostok || soyuz ? "Before launch preparations" : "Before rollout"
           : griffin
             ? "Scenario complete"
             : apollo || vostok || soyuz
               ? "Recovered"
-              : wright ? "Trials ended" : sputnik ? "Re-entered" : "In orbit";
+              : aircraft ? "Flight ended" : wright ? "Trials ended" : sputnik ? "Re-entered" : "In orbit";
       $("flightHeight").textContent = $("flightSpeed").textContent = "";
       return;
     }
@@ -324,6 +335,11 @@ export function replayControls(m, exit, current, setTime, rate, inspectIssue) {
           : t >= e.deploy
             ? state.payload.name
             : "Upper stage");
+    if (aircraft) {
+      setText($("flightHeight"), Math.round(state.altitude / .0003048).toLocaleString("en-US") + " ft");
+      setText($("flightSpeed"), (state.speed * 3600).toFixed(1) + " km/h");
+      return;
+    }
     if (wright) {
       setText($("flightHeight"), state.wright.height.toFixed(2) + " m");
       setText($("flightSpeed"), (state.wright.speed / .44704).toFixed(1) + " mph");

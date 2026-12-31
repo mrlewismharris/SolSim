@@ -24,6 +24,8 @@ header{border-bottom:1px solid var(--line)}
 .top button{border:1px solid #d5dfe6;border-radius:10px;background:#f8fafb;color:var(--soft);width:min(32vw,360px);padding:9px 13px;font-size:14px}
 .top button:hover{border-color:#8aaabb}
 .browse{font-size:14px;font-weight:600}
+.top .catalogue-link{color:var(--accent);border-left:1px solid var(--line);padding-left:24px;margin-left:-8px}
+.top .browse{white-space:nowrap}
 kbd{font:500 .92em/1.4 Inter,system-ui,sans-serif;display:inline-block;color:var(--ink);border:1px solid #cfdae2;border-bottom-width:2px;border-radius:5px;padding:0 6px;min-width:22px;text-align:center;background:#f9fbfc}
 .top kbd{margin-left:auto;background:white}
 h1,h2,p,ul,figure{margin:0}
@@ -144,12 +146,13 @@ dialog button{display:grid;place-items:center;padding:8px;border-radius:8px}
  .outline{columns:2}.topics{gap:0 24px}
  .hero{min-height:270px}.brand span{display:none}
  .feature b{font-size:17px}.feature small{font-size:13px}
- .top button{width:40vw}.top{height:68px}
+ .top button{width:32vw}.top{height:68px}
 }
 @media(max-width:670px){
  .wrap{width:90%}.top{gap:16px}.top button{width:auto;background:none;border:none;padding:7px;color:var(--ink)}
  .top button span,.top button kbd{display:none}.top button svg{width:22px;height:22px}
  .brand{gap:6px;font-size:20px}.brand img{width:30px}.browse{gap:6px;font-size:13px}
+ .top .catalogue-link{padding-left:14px;margin-left:0}
  .hero{margin:20px 0 26px;min-height:314px;align-items:start;padding:24px;border-radius:15px}
  .hero img{width:100%;height:71%;top:auto;object-position:57% 64%}
  .hero:after{background:linear-gradient(#020814 29%,#020814e8 36%,transparent 78%)}
@@ -165,4 +168,10 @@ dialog button{display:grid;place-items:center;padding:8px;border-radius:8px}
  .legend{gap:7px 11px}.legend a{font-size:12px}
  .directory{padding:25px 0}.outline{columns:1}
  footer{gap:16px;margin-top:44px}footer a:first-child{width:100%}
+}
+@media(max-width:440px){
+ .top{gap:10px}
+ .all-guides span,.catalogue-link svg,.catalogue .browse svg{display:none}
+ .all-guides{padding:7px 3px}
+ .top .catalogue-link{padding-left:10px}
 }

@@ -20,6 +20,7 @@ export function speedLabel(speed) {
 const start = Date.UTC(firstYear, 0, 1);
 const end = Date.UTC(lastYear + 1, 0, 1);
 const span = end - start;
+export const playbackBounds = { start, end: end - 1 };
 
 export function playbackTime(base, delta = 0) {
   const time = base + delta;

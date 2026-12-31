@@ -364,10 +364,10 @@ function locateEye(slot, u, latitude) {
   slot.eyeTile.set(x - wrap * slot.columns, v * slot.columns - slot.origin.y);
 }
 
-export function updateTiles(camera, eye, sun, enabled, route) {
+export function updateTiles(camera, eye, sun, enabled, route, frameStep) {
   const now = performance.now();
-  // Limit the visual step even if a GPU upload or slow frame takes a while.
-  const elapsed = Math.min(60, now - lastFrame);
+  // Requests use wall time, but the visible blend follows video frames.
+  const elapsed = frameStep ?? Math.min(60, now - lastFrame);
   lastFrame = now;
   if (detail.tileMix.value < 1) {
     detail.tileMix.value = Math.min(1, detail.tileMix.value + elapsed / 620);
@@ -375,9 +375,10 @@ export function updateTiles(camera, eye, sun, enabled, route) {
   }
   if (now - lastCheck >= 90) {
     lastCheck = now;
-    const next =
-      enabled && !document.hidden ? footprint(camera, eye, sun, route) : null;
-    if (!route || document.hidden) ahead.clear();
+    // Exported frames still need terrain when the user switches tabs.
+    const hidden = document.hidden && frameStep == null;
+    const next = enabled && !hidden ? footprint(camera, eye, sun, route) : null;
+    if (!route || hidden) ahead.clear();
     else if (now - lastPreview >= 300 || next?.key !== plan?.key) {
       lastPreview = now;
       previewRoute(camera, eye, sun, route);

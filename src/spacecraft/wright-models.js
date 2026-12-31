@@ -1,4 +1,5 @@
 import * as T from "three";
+import { frameCapture } from "../camera/photo.js";
 import { fieldLight } from "./wright-daylight.js";
 import { wrightFrame } from "../camera/wright-broadcast.mjs";
 import { addWrightCards } from "./wright-inspection.js";
@@ -107,7 +108,7 @@ export function drawWright(renderer, camera, flight, view, layout, daylight) {
   sky.material.uniforms.sun.value.copy(daylight);
   sky.material.uniforms.clock.value = f.time;
   const { left, right, bottom } = layout;
-  const room = {
+  const room = layout.room ?? {
     width: Math.max(.28,(innerWidth-left-right)/innerHeight),
     height: Math.max(.24,1-(bottom+135)/innerHeight),
   };
@@ -123,6 +124,7 @@ export function drawWright(renderer, camera, flight, view, layout, daylight) {
   const shift = (left-right)/(2*innerHeight);
   const lift = bottom/(2*innerHeight);
   camera.setViewOffset(camera.aspect,1,-view.offset.x/2-shift,view.offset.y/2+lift,camera.aspect,1);
+  frameCapture(camera, view);
   camera.updateMatrixWorld();
   renderer.clear();
   renderer.render(scene, camera);

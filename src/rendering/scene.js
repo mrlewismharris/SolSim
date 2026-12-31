@@ -1,9 +1,12 @@
 import { alignOrbit, earthAltitude, earthTilt, halfFovTangent, updateApproach } from "../camera/view-flight.js";
+import { cameraTime, frameCapture } from "../camera/photo.js";
 import { broadcastFrame, pressRight } from "../camera/apollo-broadcast.mjs";
 import { falconFrame } from "../camera/falcon-broadcast.mjs";
 import { rocketAnchor, starshipFrame } from "../camera/starship-broadcast.mjs";
 import { aralShader, sputnikAtlas } from "./sputnik-atlas.js";
 import { soyuzSiteHistory } from "./soyuz-site-history.js";
+import { drawSpirit } from "../spacecraft/spirit-scene.js";
+import { drawSR71 } from "../spacecraft/sr71-scene.js";
 import { drawWright } from "../spacecraft/wright-models.js";
 import { approachPart } from "../camera/guide-focus.mjs";
 import { soyuzFrame, soyuzIssueFrame } from "../camera/soyuz-broadcast.mjs";
@@ -57,6 +60,7 @@ import { renderFlare } from "./flare.js";
 import { updateModelShadow } from "./model-shadows.js";
 import { sizeDisplay, presentFrame } from "./resolution.js";
 import { renderEffects } from "./bloom.js";
+import { supportsAccumulation } from "./video-accumulator.js";
 import { drawTrajectory, earthTrajectory } from "./trajectory.js";
 import { drawStationLink } from "./station-link.js";
 import { drawStarlinkWeb } from "./starlink-web.js";
@@ -77,6 +81,7 @@ const world = (v) => new V(v.x, v.z, -v.y);
 const renderer = new T.WebGLRenderer({
   canvas: document.querySelector("#space"),
   antialias: true,
+  stencil: true, // Match the packed depth/stencil texture used for photo focus.
   alpha: false,
 });
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -322,28 +327,110 @@ export const stationReady = new GLTFLoader()
   .catch((error) => {
     console.warn("Station unavailable, using generic spacecraft.", error);
   });
-let highResolution;
+let highResolution, videoViewport, previewAspect = 0;
+// Logical pixels keep the system layout and star sizes identical between
+// the preview and the full-resolution export. Allow room for narrow crops.
+function videoLayout(aspect) {
+  const height = Math.max(innerHeight, 160 / aspect);
+  return { aspect, width: height * aspect, height };
+}
+export function previewVideo(width, height) {
+  const aspect = width && height ? width / height : 0;
+  if (previewAspect === aspect) return;
+  previewAspect = aspect;
+  resize();
+}
 function resize() {
+  if (videoViewport?.locked) return;
+  videoViewport = previewAspect ? videoLayout(previewAspect) : null;
   renderer.shadowMap.enabled = !document.getElementById("lowQuality").checked;
-  sizeDisplay(renderer);
+  sizeDisplay(renderer, previewAspect);
+  updateViewport();
+}
+function updateViewport() {
   uniforms.viewportHeight.value = renderer.domElement.height;
   highResolution = renderer.domElement.width * renderer.domElement.height > 4_000_000;
-  camera.aspect = innerWidth / innerHeight;
+  camera.aspect = videoViewport?.aspect ?? innerWidth / innerHeight;
 }
 resize();
 addEventListener("resize", resize);
 document.getElementById("viewMenu").addEventListener("displaychange", resize);
 
-function finishFrame(options) {
-  renderEffects(renderer, camera, options);
+function finishFrame(options, activeCamera = camera) {
+  const photo = view.photo ?? view.cinematic ?? view.cinematicPreview;
+  renderEffects(renderer, activeCamera, { ...options, photo });
   options.profile?.endDraws();
-  presentFrame(renderer);
+  if (!videoViewport) presentFrame(renderer);
+  else if (videoViewport.locked && renderer.getContext().isContextLost())
+    throw new Error("WebGL context lost during rendering.");
+}
+
+export function supportsVideoSampling() {
+  return supportsAccumulation(renderer);
+}
+
+// Ignore window resizes during the export. Refit the preview at the latest
+// window size when the encoder finishes, fails or is cancelled.
+export function beginVideoRender(width, height) {
+  if (videoViewport?.locked) throw new Error("A video render is already in progress.");
+  const canvas = renderer.domElement;
+  const gl = renderer.getContext();
+  if (Math.max(width, height) > renderer.capabilities.maxTextureSize ||
+      Math.max(width, height) > gl.getParameter(gl.MAX_RENDERBUFFER_SIZE))
+    throw new Error("This resolution exceeds the graphics limit. Try a smaller size.");
+
+  const viewport = { ...videoLayout(width / height), locked: true };
+  videoViewport = viewport;
+  function restore() {
+    if (videoViewport !== viewport) return;
+    videoViewport = null;
+    renderer.setRenderTarget(null);
+    resize();
+  }
+  try {
+    renderer.setSize(width, height, false);
+    if (gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height)
+      throw new Error("Couldn’t allocate the video frame. Try a smaller size.");
+    updateViewport();
+    document.getElementById("scaledSpace").hidden = true;
+    canvas.style.opacity = "";
+    canvas.style.objectFit = "contain";
+    return { canvas, renderer, restore };
+  } catch (error) {
+    restore();
+    throw error;
+  }
+}
+
+// Render once at the requested dimensions. Copy before WebGL discards the
+// buffer, then restore the normal resolution for this same frame's preview.
+export function renderPhoto(width, height, draw) {
+  const canvas = renderer.domElement;
+  const previous = [canvas.width, canvas.height];
+  const gl = renderer.getContext();
+  try {
+    renderer.setSize(width, height, false);
+    updateViewport();
+    if (gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height)
+      throw new Error("Photo exceeds the drawing buffer limit");
+    draw();
+    const image = document.createElement("canvas");
+    image.width = width;
+    image.height = height;
+    const ctx = image.getContext("2d", { alpha: false });
+    ctx.drawImage(canvas, 0, 0);
+    return ctx;
+  } finally {
+    renderer.setRenderTarget(null);
+    renderer.setSize(...previous, false);
+    updateViewport();
+  }
 }
 
 let lastSky = -Infinity,
   equatorialRotation;
 function sky(date) {
-  if (Math.abs(+date - lastSky) < 2000) return;
+  if (videoViewport?.locked ? +date === lastSky : Math.abs(+date - lastSky) < 2000) return;
   lastSky = +date;
   equatorialRotation = Rotation_EQJ_EQD(date);
   for (const body of ["Sun", "Moon"]) {
@@ -424,7 +511,7 @@ export function reset() {
     view.yaw = 68;
     view.pitch = 7;
   }
-  if (view.mode === "third" && view.subject?.mission?.id === "wrightFlyer") {
+  if (view.mode === "third" && ["wrightFlyer", "sr71", "spirit"].includes(view.subject?.mission?.id)) {
     view.yaw = 51;
     view.pitch = 13;
   }
@@ -477,18 +564,21 @@ export function renderSystem(date, state, lines, profile) {
   systemView ??= createSystemView(uniforms.dayMap.value);
   if (lessonPanel.hidden) delete state.focus;
   const guided = !!state.focus;
-  systemView(renderer, date, state, lines || guided, profile, guided ? lessonOffset : 0, guided ? lunarFrame.lift : 0);
-  finishFrame({ profile, system: true });
+  const offset = guided && !videoViewport;
+  const systemCamera = systemView(renderer, date, state, lines || guided, profile,
+    offset ? lessonOffset : 0, offset ? lunarFrame.lift : 0, view, videoViewport);
+  finishFrame({ profile, system: true }, systemCamera);
 }
 export function render(date, pos, geo, rate, remote, profile) {
   if (view.pair) {
     const pair = view.pair;
     pair.progress = pair.duration
-      ? T.MathUtils.smoothstep(performance.now() - pair.time, 0, pair.duration)
+      ? T.MathUtils.smoothstep(cameraTime(view) - pair.time, 0, pair.duration)
       : 1;
   }
   profile?.phase("Cloud updates");
-  updateClouds(date);
+  const frameStep = view.cinematic?.dt;
+  updateClouds(date, frameStep);
   const auroraDemo = document.body.dataset.lesson === "aurora" && view.skyEvent?.type === "aurora";
   uniforms.auroraLesson.value = auroraDemo;
   uniforms.auroraEnabled.value = auroraDemo || aurora.checked;
@@ -604,15 +694,19 @@ export function render(date, pos, geo, rate, remote, profile) {
     ]));
   }
   profile?.phase("Camera");
-  const uiHidden = document.body.classList.contains("ui-hidden");
+  const uiHidden = !!videoViewport || document.body.classList.contains("ui-hidden");
   const dock = uiHidden ? null : document.body.dataset.missionDock;
   const separateGuide = launch && mode === "third" && !uiHidden && !guidePanel.hidden &&
     !guidePanel.classList.contains("placed") && !guidePanel.parentElement.hasAttribute("data-shared-guide");
-  // Within a few metres of the sand, keep the entire frame in local
-  // metres. Use the simulator ephemeris for the winter sun at each trial.
-  if (pos.wright && launch && !trackingRemote && !ground && !view.body) {
-    const daylight = new V(sun.dot(forward), sun.dot(up), sun.dot(right)).normalize();
+  // Aircraft use local metres. Rotate the ephemeris into the same frame
+  // as the landscape, independent of the aircraft’s changing heading.
+  if ((pos.wright || pos.sr71 || pos.spirit) && launch && !trackingRemote && !ground && !view.body) {
+    const east = new V().crossVectors(Y, up).normalize();
+    const south = new V().crossVectors(east, up);
+    const daylight = pos.sr71 || pos.spirit ? new V(sun.dot(east), sun.dot(up), sun.dot(south))
+      : new V(sun.dot(forward), sun.dot(up), sun.dot(right)).normalize();
     const layout = {
+      room: videoViewport && { width: camera.aspect, height: 1 },
       left: dock === "left" ? panelWidth + 24 : 0,
       right: (dock === "right" ? panelWidth : 0) + (separateGuide ? guideWidth + 85 : uiHidden ? 0 : 66),
       bottom: dock === "bottom" ? panelHeight : 0,
@@ -622,8 +716,11 @@ export function render(date, pos, geo, rate, remote, profile) {
     drawStationLink(camera);
     drawStarlinkWeb(camera, point);
     profile?.beginDraws(renderer.info);
-    profile?.phase("Kill Devil Hills", true);
-    const frame = drawWright(renderer, camera, flight, view, layout, daylight);
+    profile?.phase(pos.spirit ? "Spirit of St. Louis" : pos.sr71 ? "Blackbird" : "Kill Devil Hills", true);
+    const draw = pos.spirit ? drawSpirit : pos.sr71 ? drawSR71 : drawWright;
+    const moon = uniforms.moon.value;
+    const moonlight = pos.spirit && new V(moon.dot(east), moon.dot(up), moon.dot(south));
+    const frame = draw(renderer, camera, flight, view, layout, daylight, moonlight);
     replayLift = frame.lift;
     replayShift = frame.shift;
     orbitModel = frame.plane;
@@ -879,7 +976,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   const part = focus && soyuzIssueFrame(focus.key, flight, camera.aspect);
   let framing = 1;
   if (part) {
-    const now = performance.now();
+    const now = cameraTime(view);
     focus.start ??= now;
     const progress = reduceMotion.matches ? 1 : T.MathUtils.smootherstep(now - focus.start, 120, 1720);
     shot = approachPart(camera, shot, part, progress, point, halfFovTangent * baikonurFit, view.zoom);
@@ -968,6 +1065,7 @@ export function render(date, pos, geo, rate, remote, profile) {
       sidereal,
       uniforms.eye.value,
       uniforms.Sun.value,
+      videoViewport?.locked,
     );
   if (!solar)
     uniforms.moonRadius.value =
@@ -1072,7 +1170,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   const guidedShot = document.body.hasAttribute("data-chaptered") &&
     (lunarMission || view.body || eclipse || view.skyEvent?.type === "zodiac");
   const zoom = (earth || (view.body === "Earth" && view.pair?.orbit) ? 1 : view.zoom)
-    * (guidedShot ? lunarFrame.scale : 1);
+    * (guidedShot && !videoViewport ? lunarFrame.scale : 1);
   if (!earth) alignOrbit(view, camera, solarOrbiter ?? group);
   camera.fov = (2 * Math.atan((shot ? shot.tangent / baikonurFit : halfFovTangent) / zoom)) / rad;
   // The station alone needs only a tight depth range around its ~110 m span.
@@ -1152,6 +1250,7 @@ export function render(date, pos, geo, rate, remote, profile) {
     camera.aspect,
     1,
   );
+  frameCapture(camera, view);
   camera.updateMatrixWorld();
   if (lunarLesson) markLunarView(camera, uniforms);
   markPlanetView(view, camera, uniforms);
@@ -1202,6 +1301,7 @@ export function render(date, pos, geo, rate, remote, profile) {
           followBooster: document.getElementById("followBooster").checked,
         }
       : null,
+    frameStep,
   );
   profile?.phase("Target marker");
   const marker = document.getElementById("target");
@@ -1230,7 +1330,7 @@ export function render(date, pos, geo, rate, remote, profile) {
   const lunarSky = lunarLesson && !!view.skyEvent.field;
   const discPixels = lunarLesson
     ? uniforms.moonRadius.value * camera.projectionMatrix.elements[5] * uniforms.viewportHeight.value : 0;
-  uniforms.nearMoon.value = lunarSurface.prepare(lunarMission && pos.flight.local, discPixels);
+  uniforms.nearMoon.value = lunarSurface.prepare(lunarMission && pos.flight.local, discPixels, frameStep);
   uniforms.pressForeground.value = !!shot && (flight.cameraId === "press" || !!shot.shoreRight) &&
     group.visible && lunarMission && !uniforms.clearSky.value;
   profile?.beginDraws(renderer.info);
@@ -1243,7 +1343,7 @@ export function render(date, pos, geo, rate, remote, profile) {
     const chart = lunarSky || view.skyEvent?.type === "zodiac";
     if (!uiHidden) drawPatterns(renderer, camera, chart ? date : null, chart ? view.skyEvent : null);
     profile?.phase("Stars", true);
-    renderStars(renderer, camera, zoom);
+    renderStars(renderer, camera, zoom, videoViewport?.width);
     if (radiant && ground && !solar && isTracking())
       renderMeteors(renderer, camera, radiant, vertical, sun, date);
     if (solar) {
@@ -1281,11 +1381,11 @@ export function render(date, pos, geo, rate, remote, profile) {
         profile?.phase("Lens flare", true);
         renderFlare(renderer, camera, uniforms, group.visible ? scene : null);
       }
-      finishFrame({ profile, solar: view.body === "Sun" });
+      finishFrame({ profile, solar: view.body === "Sun", eye: earthOrbit ? eye : null });
       return;
     }
     profile?.phase("Planets", true);
-    renderPlanets(renderer, camera, uniforms);
+    renderPlanets(renderer, camera, uniforms, videoViewport);
     if (uniforms.extraBody && !uniforms.siteTarget) {
       profile?.phase("Solar system", true);
       renderSolar(renderer, camera);
@@ -1341,6 +1441,6 @@ export function render(date, pos, geo, rate, remote, profile) {
   } else if (group.visible && !spacecraftFirst) drawFleet();
   profile?.phase("Lens flare", true);
   if (view.skyEvent?.type !== "zodiac") renderFlare(renderer, camera, uniforms, foreground);
-  finishFrame({ profile });
+  finishFrame({ profile, eye });
   return elevation;
 }

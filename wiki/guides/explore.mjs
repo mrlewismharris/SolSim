@@ -19,15 +19,22 @@ export default [
     "Choose [learn] for an interactive lesson.",
     "Open [calendar] for launches, eclipses, conjunctions and meteor showers.",
     "Choose [solar-system|Solar system] for the whole system or [sky|Sky and targets] for one object.",
+    "Choose [photo] for a still or [cinematic] for a video.",
+    "Open *What’s New* to see recent changes. A blue dot marks unread updates.",
     "Open [settings], [keys|Keybindings] or [about|About SolSim] near the bottom.",
     "Select *User Guide* to open this wiki in a new tab.",
     "Press `Esc` or click outside to close."
-  ]],
+  ], {"Browse the flight catalogue": [
+    "Select *Catalogue* at the top of this guide. Search *Missions* by vehicle or site and select a milestone count to open that flight’s timeline.",
+    "In *Milestones*, compare UTC with time since liftoff. The list uses the default replay, including the Historical return for [soyuz].",
+    "In *Satellites*, try a name or NORAD ID. Filter by parent body, model or launch replay.",
+    "Open *Mission ideas* to explore proposals and past projects. Filter by destination or status and select a name to read the source. Status describes the real project."
+  ]}],
   ["learn", "menu", "Learn", "Try a guided experiment in the simulation.", "learn", [
     "Open *☰ → Learn*. Choose a topic, read the outline and select *Start Lesson*.",
     "Select *Planets and Moons* and choose *Explore Lessons*. Planets with multiple moons have separate moon lists. Use *Back* to return to your previous selection.",
     "Choose any planet, the dwarf planet *Pluto* or *The Moon/Luna* directly below *Earth*. Select a chapter or start at the beginning. In the guide, select the chapter name to jump to a slide or select the picture to enlarge it.",
-    "For *The Moon/Luna*, *Start Lesson* opens the documentary. Choose *Hitchhiker's Guide* for a comic tour of the same 26 scenes. Both versions are silent.",
+    "For *The Moon/Luna*, select *Start Lesson* to open the 26-slide documentary with Apollo 8’s Earthrise photograph.",
     "Follow a planet’s highlighted orbit, then look for its ring on a chart of the sky. The guide identifies the observing location. The final slide links to other lessons and selected spacecraft.",
     "In the shorter lessons, switch between *Diagram* and *Photo*. The orbital mechanics and gravity assist lessons have an interactive *Experiment*.",
     "Collapse the guide for a wider view. Drag, zoom or press `Space` to play. Expand the guide and select *Reset demonstration* to restore the view.",

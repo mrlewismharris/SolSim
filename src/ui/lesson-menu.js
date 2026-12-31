@@ -72,7 +72,7 @@ function lessonButton(lesson) {
 export function setupLessonMenu(topics, begin) {
   const dialog = $("learnDialog"), list = $("learnTopics"), rows = $("lessonList");
   const search = $("findPlanetLesson"), back = $("learnBack");
-  const preview = $("learnPreview"), start = $("startLesson"), guide = $("startHitchhiker");
+  const preview = $("learnPreview"), start = $("startLesson");
   const empty = document.createElement("p");
   empty.textContent = "No matches. Try another name.";
   empty.setAttribute("role", "status");
@@ -102,11 +102,9 @@ export function setupLessonMenu(topics, begin) {
     start.classList.toggle("explore", !!lesson.children);
     start.querySelector("span").textContent = lesson.children ? "Explore Lessons"
       : lesson.steps ? "Start Lesson" : "Coming Soon...";
-    guide.hidden = !lesson.hitchhiker;
-    guide.title = lesson.hitchhiker?.title ?? "";
-    const outline = $("lessonOutline"), starts = $("lessonStarts");
-    if (lesson.chapters) starts.after(outline);
-    else starts.before(outline);
+    const outline = $("lessonOutline");
+    if (lesson.chapters) start.after(outline);
+    else start.before(outline);
     outline.replaceChildren();
     let index = 0;
     for (const part of lesson.chapters ?? lesson.steps ?? []) {
@@ -184,7 +182,6 @@ export function setupLessonMenu(topics, begin) {
     filter();
     list.scrollTop = page.listTop = 0;
   };
-  guide.onclick = () => begin(page.selected.hitchhiker);
   start.onclick = () => {
     if (!page.selected.children) return begin(page.selected);
     if (list.offsetWidth) page.listTop = list.scrollTop;
@@ -216,7 +213,6 @@ export function setupLessonMenu(topics, begin) {
   function launch(lesson) {
     dialog.close();
     // Related lessons can be started directly from the last slide.
-    // Both readings of the Moon share a single entry in the library.
     if (page.selected.id === lesson.id) return;
     if (topics.includes(lesson)) page = menu(root);
     else {

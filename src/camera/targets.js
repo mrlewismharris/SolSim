@@ -1,4 +1,5 @@
 import * as T from "three";
+import { cameraTime } from "./photo.js";
 import { distance } from "../ui/units.mjs";
 import { aimLunarView, beginLunarView, endLunarView, manualLunarZoom } from "../ui/lunar-view.js";
 import { record } from "../ui/history.js";
@@ -664,7 +665,7 @@ export function pointCamera(
     camera.lookAt(target);
     if (flight) {
       const t = flight.duration
-        ? Math.min(1, (performance.now() - flight.time) / flight.duration)
+        ? Math.min(1, (cameraTime(view) - flight.time) / flight.duration)
         : 1;
       // Pull back from a telescope view before turning, then resolve the target.
       const wide = Math.min(flight.z, 1);

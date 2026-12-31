@@ -1,0 +1,57 @@
+import { events as e } from "./sr71-events.mjs";
+
+export const sr71Issues = {
+  unstart: {
+    title: "Inlet unstart",
+    text: "One inlet loses its shock pattern. Drag rises on that side and the nose kicks up. Joersz must keep the jet level. The right side, timing and recovery motion are illustrative.",
+  },
+};
+
+// Keep both timed runs intact. The unstart stop lies inside the chapter
+// in both continuous and highlights playback, even at high replay rates.
+export const sr71Chapters = [
+  ["pad", e.pad, e.countdown, "A second chance", "28 Jul 1976",
+    "Clouds spoiled yesterday’s altitude measurements over Edwards. Pilot Eldon Joersz and reconnaissance systems officer George Morgan are back for another try. The clock and route are reconstructed."],
+  ["countdown", e.countdown, e.roll+6, "Two afterburners", "Beale AFB",
+    "Look into the two J58 exhausts. Extra fuel burns behind the turbines to add thrust. The jet lines up on runway 14, now numbered 15 as magnetic north has shifted."],
+  ["rotate", e.roll+6, e.lift, "A nose-high takeoff", "61-7958",
+    "This same aircraft set a closed-course speed record yesterday. Watch Joersz raise the nose while the six main tyres still touch the concrete."],
+  ["gearUp", e.lift, e.gearUp+16, "Leaving California’s Central Valley", "Climb",
+    "The wheels tuck into the body and wings. The Blackbird climbs with a partial load of JP-7 fuel. A tanker can give it the rest once it’s airborne."],
+  ["refuel", e.refuel-17, e.refuel+8, "A flying fuel stop", "Estimated",
+    "The KC-135Q’s boom meets a fuel receptacle behind the cockpits. This scene follows typical Blackbird operations at 25,000 feet. The exact rendezvous for this flight is unknown."],
+  ["release", e.release-3, e.release+16, "Leaving the tanker", "JP-7",
+    "As the jet takes on fuel, it grows heavier. Joersz has to add power to hold position. Once the boom clears, he can accelerate away."],
+  ["sound", e.sound-5, e.sound+11, "Through the sound barrier", "Mach 1",
+    "The speed of sound changes with the temperature of the air. The Mach number compares airspeed with that local speed of sound. The record uses speed over the ground."],
+  ["sound", e.sound+510, e.sound+525, "Moving the shock wave", "Inlets",
+    "The cones in front of the engines slide back as speed rises. The inlets use shock waves to slow the incoming air to a speed the compressors can handle."],
+  ["first", e.first-8, e.first+10, "Into the timing gates", "Edwards AFB",
+    "At about Mach 3.29 the jet enters a 25 km course. Joersz remembers reaching a compressor inlet temperature of 427 °C. Any hotter and he would have to ease back."],
+  ["firstEnd", e.first+10, e.firstEnd+4, "A narrow margin", "80,600 ft",
+    "They have to leave the course within 150 feet of their entry height. The whole run takes about 25 seconds. The ground track and individual pass speeds are estimates."],
+  ["turn", e.turn-4, e.turn+14, "A very wide turn", "90° left",
+    "Joersz remembers a turning circle about 180 miles across. Even at this speed, he has to spend minutes turning the aircraft back towards the course."],
+  ["right", e.right-7, e.right+14, "Back the other way", "270° right",
+    "Watch the bank reverse. A three-quarter turn to the right puts them on the same line facing the opposite way. Averaging both runs reduces the effect of the wind."],
+  ["second", e.second-14, e.second, "Finding the same height", "Pass 2",
+    "They must enter within 300 feet of their first entry altitude. The navigation system can hold the course. Joersz is watching the altitude and speed."],
+  ["unstart", e.second, e.unstart+11, "A jolt at the gate", "Inlet",
+    "Joersz feels the nose rise and checks the movement. Accounts differ on the exact moment. This replay puts the disturbance just inside the second run."],
+  ["record", e.unstart+11, e.record+8, "Across the final gate", "25 km",
+    "Joersz recalled exiting near Mach 3.2. The average of the two runs sets a world record of 3,529.56 km/h, or about 2,193 mph."],
+  ["descend", e.descend, e.descend+13, "The news from below", "Radio",
+    "A minute or two after the run, control calls up with an unofficial speed. The crew have broken the record but fallen just short of their private goal of 2,200 mph."],
+  ["tower", e.tower-12, e.tower+8, "A surprise for the tower", "Beale AFB",
+    "Joersz recalled a fast pass over the controllers, straight across the runway. Watch the tower slip below the Blackbird. The height and speed are estimates."],
+  ["approach", e.approach-3, e.approach+10, "Turning for home", "270°",
+    "The crew pull up and turn through three quarters of a circle to line up with the runway. The direction and radius of this turn are reconstructed."],
+  ["gearDown", e.gearDown-2, e.gearDown+16, "Wheels down", "Approach",
+    "The landing gear comes down as the jet slows. The two main legs each carry three tyres side by side."],
+  ["touch", e.touch-12, e.chute, "Back on the ground", "Runway 14",
+    "The nose stays high as the main wheels touch down. At a typical landing speed of about 155 knots the aircraft still covers nearly 80 metres every second."],
+  ["chute", e.chute, e.jettison-3, "A parachute for a jet", "Braking",
+    "The drag chute fills behind the twin fins. It takes some of the load off the brakes, which must absorb the remaining energy of the roll."],
+  ["jettison", e.jettison-3, e.end, "The last few metres", "Georgia",
+    "The chute falls away as the jet slows. Blackbird 61-7958 is now on display at the Museum of Aviation in Warner Robins, Georgia."],
+].map(([key,start,end,title,credit,caption]) => ({ key,start,end,title,credit,caption }));

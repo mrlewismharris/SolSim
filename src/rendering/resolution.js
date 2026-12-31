@@ -57,14 +57,21 @@ export function previewResolution() {
   }
 }
 
-export function sizeDisplay(renderer) {
+export function sizeDisplay(renderer, previewAspect) {
   limit = renderer.capabilities.maxTextureSize;
   setResolution(percent);
-  const [w, h] = dimensions(resolution.valueAsNumber);
+  let [w, h] = dimensions(resolution.valueAsNumber);
+  // Fit the shot inside the normal rendering budget. Stretching through
+  // scaledSpace would undo the letterboxing on non-native displays.
+  if (previewAspect) {
+    if (w / h > previewAspect) w = Math.max(1, Math.round(h * previewAspect));
+    else h = Math.max(1, Math.round(w / previewAspect));
+  }
   const canvas = renderer.domElement;
   if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false);
 
-  const direct = w === nativeWidth && h === nativeHeight;
+  const direct = !!previewAspect || (w === nativeWidth && h === nativeHeight);
+  canvas.style.objectFit = previewAspect ? "contain" : "";
   output.hidden = direct;
   canvas.style.opacity = direct ? "" : "0";
   filter.disabled = direct || resolution.disabled;

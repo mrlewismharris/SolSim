@@ -144,8 +144,7 @@ export function setupLearn(demonstrate, replayMission, visitSubject) {
       facts.append(term, detail);
     }
     const prompt = $("learnTry");
-    // Both Moon introductions put their quick facts above the photograph.
-    (slide.facts || slide.promptBeforePhoto ? facts : $("learnPicture")).after(prompt);
+    (slide.facts ? facts : $("learnPicture")).after(prompt);
     lessonText(prompt, slide.prompt ?? "");
     prompt.hidden = !slide.prompt;
     $("repeatDemo").hidden = !!slide.related;

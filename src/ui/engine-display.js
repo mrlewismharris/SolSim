@@ -31,6 +31,8 @@ const chambers = [[-1,-1], [-1,1], [1,-1], [1,1]];
 const strapOns = [[-19,-19], [19,-19], [19,19], [-19,19]].flatMap(([u, v]) =>
   chambers.map(([x, z]) => ({ u: u + x * 6, v: v + z * 6, r: 5 })));
 const layouts = {
+  j5: ["J-5C", "Wright Whirlwind · Estimated power and fuel", single],
+  j58: ["J58", "Pratt & Whitney J58 · Estimated power and JP-7", [{ u: -19, v: 0, r: 15 }, { u: 19, v: 0, r: 15 }]],
   rd0110: ["RD-0110", "Block I engine · Main chambers", face(chambers, 15, 12)],
   skd: ["SKD", "Service module · Main engine", single],
   soft: ["Landing", "Soft-landing rockets", face(chambers, 15, 12)],
@@ -66,6 +68,8 @@ const layouts = {
 };
 
 function stages({ engines, t, e }) {
+  if (engines.j5) return "j5";
+  if (engines.j58) return "j58";
   if (engines.rd0110) {
     if (t < e.free + 6) return "rd107 rd108";
     if (t < e.core + 5) return "rd108 rd0110";

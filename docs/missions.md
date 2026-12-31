@@ -1,18 +1,18 @@
 # Mission guide
 
-[Back to SolSim](../README.md) · [Wright Flyer](#wright-flyer) · [Sputnik 1](#sputnik-1) · [Vostok 1](#vostok-1) · [Soyuz 5](#soyuz-5) · [Apollo 11](#apollo-11) · [Starlink 6-2](#starlink-6-2) · [Starlink Group 31-3](#starlink-group-31-3) · [Griffin-1](#griffin-1)
+[Back to SolSim](../README.md) · [Wright Flyer](#wright-flyer) · [Spirit of St. Louis](#spirit-of-st-louis) · [Sputnik 1](#sputnik-1) · [Vostok 1](#vostok-1) · [Soyuz 5](#soyuz-5) · [Apollo 11](#apollo-11) · [SR-71 Blackbird](#sr-71-blackbird) · [Starlink 6-2](#starlink-6-2) · [Starlink Group 31-3](#starlink-group-31-3) · [Griffin-1](#griffin-1)
 
-Open **Main menu → Explore Missions** and choose a flight. **Standard Launch** starts five seconds before liftoff for rockets and ten seconds before the first Wright Flyer takeoff. **Launch Guided Mission** adds timed chapters. In **Mission control**, drag the timeline to seek or select an event. Hover over the timeline for UTC.
+Open **Main menu → Explore Missions** and choose a flight. **Standard Launch** starts four seconds before liftoff for Sputnik 1, five seconds before liftoff for other rockets, ten seconds before the first Wright Flyer takeoff, 50 seconds before the Spirit of St. Louis lifts off and 33 seconds before the Blackbird lifts off. **Launch Guided Mission** adds timed chapters. In **Mission control**, drag the timeline to seek or select an event. Hover over the timeline for UTC.
 
 When a guided replay reaches a critical equipment issue, the clock pauses and the camera zooms in on the affected part. Look for the **orange exclamation mark (!)** in the guide. Choose **Continue** or press **Play** to resume at the selected speed. Rewind past the event to see the close-up again. With reduced motion enabled, the close-up appears immediately.
 
 On smaller screens, **Timeline** and **Guide** share a drawer. Switching panes preserves the replay. A short landscape window uses a side panel, while a narrow portrait window uses the bottom drawer. The controls shrink to fit when needed. Your preferred size and position return when there’s room. **Less** collapses the guide details and leaves the chapter controls and any enabled captions visible.
 
-Select the mission clock to enter an elapsed time or seconds. With the slider focused, the arrow keys step by one second on Wright Flyer, Sputnik 1, Vostok 1, Soyuz 5 and the lunar missions and 0.1 seconds on Starlink. Hold Shift to step by ten seconds. Page Up and Page Down move one minute at a time. Home and End reach the replay limits. Pause to read the exact time, including fractions of a second. Changing the speed while paused sets the rate for the next press of Play.
+Select the mission clock to enter an elapsed time or seconds. With the slider focused, the arrow keys step by one second on Wright Flyer, Spirit of St. Louis, Sputnik 1, Vostok 1, Soyuz 5, SR-71 Blackbird and the lunar missions and 0.1 seconds on Starlink. Hold Shift to step by ten seconds. Page Up and Page Down move one minute at a time. Home and End reach the replay limits. Pause to read the exact time, including fractions of a second. Changing the speed while paused sets the rate for the next press of Play.
 
 Tab into the event list at the current event. Use the arrow keys to browse and Enter to jump. If you set the camera manually, use the **Show** action beside the camera status to switch to the event’s subject. After dragging out of an automatic view, **Resume auto** restores the camera cuts.
 
-If the UTC clock falls outside Wright Flyer, Sputnik 1, Vostok 1, Soyuz 5, Apollo 11 or Griffin-1, the third-person view shows the replay dates. Choose **Start replay** for the standard countdown or **Start guided replay** for the first chapter. Starlink satellites with catalogue orbits can still be followed beyond the replay.
+If the UTC clock falls outside Wright Flyer, Spirit of St. Louis, Sputnik 1, Vostok 1, Soyuz 5, Apollo 11, SR-71 Blackbird or Griffin-1, the third-person view shows the replay dates. Choose **Start replay** for the standard countdown or **Start guided replay** for the first chapter. Starlink satellites with catalogue orbits can still be followed beyond the replay.
 
 Click or tap a model part to read its description beside the selected point. The card opens on the other side when space is tight. Drag the title to move it or press **Esc** to dismiss it.
 
@@ -29,7 +29,9 @@ The title names the reference body. On the Apollo and Griffin transfers the gimb
 The **engine indicators** use the same clock as the exhaust. White dots mark firing engines and grey dots mark idle engines. The count beside each group name shows how many engines are firing. On the R-7 stages of Sputnik 1, Vostok 1 and Soyuz 5, each dot represents a main combustion chamber. For example, **3/9** means three of the nine engines are firing.
 
 - The upper blue bar shows **Throttle**, averaged across the engines currently firing.
-- The lower orange bar shows **Fuel remaining**, an estimate based on planned burn times, throttle and the number of engines firing. An empty bar means the planned burns have finished. The simulation has no measured tank levels or reserve quantities.
+- On rockets, the lower orange bar shows **Fuel remaining**, an estimate based on planned burn times, throttle and the number of engines firing. An empty bar means the planned burns have finished. The simulation has no measured tank levels or reserve quantities.
+
+Spirit of St. Louis and the SR-71 use estimated aircraft fuel levels. Watch the Blackbird’s fuel bar rise during tanker contact. The Wright Flyer shows engine and propeller speeds instead.
 
 Hover over an engine group’s name to see its full name above the panel. Hover along either bar to see its percentage change as you play or rewind the mission. Tap a group or focus it with Tab to see both readings together. Tap again or press Escape to dismiss.
 
@@ -38,7 +40,7 @@ Hover over an engine group’s name to see its full name above the panel. Hover 
 The badge beside the title describes the flight path. Each timeline badge describes the **event time** independently of the animated motion.
 
 - **Recorded** — A time documented in a historical mission record, such as Apollo 11 touchdown.
-- **Reconstructed** — A historical path or estimated event time assembled from published information. This covers the Wright Flyer, Sputnik 1, Vostok 1, Soyuz 5, Apollo 11, Starlink 6-2 and Starlink Group 31-3 trajectories.
+- **Reconstructed** — A historical path or estimated event time assembled from published information. This covers the Wright Flyer, Spirit of St. Louis, Sputnik 1, Vostok 1, Soyuz 5, Apollo 11, SR-71 Blackbird, Starlink 6-2 and Starlink Group 31-3 trajectories.
 - **Predicted** — A simulated flight plan or alternative outcome. This covers Griffin-1 and the Planned scenario for Soyuz 5, including its shared events.
 
 ## Wright Flyer
@@ -60,6 +62,26 @@ The badge beside the title describes the flight path. Each timeline badge descri
 **Flight profile** plots estimated height against distance from lift, with an expanded vertical scale. Each flight fills the width of the chart. The dotted curve shows the full flight and the blue line shows the distance covered. The instruments distinguish horizontal speed over the ground from estimated airspeed in the headwind. Engine and propeller speeds replace the rocket fuel gauges. Height measures the skid reference above its resting position. A tilted aircraft can touch the sand while that point is still above it.
 
 The [flight records](wright-history.md) explain the approximate local times, competing measurements and model limits. The [airframe](wright-airframe.md) and [site](wright-site.md) notes document dimensions and sources. See the [side-by-side views with Apollo 11](media/wright-quality.jpg) and the [replay audit](wright-audit.md) for comparisons in motion and remaining checks.
+
+## Spirit of St. Louis
+
+20–21 May 1927 · Roosevelt Field, New York to Le Bourget, France. Charles Lindbergh flew the single-engine Ryan NYP **N-X-211** alone across the Atlantic in **33 hours 30 minutes**. [Watch the replay preview](media/spirit.mp4).
+
+Search for **Lindbergh** or **Spirit of St. Louis** in **Explore Missions**. **Launch Guided Mission** begins before the engine starts. With **Highlights** on, the 27 chapters take about nine and a half minutes at 1×, plus your stop to inspect the ice. Clear Highlights to keep the clock running between chapters. **Standard Launch** begins just before the takeoff run and continues through icing without a pause.
+
+| Mission time | Camera to try | What to watch |
+| --- | --- | --- |
+| T−00:12:00 | Whirlwind engine | The two blades begin turning in front of the nine cylinders. |
+| T+00:00:07 and T+00:00:16 | Tractor and telephone line | Watch the wheels clear the tractor and then the wires at the far end of the field. |
+| T+03:00:00 | Chase | Look for whitecaps below the low-flying Spirit. |
+| T+13:00:00 | Wing leading edge | Guided playback freezes as sleet sticks to the wing. Inspect the ice, choose **Continue** and watch the turn out of the cloud. |
+| T+26:00:00 | Fishing boat | Lindbergh calls down for directions after circling a boat. |
+| T+33:10:00 | Eiffel Tower | Pick out the illuminated tower below the wing. |
+| T+33:30:00 | Airfield tracker | The wheels touch down. Switch to **Wheels and tail skid** for the rollout, then **Whirlwind engine** to see the blades stop. |
+
+The **Atlantic crossing** map shows the route already flown in cyan and the remaining route in dashes. The arrow follows the nose. Compare **Heading** with the gimbal’s **Travel** during the sideslip on final approach. The distance counter includes turns and detours. The [FAI record](https://www.fai.org/athlete/charles-lindbergh) measures the straight line between the two fields. Heights refer to the main axle above mean sea level.
+
+Departure, the sighting at St. John’s and touchdown are documented to the minute. The path, other event times, weather, power and fuel readings are estimates. The replay uses modern imagery and reconstructed airfields. See the [flight evidence](spirit-flight.md), [aircraft measurements](spirit-aircraft.md), [terrain credits](spirit-terrain.md) and [Apollo 11 comparison](spirit-audit.md).
 
 ## Sputnik 1
 
@@ -170,6 +192,24 @@ Select **CC** beside the sound button for English subtitles. Long calls advance 
 During the countdown, tick **Include spectator interview** to queue the optional [NASA interview with Jay Foster](https://www.youtube.com/watch?v=EBnZZw3Ko7c) recorded decades later. You can also start it from the spectators card. Playing it lowers the radio volume.
 
 Chapter material is bundled locally. A failed film or photo offers a retry button. If the radio index fails, switch **CC** off and on to retry. Between chapters, the guide streams the CAPCOM loop from [Apollo in Real Time](https://apolloinrealtime.org/11/) where available. The interview requires YouTube. See [archive sources and timing notes](apollo-guide.md).
+
+## SR-71 Blackbird
+
+[28 July 1976](https://old.fai.org/records/news-of-records/41655-eldon-joersz-meet-the-fastest-man-in-the-air) · Beale Air Force Base, California. Pilot Eldon Joersz and reconnaissance systems officer George Morgan flew SR-71A 61-7958 over a 25 km course near Edwards in opposite directions. The two speeds averaged **3,529.56 km/h** (about 2,193 mph). A different crew set the altitude record that day.
+
+[Watch the replay preview](media/sr71.mp4). Search for **Blackbird** or **SR-71** in **Explore Missions**. The 22 guided chapters cover departure, an illustrative KC-135Q refuelling, the run over Edwards, the turn, the return pass and the landing at Beale. **Highlights** skips quiet intervals. Clear it to follow the entire reconstructed flight.
+
+| Choose in Jump to phase | What to watch |
+| --- | --- |
+| Brake release | Compare the two J58 exhausts. Switch to Port wing to follow the undercarriage folding in after liftoff. |
+| Tanker contact | Watch the refuelling boom meet the receptacle behind Morgan. The estimated JP-7 fuel bar rises during transfer. |
+| Pass 1 · entry | Open **Ground track** for the route, estimated Mach number, distance between gates and elapsed time on each pass. The record uses ground speed. |
+| Inlet unstart | In Guided mode the clock stops and the view moves to the starboard inlet. Choose **Continue** to see the cone move and the second engine recover. The side and timing are estimates. Standard playback continues through the event. |
+| Pass 2 · 25 km | Compare both estimated crossing times and the published average. |
+| Beale tower pass | Look forward from the dorsal camera. The jet crosses the runway at right angles before turning back to land. |
+| Drag chute opens | Follow the canopy as it fills, slows the jet and falls away on the runway. |
+
+The date, crew, aircraft and record are documented. The UTC clock, flight path, gate locations, split speeds and control movements are reconstructed. Modern images cover the route. See the [flight evidence](sr71-flight.md), [aircraft](sr71-aircraft.md), [airfield and terrain](sr71-terrain.md) and [comparison with Apollo 11](sr71-audit.md).
 
 ## Starlink 6-2
 

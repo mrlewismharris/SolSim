@@ -4,7 +4,33 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-30 · Soyuz 5 and two return scenarios
+## 2026-12-31 · Spirit of St. Louis, the Blackbird speed record, photos, video and mission ideas
+
+### Major changes
+
+- **Added** the [Spirit of St. Louis](docs/missions.md#spirit-of-st-louis) crossing with 27 guided chapters, a wing icing inspection, an Atlantic route map and a night landing at Le Bourget.
+- **Added** the [SR-71 Blackbird speed record](docs/missions.md#sr-71-blackbird) from Beale to Edwards and back, with two timed passes, 22 guided chapters and a pause at the inlet unstart.
+- **Added** a record course display, twin J58 indicators, a refuelling sequence, retractable gear and a braking parachute.
+- **Added** [Photo mode](README.md#photo-mode) to pause a view, pan and adjust exposure, field of view, bloom and depth of field. Tap the preview to focus.
+- **Added** PNG downloads at display size or up to 3840 pixels on the longer side, with optional subject and UTC time labels.
+- **Added** [Cinematic render mode](README.md#cinematic-render-mode) with fixed-rate MP4 and WebM export, a framing preview, custom resolution, frame rate, duration, speed, quality and lens controls.
+- **Added** spatial supersampling and cinematic motion blur with separate sample counts, adjustable shutter angle and per-frame progress.
+- **Added** the [flight catalogue](https://mrlewismharris.github.io/SolSim/catalogue.html) on GitHub Pages. Search, sort and filter missions, milestones and satellites. Open a flight’s timeline from its milestone count.
+- **Added** [Mission ideas](https://mrlewismharris.github.io/SolSim/catalogue.html#ideas) with destination and status filters and links to sources.
+
+### Minor changes
+
+- **Added** [Spirit of St. Louis flight and camera checks](docs/spirit-audit.md), aircraft measurements and terrain credits.
+- **Added** [Blackbird camera and flight checks](docs/sr71-audit.md), aircraft measurements and terrain credits.
+- **Added** a remappable P shortcut, a preview grid and tests for camera framing, playback restoration and image export.
+- **Added** video tests for slow renders, frame timing, camera cuts, cancellation, file handling, subpixel coverage, shutter timing and linear-light blending.
+- **Added** seven [failed missions and shelved concepts](docs/roadmap/test-flights.md#failed-missions-and-shelved-concepts) and eleven [future missions and concepts](docs/roadmap/missions.md#future-missions-and-concepts) to the roadmap. The catalogue reads both tables when GitHub Pages builds.
+- **Added** illustrated [User Guide](https://mrlewismharris.github.io/SolSim/) walkthroughs for the Wright Flyer, Spirit of St. Louis, Vostok 1, Soyuz 5, SR-71, Photo mode and Cinematic render mode.
+- **Modified** the [roadmap](roadmap.md) into an index and seven topic pages. Added a program column to the test flight table and clarified flight, scrub and cancellation dates.
+- **Modified** the Pages workflow to rebuild the catalogue when mission definitions, source tables, images or orbital data change. The catalogue and mission browser now share mission names, search terms and images.
+- **Removed** the alternate Moon lesson script and its start button. The documentary keeps all 26 slides.
+
+## 2026-12-30 · Soyuz 5 and two return scenarios · [`a978832`](https://github.com/mrlewismharris/SolSim/commit/a9788322123e82fdb4d3992be4adc2f7f017557d)
 
 ### Major changes
 

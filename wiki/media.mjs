@@ -1,7 +1,7 @@
 // Screenshot positions are percentages so the numbered key scales with the picture.
 export const diagrams = {
   start: [[4,12,"menu"],[15,12,"search"],[49,12,"sky"],[69,12,"time"],[93,12,"settings"],[92,48,"zoom"],[49,81,"camera"],[18,70,"track"]],
-  missions: [[68,26,"browser","Filter flights"],[27,41,"apollo","Select a flight"],[38,92,"standard"],[90,92,"guided"]],
+  missions: [[85,8,"browser","Filter flights"],[27,66,"apollo","Select a flight"],[36,73,"standard"],[95,73,"guided"]],
   phase: [[50,8,"dock","Panel position"],[9,44,"playback","Timer and playback"],[83,62,"timeline","Seek"],[83,75,"phases","Phase"],[77,92,"auto","Camera"]],
   guided: [[84,39,"chapters","Event note"],[46,61,"highlights","Skip gaps"],[74,80,"chapters","Event list"]],
   controls: [[78,60,"manual","Camera"],[84,70,"payload","Satellite"],[89,80,"staging","Stage split"],[89,86,"release","Release"],[86,94,"ship","Follow a stage"]],
@@ -23,6 +23,9 @@ export const diagrams = {
   radio: [[40,22,"pair","Select craft"],[86,49,"mission-map","Columbia"],[23,76,"radio","Radio route"]],
 };
 export const clips = {
+  spirit: ["spirit","Follow the crossing from Roosevelt Field to Le Bourget","spirit-ice"],
+  blackbird: ["sr71","Watch the Blackbird speed record flight","sr71-inlet"],
+  soyuz: ["soyuz-returns","Compare the Historical return on the left with Planned on the right","soyuz5"],
   start: ["search","Find Saturn from the ISS","clean"],
   search: ["search","Search for Saturn and fly there","clean"],
   camera: ["cameras","Switch views, orbit Saturn and reset","rings"],

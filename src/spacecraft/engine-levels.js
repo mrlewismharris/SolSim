@@ -68,7 +68,10 @@ function integrate(e, powerAt) {
 // The replays have distinct engine banks. Event maps can be rebuilt
 // on every frame, so cache by vehicle layout rather than object identity.
 const budgets = new Map();
-export function fuelBudget({ engines, e, planned }) {
+export function fuelBudget({ engines, e, planned, fuel }) {
+  // These aircraft carry their own reconstructed fuel budgets, including
+  // the Blackbird’s mid-flight refuelling.
+  if (engines.j58 || engines.j5) return () => fuel;
   const vehicle = engines.rd0110 ? (planned ? "soyuz-planned" : "soyuz") : engines.rd0109 ? "vostok" : engines.rd107 ? "sputnik" : engines.booster ? "starship" : engines.lander ? "heavy" : engines.core ? "falcon" : "apollo";
   if (!budgets.has(vehicle)) {
     const powerAt = t =>

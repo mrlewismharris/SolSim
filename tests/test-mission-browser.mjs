@@ -54,7 +54,7 @@ try {
   await open();
   assert.ok(await p.isHidden("#globalResults"));
   assert.ok(await p.isHidden("#mainMenu"));
-  assert.equal(await p.locator("#missionList button").count(), 8);
+  assert.equal(await p.locator("#missionList button").count(), 10);
   await p.waitForFunction(() => document.querySelector("#missionPicture").naturalWidth);
   await snap("desktop");
   for (const text of ["Astrobotic", "Starlink 6-2", "Starlink Group 31-3", "Vostok"]) {
@@ -63,6 +63,8 @@ try {
     assert.equal(await p.locator("#missionList button").count(), 1);
   }
   for (const [query, expected] of [
+    ["1920s", ["spirit"]], ["Lindbergh", ["spirit"]], ["NX211", ["spirit"]], ["Spirit of St Louis", ["spirit"]],
+    ["1970s", ["sr71"]], ["SR-71", ["sr71"]], ["Joersz", ["sr71"]],
     ["1900s", ["wrightFlyer"]], ["Kitty Hawk", ["wrightFlyer"]], ["Wilbur Wright", ["wrightFlyer"]],
     ["1960s", ["vostok1", "soyuz5", "apollo11"]], ["Soyuz-5", ["soyuz5"]], ["wire recorder", ["soyuz5"]], ["Vostok-1", ["vostok1"]], ["Gagarin", ["vostok1"]],
     ["8K72K", ["vostok1"]], ["Восток", ["vostok1"]],
@@ -93,8 +95,8 @@ try {
   assert.ok(await p.isHidden("#missionDetail"));
   await p.getByRole("button", { name: "Show all missions" }).click();
   assert.equal(await p.inputValue("#missionQuery"), "");
-  assert.equal(await p.locator("#missionList button").count(), 8);
-  for (const [id, preview] of [["soyuz5", /wire recorder/], ["wrightFlyer", /all four flights/], ["vostok1", /two separate landings/], ["sputnik1", /radio signal/], ["apollo11", /footage, radio and captions/],
+  assert.equal(await p.locator("#missionList button").count(), 10);
+  for (const [id, preview] of [["spirit", /wing icing/], ["sr71", /inlet unstart/], ["soyuz5", /wire recorder/], ["wrightFlyer", /all four flights/], ["vostok1", /two separate landings/], ["sputnik1", /radio signal/], ["apollo11", /footage, radio and captions/],
     ["griffin1", /Written highlights.*rover/], ["56287", /Written highlights.*deployment/],
     ["starlink313", /optional Flight 16 webcast/]]) {
     await choose(id);

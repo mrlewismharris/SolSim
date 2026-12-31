@@ -45,8 +45,8 @@ export function lunarGlobe(sky) {
   );
   globe.frustumCulled = false;
   const preview = sky.moonMap.value;
-  let detail, ready;
-  function prepare(active, discPixels) {
+  let detail, ready, age;
+  function prepare(active, discPixels, frameStep) {
     // Share the 8K map with the Earth telescope without allocating another
     // sampler or constructing near-surface terrain for a distant observer.
     sky.moonMap.value = discPixels && detail?.image ? detail : preview;
@@ -72,6 +72,7 @@ export function lunarGlobe(sky) {
         map.anisotropy = 4;
         uniforms.detailMap.value = map;
         ready = performance.now();
+        age = 0;
       });
     }
     if (discPixels || height >= 3000) return false;
@@ -87,10 +88,12 @@ export function lunarGlobe(sky) {
       (lat - landingLatitude) * moonMetres,
     );
     uniforms.eyeHeight.value = Math.max(0.0001, height);
-    if (uniforms.detailMap.value === detail)
+    if (uniforms.detailMap.value === detail) {
+      age = frameStep == null ? performance.now() - ready : age + frameStep;
       uniforms.detailMix.value =
-        T.MathUtils.smoothstep(performance.now() - ready, 0, 850) *
+        T.MathUtils.smoothstep(age, 0, 850) *
         (1 - T.MathUtils.smoothstep(height, 800, 3000));
+    }
     return true;
   }
   return {

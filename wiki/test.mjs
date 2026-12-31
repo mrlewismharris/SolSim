@@ -15,10 +15,13 @@ try {
   await go("guides.html");
   const directory = await tab.locator(".directory a[href$='.html']").evaluateAll(
     links => links.map(a => a.getAttribute("href")));
-  assert.deepEqual(directory.sort(),files.filter(f => !["index.html","guides.html"].includes(f)).sort());
+  const standalone = ["index.html", "guides.html", "catalogue.html"];
+  assert.deepEqual(directory.sort(),files.filter(f => !standalone.includes(f)).sort());
+  assert.equal(await tab.evaluate(() => window.guides.some(([id]) => id === "catalogue")), false);
 
   for (const file of files) {
     await go(file);
+    assert.equal(await tab.locator("header .catalogue-link").getAttribute("href"), "catalogue.html");
     const assets = await tab.locator("[src], a[href], link[href], [poster]").evaluateAll(elements =>
       elements.flatMap(el => [el.src,el.href,el.poster]).filter(url => typeof url === "string" && url.startsWith("file:")));
     for (const url of assets) assert(existsSync(new URL(url)), file + " references " + url);
@@ -37,6 +40,8 @@ try {
       }
       for (const link of document.links) {
         const url = new URL(link.href);
+        // The catalogue uses the fragment to identify a list and its filters.
+        if (window.catalogue && Object.hasOwn(window.catalogue, url.hash.slice(1).split("?")[0])) continue;
         if (url.hash && url.pathname === location.pathname && !ids.includes(url.hash.slice(1)))
           issues.push(link.href);
       }
@@ -51,6 +56,8 @@ try {
   }
   await go("guides.html");
   for (const [term,slug] of [["auto follow camera","auto"], ["guided missions","guided"],
+    ["PNG","photo"], ["shutter angle","cinematic"], ["Blackbird","blackbird"], ["Lindbergh","spirit"],
+    ["twisted parachute","soyuz"], ["Gagarin","vostok"], ["Kitty Hawk","wright"],
     ["Jezero","sites"], ["comms subtitles","subtitles"], ["starlink 6-2","falcon"]]) {
     await tab.keyboard.press("/");
     await tab.fill("#query",term);
@@ -66,8 +73,95 @@ try {
   assert(await tab.isVisible("#picture"));
   await tab.keyboard.press("Escape");
   assert(!await tab.isVisible("#picture"));
+  await tab.click("header .catalogue-link");
+  await tab.waitForSelector('table[aria-label="missions"]');
+  const rows = tab.locator("tbody tr");
+  const search = tab.getByRole("searchbox");
+  const first = () => rows.first().locator("td").first().textContent();
+  const column = name => tab.getByRole("button", { name, exact: true });
+  const list = async name => {
+    await tab.click('.lists a[href="#' + name + '"]');
+    await tab.waitForSelector('table[aria-label="' + name + '"]');
+  };
+  const counts = await tab.evaluate(() => Object.values(window.catalogue).map(data => data.length));
+  assert.equal(await rows.count(), counts[0]);
+  assert.equal(counts[1], await tab.evaluate(() => window.catalogue.missions.reduce((n, row) => n + row[5], 0)));
+  assert(counts[2] > 15000);
+  assert.equal(await tab.locator('a[href*="roadmap"]').count(), 0);
+  assert.equal(await first(), "Wright Flyer");
+  await column("Launch date").click();
+  assert.equal(await tab.locator("[aria-sort]").getAttribute("aria-sort"), "descending");
+  await search.fill("Falcon 9");
+  assert.equal(await rows.count(), 1);
+  assert.equal(await first(), "Starlink 6-2");
+  await search.fill("Apollo");
+  await rows.first().locator("a").click();
+  await tab.waitForSelector('table[aria-label="milestones"]');
+  assert.equal(await tab.locator('select[name="mission"]').inputValue(), "Apollo 11");
+  await column("Mission time").click();
+  assert.equal(await first(), "Crawler rollout");
+  await column("Mission time").click();
+  assert.equal(await first(), "Mobile quarantine");
+  await tab.goBack();
+  await tab.waitForSelector('table[aria-label="missions"]');
+  assert.equal(await search.inputValue(), "Apollo");
+  await list("satellites");
+  assert.equal(await rows.count(), 50);
+  await column("Next page").click();
+  assert.match(await tab.locator(".pager span").innerText(), /^Page 2 of /);
+  await column("Last page").click();
+  assert(await column("Next page").isDisabled());
+  await search.fill("NORAD 25544");
+  assert.equal(await first(), "International Space Station (ISS)");
+  await tab.selectOption('select[name="orbits"]', "Mars");
+  assert.match(await first(), /No matches/);
+  await column("Reset").click();
+  await tab.selectOption('select[name="launch replay"]', "Starlink Group 31-3");
+  assert.equal(await rows.count(), 24);
+  assert(await tab.locator(".pager").isHidden());
+  await list("ideas");
+  assert.equal(await rows.count(), counts[3]);
+  assert.equal(await rows.locator('td:first-child a[href^="https://"]').count(), counts[3]);
+  await tab.selectOption('select[name="destination"]', "Europa");
+  await tab.selectOption('select[name="status"]', "Shelved");
+  await column("Mission").click();
+  assert.deepEqual(await rows.locator("a").allTextContents(), [
+    "Europa Orbiter", "Jupiter Europa Orbiter (JEO)", "Jupiter Icy Moons Orbiter (JIMO)",
+  ]);
+  await column("Mission").click();
+  assert.equal(await first(), "Jupiter Icy Moons Orbiter (JIMO)");
+  await tab.selectOption('select[name="destination"]', "Callisto");
+  assert.equal(await rows.count(), 1);
+  assert.equal(await first(), "Jupiter Icy Moons Orbiter (JIMO)");
+  await column("Reset").click();
+  await search.fill("SpaceX launch rail");
+  assert.equal(await rows.count(), 1);
+  assert.equal(await first(), "SpaceX lunar mass driver");
+  assert.equal(await rows.locator("td").nth(2).innerText(), "Proposal");
+  await tab.reload();
+  assert.equal(await search.inputValue(), "SpaceX launch rail");
+  await column("Reset").click();
+  await tab.selectOption('select[name="status"]', "Mission failure");
+  assert.deepEqual(await rows.locator("a").allTextContents(), ["Lunar Flashlight", "Peregrine Mission One"]);
+  await tab.setViewportSize({width:320,height:700});
+  for (const name of ["milestones", "satellites", "ideas"]) {
+    await list(name);
+    assert(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await tab.locator(".sheet").evaluate(el => el.scrollTo(500, 300));
+    const pinned = await tab.evaluate(() => {
+      const sheet = document.querySelector(".sheet").getBoundingClientRect();
+      const cell = document.querySelector("th").getBoundingClientRect();
+      return Math.abs(sheet.top - cell.top) < 2 && Math.abs(sheet.left - cell.left) < 2;
+    });
+    assert(pinned, name + " headers should stay visible");
+    if (name === "ideas") {
+      const mission = await tab.locator("th").first().boundingBox();
+      const profile = await tab.locator("th").last().boundingBox();
+      assert(profile.x >= mission.x + mission.width - 1, "Mission profiles must clear the pinned column");
+    }
+  }
   assert.deepEqual(errors,[]);
-  console.log("Checked " + files.length + " pages at three widths, navigation, search and image viewer.");
+  console.log("Checked " + files.length + " pages, navigation, search, image viewer and catalogue.");
 } finally {
   await browser.close();
 }

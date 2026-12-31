@@ -2,6 +2,7 @@ import * as T from "three";
 import { FXAAPass } from "three/addons/postprocessing/FXAAPass.js";
 import { resolveEmitter } from "./emitters.js";
 import { captureFrame, frameCopy as source } from "./frame-copy.js";
+import { renderPhotoLens } from "./photo-lens.js";
 import scatter from "../shaders/bloom.glsl?raw";
 
 // Work on the resolved canvas. That keeps existing antialiasing, colour
@@ -119,10 +120,15 @@ combined.material.fragmentShader = `
   }
 `;
 
-export function renderEffects(renderer, camera, { profile, solar = false, system = false }) {
+export function renderEffects(renderer, camera, options) {
+  renderGlow(renderer, camera, options);
+  renderPhotoLens(renderer, camera, options);
+}
+
+function renderGlow(renderer, camera, { profile, solar = false, system = false, photo }) {
   // Drain this frame's engine samples even with the effect switched off.
   uniforms.launchPower.value = resolveEmitter(uniforms.emitter.value);
-  uniforms.strength.value = system ? 0 : amount.valueAsNumber / 100;
+  uniforms.strength.value = (photo?.bloom ?? (system ? 0 : amount.valueAsNumber)) / 100;
   if (!antialias.checked && !uniforms.strength.value) return;
   profile?.phase("Frame copy", true);
   const { x, y } = renderer.getDrawingBufferSize(size);

@@ -1,4 +1,4 @@
-name: Publish SolSim user guide
+name: Publish SolSim user guide and catalogue
 
 on:
   push:
@@ -6,6 +6,15 @@ on:
     paths:
       - 'wiki/**'
       - 'docs/media/**'
+      - 'docs/roadmap/missions.md'
+      - 'docs/roadmap/test-flights.md'
+      - 'src/spacecraft/**'
+      - 'src/ui/mission-details.mjs'
+      - 'src/ui/replay-timeline.mjs'
+      - 'data/satellites.tle.gz'
+      - 'data/starlink*.json'
+      - 'public/missions/**'
+      - 'public/apollo/guide/**'
       - 'package-lock.json'
       - '.github/workflows/wiki.yml'
   workflow_dispatch:

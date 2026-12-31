@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
-import { Group, PerspectiveCamera, Vector2, Vector3 } from "three";
+import { DepthTexture, Group, PerspectiveCamera, Vector2, Vector3 } from "three";
 import { createJets } from "../src/spacecraft/engine-jets.js";
-import { captureFrame, frameCopy } from "../src/rendering/frame-copy.js";
+import { captureFrame, frameCopy, setFrameDepth } from "../src/rendering/frame-copy.js";
 
 const size = new Vector2(1920, 1080);
 const copies = [];
 let target = null;
+let expectDepth = false;
 const gl = {
-  READ_FRAMEBUFFER: 0x8ca8, COLOR_BUFFER_BIT: 0x4000, NEAREST: 0x2600,
+  READ_FRAMEBUFFER: 0x8ca8, COLOR_BUFFER_BIT: 0x4000, DEPTH_BUFFER_BIT: 0x100, NEAREST: 0x2600,
   bindFramebuffer(binding, source) {
     assert.equal(binding, this.READ_FRAMEBUFFER);
     assert.equal(source, null);
@@ -16,7 +17,8 @@ const gl = {
     assert.equal(target.texture, frameCopy.value);
     assert.deepEqual([target.width, target.height], size.toArray());
     assert.deepEqual(args.slice(0, 4), args.slice(4, 8));
-    assert.deepEqual(args.slice(8), [this.COLOR_BUFFER_BIT, this.NEAREST]);
+    const mask = expectDepth ? this.COLOR_BUFFER_BIT | this.DEPTH_BUFFER_BIT : this.COLOR_BUFFER_BIT;
+    assert.deepEqual(args.slice(8), [mask, this.NEAREST]);
     copies.push(args.slice(0, 4));
   },
 };
@@ -74,3 +76,15 @@ draw(0, 150);
 captureFrame(renderer);
 assert.equal(target, null);
 assert.deepEqual(copies[1], [0, 0, 803, 501], "full post-processing source after resize");
+
+const depth = new DepthTexture(1, 1);
+setFrameDepth(depth);
+assert.equal(depth.renderTarget.texture, frameCopy.value);
+captureFrame(renderer); // Bloom still resolves colour only.
+expectDepth = true;
+captureFrame(renderer, true);
+assert.equal(target, null);
+setFrameDepth(null);
+assert.equal(depth.renderTarget, null);
+expectDepth = false;
+captureFrame(renderer);

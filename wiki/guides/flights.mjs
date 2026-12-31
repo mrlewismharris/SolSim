@@ -1,4 +1,22 @@
 export default [
+  ["wright", "missions", "Wright Flyer", "Compare the four flights at Kill Devil Hills on 17 December 1903.", "wrightFlyer", [
+    "Search [browser] for *Kitty Hawk*. Choose *Wright Flyer → Launch Guided Mission* to see 19 chapters and three original photographs.",
+    "Keep [highlights] on to skip the waits between flights. Choose *First photograph* from the camera list and compare the skids and rail with the photograph in the guide.",
+    "Use *Flight 1* through *Flight 4* on the *Flight profile* to switch trials without changing the playback speed."
+  ], {"Read the instruments": [
+    "The blue line shows how far the Flyer has travelled along the dotted profile. The chart exaggerates height so you can see small changes.",
+    "Compare airspeed with ground speed in the headwind. Try *Engine and chains* to see how one engine drives both propellers."
+  ]}],
+  ["spirit", "missions", "Spirit of St. Louis", "Follow Charles Lindbergh’s solo crossing from New York to Paris on 20–21 May 1927.", "spirit-ice", [
+    "Open *☰ → Explore Missions*. Search for *Lindbergh*, then choose *Launch Guided Mission*.",
+    "Keep [highlights] on for a 27-chapter tour. Turn it off to follow all 33½ hours of flying.",
+    "Watch the airfield tracker at takeoff. Use [auto] to see the wheels clear the tractor and telephone wires.",
+    "Follow the cyan line on the *Atlantic crossing* map. The dashed route ahead, engine speed, weather and fuel are estimates.",
+    "At *T+13:00:00*, the clock stops and the camera moves to the iced wing. Select *Continue* to resume at your chosen speed."
+  ], {"Approaching Paris": [
+    "Choose *Above the Eiffel Tower* from the [chapters]. Look for the tower below the wing.",
+    "Select *Paris at last* to follow the touchdown, rollout and turn towards the crowd."
+  ]}],
   ["sputnik", "missions", "Sputnik 1", "Follow the first satellite from its launch in October 1957 to re-entry in January 1958.", "sputnik", [
     "Choose *☰ → Explore Missions → Sputnik 1 → Launch Guided Mission*.",
     "Keep [highlights] and [auto] on. Compare the railway and flame trench with the 1957 aerial photograph.",
@@ -11,6 +29,32 @@ export default [
     "Select *Range log* under *Jump to phase*. Compare the rocket’s height and speed with optical observations from Tyuratam. Select a time to pause the ascent there.",
     "Select *Radio log* under *Jump to phase*. Compare the 27 northbound passes used in the fit with 25 southbound passes held back as checks.",
     "The trajectory uses published radio observations. The precise path late in the flight and the final descent are estimates."
+  ]}],
+  ["vostok", "missions", "Vostok 1", "Follow Yuri Gagarin around Earth and track two separate landings.", "vostok1", [
+    "Search [browser] for *Gagarin* and choose *Launch Guided Mission*. The 29 chapters begin with preparations at Site 1.",
+    "Try the *Korolev cross* camera as the four boosters separate. At *T+01:18:06.7*, look for the braking burn. The instrument compartment stays attached for about ten more minutes.",
+    "Use [phases] to select *Seat ejection*. Watch *Ground track* change to *Two descents*."
+  ], {"Follow either descent": [
+    "Select *Recovery parachutes* for the harness on the cyan track. Look for the second orange canopy as the reserve fills.",
+    "Switch to *Empty capsule* for the white canopy on the amber track. The height, speed and gimbal follow your selection."
+  ]}],
+  ["soyuz", "missions", "Soyuz 5", "Watch two spacewalks and compare the emergency return with a simulated soft landing.", "soyuz5", [
+    "Choose *☰ → Explore Missions → Soyuz 5*. Select *Historical* and *Launch Guided Mission*.",
+    "Watch Khrunov and Yeliseyev cross to Soyuz 4. The guide pauses at seven equipment problems, including a snagged suit cable and twisted parachute lines. Inspect the close-up and select *Continue*.",
+    "For the rescue, choose *Jump to phase → Passenger plane overhead*. After the airliner passes, a separate team of four parachutes in to reach Volynov."
+  ], {"Compare the descents": [
+    "Pause at *Crash landing*. Use the selector above *Jump to phase* to switch to *Planned*. On a small screen, open *Timeline* first.",
+    "The selector matches the flight phase. Check how the clock and landing site change when the capsule returns one orbit earlier.",
+    "Compare the two altitude curves from the start of each braking burn. The solid line and dot mark the selected scenario. Switch back to *Historical* to return to the original view."
+  ]}],
+  ["blackbird", "missions", "SR-71 Blackbird", "Fly both passes of the 25 km speed course over Edwards on 28 July 1976.", "sr71-inlet", [
+    "Search [browser] for *Blackbird*. Choose *Launch Guided Mission* for 22 chapters from Beale Air Force Base to the record course and back.",
+    "Use [phases] to select *Tanker contact*. Watch the boom connect and the JP-7 fuel bar rise during the simulated refuelling.",
+    "At *Pass 1 · entry*, open *Ground track* to follow the timed course. Watch the aircraft turn back for the second pass."
+  ], {"The second pass": [
+    "At *Inlet unstart*, the guide pauses for a close-up of the right inlet. Select *Continue* to watch the cone move and the engine recover.",
+    "At *Pass 2 · 25 km*, compare the two crossing times. The replay estimates the individual passes. The published average ground speed was 3,529.56 km/h.",
+    "Jump to *Drag chute opens* to see the canopy slow the aircraft after touchdown at Beale."
   ]}],
   ["apollo", "missions", "Apollo 11", "Follow Eagle to the Moon and Columbia back to Earth.", "descent", [
     "Open *☰ → Explore Missions → Apollo 11*.",

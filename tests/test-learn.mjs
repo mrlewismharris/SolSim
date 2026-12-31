@@ -33,16 +33,14 @@ try {
     .evaluateAll(buttons => buttons.map(b => b.dataset.lesson));
   const selected = () => p.getAttribute('#lessonList [aria-pressed="true"]', "data-lesson");
   const scroll = () => p.locator("#learnTopics").evaluate(list => list.scrollTop);
-  async function checkMoonButtons() {
-    const primary = await p.locator("#startLesson").boundingBox();
-    const guide = await p.locator("#startHitchhiker").boundingBox();
-    assert.equal(await p.innerText("#startHitchhiker"), "Hitchhiker's Guide");
-    assert.equal(guide.y, primary.y);
-    assert.ok(guide.x >= primary.x + primary.width && guide.x + guide.width <= p.viewportSize().width);
+  async function checkMoonStart() {
+    const actions = p.locator("#learnPreview button:not(#lessonOutline button)");
+    assert.deepEqual(await actions.allTextContents(), ["Start Lesson"]);
+    const start = await actions.boundingBox();
+    assert.ok(start.x >= 0 && start.x + start.width <= p.viewportSize().width);
   }
   async function explore(id) {
     await choose(id);
-    assert.ok(await p.isHidden("#startHitchhiker"));
     assert.equal(await p.innerText("#startLesson"), "Explore Lessons");
     const position = await scroll();
     await click("startLesson");
@@ -58,7 +56,6 @@ try {
     assert.equal(await rows.count(), 8);
     await choose(id);
     assert.ok(await p.isVisible("#startLesson"));
-    assert.ok(await p.isHidden("#startHitchhiker"));
     assert.equal(await p.innerText("#startLesson"), "Start Lesson");
     await click("startLesson");
     assert.ok(await p.isHidden("#learnDialog"));
@@ -139,7 +136,6 @@ try {
   assert.equal(await rows.count(), hosts.length);
   assert.equal(await selected(), "Earth");
   assert.equal(await p.innerText("#startLesson"), "Start Lesson");
-  assert.ok(await p.isHidden("#startHitchhiker"));
   assert.ok(await p.isEnabled("#startLesson"));
   assert.equal(await row("moon").locator(".moonBadge").innerText(), "Earth Moon");
   assert.match(await row("moon").innerText(), /The Moon\/Luna/);
@@ -172,7 +168,6 @@ try {
       await choose("Europa");
       assert.equal(await p.innerText("#lessonTitle .moonBadge"), "Jupiter Moon");
       assert.equal(await p.innerText("#startLesson"), "Coming Soon...");
-      assert.ok(await p.isHidden("#startHitchhiker"));
       assert.ok(await p.isDisabled("#startLesson"));
       await p.fill("#findPlanetLesson", "Phobos");
       assert.ok(await p.isVisible("#lessonList p"));
@@ -199,42 +194,13 @@ try {
   await modern.evaluate(input => { if (input.checked) input.click(); });
   const audio = [];
   p.on("request", r => { if (/\.(mp3|ogg|wav|m4a)\b/i.test(r.url())) audio.push(r.url()); });
-  await checkMoonButtons();
-  await click("startHitchhiker");
-  assert.equal(await p.getAttribute("body", "data-lesson"), "moon");
-  assert.equal(await p.innerText("#learnLibrary span"), "Hitchhiker’s Guide to the Moon");
-  const guideLabels = await p.locator("#learnSteps option").allTextContents();
-  assert.equal(guideLabels.length, 26);
-  const chapters = () => p.locator("#learnSteps optgroup").evaluateAll(groups => groups.map(g => g.label));
-  const guideChapters = await chapters();
-  assert.equal(guideChapters.length, 7);
-  assert.ok(guideChapters.every(label => label.trim()));
-  assert.ok(await p.isHidden("#learnFacts"));
-  assert.equal(await p.locator("#learnFacts dd").count(), 0);
-  assert.ok(await p.isVisible("#learnFacts + #learnTry"));
-  const guideSlides = [];
-  for (const label of guideLabels) {
-    if (guideSlides.length) await press("]");
-    assert.equal(label, (guideSlides.length + 1) + " · " + await p.innerText("#learnStepTitle"));
-    const text = await p.innerText("#learnText");
-    assert.ok(text.trim());
-    const note = await p.innerText("#learnTry");
-    assert.ok(await p.isVisible("#learnTry") && note.trim());
-    guideSlides.push({ text, note, image: await p.getAttribute("#learnPicture img", "src") });
-  }
-  assert.equal(new Set(guideSlides.map(slide => slide.text)).size, 26);
-  assert.equal(new Set(guideSlides.map(slide => slide.note)).size, 26);
-  assert.equal(await p.locator("#learnRelated button").count(), 4);
-  await click("learnLibrary");
-  assert.equal(await selected(), "moon");
-  await choose("Earth");
-  assert.ok(await p.isHidden("#startHitchhiker"));
-  await choose("moon");
+  await checkMoonStart();
   await click("startLesson");
+  assert.equal(await p.getAttribute("body", "data-lesson"), "moon");
   assert.equal(await p.innerText("#learnLibrary span"), "The Moon/Luna");
-  const documentaryChapters = await chapters();
-  assert.equal(documentaryChapters.length, guideChapters.length);
-  assert.ok(documentaryChapters.every((label, i) => label !== guideChapters[i]));
+  const chapters = await p.locator("#learnSteps optgroup").evaluateAll(groups => groups.map(g => g.label));
+  assert.equal(chapters.length, 7);
+  assert.ok(chapters.every(label => label.trim()));
   const labels = await p.locator("#learnSteps option").allTextContents();
   assert.equal(labels.length, 26);
   assert.equal(await p.getAttribute("#lessonBack", "aria-keyshortcuts"), "[");
@@ -248,8 +214,6 @@ try {
     "2,159 mi (3,475 km)", "238,855 mi (384,400 km)", "93 million mi (150 million km)",
     "121 °C (250 °F)", "−133 °C (−208 °F)",
   ]);
-  assert.match(guideSlides[0].note, /family picnic.*Uncle Jim.*cellophane off the pork pie/s);
-  for (const value of measurements) assert.ok(guideSlides[0].note.includes(value), value);
   await press("]");
   assert.equal(await p.innerText("#learnProgress"), "2 / 26");
   assert.ok(await p.isHidden("#learnFacts"));
@@ -263,11 +227,7 @@ try {
     assert.equal(labels[n - 1], n + " · " + await p.innerText("#learnStepTitle"));
     assert.equal(await p.innerText("#live"), "PAUSED");
     assert.ok(await p.innerText("#learnText"));
-    assert.notEqual(await p.innerText("#learnText"), guideSlides[n - 1].text);
-    assert.notEqual(await p.innerText("#learnTry"), guideSlides[n - 1].note);
-    assert.notEqual(labels[n - 1], guideLabels[n - 1]);
     const picture = p.locator("#learnPicture img");
-    assert.equal(await picture.getAttribute("src"), guideSlides[n - 1].image);
     await picture.evaluate(img => img.decode());
     assert.ok(await picture.getAttribute("alt"));
     assert.ok(await p.isVisible("#learnPicture a"));
@@ -326,8 +286,7 @@ try {
   await p.fill("#findPlanetLesson", "earth");
   assert.deepEqual(await visibleIds(), ["Earth", "moon"]);
   await choose("moon");
-  assert.equal(await p.innerText("#startLesson"), "Start Lesson");
-  await checkMoonButtons();
+  await checkMoonStart();
   await click("learnBack");
   assert.deepEqual(await visibleIds(), ["Earth", "moon"]);
   assert.equal(await selected(), "moon");

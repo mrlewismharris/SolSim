@@ -1,81 +1,16 @@
 import { missions, starlink62 } from "../spacecraft/missions.js";
 import { soyuz5 } from "../spacecraft/soyuz-events.mjs";
 import { soyuzScenarios } from "../spacecraft/soyuz-scenarios.mjs";
-import { wrightChapters } from "../spacecraft/wright-guide.mjs";
-import { soyuzChapters, plannedChapters } from "../spacecraft/soyuz-guide.mjs";
-import { vostokChapters } from "../spacecraft/vostok-guide.mjs";
-import { sputnikChapters } from "../spacecraft/sputnik-guide.mjs";
-import { chapters } from "../spacecraft/apollo-guide.mjs";
+import { plannedChapters } from "../spacecraft/soyuz-guide.mjs";
+import { prepareSpiritTerrain } from "../spacecraft/spirit-terrain.js";
+import { prepareSR71Terrain } from "../spacecraft/sr71-terrain.js";
+import { missionDetails } from "./mission-details.mjs";
 import { normalize, satelliteById } from "./subjects.js";
 import "../styles/mission-browser.css";
 
+export { missionDetails };
+
 const $ = (id) => document.getElementById(id);
-export const missionDetails = {
-  wrightFlyer: {
-    program: "Early aviation",
-    aliases: "Wilbur Wright Orville Wright Wright brothers Kitty Hawk Kill Devil Hills North Carolina Flyer I first powered flight biplane airplane aeroplane",
-    guide: `${wrightChapters.length} chapters with three original photographs and all four flights`,
-    image: "/missions/wright.jpg",
-    alt: "The Flyer leaving the rail on 17 December 1903. John T. Daniels, Library of Congress.",
-    description: "Follow four flights into a North Carolina headwind. Watch the crew steady the wing, see the skids lift off the rail and compare twelve seconds in the air with the final 852-foot run.",
-  },
-  sputnik1: {
-    program: "Sputnik",
-    aliases: "Спутник 1 Первый искусственный спутник Земли PS-1 СССР Soviet USSR R7 8K71PS Baikonur Tyuratam Korolev first artificial satellite",
-    guide: `${sputnikChapters.length} chapters with archival images and the original radio signal`,
-    image: "/missions/sputnik.jpg",
-    alt: "Simulated Sputnik 1 in orbit with Earth reflected in its polished shell",
-    description: "Watch the R-7 lift off from the Kazakh steppe at night. Follow the four boosters as they fall away, hear Sputnik’s beeps and trace its shrinking orbit to re-entry.",
-  },
-  vostok1: {
-    program: "Vostok",
-    aliases: "Восток 1 Юрий Гагарин Yuri Yury Gagarin 3KA 8K72K Vostok-K R7 Kedr Baikonur Tyuratam СССР Soviet USSR first human spaceflight first man in space",
-    guide: `${vostokChapters.length} chapters following the first human spaceflight and two separate landings`,
-    image: "/missions/vostok.jpg",
-    alt: "The spherical Vostok descent module and its instrument compartment above Earth",
-    description: "Follow Yuri Gagarin’s flight from Baikonur. Watch the four boosters peel away, see why Vostok began to tumble after retrofire and follow the two parachute descents near the Volga.",
-  },
-  soyuz5: {
-    program: "Soyuz",
-    aliases: "Союз 5 Союз-5 Volynov Борис Волынов Baikal Baykal Khrunov Yeliseyev Yeliseev Shatalov Soyuz 4 Soviet USSR 7K-OK 11A511 Baikonur EVA wire recorder nose first crash landing planned return airliner recovery rescue parachutists",
-    guide: `${soyuzChapters.length} chapters including the failed separation and wire recorder`,
-    image: "/missions/soyuz5.jpg",
-    alt: "Soyuz 5 entering hatch first with the service module still attached",
-    description: "Dock with Soyuz 4 and watch two cosmonauts cross between ships. Follow Boris Volynov through hatch-first re-entry and a crash landing, then watch the airborne rescue.",
-  },
-  apollo11: {
-    program: "Apollo",
-    aliases: "NASA Moon landing lunar landing Apollo XI Saturn 5 launch Neil Armstrong Buzz Aldrin Michael Collins Tranquility Base Sea of Tranquillity moonwalk lunar surface lunar module LM command service module CSM",
-    guide: `${chapters.length} chapters with NASA footage, radio and captions`,
-    image: "/apollo/guide/AS11-40-5903.jpg",
-    alt: "Buzz Aldrin on the Moon, photographed by Neil Armstrong. NASA.",
-    description: "Ride Saturn V from Kennedy Space Center, follow Eagle to the Sea of Tranquility and return with Columbia for splashdown in the Pacific.",
-  },
-  starlink313: {
-    program: "Starlink",
-    aliases: "SpaceX Super Heavy Starbase Starship Flight 16 Starlink 31-3 Starlink V3 Group 31-3 B23 S43 launch",
-    guide: "Written highlights and an optional Flight 16 webcast",
-    image: "/missions/starship.jpg",
-    alt: "Simulated Starship Flight 16 lifting off beside the Starbase catch tower",
-    description: "Fly Starship Flight 16 from Texas. Watch both stages return to the tower and follow any of 24 Starlink V3 satellites from the dispenser into orbit.",
-  },
-  "56287": {
-    program: "Starlink",
-    aliases: "SpaceX launch Falcon 9 booster landing drone ship Starlink Group 6-2",
-    guide: "Written highlights from launch to satellite deployment",
-    image: "/missions/starlink.jpg",
-    alt: "Simulated Falcon 9 above Earth at stage separation",
-    description: "Follow Falcon 9 back to the drone ship or watch 21 Starlinks deploy. Choose any payload in Mission control and track the group as their orbits spread apart.",
-  },
-  griffin1: {
-    program: "Astrobotic",
-    aliases: "Voyager Astrobotic FLIP BEACON CubeRover Moon Base Moon landing lunar landing Mons Mouton SpaceX launch Griffin 1",
-    guide: "Written highlights through landing and rover operations",
-    image: "/missions/griffin.jpg",
-    alt: "Simulation of the FLIP rover beside the Griffin lander",
-    description: "Fly a simulated Falcon Heavy launch and lunar landing near Mons Mouton. Watch FLIP and CubeRover explore the surface. The launch date and flight path are estimates.",
-  },
-};
 const compact = text => text.replace(/[-‐‑–—\s]+/g, "");
 // Keep global search focused on names and mission-specific phrases.
 // Full descriptions, years and eras belong in Explore Missions only.
@@ -115,6 +50,8 @@ export function setupMissionBrowser(launch) {
   function preview() {
     const mission = flight();
     const { planned } = mission;
+    if (mission.id === "spirit") prepareSpiritTerrain();
+    if (mission.id === "sr71") prepareSR71Terrain();
     $("missionPicture").src = planned ? `/missions/${mission.id}.jpg` : selected.image;
     $("missionPicture").alt = planned ? "Simulated heat-shield-first entry in the Planned scenario" : selected.alt;
     const guide = planned ? `${plannedChapters.length} chapters with a simulated first-window return` : selected.guide;

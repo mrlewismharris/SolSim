@@ -7,8 +7,13 @@ export default [
     "Use *Hide* for more space. [leave|Leave the replay] to go back to the live ISS."
   ], {
     "Choose a flight": [
+      "[wright] — compare all four trials with the flight profile and original photographs.",
+      "[spirit] — cross the Atlantic and land at Le Bourget after dark.",
       "[sputnik] — watch the boosters separate and hear the first satellite’s signal.",
+      "[vostok] — follow the harness and empty capsule to separate landings.",
+      "[soyuz] — switch between the Historical and Planned returns.",
       "[apollo] — land Eagle, then bring Columbia home.",
+      "[blackbird] — time two passes over Edwards and inspect the inlet unstart.",
       "[falcon] — follow Falcon 9 to a drone ship or track 21 satellites.",
       "[starship] — watch two tower catches and 24 individual releases.",
       "[griffin] — try a predicted Moon landing with two rovers."
@@ -16,6 +21,7 @@ export default [
     "While you watch": [
       "Use [highlights] to skip quiet stretches at 1×.",
       "Read the [engines|engine dots] and [badges|timing labels] alongside the flight.",
+      "Save a still in [photo] or render a clip with [cinematic].",
       "For either Starlink flight, [payload|switch satellites] without starting again."
     ]
   }],
@@ -23,10 +29,11 @@ export default [
     "Select *☰ → Explore Missions*.",
     "Type *Falcon*, *1969* or *rover*. Or choose a suggestion under *Program*, *Mission* or *Era*.",
     "Select a flight to preview the vehicle, year and route.",
+    "For [soyuz], select *Historical* for the emergency return or *Planned* for a simulated soft landing.",
     "Choose [standard] or [guided|Launch Guided Mission]. If Starlink 6-2 is waiting, let the satellite catalogue load.",
     "Clear the search to see every flight again."
   ]],
-  ["standard", "missions", "Standard Launch", "Start five seconds before liftoff and choose what to watch.", "standard", [
+  ["standard", "missions", "Standard Launch", "Start before liftoff and choose what to watch.", "standard", [
     "Open *☰ → Explore Missions*. Pick a flight and select *Standard Launch*.",
     "Pause with `Space` or let the countdown finish.",
     "Choose a [manual|camera] or tick [auto].",
@@ -39,8 +46,12 @@ export default [
     "On smaller screens, switch between *Timeline* and *Guide*. Choose *Less* to collapse the details and keep captions and navigation visible.",
     "Keep *1×* and [highlights] on to skip gaps.",
     "Use [chapters|the guide list or arrows] to change scenes. Check [auto] for automatic views.",
+    "An orange exclamation mark means the clock has stopped for an equipment close-up. Choose *Continue* or *Play* to resume at the selected speed. Rewind past the event to see it again.",
     "On larger screens, drag the guide title to move it. Select *×* to end the guide and keep the replay. At the end, *Replay guide* takes you back to the first highlight."
   ], {"Extras by flight": [
+    "[wright] pairs the flight with original photographs.",
+    "[spirit] pauses at wing icing and [blackbird] at an inlet unstart.",
+    "[soyuz] pauses seven times in Historical mode. Planned runs without those stops.",
     "[sputnik|Sputnik 1] includes a radio recording and an aerial photograph of the launch site.",
     "[archive|Apollo 11] adds archive clips, pictures and [audio|radio calls].",
     "[webcast|Starlink Group 31-3] has an optional webcast.",
@@ -55,7 +66,7 @@ export default [
   ]],
   ["chapters", "guided", "Chapters and guided events", "Jump to a scene with its explanation.", "guided", [
     "Open the list at the bottom of the *Guided mission* window.",
-    "Pick a chapter for Sputnik 1 or Apollo 11. For the other flights, pick an event.",
+    "Pick a chapter or event. For example, choose *Above the Eiffel Tower* on [spirit].",
     "Use *‹* and *›* to go back or forward. Playback resumes at *1×*.",
     "Guided events can start a few seconds early so you see the action.",
     "For the exact event time, use [events|the event list] in Mission control."
@@ -64,7 +75,7 @@ export default [
     "Launch a mission. If the panel is hidden, select *Mission control* near the bottom.",
     "Read *T−* for time before liftoff and *T+* for elapsed time.",
     "Use [playback|playback controls], [timeline|the slider] or [events|event buttons] to move through the flight.",
-    "On Sputnik 1 and lunar flights, use [phases|Jump to phase]. On Starlink, choose a [payload|satellite].",
+    "Use [phases|Jump to phase] to skip ahead. The Starlink flights offer a [payload|satellite selector] instead.",
     "Set the [dock|panel position] or hide the panel while you watch."
   ], {"What the numbers mean": [
     "Read [flight-data|stage, height and speed] below the controls.",
@@ -79,13 +90,13 @@ export default [
   ]],
   ["restart", "control", "Restart a replay", "Watch the final countdown again.", "phase", [
     "Show *Mission control*. Select *↻*, the first control below the timer.",
-    "Playback returns to *T−5 seconds* at *1×*.",
+    "Playback returns to the standard start at *1×*. For example, [spirit] starts 50 seconds before takeoff.",
     "To start further back, choose an earlier [events|event].",
     "For Apollo’s full recorded countdown, use the first [archive|guide chapter]."
   ]],
   ["timeline", "control", "Mission timeline", "Seek to a moment between named events.", "phase", [
     "Select the mission clock to enter an elapsed time such as *102:46:03*, or type the number of seconds.",
-    "Pause and drag the slider. With the slider in focus, use the arrow keys for one second on Sputnik 1 and lunar missions or a tenth of a second on Starlink. Hold Shift for ten seconds.",
+    "Pause and drag the slider. With the slider in focus, use the arrow keys for one second per press, or a tenth of a second on Starlink. Hold Shift for ten seconds.",
     "Use Page Up or Page Down to move one minute at a time. Home and End reach the first and last events.",
     "Read the mission timer as you move. Release at the moment you want. Pause to see fractions of a second.",
     "For a long journey, choose [phases|a phase] first, then fine-tune.",
@@ -100,7 +111,7 @@ export default [
     "With [dock|Mission control at the bottom], scroll across the row of events."
   ]],
   ["phases", "control", "Jump to phase", "Cross days of flight with one choice.", "phase", [
-    "Launch [sputnik], [apollo] or [griffin]. Open *Jump to phase* below the slider.",
+    "Open *Jump to phase* below the slider in Mission control. On [soyuz], look below the scenario selector.",
     "Try *First apogee* on Sputnik 1 or *Powered descent* for a lunar landing.",
     "The menu returns to its prompt. Check the highlighted event and clock for the new position.",
     "For smaller jumps or the Starlink flights, use [events|the event list]."
@@ -124,12 +135,13 @@ export default [
     "*Recorded* — the event time comes from a mission record.",
     "*Reconstructed* — the path or time is an estimate based on published information.",
     "*Predicted* — the flight follows a proposed scenario.",
-    "Sputnik 1 and Apollo 11 can have recorded times and reconstructed motion. Griffin-1 stays predicted."
+    "Sputnik 1 and Apollo 11 can have recorded times and reconstructed motion. Griffin-1 and the Planned return scenario for [soyuz] use predicted events."
   ]],
   ["engines", "control", "Engine indicators", "See which engines are firing as the replay runs.", "engines", [
     "Jump to *Liftoff*. Look for the engine diagrams near the ground track.",
     "White dots are firing. Grey dots are idle. The count shows active engines out of the total.",
-    "*Throttle* averages the firing engines in each group. *Fuel* estimates how much of that group’s planned burn time remains, weighted by throttle and engine count. It excludes reserves.",
+    "*Throttle* averages the firing engines in each group. On rockets, *Fuel* estimates how much of that group’s planned burn time remains, weighted by throttle and engine count. It excludes reserves.",
+    "[spirit] and [blackbird] use estimated aircraft fuel levels. Watch the Blackbird’s fuel rise at tanker contact.",
     "Hover over a label or bar for details. Tap an engine group or focus it with Tab to see all its readings. Tap again or press Escape to dismiss.",
     "Try [starship|Starship] → *Booster landing burn* to see the count change.",
     "Pause or rewind. The dots and exhaust follow the same clock.",
@@ -151,7 +163,7 @@ export default [
     "In *Mission control*, tick *Auto-Switch Cameras* under the camera list.",
     "Play or jump to a new event. The list shows the current angle.",
     "Rewind to watch the same cut again. Between scheduled shots the view can return to third person.",
-    "To take over, select a camera or drag the view. Tick the box again to resume."
+    "To take over, select a camera or drag the view. Choose *Resume auto* to rejoin the sequence."
   ], {"Try a sequence": [
     "[apollo] — launch cameras and, where available, [eva|the moonwalk].",
     "[falcon] — upper stage, booster and drone ship.",
