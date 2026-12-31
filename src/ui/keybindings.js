@@ -18,6 +18,7 @@ function display(key) {
 }
 export function shortcutTitle(title, id) {
   const key = bindings.get(id);
+  if (id === "pause") return title + (key ? " (Space or " + display(key) + ")" : " (Space)");
   return key ? title + " (" + display(key) + ")" : title;
 }
 
@@ -107,7 +108,7 @@ function setupRibbon(actions) {
   };
 }
 
-export function setupKeybindings({ move, zoom, speed, playback }) {
+export function setupKeybindings({ move, zoom, speed, playback, togglePlayback }) {
   const dialog = $("keybindings"), list = $("keyList"), filter = $("keyFilter");
   const actions = [];
   function add(group, id, label, initial = "", run, target = $(id)) {
@@ -122,7 +123,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
     }
   }
 
-  add("Time", "pause", "Play / pause", "Space");
+  add("Time", "pause", "Additional play / pause shortcut", "", togglePlayback);
   add("Time", "faster", "Increase simulation speed", ".", () => speed(1));
   add("Time", "slower", "Decrease simulation speed", ",", () => speed(-1));
   controls("Time", { dateBtn: "Date and time", openCalendar: "Calendar", back: "Back 10 minutes", ahead: "Forward 10 minutes", live: "Return to live" });
@@ -229,8 +230,8 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
       $(id).title = shortcutTitle(actions.find(a => a.id === id).label, id);
     }
     $("fpsToggle").closest("label").title = shortcutTitle("Toggle FPS counter", "fpsToggle");
-    if (bindings.get("pause")) $("quickPlayback").setAttribute("aria-keyshortcuts", bindings.get("pause"));
-    else $("quickPlayback").removeAttribute("aria-keyshortcuts");
+    const keys = ["Space", bindings.get("pause")].filter(Boolean).join(" ");
+    for (const id of ["pause", "quickPlayback"]) $(id).setAttribute("aria-keyshortcuts", keys);
     playback();
     filter.oninput();
   }
@@ -267,7 +268,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
   }
   for (const action of actions) {
     const { id, group, label, initial } = action;
-    const key = saved?.[id];
+    const key = saved?.[id] === "Space" ? undefined : saved?.[id];
     // A newly introduced default must not displace a saved shortcut.
     const taken = initial && actions.some(a => saved?.[a.id] === initial);
     bindings.set(id, typeof key === "string" ? key : taken ? "" : initial);
@@ -295,6 +296,7 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
     Object.assign(action, { button, clear });
   }
   for (const [label, gesture] of [
+    ["Play / pause simulation", "Space"],
     ["Inspect object", "Click"], ["Zoom in 2×", "Double-click"],
     ["Orbit or look around", "Drag"], ["Pan or orbit globe", "Shift + drag"],
     ["Rotate camera", "Middle drag"], ["Zoom toward cursor", "Scroll"],
@@ -355,6 +357,19 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
   });
   refresh();
 
+  // Intercept both halves before dialogs and focused controls. Buttons
+  // activate on keyup, and a held key must toggle the clock only once.
+  function spacePlayback(e) {
+    if (e.key !== " " || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.type !== "keydown" || e.repeat) return;
+    if (recording) status.textContent = "Space always controls playback. Choose another shortcut.";
+    togglePlayback();
+  }
+  window.addEventListener("keydown", spacePlayback, true);
+  window.addEventListener("keyup", spacePlayback, true);
+
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") document.body.classList.remove("ui-hidden");
     if (e.defaultPrevented || e.isComposing || e.target.closest(
@@ -368,11 +383,8 @@ export function setupKeybindings({ move, zoom, speed, playback }) {
     if (action.group === "Lessons") {
       if ($("learnGuide").hidden || e.target.closest("input,select:not(#learnSteps select)")) return;
     } else if (e.target.closest("select:not(#rate,#quickRate,#missionRate)")) return;
-    // Space activates the focused control. A hidden panel launcher or
-    // menu button should not accidentally start the simulation behind it.
-    if (e.key === " " && e.target.closest("#menuBtn,#mainMenu button,#launchSelected,#returnToReplay,#windowRibbon button,#mission button,#guide button,#engineStatus [data-stage]")) return;
     if (e.target.closest("input,select,#globalBox,#matches,#subjectMatches") &&
-        (e.key.startsWith("Arrow") || e.key === " ")) return;
+        e.key.startsWith("Arrow")) return;
     e.preventDefault();
     if (e.repeat && !["plus", "minus", "zoomInAlt", "zoomOutAlt", "faster", "slower"].includes(action.id)) return;
     if (action.group === "Interface" && action.id !== "interface") document.body.classList.remove("ui-hidden");

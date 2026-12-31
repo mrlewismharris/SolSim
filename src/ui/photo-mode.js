@@ -77,7 +77,7 @@ export function setupPhotoMode(view, freeze) {
     overlay.hidden = !$("photoSubject").checked && !$("photoTime").checked;
     if (overlay.hidden) return;
     [overlay.width, overlay.height] = dimensions(0);
-    caption(overlay.getContext("2d"), subject, clock.date);
+    caption(overlay.getContext("2d"), subject, clock.frameDate);
   }
   addEventListener("resize", resize);
   $("photoSubject").onchange = $("photoTime").onchange = previewCaption;
@@ -188,7 +188,7 @@ export function setupPhotoMode(view, freeze) {
   }
   save.onclick = () => {
     const photo = view.photo;
-    const { date } = clock;
+    const date = clock.frameDate;
     save.disabled = true;
     save.querySelector("span").textContent = "Saving…";
     function complete(blob) {

@@ -169,8 +169,14 @@ try {
   await open();
   assert.ok(await page.isDisabled("#startCinematic"));
   assert.match(await page.innerText("#cinematicStatus"), /WebCodecs/);
+  await page.focus("#closeCinematic");
+  await page.keyboard.press("Space");
+  assert.ok(await page.isVisible("#closeCinematic"));
+  assert.match(await page.getAttribute("#quickPlayback", "aria-label"), /Pause/);
+  await page.keyboard.press("Space");
   await page.keyboard.press("Escape");
   await page.waitForSelector("#systemPanel");
+  assert.match(await page.getAttribute("#quickPlayback", "aria-label"), /Play at/);
   assert.deepEqual(errors, []);
   console.log("Cinematic export, camera cuts, cancellation, restoration and portrait system view passed");
 } finally {

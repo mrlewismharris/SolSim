@@ -91,7 +91,7 @@ Distances use miles first with kilometres in brackets. Speeds follow the same or
 |---|---|
 | `/` | Search by name or NORAD ID. Choose **Go to** to change subjects or **Focus** to track a target. |
 | Drag · Shift + drag · Scroll | Rotate, pan or zoom |
-| Space | Pause or resume |
+| Space | Pause or resume from anywhere, including text fields. Use Enter to activate a focused button. |
 | `,` · `.` | Slow down or speed up playback. Keep pressing `,` to reverse. |
 | `H` · `S` | Toggle the interface or open settings |
 | `P` | Open [Photo mode](#photo-mode) |

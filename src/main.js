@@ -1281,16 +1281,21 @@ function freezeForCapture() {
   const speed = rate, wasLive = live;
   const bounds = missionBounds();
   base = current();
-  anchor = performance.now();
+  const frozenAt = performance.now();
+  anchor = frozenAt;
   rate = 0;
   live = false;
   updateTimeStatus(base);
   playback();
   return {
     date: new Date(base),
+    get frameDate() { return new Date(current()); },
     rate: speed || resumeSpeed,
     bounds: bounds && base >= bounds.start && base <= bounds.end ? bounds : playbackBounds,
     resume() {
+      // Space can change playback while the capture dialog is open.
+      // Only undo the temporary pause if the clock is still untouched.
+      if (anchor !== frozenAt) return;
       rate = speed;
       live = wasLive;
       anchor = performance.now();
@@ -1333,7 +1338,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 setupKeybindings({
-  playback,
+  playback, togglePlayback,
   move(e, direction, pan) {
     if (!arrows.size) { lastArrowFrame = performance.now(); arrowGroup = {}; }
     arrows.set(direction, { code: e.code || e.key, pan });
@@ -1369,8 +1374,10 @@ function stepClock(delta) {
 }
 $("back").onclick = () => stepClock(-600000);
 $("ahead").onclick = () => stepClock(600000);
-$("quickPlayback").onclick = $("pause").onclick = () =>
+function togglePlayback() {
   setTime(current(), rate ? 0 : resumeSpeed);
+}
+$("quickPlayback").onclick = $("pause").onclick = togglePlayback;
 
 setupSputnikLog(time => setTime(time, 0));
 setupWrightTrack(time => setTime(time, rate));
@@ -1839,7 +1846,7 @@ function saveCaptureView() {
 
 async function renderVideo(options, signal, onProgress) {
   const { width, height, rate, format, bounds } = options;
-  const start = Math.trunc(base);
+  const start = options.startTime;
   const filename = "SolSim-" + new Date(start).toISOString().replaceAll(":", "-") + "." + format;
   const limit = ((rate > 0 ? bounds.end : bounds.start) - start) / rate;
   const offsets = pixelOffsets(options.spatialSamples);

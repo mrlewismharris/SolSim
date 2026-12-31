@@ -114,6 +114,9 @@ try {
   await p.click("#timeForm button");
   await p.focus("#launchSelected");
   await p.keyboard.press("Space");
+  assert.ok(await p.isHidden("#mission"));
+  await p.keyboard.press("Space");
+  await p.keyboard.press("Enter");
   await p.waitForFunction(
     () =>
       document.querySelector("#flightStage").textContent === "Booster recovery",

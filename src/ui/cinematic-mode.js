@@ -140,7 +140,7 @@ export function setupCinematicMode(view, freeze, run) {
   form.onsubmit = async event => {
     event.preventDefault();
     if (job || start.disabled) return;
-    const options = { ...readSettings(), ...view.cinematicPreview, bounds: clock.bounds };
+    const options = { ...readSettings(), ...view.cinematicPreview, startTime: +clock.date, bounds: clock.bounds };
     const { width, height, fps, frames } = options;
     const samples = sampleCount(options);
     job = new AbortController();

@@ -65,7 +65,11 @@ try {
   await page.keyboard.press("Escape");
   assert.equal(await tip.count(), 0);
   assert.ok(await page.isVisible("#mission"));
+  const before = await page.getAttribute("#quickPlayback", "aria-label");
   await page.keyboard.press("Space");
+  assert.notEqual(await page.getAttribute("#quickPlayback", "aria-label"), before);
+  assert.equal(await tip.count(), 0);
+  await page.keyboard.press("Enter");
   await check(csm);
   await page.keyboard.press("Enter");
   assert.equal(await tip.count(), 0);

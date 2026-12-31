@@ -4,8 +4,9 @@ import "../styles/whats-new.css";
 // Keep one entry per UTC day, newest first. Bump published for same-day additions too.
 const updates = [
   {
-    published: "2026-12-31T01:13:42Z",
+    published: "2026-12-31T01:44:23Z",
     Features: [
+      "Press Space anywhere to play or pause, even in search fields. Use Enter to activate a focused button.",
       "The User Guide now shows how to save photos, render videos and follow the Wright Flyer, Spirit of St. Louis, Vostok 1, Soyuz 5 and SR-71 replays.",
       "Open Mission ideas in the User Guide’s Catalogue to explore shelved Europa missions, lunar launch rails and more. Filter by destination or status and select a name to read its source.",
     ],

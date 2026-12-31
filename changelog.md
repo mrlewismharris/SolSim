@@ -4,7 +4,14 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-31 · Guided landmark views and ground camera zooms
+## 2026-12-31 · Global Space shortcut
+
+### Minor changes
+
+- **Modified** Space to toggle simulation playback once per press across controls, text fields and dialogs. Custom playback shortcuts remain available alongside Space.
+- **Modified** capture dialogs to respect playback changes made while open and preserve the displayed video start time.
+
+## 2026-12-31 · Guided landmark views and ground camera zooms · [`6fe694b`](https://github.com/mrlewismharris/SolSim/commit/6fe694bb8decadd5f55c49411837304f6b24183f)
 
 ### Major changes
 
