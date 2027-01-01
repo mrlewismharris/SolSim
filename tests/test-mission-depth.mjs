@@ -3,6 +3,7 @@ import {
   Group, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, PerspectiveCamera,
   PlaneGeometry, Vector3,
 } from "three";
+import { checkFaces } from "./mission-depth-probes.mjs";
 import { missionNear } from "../src/camera/mission-depth.js";
 import { broadcastFrame } from "../src/camera/apollo-broadcast.mjs";
 import { apollo11 } from "../src/spacecraft/apollo-events.mjs";
@@ -24,6 +25,13 @@ assert.ok(missionNear(31, null, "", 0.2) < 0.2, "terrain remains visible from a 
 for (const id of ["ring", "bay", "skirt", "payload", "vacuum", "deck"]) {
   assert.ok(missionNear(150, { range: 3 }, id) < 0.05, id);
 }
+// New camera names inherit exterior depth. A remote stage may be far
+// from the tracked origin and a mounted camera may aim far downrange.
+const exterior = { position: new Vector3(30000, 0, 0), range: 195 };
+assert.equal(missionNear(30000, exterior, "newCamera"), 195 / 8);
+assert.equal(missionNear(30000, { ...exterior, onboard: true }, "newCamera"), .04);
+assert.equal(missionNear(30000, { ...exterior, nearLimit: .2 }, "newCamera"), .2);
+assert.equal(missionNear(30000, exterior, "newCamera", 1.5), .75);
 const state = apolloOrbit(apollo11.start - 4000, new Vector3(384400, 0, 0)).pos.flight;
 for (const id of ["deck", "tower", "press", "patrick"]) {
   const shot = broadcastFrame(id, state, 1.6);
@@ -46,6 +54,16 @@ const positions = assembly.children[0].geometry.attributes.position;
 assert.equal(first.geometry.attributes.position.getZ(0), 0);
 assert.equal(positions.getZ(0), 1);
 assert.equal(positions.getZ(6), 3);
+
+// A positive control keeps the overlap scan from silently passing
+// when a bake changes winding, material grouping or triangle indexing.
+checkFaces(assembly);
+const duplicate = assembly.children[0].clone();
+duplicate.position.x = .25;
+assembly.add(duplicate);
+assert.throws(() => checkFaces(assembly), /Coincident faces/);
+duplicate.position.x = 1;
+checkFaces(assembly); // Adjoining edges are allowed.
 
 for (const site of [
   { seed: 19690720, clearRadius: 6.4, floor: tranquilityFloor },

@@ -48,6 +48,11 @@ function buildTanker(body) {
   fin.rotation.x = -Math.PI / 2;
   foil(fin, [[.8,-8,11,.57,0],[2,-11.9,7.5,.52,0],[8.88,-17.9,2.8,.17,0]], 1, white);
   plate(body,-19.22,8.5,0,2.08,.24,.19,blue);
+  // A single star replaces five overlapping strips on each roundel.
+  const star = new T.ShapeGeometry(new T.Shape(Array.from({ length: 10 }, (_, i) => {
+    const r = i % 2 ? .138 : .36, a = i * Math.PI / 5;
+    return new T.Vector2(r * Math.sin(a),r * Math.cos(a));
+  })));
   for (const s of [-1,1]) {
     foil(body, [[1.18,7,11,1.07,-.8],[7.8,2.34,6.62,.62,-.03],[19.94,-6.16,1.9,.18,1.34]],s,silver);
     foil(body, [[.38,-11.8,6,.46,.96],[7.2,-17.35,2.2,.15,1.86]],s,white);
@@ -63,10 +68,7 @@ function buildTanker(body) {
     plate(body,-2.05,.12,s*1.83,1.83,.25,.023,blue);
     rod(body,v(-2.05,.12,s*1.83),v(-2.05,.12,s*1.852),.50,blue,.50,32);
     plate(body,-2.05,.12,s*1.868,1.70,.08,.01,red);
-    for (let j=0;j<5;j++) {
-      const a=j*2*Math.PI/5;
-      plate(body,-2.05+.14*Math.sin(a),.12+.14*Math.cos(a),s*1.88,.15,.44,.012,white).rotation.z=-a;
-    }
+    part(body,star,white,-2.05,.12,s*1.886);
     plate(body,-18.84,7.6,s*.154,1.66,.76,.036,red);
     for (let i=1;i<5;i++) plate(body,-18.84,7.95-.145*i,s*.18,1.66,.078,.012,white);
     plate(body,-19.3,7.75,s*.189,.77,.45,.012,blue);
@@ -78,12 +80,16 @@ function buildTanker(body) {
       const x = 3.55 - .7 * (z - 6.75), y = -1.93 + .114 * (z - 6.75);
       const nacelle = group(body,x,y,s*z);
       plate(nacelle,-.38,1.01,0,3.3,1.65,.29,grey,.1).rotation.z=-.32;
-      const axis = x => v(x,0,0);
-      rod(nacelle,axis(-2.35),axis(-1.4),.52,grey,.755,32);
-      rod(nacelle,axis(-1.4),axis(2.05),.755,silver,.724,32);
-      rod(nacelle,axis(2.05),axis(2.3),.725,white,.685,32);
-      rod(nacelle,axis(2.3),axis(2.31),.612,dark,.612,32);
-      rod(nacelle,axis(-2.4),axis(-2.35),.445,dark,.445,32);
+      // Continuous shell with recessed openings and no internal caps.
+      function skin(material, ...profile) {
+        const points = profile.map(([x,r]) => new T.Vector2(r,x));
+        part(nacelle,new T.LatheGeometry(points,32),material).rotation.z = -Math.PI / 2;
+      }
+      skin(dark,[-2.32,0],[-2.32,.425],[-2.35,.445]);
+      skin(grey,[-2.35,.445],[-2.35,.52],[-1.4,.755]);
+      skin(silver,[-1.4,.755],[2.05,.724]);
+      skin(white,[2.05,.724],[2.3,.685],[2.3,.612]);
+      skin(dark,[2.3,.612],[2.22,.585],[2.22,0]);
     }
   }
   // Boom pod and fins. The lower section telescopes to the receptacle.
@@ -105,7 +111,7 @@ function buildTanker(body) {
     foil(tail, [[0,-.8,2.85,.19,0],[2,.9,1.1,.08,0]],s,grey);
   }
   const tube = group(boom);
-  rod(tube,v(),v(0,1,0),.114,silver,.114,24);
+  rod(tube,v(0,.1,0),v(0,1,0),.114,silver,.114,24);
   for (const y of [.84,.87,.94,.97]) rod(tube,v(0,y,0),v(0,y+.013,0),.116,red,.116);
   return { boom, tube, pivot };
 }

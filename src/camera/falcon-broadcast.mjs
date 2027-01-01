@@ -99,6 +99,7 @@ export function falconFrame(id, f, aspect, point, orientation, auto = false) {
     up = new Vector3(0, 1, 0);
   let span,
     fov,
+    onboard = false,
     ground = false;
   function fixed(x, y, z, height) {
     position.set(x, y, z).add(pad).sub(focus);
@@ -119,6 +120,7 @@ export function falconFrame(id, f, aspect, point, orientation, auto = false) {
       vector.applyAxisAngle(axis, angle);
       if (vector !== up) vector.sub(focus);
     }
+    onboard = true;
     fov = degrees;
   }
   switch (id) {
@@ -157,9 +159,11 @@ export function falconFrame(id, f, aspect, point, orientation, auto = false) {
       aboard([2.64, -0.24, 0.38], [0, -2.85, 0], [0, 0, 1], 99);
       break;
     case "forward":
-      aboard([1.67, 14.78, 1.48], [0.9, 18.4 + Math.max(0, t - e.deploy) * 1.2, 0], [1, 0, 0], 86);
+      // Stay inside the taper of the closed lining through fairing release.
+      aboard([1.48, 14.78, 1.31], [0.9, 18.4 + Math.max(0, t - e.deploy) * 1.2, 0], [1, 0, 0], 86);
       break;
     case "deck": {
+      onboard = true;
       // A low deck-edge lens tilts down with the final approach.
       const height = altitude * 1000;
       position.set(26 + Math.max(0, e.touch - t) ** 2 * 0.36, -42 - height, 5).sub(focus);
@@ -182,6 +186,7 @@ export function falconFrame(id, f, aspect, point, orientation, auto = false) {
     range,
     tangent,
     ground,
+    onboard,
     eye: point.clone().addScaledVector(position, 0.001),
   };
 }

@@ -1,147 +1,485 @@
 #missionBrowser {
+  --gutter: clamp(14px, var(--ui-pad) + 10px, 24px);
+  --gap: max(10px, var(--ui-gap));
+  --control: max(36px, var(--ui-control));
   container: mission-picker / inline-size;
-  width: min(790px, 95vw / var(--scale, 1));
+  width: min(1000px, 95vw / var(--scale, 1));
+  height: min(700px, 93dvh / var(--scale, 1));
+  max-height: none;
   margin: auto;
-  padding: var(--ui-pad);
-  max-height: calc(93dvh / var(--scale, 1));
+  padding: 0;
+  overscroll-behavior: contain;
+  background: #081624f7;
+  color: #f4faff;
+}
+#missionBrowser[open] { display: flex; flex-direction: column; }
+#missionBrowser::backdrop { background: #010912b8; }
+#missionBrowser :is(button, select, input:where([type="search"]), summary) {
+  min-width: 0;
+  min-height: var(--control);
+  padding-inline: 11px;
+  font-size: var(--ui-text);
+  font-weight: 550;
+  color: #daebfb;
+  background-color: #102337b8;
+  border: 1px solid var(--ui-outline);
+}
+#missionBrowser :is(button, select):enabled:hover {
+  background-color: var(--ui-hover);
+  border-color: var(--ui-active-border);
+}
+#missionBrowser :is(select, input):focus-visible {
+  outline: 1px solid var(--cyan);
+  outline-offset: 0;
+}
+.missionHeading, .missionFilters, .missionSummary, #missionPages, .missionInfo, .launchChoices {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+.missionHeading {
+  padding: var(--gutter) var(--gutter) 0;
+  color: var(--ui-muted);
+  font-size: var(--ui-text);
+}
+#missionHeading {
+  color: #f4faff;
+  font-size: 24px;
+  letter-spacing: -.025em;
+  margin: 0 auto 0 0;
+}
+#missionBrowser #missionView { color: var(--cyan); min-width: 120px; }
+#missionBrowser :is(#closeMissions, #clearMissionFilters, #missionPages button, #nextMission, #prevMission) {
+  width: var(--control);
+  padding: 0;
+  flex: none;
+}
+#missionBrowser #closeMissions { border: none; background: transparent; }
+#closeMissions svg { width: 21px; height: 21px; }
+.missionFilters {
+  padding: 15px var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+.missionSearch { position: relative; flex: 1; min-width: 0; }
+.missionSearch svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 12px;
+  width: 17px;
+  height: 17px;
+  pointer-events: none;
+  color: var(--ui-muted);
+}
+#missionBrowser #missionQuery { width: 100%; padding-left: 38px; cursor: text; font-weight: 450; }
+#missionQuery::placeholder { color: var(--ui-muted); }
+#missionBrowser .missionFilters details:is([open], :has(:checked)) summary {
+  border-color: var(--ui-active-border);
+  color: var(--cyan);
+}
+#missionBrowser .missionFilters details {
+  position: relative;
+  min-width: 0;
+  width: 145px;
+}
+#missionBrowser #missionEra { width: 102px; }
+#missionBrowser .missionFilters summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  list-style: none;
+  border-radius: var(--ui-radius);
+  cursor: pointer;
+}
+.missionFilters summary::-webkit-details-marker { display: none; }
+.missionFilters summary span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.missionFilters summary svg { flex: none; width: 15px; height: 15px; }
+.missionFilters details[open] svg { transform: rotate(180deg); }
+.missionFilters details > div {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  top: calc(100% + 5px);
+  width: max-content;
+  min-width: max(100%, 165px);
+  padding: 6px;
+  border: 1px solid var(--ui-outline);
+  border-radius: 10px;
+  background: #0b1e31;
+  box-shadow: 0 8px 24px #0008;
+}
+.missionFilters details label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 10px;
+  min-height: var(--control);
+  font-size: var(--ui-text);
+  border-radius: var(--ui-radius);
+  cursor: pointer;
+}
+.missionFilters details label:has(:checked) { color: var(--cyan); background: var(--ui-selected); }
+.missionFilters details label:hover, #missionBrowser .missionFilters summary:hover { background: var(--ui-hover); }
+.missionFilters input[type=checkbox] { width: 15px; height: 15px; margin: 0; }
+.missionFilters [role="group"] > div {
+  max-height: min(340px, 46dvh / var(--scale, 1));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#missionBrowser .missionFilters details button {
+  width: 100%;
+  background: var(--ui-field);
+  margin-bottom: 5px;
+  color: var(--cyan);
+  border: none;
+}
+#missionEmpty {
+  margin: auto;
+  padding: 24px;
+  text-align: center;
+}
+#missionBrowser #showAllMissions { margin: auto; color: var(--cyan); }
+
+.missionColumns {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  padding: var(--gutter);
+  gap: var(--gutter);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.missionResults {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--gap);
+}
+.missionSummary {
+  color: var(--ui-muted);
+  font-size: var(--ui-text);
+  font-variant-numeric: tabular-nums;
+}
+#missionBrowser :is(#missionOrder, #backToGallery) {
+  border: none;
+  background: transparent;
+  padding: 0;
+  min-height: var(--ui-small);
+}
+#missionBrowser #missionOrder { margin-left: auto; }
+#missionBrowser #backToGallery { color: var(--cyan); }
+#missionBrowser #backToGallery:hover { text-decoration: underline; }
+.missionRail { flex: 1; display: flex; min-height: 0; }
+#missionList {
+  position: relative;
+  display: grid;
+  width: 100%;
+  align-content: start;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-outline);
-  box-shadow: var(--ui-shadow);
-  color: #f4faff;
+  scrollbar-color: #507189 transparent;
 }
-#missionBrowser::backdrop { background: #010912a8; }
-.missionHeading, .launchChoices, #missionSuggestions > div {
-  display: flex;
-  align-items: center;
-  gap: var(--ui-gap);
-}
-#missionHeading {
-  font-size: 21px;
-  margin: 0 auto 0 0;
-}
-#missionBrowser button {
-  color: #d3e7fa;
-  background: var(--ui-field);
-  font-size: var(--ui-text);
-  min-height: var(--ui-control);
-  padding: 2px var(--ui-pad);
-}
-#missionBrowser button:hover { background: var(--ui-hover); }
-#missionBrowser #closeMissions { font-size: 20px; line-height: 1; padding: 0; width: var(--ui-control); }
-#missionQuery {
-  background: var(--ui-field);
-  border: 1px solid var(--ui-outline);
-  min-height: var(--ui-control);
-  padding: 2px var(--ui-pad);
-  cursor: text;
-  width: 100%;
-  font-size: 14px;
-  margin-top: var(--ui-pad);
-}
-#missionSuggestions > div { flex-wrap: wrap; margin-top: var(--ui-gap); gap: var(--ui-tight); }
-#missionSuggestions span {
-  min-width: 64px;
-  color: var(--ui-muted);
-  font-size: 12px;
-}
-#missionSuggestions button {
-  min-height: var(--ui-small);
-  padding: 2px max(7px, var(--ui-gap));
-  font-size: 12px;
-  border-radius: 20px;
-}
-.missionColumns {
-  margin-top: var(--ui-pad);
-  padding-top: var(--ui-pad);
-  border-top: 1px solid #82bcdd36;
-  display: grid;
-  grid-template-columns: 30% minmax(0, 1fr);
-  gap: var(--ui-pad);
-}
-#missionList { display: grid; gap: var(--ui-gap); align-content: start; }
 #missionList button {
-  width: 100%;
-  overflow-wrap: anywhere;
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-items: start;
+  gap: 5px 8px;
   text-align: left;
-  background: #0d2031;
-  border: 1px solid transparent;
   font-size: 15px;
-  padding: var(--ui-gap) var(--ui-pad);
+  font-weight: 620;
+  color: #edf6ff;
+  background: transparent;
+  border: none;
+  padding: 0;
+  outline-offset: -2px;
+  overflow-wrap: anywhere;
 }
-#missionList small {
-  display: block;
-  color: var(--ui-muted);
-  font-size: 12px;
-  margin-top: var(--ui-tight);
+#missionList button[aria-pressed=true] { color: var(--cyan); }
+.missionYear { font-weight: 500; font-size: var(--ui-text); color: var(--ui-muted); }
+[aria-pressed=true] > .missionYear { color: inherit; }
+.missionType {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 3px 7px;
+  color: #9ad6ff;
+  background: #142e46;
+  font: 550 var(--ui-label)/1.25 var(--ui-font);
+  border-radius: 5px;
 }
-#missionList button[aria-pressed=true] {
-  background: var(--ui-selected);
-  color: var(--cyan);
-  border-color: var(--ui-active-border);
-}
-#missionPicture {
+.missionType svg { width: 13px; height: 13px; flex: none; }
+.missionType[data-type="Satellite"] { color: #86e7cb; background: #0a3435; }
+.missionType[data-type="Earth orbit"] { color: #c5b7ff; background: #282748; }
+.missionType[data-type="Lunar landing"] { color: #ffd493; background: #3b2d20; }
+.missionType[data-type="Lunar orbit"] { color: #ffc3d8; background: #402838; }
+.missionThumb {
+  grid-column: 1 / -1;
+  position: relative;
   width: 100%;
-  display: block;
-  height: clamp(105px, 25dvh / var(--scale, 1), 236px);
-  object-fit: cover;
-  border-radius: var(--ui-radius);
-  margin-bottom: var(--ui-pad);
-}
-#missionPicture[src*="AS11-40-5903"] { object-position: center top; }
-#missionMeta { color: var(--cyan); font-size: 12px; }
-#selectedMission { font-size: 21px; margin: var(--ui-gap) 0; }
-#missionDescription {
-  margin: var(--ui-gap) 0 var(--ui-pad);
-  font-size: var(--ui-text);
-  line-height: 1.55;
-  color: #c4d7e8;
-}
-#guidePreview {
-  margin: 0 0 var(--ui-pad);
-  color: #a9eaff;
-  font-size: 12px;
-  line-height: 1.45;
-}
-#missionList button:not([value]) {
-  width: auto;
-  margin-top: var(--ui-gap);
-  color: var(--cyan);
-  font-size: var(--ui-text);
-}
-.launchChoices { flex-wrap: wrap; }
-.launchChoices button { flex: 1 1 auto; min-width: 0; }
-#missionBrowser #guidedLaunch { background: var(--cyan); color: #032336; font-weight: 700; }
-#guidedLaunch:hover { filter: brightness(1.2); }
-
-/* Use the actual dialog width so UI scaling and narrow windows use the
-   same layout. Keep controls for both launch modes reachable. */
-@container (max-width: 330px) {
-  #missionBrowser { padding: min(var(--ui-pad), 9px); }
-}
-@container mission-picker (max-width: 595px) {
-  .missionColumns { grid-template-columns: minmax(0, 1fr); gap: var(--ui-gap); }
-  #missionList { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-tight); }
-  #missionList button { padding-inline: var(--ui-tight); font-size: 12px; }
-  #missionList button:only-child { grid-column: 1 / -1; }
-  #missionList small { font-size: var(--ui-label); }
-  #missionSuggestions span { min-width: 51px; font-size: var(--ui-label); }
-  #missionSuggestions button { font-size: 12px; padding-inline: 6px; }
-  #missionPicture { height: clamp(90px, 17dvh / var(--scale, 1), 175px); }
-}
-@container mission-picker (max-width: 410px) {
-  #missionList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #missionBrowser .launchChoices button { padding-inline: var(--ui-gap); }
-}
-#launchScenario {
-  min-height: var(--ui-control);
-  max-width: 100%;
-  font-size: var(--ui-text);
+  height: 100%;
   background: var(--ui-field);
-  color: var(--cyan);
-  border: 1px solid var(--ui-active-border);
-  padding-inline: var(--ui-gap);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.missionThumb img, #missionPicture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#missionBrowser img[src*="AS11-40-5903"] { object-position: center top; }
+.missionThumb .missionType { position: absolute; bottom: 8px; left: 8px; background: #04101fee; }
+#missionList [aria-pressed=true] .missionThumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--cyan);
+  border-radius: inherit;
+}
+
+/* Split view keeps the long list independent of the preview. */
+#missionBrowser[data-layout="split"] {
+  & .missionColumns {
+    grid-template-columns: 32% minmax(0, 1fr);
+    min-height: 410px;
+  }
+  & .missionSummary { flex-wrap: wrap; }
+  & #missionPages { padding-top: 4px; }
+  & .missionResults {
+    padding-right: calc(var(--gutter) / 2);
+    border-right: 1px solid var(--line);
+  }
+  & #missionList { padding-right: 5px; grid-template-columns: 100%; grid-auto-rows: max-content; }
+  & #missionList button { padding: 10px 13px; }
+  & #missionList .missionType { grid-column: 1 / -1; }
+  & #missionList button[aria-pressed=true] {
+    background: var(--ui-selected);
+    box-shadow: inset 3px 0 var(--cyan);
+  }
+}
+#missionDetail {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#missionPicture { flex: 1 0 115px; height: 0; min-height: 0; border-radius: 10px; }
+.missionCopy { overflow-wrap: anywhere; }
+.missionInfo { color: var(--cyan); font-size: 12px; flex-wrap: wrap; row-gap: 5px; }
+#selectedMission { font-size: 28px; letter-spacing: -.025em; margin: 7px 0; }
+#missionBrowser #launchScenario { max-width: 100%; color: var(--cyan); }
+#missionDescription { margin: 8px 0; font-size: 14px; line-height: 1.55; color: #d1e2f2; }
+#guidePreview { margin: 0; font-size: 12px; line-height: 1.5; }
+.launchChoices { margin-top: 16px; flex-wrap: wrap; }
+#missionBrowser .launchChoices button { flex: 1 1 auto; min-height: max(40px, var(--control)); font-weight: 650; }
+#missionBrowser #guidedLaunch { background: var(--cyan); color: #032336; font-weight: 750; }
+#guidedLaunch svg { fill: currentColor; width: 14px; }
+#guidedLaunch:hover { filter: brightness(1.12); }
+
+/* Two rows per gallery page, with the pager outside the scrolling area. */
+#missionBrowser[data-layout="gallery"] {
+  & .missionColumns { padding-top: 12px; min-height: 360px; }
+  & #missionList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(110px, 1fr));
+    gap: 15px;
+  }
+  & #missionList button {
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding: 3px;
+    row-gap: 9px;
+    font-size: 16px;
+  }
+}
+#missionPages { justify-content: center; border-top: 1px solid var(--line); padding-top: var(--gap); }
+
+/* The timeline uses the same details and actions over the edge of the photo. */
+#missionBrowser[data-layout="timeline"] {
+  & .missionColumns {
+    flex: 1 0 auto;
+    grid-template-rows: minmax(min-content, 1fr) auto;
+    min-height: auto;
+    padding: 0;
+    gap: 0;
+  }
+  & #missionDetail {
+    grid-row: 1;
+    overflow: visible;
+    display: grid;
+    align-items: center;
+    position: relative;
+    background: #030c16;
+    border-bottom: 1px solid var(--line);
+    padding: var(--gutter) calc(1.4 * var(--gutter));
+  }
+  & #missionPicture {
+    position: absolute;
+    right: 0;
+    width: 64%;
+    height: 100%;
+    border-radius: 0;
+    mask-image: linear-gradient(to right, transparent, #0004 20%, #000 49%);
+  }
+  & .missionCopy { position: relative; width: 48%; text-shadow: 0 1px 4px #030c16; }
+  & #selectedMission { font-size: 36px; }
+  & #guidePreview { color: #c2d6e9; }
+  & .missionResults { padding: 12px var(--gutter) var(--gutter); }
+  & .missionRail { align-items: center; gap: var(--gap); }
+  & #missionList {
+    --visible: 5;
+    display: flex;
+    gap: var(--gap);
+    scrollbar-width: none;
+    justify-content: safe center;
+  }
+  & #missionList button {
+    flex: 0 0 calc((100% + var(--gap)) / var(--visible) - var(--gap));
+    grid-template-columns: 100%;
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    justify-items: center;
+    text-align: center;
+    font-size: 13px;
+    gap: 4px;
+    position: relative;
+  }
+  & .missionThumb { height: auto; aspect-ratio: 1.85; }
+  & .missionYear {
+    grid-row: 2;
+    font-size: 12px;
+    width: 100%;
+    padding-top: 17px;
+    background: radial-gradient(circle at center 8px, currentColor 3px, transparent 4px),
+      linear-gradient(#35516a, #35516a) center 7px / 100% 2px no-repeat;
+  }
+  & .missionThumb .missionType { left: 5px; bottom: 5px; }
+  & .missionYear::before {
+    content: "";
+    position: absolute;
+    left: 100%;
+    margin-top: -10px;
+    width: var(--gap);
+    height: 2px;
+    background: #35516a;
+  }
+  & button:last-child .missionYear::before { display: none; }
+}
+
+/* Layout follows the actual dialog size, including the user's UI scale. */
+@container mission-picker (max-width: 840px) {
+  .missionHeading, .missionFilters, .missionColumns {
+    --gap: 8px;
+    --gutter: 14px;
+  }
+  #missionBrowser[data-layout="split"] .missionColumns { grid-template-columns: 35% minmax(0, 1fr); }
+  #missionBrowser[data-layout="timeline"] #missionList { --visible: 4; }
+  #missionBrowser[data-layout="timeline"] .missionCopy { width: 55%; }
+  #missionBrowser[data-layout="timeline"] #missionPicture { width: 55%; }
+  #missionBrowser .launchChoices button { padding-inline: 6px; font-size: 12px; }
+  #missionBrowser .missionFilters summary { padding-inline: 6px; }
+}
+@container mission-picker (max-width: 700px) {
+  .missionFilters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) minmax(0, 1.24fr);
+    padding-block: 10px;
+  }
+  #missionBrowser .missionFilters details, #missionBrowser #missionEra { width: auto; }
+  #missionProgram > div { left: 0; right: auto; }
+  #missionEra > div { right: 50%; transform: translateX(50%); }
+  .missionSearch { grid-column: 1 / -1; grid-row: 1; }
+  .missionFilters:has(#clearMissionFilters:not([hidden])) .missionSearch { margin-right: calc(var(--control) + var(--gap)); }
+  #clearMissionFilters { grid-column: 3; grid-row: 1; justify-self: end; }
+  #missionBrowser[data-layout="timeline"] {
+    & #missionDetail { display: flex; padding: 0; gap: 0; }
+    & .missionCopy { width: 100%; padding: 10px var(--gutter) 14px; }
+    & #missionPicture {
+      position: static;
+      width: 100%;
+      flex-basis: 96px;
+      min-height: 96px;
+      mask-image: none;
+    }
+    & #selectedMission { font-size: 23px; }
+    & #missionList { --visible: 3; }
+    & .missionResults { padding-block: 8px 12px; }
+  }
+  #missionBrowser[data-layout="gallery"] #missionList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(112px, 1fr));
+    gap: 8px;
+  }
+  #missionBrowser[data-layout="gallery"] #missionList button { font-size: 14px; row-gap: 6px; }
+  #missionDescription { font-size: var(--ui-text); margin: 5px 0; }
+  #guidePreview { font-size: var(--ui-label); }
+  #selectedMission { font-size: 23px; margin: 5px 0; }
+  .launchChoices { margin-top: 10px; }
+  .missionInfo { font-size: var(--ui-label); }
+}
+@container mission-picker (max-width: 610px) {
+  #missionHeading { font-size: 20px; }
+  #missionBrowser #missionView { min-width: 0; padding-left: 7px; }
+  #missionBrowser[data-layout="split"] {
+    & .missionColumns {
+      grid-template-columns: minmax(0, 1fr);
+      flex: 1 0 auto;
+      grid-template-rows: 155px minmax(min-content, 1fr);
+      min-height: auto;
+      padding-top: 8px;
+    }
+    & .missionColumns:has(#missionPages:not([hidden])) {
+      grid-template-rows: 196px minmax(min-content, 1fr);
+    }
+    & .missionResults {
+      padding: 0 0 6px;
+      gap: 4px;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+    }
+    & #missionList button {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      padding: 10px;
+      font-size: 13px;
+    }
+    & #missionList .missionType { grid-area: 1 / 2; }
+    & #missionDetail { gap: 9px; overflow: visible; }
+    & #missionPicture { flex-basis: 90px; min-height: 90px; }
+  }
+  #missionBrowser[data-layout="timeline"] #missionList { --visible: 2; }
+  #missionBrowser[data-layout="timeline"] .missionThumb { max-height: 92px; }
+  .missionYear, .missionSummary, #missionBrowser :is(#backToGallery, #missionOrder) { font-size: 12px; }
+  .missionSummary { flex-wrap: wrap; }
+}
+@container mission-picker (max-width: 440px) {
+  .missionHeading, .missionFilters, .missionColumns {
+    --gutter: 10px;
+    --gap: 6px;
+  }
+  #missionHeading { font-size: 18px; }
+  #missionBrowser .missionFilters summary, #missionBrowser #missionView { font-size: 12px; padding-inline: 4px; }
+  .missionThumb .missionType { bottom: 4px; left: 4px; }
+  #missionBrowser[data-layout="gallery"] #missionList button { font-size: 13px; }
+  #missionBrowser[data-layout="timeline"] .missionThumb .missionType { left: 3px; bottom: 3px; }
+}
+@container mission-picker (max-width: 365px) {
+  #missionHeading { font-size: 16px; }
+  #missionBrowser[data-layout="timeline"] #missionList { --visible: 1; }
+  #missionBrowser #guidedLaunch svg { display: none; }
+  #missionBrowser .launchChoices button { font-size: 11px; }
+  #missionBrowser[data-layout="split"] #missionList button { padding: 8px 5px; }
+  #missionBrowser[data-layout="gallery"] #missionList button { position: relative; grid-template-columns: 1fr; }
+  #missionBrowser[data-layout="gallery"] .missionYear {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: #04101fee;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
 }

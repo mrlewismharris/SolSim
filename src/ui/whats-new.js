@@ -4,19 +4,51 @@ import "../styles/whats-new.css";
 // Keep one entry per UTC day, newest first. Bump published for same-day additions too.
 const updates = [
   {
-    published: "2026-12-31T01:44:23Z",
+    published: "2027-01-01T15:28:18Z",
     Features: [
-      "Press Space anywhere to play or pause, even in search fields. Use Enter to activate a focused button.",
+      "Open Mission roadmap in the User Guide’s Catalogue to find playable missions, test flights, failures, cancellations and shelved concepts.",
+      "Explore Missions remembers your sort order. Choose Recently Added to see the latest additions to SolSim first.",
+    ],
+    Missions: [
+      "Fly Artemis II from Kennedy to splashdown. Approach the upper stage, watch Earth set behind the Moon and see a solar eclipse from Orion.",
+      "Watch NASA’s Artemis II coverage in Guided at 1×. Follow the broadcast with Auto-Switch Cameras or choose from 44 views.",
+    ],
+    Fixes: [
+      "Reduced flicker on aircraft, launch pads, spacecraft and rovers across all twelve missions.",
+      "The Falcon 9 payload camera now sits inside the fairing. Apollo 11’s tower railings stay in view as the camera tilts up.",
+      "Ground track names the object you’re following and shows Centre selected object during replays.",
+      "In Cinematic render mode, the arrows now count in whole steps after you clear a duration, distance or field of view.",
+    ],
+  },
+  {
+    published: "2026-12-31T23:50:36Z",
+    Features: [
+      "Explore Missions starts in Split view with Recommended picks. Switch to Gallery or Timeline and return to your last view and mission when you reopen it.",
+      "Select multiple programs, eras and mission types together. Split view shows up to 50 missions per page.",
+      "Choose Advanced in Cinematic render mode to place cameras, attach them to moving objects or orbit a subject. Drag shots to reorder them and save a camera or a whole scene in this browser.",
+      "Choose Auto-switch cameras in Cinematic render mode to follow the mission’s camera cuts and changes of vehicle.",
+      "Add telemetry, a ground track map, a gimbal or clocks to your video. Drag panels in the viewer, adjust their size and save the layout with a scene.",
+      "Use + between timeline segments to insert a camera or time action. Duplicate a segment to try a variation.",
+      "Add text to a shot and choose its font, colour, corner, margins and fades. The text appears in previews and the finished video.",
+      "Set the start time over the viewer. Step by seconds or minutes, jump between mission stages, or enter a UTC or mission time.",
+      "Add time actions between shots to jump to a new time, change speed, freeze the scene or resume it at the next camera cut.",
+      "Preview one shot or the full timeline. Press Space to pause or resume, and drag the slider to scrub across camera cuts.",
+      "Under Lens settings, keep a moving object in focus while you aim elsewhere.",
+      "The loading screen now shows SolSim’s tagline, “Exploration for Everyone”.",
       "The User Guide now shows how to save photos, render videos and follow the Wright Flyer, Spirit of St. Louis, Vostok 1, Soyuz 5 and SR-71 replays.",
       "Open Mission ideas in the User Guide’s Catalogue to explore shelved Europa missions, lunar launch rails and more. Filter by destination or status and select a name to read its source.",
     ],
     Missions: [
-      "Guided missions now focus on landmarks as they come up. Look across Plymouth Sound and circle the Eiffel Tower in the Spirit of St. Louis.",
+      "Watch NASA’s Artemis I broadcasts in the guided mission. Auto-Switch Cameras follows the launch broadcast from the pad to the tracking cameras.",
+      "Fly Artemis I from Kennedy to the Pacific. Look along Orion’s solar wings, skim the Moon twice and jump to the moments when Earth disappears and reappears behind the Moon.",
+      "Guided missions now focus on landmarks as they come up. On the Spirit of St. Louis, look over the tail as the camera zooms in on Plymouth and the Eiffel Tower.",
       "Watch ground cameras zoom in as you launch or take off. Try Ground spectator on the Wright Flyer, Spirit of St. Louis and SR-71.",
       "The SR-71’s afterburners now flicker and ripple independently.",
     ],
     Fixes: [
-      "Cinematic previews and exports now turn off Low quality until you close the panel.",
+      "Orion’s folded solar wings stay clear as the protective panels come off during Uncovering Orion.",
+      "You can type spaces in searches and other text fields without pausing or resuming the simulation.",
+      "Cinematic editing and export turn off Low quality and restore your settings when you close the panel.",
       "The Explore Missions image no longer shows through the bottom edge of the tile.",
     ],
   },

@@ -55,7 +55,7 @@ function slab(parent, x, y, z, w, h, d, finish, batter = 0) {
 function railing(p, x, y, z, width, angle = 0) {
   const rail = group(p, x, y, z);
   rail.rotation.y = angle;
-  for (const h of [.54, 1.08]) plate(rail, 0, h, 0, width, .055, .055, silver);
+  for (const h of [.54, 1.08]) plate(rail, 0, h, 0, width - .06, .055, .055, silver);
   const n = Math.ceil(width / 2.5);
   for (let i = 0; i <= n; i++)
     plate(rail, width * (i / n - .5), .53, 0, .065, 1.1, .065, silver);
@@ -69,10 +69,13 @@ function truss(p, w, d, height, bays, finish, r) {
     plate(p, x, height / 2, z, r * 2.7, height, r * 2.7, finish);
     for (let i = 0; i < bays; i++) {
       const y = h * i;
-      rod(p, v(x, y, z), v(-x, y+h, z), r, finish, r, 6);
-      rod(p, v(x, y, z), v(x, y+h, -z), r, finish, r, 6);
-      if (a > 0) plate(p, 0, y+h, z, w, r*2, r*2, finish);
-      if (b > 0) plate(p, x, y+h, 0, r*2, r*2, d, finish);
+      // The X-braces pass on opposite faces of each bay and the
+      // horizontal beams terminate inside the corner posts.
+      const dx = b*r, dz = a*r;
+      rod(p, v(x, y, z+dz), v(-x, y+h, z+dz), r, finish, r, 6);
+      rod(p, v(x+dx, y, z), v(x+dx, y+h, -z), r, finish, r, 6);
+      if (a > 0) plate(p, 0, y+h, z, w-r*2.2, r*2, r*2, finish);
+      if (b > 0) plate(p, x, y+h, 0, r*2, r*2, d-r*2.2, finish);
     }
   }
 }
@@ -86,7 +89,7 @@ function towers(pad, bulbs) {
     plate(tower, 0, y, 0, 11.6, .24, 11.6, steel);
     plate(tower, 0, y-.46, 0, 11.3, .66, 11.3, charcoal);
     railing(tower, 5.72, y+.11, 0, 11.4, pi/2);
-    railing(tower, 0, y+.11, 5.72, 11.4);
+    railing(tower, 0, y+.11, 5.72, 11.26);
     plate(tower, -2, y-2.55, 0, 4.5, 4.9, 7.8, charcoal);
     plate(tower, 2.7, y-2.75, 0, 1.6, .3, 9.6, steel).rotation.x = (i%2 ? 1 : -1) * .61;
     for (const s of [-1, 1]) {
@@ -95,11 +98,11 @@ function towers(pad, bulbs) {
     }
   }
   for (let i = 0; i < 5; i++)
-    rod(tower, v(4-i*.52, 0, -5), v(4-i*.52, 76.6, -5), .18, i%2 ? silver : charcoal);
+    rod(tower, v(4-i*.52, -.08, -5), v(4-i*.52, 76.6, -5), .18, i%2 ? silver : charcoal);
   // Dark weather screens, elevator shaft and stowed crew access arm.
   for (const x of [-5.78, 5.78]) for (let i = 0; i < 6; i++)
     plate(tower, x, 23 + i*8.6, -2.52, .22, 8.5, 6.1, charcoal);
-  plate(tower, -3.5, 39.5, 5.45, 3.6, 79, 1.8, charcoal);
+  plate(tower, -3.5, 39.45, 5.45, 3.6, 79.1, 1.8, charcoal);
   const arm = group(tower, -5, 59, 1);
   arm.rotation.z = pi/2;
   truss(arm, 2.8, 3, 18, 7, steel, .11);
@@ -181,7 +184,7 @@ function tankYard(p, concrete, bulbs, pools) {
   for (let i=0;i<12;i++) {
     const leg = group(sphere);
     leg.rotation.y = i*pi/6;
-    rod(leg,v(14.5,0,0),v(14.5,20,0),.44,chalk);
+    rod(leg,v(14.5,.19,0),v(14.5,20,0),.44,chalk);
     rod(leg,v(14.5,0,0),v(12.55,13,7.25),.12,silver);
   }
   rod(sphere,v(0,34,0),v(0,37,0),.9,steel);
@@ -235,23 +238,23 @@ function facilities(p, concrete, asphalt, bulbs, pools) {
   for (const [x,z,w,h,d,n] of [[0,255,84,24,107,3],[-115,142,69,9,28,6],
     [81,143,56,8,22,4],[85,-34,19,7,24,2],[-77,-129,25,7,18,2]]) {
     slab(p,x,.15,z,w+11,.29,d+16,concrete);
-    plate(p,x,h/2,z,w,h,d,silver);
+    plate(p,x,h/2+.08,z,w,h-.16,d,silver);
     plate(p,x,h,z,w+1,.62,d+1,chalk);
     const face = z>0 ? -1 : 1;
     for (let i=0;i<n;i++) {
       const bay = x+w*((i+.5)/n-.5), front = z+face*(d/2+.14);
-      plate(p,bay,.41*h,front,w/n*.78,h*.82,.32,steel);
+      plate(p,bay,.41*h,front,w/n*.78,h*.82-.25,.32,steel);
       plate(p,bay,.62*h,front+face*.18,w/n*.77,.68,.12,glass);
       bulbs.push([bay,h*.87,front+face*.32,amber,3.3]);
       pools.push([bay,.34,front+face*4,10,11,amber]);
     }
     for (let i=-w/2;i<=w/2;i+=4)
-      plate(p,x+i,h*.5,z-face*d/2,.24,h,.4,steel);
-    for (const s of [-1,1]) plate(p,x+s*w/2,h*.77,z,.23,1.25,d,glass);
+      plate(p,x+i,h*.5,z-face*d/2,.24,h-.4,.4,steel);
+    for (const s of [-1,1]) plate(p,x+s*w/2,h*.77,z,.23,1.25,d-.35,glass);
     // Ribbed cladding, equipment skids, vents and work lights.
     for (const s of [-1,1]) {
       for (let i=1;i<d/2;i++)
-        plate(p,x+s*(w/2+.08),.5*h,z-d/2+i*2,.23,h,.14,steel);
+        plate(p,x+s*(w/2+.08),.5*h,z-d/2+i*2,.23,h-.4,.14,steel);
       for (const k of [-1,1]) {
         const px = x+s*w*.51, pz = z+k*d*.37;
         bulbs.push([px,h*.76,pz,cool,2.3]);
@@ -328,7 +331,15 @@ export function falconPad() {
     }
   }
   // Exhaust deflector below the open mount.
-  for (const s of [-1,1]) plate(apron,0,2.3,s*5.6,15.5,.8,12.5,charcoal).rotation.x=s*.39;
+  for (const s of [-1,1]) {
+    const deflector = plate(apron,0,2.3,s*5.6,15.5,.8,12.5,charcoal);
+    const a = deflector.rotation.x = s*.39;
+    // Mitre the two sloping plates at the centre of the trench.
+    const p = deflector.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) if (s*p.getZ(i) < 0)
+      p.setZ(i, -(s*5.6 + p.getY(i)*Math.sin(a))/Math.cos(a));
+    deflector.geometry.computeVertexNormals();
+  }
   slab(apron,0,.11,0,15.96,.28,128,asphalt);
   // Bridge the trench for the transporter. Its rails continue down the ramp.
   slab(apron,0,deck-.58,29,16,1.16,32,concrete);
@@ -337,7 +348,7 @@ export function falconPad() {
     railing(apron,s*7.6,deck,29,32,pi/2);
     for (let k=0;k<7;k++) {
       const z = 14+k*5;
-      if (s > 0) plate(apron,0,deck-1.4,z,16,.6,.55,steel);
+      if (s > 0) plate(apron,0,deck-1.4,z,15.95,.6,.55,steel);
       for (const x of [s*5.2,s*6.3]) plate(apron,x,deck+.12,z,.5,.23,.5,steel);
     }
     // Feed lines descend the berm to the transfer headers outside the fence.
@@ -349,7 +360,7 @@ export function falconPad() {
     }
     for (let k=0;k<6;k++) {
       const x = s*(17+k*5.4);
-      plate(apron,x,deck+.36,s*18.6,.26,.72,5.4,steel);
+      plate(apron,x,deck+.36,s*18.6,.26,.76,5.4,steel);
       plate(apron,x,deck+.67,s*18.6,.51,.16,5.6,charcoal);
     }
   }
@@ -361,7 +372,7 @@ export function falconPad() {
     plate(ramp,s*9.9,.02,0,.23,.05,156,yellow);
     for (let z=55;z<183;z+=9) {
       const height = deck*(201-z)/156;
-      plate(apron,s*9.6,height/2,z,1.5,height,1.75,concrete);
+      plate(apron,s*9.6,height/2-.04,z,1.5,height+.08,1.75,concrete);
       plate(apron,s*9.6,height-1.2,z,3,.66,2.5,steel);
     }
     for (let i=0;i<15;i++) {

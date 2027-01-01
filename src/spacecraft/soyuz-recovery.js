@@ -149,7 +149,7 @@ function parachute(parent, area, gores, height, main = false) {
 function bridle(parent, capsule, m) {
   const lines = [];
   const swivel = group(parent);
-  ring(swivel, 0, 0, 0, .071, .022, m.steel);
+  ring(swivel, 0, 0, 0, .071, .022, m.steel).rotation.x = pi / 2;
   for (const sign of [-1, 1]) {
     for (const direction of [-1, 1]) {
       const strand = new T.CylinderGeometry(.017, .017, 1, 6, 60, true);
@@ -160,13 +160,18 @@ function bridle(parent, capsule, m) {
   }
   return function set(knot, frame, twist, slack) {
     swivel.position.copy(knot).applyQuaternion(frame);
+    swivel.quaternion.copy(frame);
     const wind = v(-1.54, lerp(1.67, -.918, smooth(slack, .55, 1))).applyQuaternion(frame);
     for (const { strand, sign, direction } of lines) {
       const { position, uv } = strand.attributes;
       const start = v(.383 * sign, .801, .716 * direction).applyQuaternion(capsule.quaternion).add(capsule.position);
       start.y += .7 * smooth(slack, 0, .3);
-      start.lerp(wind, smooth(slack, .25, .61));
-      const end = swivel.position;
+      // Each strap attaches to its own quadrant of the swivel. Spread
+      // the loose ends across the snow as the wind pulls the canopy away.
+      const tail = v(0, 0, (2 * direction + sign) * .05).applyQuaternion(frame).add(wind);
+      start.lerp(tail, smooth(slack, .25, .61));
+      const z = .045 * direction + .021 * sign;
+      const end = v(sign * Math.sqrt(.071 ** 2 - z ** 2), 0, z).applyQuaternion(frame).add(swivel.position);
       for (let i = 0; i < position.count; i++) {
         const f = uv.getY(i), az = 2 * pi * uv.getX(i);
         const h = smooth(f, .254, .86);

@@ -46,7 +46,8 @@ function carriage(parent, m) {
       rod(beams, v(x, .048, z - .024), v(x, .048, z + .024), .007, m.brass, .007, 6);
       if (x !== 0) {
         rod(beams, v(x, .026, z), v(0, .236, z), .012, m.ash);
-        rod(beams, v(x, .026, z), v(x, y, -z), .0026, m.wire);
+        const pin = x + .004 * side;
+        rod(beams, v(pin, .026, z), v(pin, y, -z), .0026, m.wire);
         rod(beams, v(x, .025, z), v(x, y - .056, 2.44 * side), .003, m.wire);
       }
     }
@@ -73,10 +74,8 @@ function carriage(parent, m) {
   const roller = group(parent, 2.8, -.0782);
   roller.name = "Forward rail roller";
   rod(roller, v(0, 0, -.036), v(0, 0, .036), .019, m.alloy, .019, 24);
-  for (const sign of sides) {
-    ring(roller, 0, 0, sign * .03, .017, .002, m.iron);
-    rod(roller, v(.009, 0, -.037), v(.009, 0, .037), .002, m.steel);
-  }
+  for (const sign of sides) ring(roller, 0, 0, sign * .03, .017, .002, m.iron);
+  rod(roller, v(.009, 0, -.037), v(.009, 0, .037), .002, m.steel);
   bake(roller);
   return roller;
 }
@@ -171,12 +170,12 @@ function foreplane(parent, m, sign) {
       }
       if (i < 4) {
         const next = z + 27 * inch;
-        rod(spar, v(0, high, z), v(0, low, next), .002, m.wire);
-        rod(spar, v(0, low, z), v(0, high, next), .002, m.wire);
+        rod(spar, v(.003, high, z), v(.003, low, next), .002, m.wire);
+        rod(spar, v(-.003, low, z), v(-.003, high, next), .002, m.wire);
       }
     }
   }
-  rod(spar, frame(0).add(v(0, 0, -1.81)), frame(0).add(v(0, 0, 1.81)), .007, m.wood);
+  rod(spar, frame(0).add(v(0, 0, -1.81)), frame(0).add(v(0, 0, 1.81)), .008, m.wood);
   for (const x of [-.446, .294]) {
     const border = [];
     for (let i = -36; i <= 36; i += 2) {
@@ -271,7 +270,7 @@ function rudders(parent, m) {
       // wing its roots are only three feet apart to clear both prop discs.
       const corner = top ? v(-1.363, 2.241, side * .4572) : v(-1.317, .025, side * skid);
       const bearing = v(postX, y, 0);
-      rod(boom, corner, bearing, .012, m.wood);
+      rod(boom, corner.clone().lerp(bearing, .01), bearing, .012, m.wood);
       rod(boom, corner, corner.clone().lerp(bearing, .037), .016, m.iron);
       rod(boom, v(rear, top ? 2.351 : .464, side * .372), v(postX, top ? .082 : 2.219, 0), .0027, m.wire);
       rod(frame, v(0, y, 0), v(0, y, side * d), .012, m.wood);
@@ -303,7 +302,8 @@ function rudders(parent, m) {
     rod(boom, v(postX, y - .015), v(postX, y + .015), .023, m.brass);
     for (const side of sides) {
       const x = y < 1 ? .155 : -.286;
-      rod(frame, v(x, .089, d * side), v(x, 2.177, -d * side), .003, m.wire);
+      const pin = x + .004 * side;
+      rod(frame, v(pin, .089, d * side), v(pin, 2.177, -d * side), .003, m.wire);
     }
   }
   bake(boom);

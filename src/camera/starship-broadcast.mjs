@@ -194,6 +194,7 @@ export function starshipFrame(id, f, aspect, point, orientation) {
     up = new Vector3(0, 1, 0);
   let span,
     fov,
+    onboard = false,
     ground = false;
   function fixed(x, y, z, height) {
     position.set(x, y, z).add(pad);
@@ -212,6 +213,7 @@ export function starshipFrame(id, f, aspect, point, orientation) {
       .add(body.position)
       .add(offset);
     up.set(...vertical).applyEuler(body.rotation);
+    onboard = true;
     fov = degrees;
   }
   // Roll the lens about its optical axis, using the visible vehicle
@@ -326,6 +328,7 @@ export function starshipFrame(id, f, aspect, point, orientation) {
       aboard(ship, [0.85, 36.18, -3.92], [0, 36.3, 3.5], [0, 1, 0], 66);
       break;
     case "sat":
+      onboard = true;
       // A short inspection boom rides the rigid bus as the arrays turn.
       position
         .set(1.9, 4.35, 2.05)
@@ -357,6 +360,7 @@ export function starshipFrame(id, f, aspect, point, orientation) {
     range,
     tangent,
     ground,
+    onboard,
     eye: point.clone().addScaledVector(position, 0.001),
   };
 }

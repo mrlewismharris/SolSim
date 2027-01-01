@@ -1,6 +1,6 @@
 export default [
   ["missions", null, "Missions", "Replay a launch, follow a landing or watch a guided flight.", "missions", [
-    "Open *☰ → [browser|Explore Missions]*. Select a flight on the left.",
+    "Open *☰ → [browser|Explore Missions]*. Select a flight to preview it.",
     "Choose [standard|Standard Launch] to set your own pace or [guided|Launch Guided Mission] for a tour.",
     "In [control|Mission control], select an [events|event] or drag the [timeline] to jump.",
     "Tick [auto|Auto-Switch Cameras] for changing angles, or [mission-camera|choose a camera].",
@@ -14,7 +14,9 @@ export default [
       "[soyuz] — switch between the Historical and Planned returns.",
       "[apollo] — land Eagle, then bring Columbia home.",
       "[blackbird] — time two passes over Edwards and inspect the inlet unstart.",
+      "[artemis] — fly Orion past the Moon twice and follow its skip entry.",
       "[falcon] — follow Falcon 9 to a drone ship or track 21 satellites.",
+      "[artemis-ii] — approach the upper stage and watch Earth set behind the Moon.",
       "[starship] — watch two tower catches and 24 individual releases.",
       "[griffin] — try a predicted Moon landing with two rovers."
     ],
@@ -27,11 +29,13 @@ export default [
   }],
   ["browser", "missions", "Explore Missions", "Compare flights by program, vehicle or era.", "missions", [
     "Select *☰ → Explore Missions*.",
-    "Type *Falcon*, *1969* or *rover*. Or choose a suggestion under *Program*, *Mission* or *Era*.",
-    "Select a flight to preview the vehicle, year and route.",
+    "Use *View* to choose *Split view*, *Gallery* or *Timeline*. Split view opens first and shows up to 50 flights per page. SolSim remembers your view and last selected mission.",
+    "Sorting starts at *Recommended* and remembers your last choice. Choose *Recently Added* for the latest additions to SolSim. *Oldest first* and *Newest first* sort by launch date.",
+    "Type *Falcon*, *1969* or *rover*. Check one or more programs, eras or mission types. Each badge shows the mission type.",
+    "Select a flight to preview it. In *Gallery*, pick a photo and use *Back to gallery* to return to the grid.",
     "For [soyuz], select *Historical* for the emergency return or *Planned* for a simulated soft landing.",
     "Choose [standard] or [guided|Launch Guided Mission]. If Starlink 6-2 is waiting, let the satellite catalogue load.",
-    "Clear the search to see every flight again."
+    "Use *Clear filters and search* to see every flight again."
   ]],
   ["standard", "missions", "Standard Launch", "Start before liftoff and choose what to watch.", "standard", [
     "Open *☰ → Explore Missions*. Pick a flight and select *Standard Launch*.",
@@ -54,6 +58,7 @@ export default [
     "[soyuz] pauses seven times in Historical mode. Planned runs without those stops.",
     "[sputnik|Sputnik 1] includes a radio recording and an aerial photograph of the launch site.",
     "[archive|Apollo 11] adds archive clips, pictures and [audio|radio calls].",
+    "[artemis] and [artemis-ii] stream selected NASA footage at 1× with matching automatic camera views.",
     "[webcast|Starlink Group 31-3] has an optional webcast.",
     "Starlink 6-2 and Griffin-1 show short notes with each guided event."
   ]}],
@@ -166,6 +171,8 @@ export default [
     "To take over, select a camera or drag the view. Choose *Resume auto* to rejoin the sequence."
   ], {"Try a sequence": [
     "[apollo] — launch cameras and, where available, [eva|the moonwalk].",
+    "[artemis] — engine deck, solar wing, lunar horizon, heat shield and waterline.",
+    "[artemis-ii] — docking camera, Earthset, solar eclipse and recovery from the air.",
     "[falcon] — upper stage, booster and drone ship.",
     "[starship] — staging, releases and both catches.",
     "[griffin] — pad and onboard views through lander separation."

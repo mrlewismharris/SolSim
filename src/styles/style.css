@@ -655,17 +655,24 @@ body.systemView footer { pointer-events: none; }
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 8px;
-  background: radial-gradient(ellipse 520px 440px at 50% calc(50% - 44px), #0a1e31, #02060e);
+  text-align: center;
+  background: radial-gradient(ellipse 520px 440px at 50% calc(50% - 78px), #0a1e31, #02060e);
   color: #a3bcd2;
   font-size: 13px;
   letter-spacing: .09em;
 }
 #loading strong {
+  margin-block: 8px;
   color: #f7fbff;
   font-size: 30px;
   font-weight: 550;
   letter-spacing: -.035em;
+}
+.loadingTagline {
+  margin-bottom: 50px;
+  color: #d2e9fa;
+  font-size: 16px;
+  letter-spacing: .025em;
 }
 .loadingEclipse {
   position: relative;

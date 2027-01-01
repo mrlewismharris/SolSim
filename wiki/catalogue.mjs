@@ -1,66 +1,86 @@
 import { readFileSync } from "node:fs";
 import { missions } from "../src/spacecraft/missions.js";
 import { missionDetails } from "../src/ui/mission-details.mjs";
-import { eventClock } from "../src/ui/replay-timeline.mjs";
 import { satellites } from "./satellites.mjs";
 
-// Only the two mission idea tables are public here. Keep replay availability
-// and implementation checklists separate from these real-world statuses.
-function missionIdeas(file) {
-  const path = new URL("../docs/roadmap/" + file, import.meta.url);
-  const lines = readFileSync(path, "utf8").split(/\r?\n/);
-  const header = lines.indexOf("| Mission | Destination | Status | Mission profile |");
-  if (header < 0) throw Error("Missing mission ideas table in " + file);
+// Read each roadmap table at build time so the catalogue follows the Markdown.
+function table(lines, file, prefix, width) {
+  const header = lines.findIndex(line => line.startsWith(prefix));
+  if (header < 0) throw Error("Missing " + prefix + " table in " + file);
   const rows = [];
   for (const line of lines.slice(header + 2)) {
     if (!line.trim()) break;
-    const fields = line.split("|").map(part => part.trim());
-    const [, mission, destination, status, profile] = fields;
-    const link = mission?.match(/^\[(.+)\]\((https:\/\/\S+)\)$/);
-    if (fields.length !== 6 || !link || !destination || !status || !profile)
-      throw Error("Invalid mission idea in " + file + " — " + line);
-    rows.push([link[1], destination, status, profile, link[2]]);
+    const fields = line.split("|").slice(1, -1).map(part => part.trim());
+    if (fields.length !== width) throw Error("Invalid row in " + file + " — " + line);
+    rows.push(fields);
   }
-  if (!rows.length) throw Error("Empty mission ideas table in " + file);
+  if (!rows.length) throw Error("Empty table in " + file);
   return rows;
+}
+
+function roadmap(file, tests = false) {
+  const path = new URL("../docs/roadmap/" + file, import.meta.url);
+  const lines = readFileSync(path, "utf8").split(/\r?\n/);
+  const flights = table(lines, file, "| Program | Mission |", tests ? 9 : 7).map(fields => {
+    const [program, mission, ...rest] = fields;
+    const type = tests ? rest.shift() : "";
+    const [date, implemented, full, models, guided, outcome] = rest;
+    const text = mission.replaceAll("**", "");
+    const link = text.match(/^\[(.+?)\]\((\S+)\)(?: · (.*))?$/);
+    const title = link ? link[1] : text;
+    // Keep the description but leave internal audit links out of the public list.
+    const note = link?.[3]?.split(" · ").filter(part => !part.startsWith("[")).join(" · ");
+    const source = link?.[2].startsWith("https://") ? link[2] : "";
+    const features = [full && "Full mission", models && "HQ models", guided && "Guided"].filter(Boolean);
+    const replay = implemented === "✓" ? "Playable" : "Not available";
+    return [title, program, date, replay, ...(tests ? [type, outcome] : []),
+      { source, note, features: features.join(" · ") }];
+  });
+  const ideas = table(lines, file, "| Mission | Destination |", 4).map(([mission, destination, status, profile]) => {
+    const link = mission.match(/^\[(.+)\]\((https:\/\/\S+)\)$/);
+    if (!link || !destination || !status || !profile) throw Error("Invalid mission idea in " + file + " — " + mission);
+    return [link[1], destination, status, profile, { source: link[2] }];
+  });
+  return { flights, ideas };
 }
 
 export function buildCatalogue({ layout, icon, image, copy, write }) {
   const flights = [];
-  const milestones = [];
-  // Each mission has one launch. Use the default timeline for flights with alternate endings.
   for (const mission of missions) {
-    const { id, title, start, vehicle, site, motion, events } = mission;
+    const { id, title, start, vehicle, site, motion } = mission;
     const details = missionDetails[id];
     const photo = "images/flight-" + id + ".jpg";
     copy("../public" + details.image, photo);
     flights.push([title, details.program, new Date(start).toISOString().slice(0, 10),
-      id === "wrightFlyer" ? "1903 Flyer" : vehicle, motion, events.length,
+      id === "wrightFlyer" ? "1903 Flyer" : vehicle, motion,
       { site, photo, alt: details.alt, aliases: details.aliases }]);
-    for (const [i, [, t, label, source = motion]] of events.entries()) {
-      const utc = new Date(start + Math.round(t * 1000)).toISOString();
-      milestones.push([label, title, utc, eventClock(events, i), source, t]);
-    }
   }
 
-  const ideas = [...missionIdeas("missions.md"), ...missionIdeas("test-flights.md")];
-  const data = { missions: flights, milestones, satellites: satellites(), ideas };
+  const main = roadmap("missions.md");
+  const tests = roadmap("test-flights.md", true);
+  const data = { missions: flights, satellites: satellites(), roadmap: main.flights,
+    tests: tests.flights, ideas: [...main.ideas, ...tests.ideas] };
   write("catalogue-data.js", "window.catalogue = " + JSON.stringify(data) + ";");
   copy("catalogue.css");
   copy("catalogue.js");
-  const tab = (key, label, symbol) => `<a href="#${key}">${icon(symbol, 20)}${label}
-    <span>${data[key].length.toLocaleString("en-US")}</span></a>`;
-  const summary = "Browse SolSim replays, flight milestones and satellites, or explore ideas for future missions.";
+  const tab = (key, label, symbol, total = data[key].length) => `<a href="#${key}">${symbol ? icon(symbol, 20) : ""}${label}
+    <span>${total.toLocaleString("en-US")}</span></a>`;
+  const summary = "Browse playable missions and satellites, or explore the mission roadmap.";
   write("catalogue.html", layout("catalogue", "Flight catalogue", summary, `
     <section class="hero"><img src="${image("clean")}" alt="">
       <div><h1>Flight catalogue</h1><p>${summary}</p></div>
     </section>
     <nav class="lists" aria-label="Catalogue lists">
       ${tab("missions", "Missions", "Rocket")}
-      ${tab("milestones", "Milestones", "Flag")}
       ${tab("satellites", "Satellites", "Satellite")}
-      ${tab("ideas", "Mission ideas", "Lightbulb")}
+      ${tab("roadmap", "Mission roadmap", "Map", data.roadmap.length + data.tests.length + data.ideas.length)}
     </nav>
+    <nav class="sections" aria-label="Mission roadmap" hidden>
+      ${tab("roadmap", "Main missions")}
+      ${tab("tests", "Test flights &amp; events")}
+      ${tab("ideas", "Mission ideas")}
+    </nav>
+    <p class="roadmap-note"></p>
     <noscript>Enable JavaScript to search and sort the catalogue.</noscript>
     <div class="tools" hidden>
       <label class="lookup">${icon("Search")}<input type="search" autocomplete="off"></label>

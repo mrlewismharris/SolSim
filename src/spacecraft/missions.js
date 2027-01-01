@@ -82,6 +82,8 @@ export const starlink62 = {
     [515, 0, 0, 0],
   ],
 };
+import { artemis2 } from "./artemis2-events.mjs";
+import { artemis1 } from "./artemis-events.mjs";
 import { apollo11 } from "./apollo-events.mjs";
 import { griffin1 } from "./griffin-events.mjs";
 import { sputnik1 } from "./sputnik-events.mjs";
@@ -90,7 +92,7 @@ import { vostok1 } from "./vostok-events.mjs";
 import { wrightFlyer } from "./wright-events.mjs";
 import { spirit } from "./spirit-events.mjs";
 import { sr71 } from "./sr71-events.mjs";
-export const missions = [starlink62, starlink313, apollo11, griffin1, sputnik1, vostok1, wrightFlyer, soyuz5, sr71, spirit];
+export const missions = [starlink62, starlink313, apollo11, griffin1, sputnik1, vostok1, wrightFlyer, soyuz5, sr71, spirit, artemis1, artemis2];
 export const payloadMission = payload => payload?.group === "31-3" ? starlink313 : payload ? starlink62 : null;
 export const times = (m) =>
   Object.fromEntries(m.events.map(([key, t]) => [key, t]));

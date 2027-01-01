@@ -16,6 +16,7 @@ const uniforms = {
   depthMap: { value: null },
   blurred: { value: null },
   focus: { value: new T.Vector2() },
+  focusPower: { value: -1 },
   clip: { value: new T.Vector2() },
   orthographic: { value: false },
   rayMatrix: { value: new T.Matrix4() },
@@ -57,6 +58,7 @@ export function renderPhotoLens(renderer, camera, { photo, eye, profile }) {
   uniforms.radius.value = 0;
   if (blur) {
     uniforms.focus.value.set(photo.focusX ?? .5, 1 - (photo.focusY ?? .5));
+    uniforms.focusPower.value = photo.focusTarget ? photo.focusPower ?? -1 : -1;
     uniforms.orthographic.value = !!camera.isOrthographicCamera;
     uniforms.clip.value.set(camera.near, camera.far);
     uniforms.earth.value.set(0, 0, 0, 0);

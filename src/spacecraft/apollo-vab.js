@@ -121,7 +121,7 @@ export function assemblyBuilding(
     }
   }
   plate(hall, -79, 160.2, -33.75, 159, 0.45, 136, ivory);
-  wall(-79, 32, 75.5, 135, 64, 83.5);
+  wall(-79, 32, 75.675, 135, 64, 83.15);
   plate(hall, -79, 64.2, 75.5, 136, 0.6, 84, ivory);
   for (let i = 0; i < 8; i++) {
     const x = -138 + i * 16.8;
@@ -145,7 +145,7 @@ export function assemblyBuilding(
     plate(control, 90, 12.4, z, 1, 6.3, 25.5, dark);
     for (let j = 0; j < 13; j++)
       plate(control, 91, 12.4, z - 12 + 2 * j, 2, 6.6, 0.21, ivory);
-    plate(control, 92, 15.75, z, 5, 0.4, 27, ivory);
+    plate(control, 92, 15.75, z, 5, 0.4, 26.9, ivory);
     plate(control, 59, 19, z, 20, 2, 16, steel);
   }
   for (const z of [-97, 29])

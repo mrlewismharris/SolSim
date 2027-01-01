@@ -24,7 +24,7 @@ export default [
   ]],
   ["centre", "track", "Centre the map", "Keep the spacecraft in the middle of the flat map.", "centre", [
     "Find the checkbox under [track].",
-    "Tick *Centre ISS* or *Centre satellite*. The map moves beneath the marker.",
+    "Tick *Centre ISS* or the checkbox labelled with the tracked object’s name. During a replay, use *Centre selected object*. The map moves beneath the marker.",
     "Play at *100×* to see the ground move. Untick to return to the whole map."
   ]],
   ["orbit-lines", "tracking", "Satellite orbit lines", "See a satellite’s path in the 3D view.", "orbiter", [

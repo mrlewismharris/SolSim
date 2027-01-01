@@ -185,7 +185,7 @@ const descriptions = {
   soyuz5: "Twisted parachute lines, the Continue button and the two Soyuz descent curves",
   "sr71-inlet": "Guided close-up of the Blackbird’s inlet on desktop and mobile",
   photo: "Apollo 11 in Photo mode with the thirds grid and subject label enabled",
-  cinematic: "Apollo 11 framed for a widescreen WebM export with the frame count and size estimate",
+  cinematic: "Apollo 11 during ascent with a caption, telemetry, map, gimbal and UTC clock beside a timeline with a mission time jump",
   "spirit-ice": "Guided wing icing inspection on desktop and mobile",
   guided: "Guided mission with Highlights and event arrows",
   missions: "Explore Missions with Apollo 11 and both launch buttons",

@@ -37,7 +37,9 @@ export function createStarship() {
   const flame = new T.PointLight(0xffb271, 0, 130);
   scene.add(local, sun, fill, rim, flame);
   local.add(pad, satellites);
-  const { booster, ship, flaps, boosterSkin, dispenser } = buildStack(local);
+  const stack = new T.Group();
+  local.add(stack);
+  const { booster, ship, flaps, boosterSkin, dispenser } = buildStack(stack);
   const glow = entryGlow(ship);
   const moveTower = buildPad(pad);
   const fade = coastalFlats(pad);
@@ -68,7 +70,7 @@ export function createStarship() {
       [10, -43, 0.22, 5, 0.92],
     ],
   });
-  return (renderer, camera, state, orientation, light, profile) => {
+  return (renderer, camera, state, orientation, light, profile, subject) => {
     const { t, e, booster: tracking, altitude, returning } = state;
     scene.quaternion.copy(orientation);
     sun.position.copy(light).applyQuaternion(orientation.clone().invert());
@@ -142,6 +144,8 @@ export function createStarship() {
     renderer.render(scene, camera);
     const tracked = tracking ? booster : state.deployed ? satellites : ship;
     state.top = new T.Vector3(0, 1, 0).transformDirection(tracked.matrixWorld);
+    if (subject) subject.model = t < e.split ? stack
+      : state.deployed ? satellites.children[state.payload.index] : tracked;
     return scene;
   };
 }

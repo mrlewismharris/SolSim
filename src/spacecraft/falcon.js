@@ -1,4 +1,4 @@
-import { falconPose, falconPower, merlinMounts } from "./falcon-flight.js";
+import { falconPose, falconPower, merlinMounts, placePayload } from "./falcon-flight.js";
 import { bake, group } from "./griffin-hardware.js";
 import { hardwareDetail } from "./hardware-detail.js";
 import { interstageInterior } from "./interstage.js";
@@ -11,7 +11,6 @@ import { updateModelShadow } from "../rendering/model-shadows.js";
 import { padLights } from "./pad-lights.js";
 import * as T from "three";
 import { miniModel } from "./starlink-model.js";
-import { separation } from "./starlink.js";
 
 const white = 0xe9ecea,
   black = 0x1a2029,
@@ -72,7 +71,7 @@ function tower(g, x, z, h, w) {
           t,
           v((s * w) / 2, a, (j * w) / 2),
           v((s * w) / 2, b, (-j * w) / 2),
-          0.09,
+          j > 0 ? .09 : .078,
           steel,
         );
       }
@@ -129,7 +128,7 @@ function serviceHardware(pad, mast) {
     box(pad, 0, 5.8, s * 10, 23, .35, 2.4, steel);
     for (const h of [6.45, 6.96]) box(pad, 0, h, s * 11, 23, .08, .08, rail);
     for (let k = -11; k <= 11; k += 2) {
-      box(pad, k, 6.4, s * 11, .08, 1.2, .065, rail);
+      box(pad, k, 6.38, s * 11, .08, 1.16, .065, rail);
       box(pad, k, 3, s * 10, .28, 6, .28, steel);
     }
     for (const x of [78, 79, 80]) {
@@ -213,7 +212,7 @@ function platform(landing) {
         box(g, s * 57, 5, j * 90, 60, 10, 27, 0xbac4c9);
         box(g, s * 57, 10, j * 90, 61, 0.5, 28, steel);
         for (let k = -2; k <= 2; k++) {
-          box(g, s * 57 + k * 11, 4, j * 76.4, 9, 8, 0.3, steel);
+          box(g, s * 57 + k * 11, 4.05, j * 76.4, 9, 7.9, 0.3, steel);
           box(g, s * 57 + k * 11, 7, j * 76.2, 8, 0.8, 0.3, black);
         }
       }
@@ -330,6 +329,29 @@ function nozzleHeat() {
   return texture;
 }
 
+function shell(parent, profile, color, x = 0, z = 0, segments = 48) {
+  return mesh(parent, new T.LatheGeometry(profile.map(([r, y]) => new T.Vector2(r, y)), segments), color, x, 0, z);
+}
+
+// Reserve each weld band its own strip of the barrel. A capped solid
+// cylinder over the wall also filled the interior at every weld.
+function tankWall(parent, bottom, top, stations, finish, rim) {
+  const heights = [bottom, ...stations.flatMap(y => [y - .05, y + .05])];
+  if (heights.at(-1) < top) heights.push(top);
+  const wall = shell(parent, heights.map(y => [1.83, y]), finish);
+  const { index, attributes: { uv, position } } = wall.geometry;
+  const indices = [];
+  for (let i = 0; i < index.count; i += 6) {
+    const row = index.getX(i) % heights.length;
+    if (row % 2 === 0) indices.push(...index.array.subarray(i, i + 6));
+  }
+  wall.geometry.setIndex(indices);
+  for (let i = 0; i < uv.count; i++) uv.setY(i, (position.getY(i) - bottom) / (top - bottom));
+  for (const y of stations)
+    shell(parent, [[1.83, y - .05], [rim, y - .04], [rim, y + .04], [1.83, y + .05]], steel);
+  return wall;
+}
+
 function rocket(m) {
   const falcon9 = m.id === "56287";
   const root = new T.Group(),
@@ -340,18 +362,18 @@ function rocket(m) {
     shells = [],
     stack = [];
   // Origin at the separation joint. Lower and upper stages use metres.
-  tube(booster, -23.5, 34, 1.83, 0xd1d0c9);
+  tankWall(booster, -40.5, -6.45, [-40, -38, -33, -26, -16, -8, -6.5], 0xd1d0c9, 1.85);
   // The vacuum nozzle nests inside this open interstage until separation.
-  mesh(booster, new T.CylinderGeometry(1.83, 1.83, 6.5, 48, 1, true), black, 0, -3.25, 0);
-  mesh(booster, new T.CylinderGeometry(1.85, 1.85, .1, 48, 1, true), steel, 0, -.3, 0);
-  tube(booster, -41, 1.1, 1.82, black, 1.83);
-  for (const y of [-40, -38, -33, -26, -16, -8, -6.5])
-    tube(booster, y, 0.1, 1.85, steel);
+  tankWall(booster, -6.45, 0, [-.3], black, 1.85);
+  shell(booster, [[0, -41.55], [1.82, -41.55], [1.83, -40.5]], black);
   for (const x of [-1, 1])
     box(booster, x * 1.83, -23, 0, 0.13, 34, 0.21, steel);
   for (const [x, z] of merlinMounts) {
-    tube(booster, -42.2, 1.45, 0.44, black, 0.25, x, z);
-    tube(booster, -42.86, 0.1, 0.46, steel, 0.46, x, z);
+    // Adjacent octaweb centres are 895 mm apart. Keep the rolled
+    // lips clear of one another, with an open throat behind each lip.
+    shell(booster, [[.435, -42.81], [.25, -41.55], [.222, -41.535], [.407, -42.81]], black, x, z);
+    shell(booster, [[.407, -42.81], [.412, -42.94], [.445, -42.94],
+      [.445, -42.84], [.435, -42.81]], steel, x, z);
   }
   for (let i = 0; i < 4; i++) {
     const hinge = group(booster);
@@ -382,8 +404,10 @@ function rocket(m) {
   mesh(upper, new T.RingGeometry(1.41, 1.46, 48), white, 0, -2.875, 0).rotation.x = Math.PI / 2;
   extension.userData.bands = [];
   for (let i = 0; i < 11; i++) {
-    const rib = new T.TorusGeometry(1.43 - i * .066, .024, 6, 48);
-    const band = mesh(upper, rib, black, 0, -2.82 + i * .21, 0);
+    const y = -2.82 + i * .21;
+    const radius = T.MathUtils.lerp(1.44, .55, (y + 2.875) / 2.85);
+    const rib = new T.TorusGeometry(radius + .012, .024, 6, 48);
+    const band = mesh(upper, rib, black, 0, y, 0);
     band.rotation.x = Math.PI / 2;
     band.material = band.material.clone();
     band.material.emissive.copy(extension.material.emissive).multiplyScalar(.51 * (1 - smooth(i, 6, 11)));
@@ -396,19 +420,22 @@ function rocket(m) {
   });
   // Place the flag on the curved tank wall. Start the UV seam on the back
   // of the stage and keep the end caps clear of the painted region.
-  const tank = mesh(upper, new T.CylinderGeometry(1.83, 1.83, 14, 48, 1, false, Math.PI),
-    white, 0, 7, 0);
-  const { normal, uv } = tank.geometry.attributes;
-  for (let i = 0; i < uv.count; i++) if (normal.getY(i)) uv.setXY(i, 0, 0);
+  const tank = tankWall(upper, 0, 13.59, [.22, 4, 9, 13.35], white, 1.84);
+  tank.rotation.y = Math.PI;
+  // Seat the lower face just inside the interstage lining's 1.75 m lip.
+  shell(upper, [[0, 0], [1.72, 0], [1.79, .022], [1.83, 0]], white);
   paintSurface(tank, 672, 840, (x, y) => {
+    y = Math.floor(y * 13.59 / 14);
     if (x < 292 || x >= 380 || y < 598 || y >= 650) return white;
     if (x < 330 && y >= 622) return 0x204374;
     return Math.floor((y - 598) / 4) % 2 ? white : 0xad2633;
   });
   tank.material.side = T.FrontSide;
-  tube(upper, 13.8, 0.42, 1.9, black);
-  tube(upper, 14.3, 0.7, 1.82, steel, 1.5);
-  for (const y of [0.22, 4, 9, 13.35]) tube(upper, y, 0.1, 1.84, steel);
+  // Match both 40-segment fairing lips to the recessed seat. The
+  // shoulder stays with the stage after the two halves pull away.
+  shell(upper, [[1.83, 13.59], [1.9, 13.59], [1.9, 14], [1.84, 14],
+    [1.84, 13.97], [1.78, 13.97], [1.78, 14]], black, 0, 0, 80);
+  shell(upper, [[1.78, 14], [1.5, 14.65], [0, 14.65]], steel, 0, 0, 80);
   box(upper, -1.82, 7, 0, 0.14, 13, 0.16, steel);
   for (const s of [-1, 1]) {
     const half = group(upper, 0, 14, 0);
@@ -536,12 +563,31 @@ export function createFalcon(m) {
       o.receiveShadow = true;
     }
   });
-  const wings = craft.stack.map(sat => sat.children[0].children.filter(o => o.isGroup));
-  return function draw(renderer, camera, state, orientation, light, profile) {
+  // At launch the 12 folded panels share one package. Compressing
+  // every panel's edge into that space left micron-scale gaps. Use a
+  // single cover of the same dimensions until the wing starts opening.
+  const folded = new Map();
+  const wings = craft.stack.map(sat => sat.children[0].children.filter(o => o.isGroup).map(wing => {
+    const panel = wing.children[0], open = panel.geometry;
+    if (!folded.has(open)) {
+      open.computeBoundingBox();
+      const size = open.boundingBox.getSize(v()), centre = open.boundingBox.getCenter(v());
+      const cover = new T.BoxGeometry(...size.toArray()).translate(...centre.toArray());
+      const color = new T.Color(0xb6bdc5);
+      const colors = new Float32Array(cover.attributes.position.count * 3);
+      for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i);
+      cover.setAttribute("color", new T.BufferAttribute(colors, 3));
+      folded.set(open, cover);
+    }
+    return amount => {
+      panel.geometry = amount ? open : folded.get(open);
+      wing.scale.x = .005 + .995 * amount;
+    };
+  }));
+  return function draw(renderer, camera, state, orientation, light, profile, subject) {
     const { t, e, altitude, booster } = state;
     const pose = falconPose(state);
-    const phase = t - e.split,
-      release = Math.max(t - e.deploy, 0);
+    const phase = t - e.split;
     const landing = booster && t >= e.entryEnd;
     scene.quaternion.copy(orientation);
     sun.position.copy(light).applyQuaternion(orientation.clone().invert());
@@ -574,22 +620,9 @@ export function createFalcon(m) {
       g.rotation.z = -sign * age * 0.39;
       g.position.set(sign * age * 2.4, 14 - age * age * 0.45, 0);
     });
-    const settle = smooth(release, 10, 68);
     craft.stack.forEach((g, i) => {
-      const [along, radial, cross] = separation(i, release);
-      g.position.set(-radial, 18.4 + release * 1.2 + along, cross);
-      const offset = state.offsets?.get(i);
-      if (offset) {
-        const [x, y, z] = separation(state.payload.index, release);
-        g.position.lerp(v(-y - offset.y, 18.4 + release * 1.2 + x + offset.x,
-          z + offset.z), smooth(release, 5, 65));
-      }
-      // The launcher lies along +X at deployment. Settle into the same
-      // attitude as the orbit model before the camera hands over.
-      const tumble = Math.sin(release * 0.06) * (1 - settle);
-      g.rotation.set(Math.sin(i * 7) * tumble * .28, Math.cos(i) * tumble * .19, settle * Math.PI / 2);
-      for (const wing of wings[i])
-        wing.scale.x = .001 + .999 * smooth(t, e.arrays + (i % 7), e.end - 5);
+      placePayload(g, i, state);
+      for (const extend of wings[i]) extend(smooth(t, e.arrays + (i % 7), e.end - 5));
     });
     if (pad.visible) {
       const opacity = 1 - smooth(altitude, 1.5, 4);
@@ -650,6 +683,7 @@ export function createFalcon(m) {
     renderer.render(scene, camera);
     const tracked = booster ? craft.booster : t >= e.deploy ? craft.stack[state.payload.index] : craft.root;
     state.top = v(0, 1, 0).transformDirection(tracked.matrixWorld);
+    if (subject) subject.model = tracked;
     return scene;
   };
 }

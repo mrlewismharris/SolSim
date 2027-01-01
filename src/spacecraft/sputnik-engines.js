@@ -96,7 +96,9 @@ function cluster(parent, side, bell, { steel, graphite, alloy }, gimbal = false,
   for (let i = 0; i < 12; i++) {
     const frame = group(engine);
     frame.rotation.y = (pi * i) / 6;
-    plate(frame, 0, 0.464, plateRadius / 2, 0.014, 0.017, plateRadius, graphite);
+    // Stop the radial ribs outside the hub, clear of neighbouring ribs.
+    const hub = .03;
+    plate(frame, 0, 0.464, (plateRadius + hub) / 2, 0.014, 0.017, plateRadius - hub, graphite);
   }
   const mounts = [...main, ...(side ? sideJets : steering)];
   const pivots = [];

@@ -53,7 +53,11 @@ See the Sputnik 1 [site reconstruction](sputnik-site.md) and [hardware audit](sp
 
 The Sputnik 1 [historical audit](sputnik-history.md) and [orbit validation](sputnik-orbit.md#checks-and-limits) show how to document competing accounts, held-out observations and remaining uncertainty.
 
-## 6. Audit every camera in motion
+## 6. Match the broadcast and audit every camera in motion
+
+Whenever a mission broadcast or livestream is available, **always include it in the mission guide and match Auto-Switch Cameras to the broadcast cameras**. Use the original recording where available. Synchronise the video and automatic cuts to the same mission clock, including after pauses, jumps, rewind and Resume auto. Match each shot’s subject, position, direction, framing and zoom. Check the cuts and framing against timestamped reference frames. Record source links, time offsets, gaps and any approximate matches in the mission audit.
+
+Distinguish live coverage from later footage. When the broadcast leaves the flight, loses signal or shows a view the simulator cannot reproduce, keep the relevant action visible and document the substitution. Provide playback controls, a source link and a fallback when video cannot play. The simulation must still work offline.
 
 Run the built replay in a browser. Make a checklist of **every automatic and manually selectable camera against every phase in which it is available**. Record the time range, viewport, findings and retest result. Watch each view in motion, including its first and last usable moments, cuts and changes of subject. Sample long coast intervals throughout the mission and inspect every transition at normal speed.
 
@@ -66,7 +70,14 @@ Run the built replay in a browser. Make a checklist of **every automatic and man
 | Guided equipment close-ups | Watch the move from the preceding view. Check for obstruction, clipping and loss of the part behind the guide. Verify the camera points at the affected hardware on the frozen frame. |
 | Landing, recovery or entry | Check contact with terrain or water, attitude, braking, dust, heating, breakup and the final frame against the evidence. |
 
-Reproduce visual defects before changing code. Save the camera, timestamp and short before-and-after clips for motion issues. Inspect the [shared camera depth logic](../src/camera/mission-depth.js) and confirm the affected camera uses it. Check near and far planes against actual foreground clearance, overlapping faces, depth precision, texture filtering, shadows and terrain blending. Correct the cause, retest the same shot and check other missions affected by shared changes.
+### Prevent z-fighting and clipping
+
+**Every new mission must use the shared depth calculation and pass surface checks before completion.** Apply these rules to the vehicle, payload, site, terrain and moving assemblies, including both sides of every separation.
+
+- Route Auto, manual, orbit and Guided cameras through [missionNear](../src/camera/mission-depth.js). Supply the real lens position and target range. Leave exterior shots on the range-based default. Mark fixed site views with `ground: true`. Use `onboard: true` only where structure sits close to the lens. For a measured foreground limit use `nearLimit` in metres, or supply a verified `subjectRadius` for a bounded subject. Preserve clearance during transitions and verify the near and far planes at both zoom limits.
+- Give each exposed surface one finish. Cut a band or inset into the shell, remove buried faces and duplicate caps, and check tapers, hinges, seams and mating faces in the final baked mesh. Prefer a single mipmapped texture for painted detail. When a separate marking is necessary, conform it to the skin and use [paintedDecal](../src/spacecraft/hardware-detail.js). Keep depth testing enabled. Never offset an entire vehicle to hide an overlap.
+- Add the mission’s geometry and camera tests to `npm run test:depth` and its own model suite. Use the [shared probes](../tests/mission-depth-probes.mjs) to check coincident faces, visible surface depth and foreground clearance. Include targeted rays through thin trim, decals and joints before, during and after movement. Cover instanced or shader-driven surfaces separately. See the [Artemis retest](mission-depth.md) and [examples across the catalogue](mission-depth.md#checks-across-the-catalogue).
+- Check the built replay in motion for flashing, shimmer, disappearing details and texture bleed. Include close, grazing and long-lens views, daylight and shadow, manual and automatic cuts, zoom, pause and rewind. Hold fixed cameras beyond the automatic cut through the widest pan. Check both sides of closures such as fairings and doors, including the last closed frame. Reproduce defects before editing. Save the camera, timestamp, viewport and matching before-and-after clips. Check filtering, shadows and terrain blending separately. Correct the cause, retest the same shot and check other missions affected by shared changes.
 
 ## 7. Verify the complete replay
 

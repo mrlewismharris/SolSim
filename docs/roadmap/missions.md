@@ -4,14 +4,16 @@
 
 | Program | Mission | Launch | Implemented | Full mission | HQ Models | Guided Mission |
 | --- | --- | --- | :---: | :---: | :---: | :---: |
-| Early aviation | [Wright Flyer](../../docs/missions.md#wright-flyer) · four powered flights, guided rail and camp views, fourth-flight spectator zoom · [historical comparison open](../../docs/wright-audit.md) | 1903-12-17 | ✓ | | ✓ | ✓ |
-| Sputnik | [Sputnik 1](../../docs/missions.md#sputnik-1) · first artificial satellite | 1957-10-04 | ✓ | ✓ | ✓ | ✓ |
-| Vostok | [Vostok 1](../../docs/missions.md#vostok-1) · first human spaceflight · [audit open](../../docs/vostok-audit.md) | 1961-04-12 | ✓ | | | ✓ |
-| Soyuz | [Soyuz 5](../../docs/missions.md#soyuz-5) · docking, two spacewalks with braced exits, a pivoting handrail and separate entries into Soyuz 4, seven guided equipment close-ups, emergency and planned returns, capsule exit, passenger aircraft sighting and parachute rescue · [ascent and recovery evidence open](../../docs/soyuz-audit.md#remaining-evidence) | 1969-01-15 | ✓ | | ✓ | ✓ |
-| Apollo | Apollo 11 | 1969-07-16 | ✓ | ✓ | ✓ | ✓ |
-| Starlink | Starlink 6-2 | 2023-04-19 | ✓ | ✓ | | ✓ |
-| Starlink | [Starlink Group 31-3](https://www.spacex.com/launches/starship-flight-16/) · Starship Flight 16 | 2026-12-21 | ✓ | ✓ | ✓ | ✓ |
-| CLPS | Griffin-1 · predicted | 2027-01-06 | ✓ | ✓ | ✓ | ✓ |
+| Early aviation | [Wright Flyer](../../docs/missions.md#wright-flyer) · four powered flights, guided rail and camp views, fourth-flight spectator zoom · [historical comparison open](../../docs/wright-audit.md) · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 1903-12-17 | ✓ | | ✓ | ✓ |
+| Sputnik | [Sputnik 1](../../docs/missions.md#sputnik-1) · first artificial satellite · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 1957-10-04 | ✓ | ✓ | ✓ | ✓ |
+| Vostok | [Vostok 1](../../docs/missions.md#vostok-1) · first human spaceflight · [audit open](../../docs/vostok-audit.md) · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 1961-04-12 | ✓ | | | ✓ |
+| Soyuz | [Soyuz 5](../../docs/missions.md#soyuz-5) · docking, two spacewalks with braced exits, a pivoting handrail and separate entries into Soyuz 4, seven guided equipment close-ups, emergency and planned returns, capsule exit, passenger aircraft sighting and parachute rescue · [ascent and recovery evidence open](../../docs/soyuz-audit.md#remaining-evidence) · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 1969-01-15 | ✓ | | ✓ | ✓ |
+| Apollo | [Apollo 11](../missions.md#apollo-11) · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 1969-07-16 | ✓ | ✓ | ✓ | ✓ |
+| Artemis | [Artemis I](../../docs/missions.md#artemis-i) · SLS Block 1, Orion’s two lunar flybys, distant retrograde orbit, skip entry and splashdown · [NASA TV in Guided](../artemis-tv.md) · [replay audit](../../docs/artemis.md) · [surface retest](../mission-depth.md) | 2022-11-16 | ✓ | ✓ | ✓ | ✓ |
+| Starlink | [Starlink 6-2](../missions.md#starlink-6-2) · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 2023-04-19 | ✓ | ✓ | | ✓ |
+| Artemis | [Artemis II](../missions.md#artemis-ii) · Integrity crewed flyby, proximity operations, solar eclipse, entry and Pacific splashdown · [NASA coverage](../artemis2-tv.md) · [surface retest](../mission-depth.md) · [historical comparison open](../artemis2.md) | 2026-04-01 | ✓ | | ✓ | ✓ |
+| Starlink | [Starlink Group 31-3](https://www.spacex.com/launches/starship-flight-16/) · Starship Flight 16 · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 2026-12-21 | ✓ | ✓ | ✓ | ✓ |
+| CLPS | [Griffin-1](../missions.md#griffin-1) · predicted · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 2027-01-06 | ✓ | ✓ | ✓ | ✓ |
 | Apollo | **[Apollo 13](https://www.nasa.gov/mission/apollo-13/)** · lunar flyby and emergency return | 1970-04-11 | | | | |
 | Space Shuttle | **[STS-1](https://www.nasa.gov/mission/sts-1/)** · first Space Shuttle flight | 1981-04-12 | | | | |
 | Apollo | **[Apollo 8](https://www.nasa.gov/mission/apollo-8/)** · first crewed lunar orbit | 1968-12-21 | | | | |
@@ -29,10 +31,9 @@
 | Chang’e | **[Chang’e 4](https://science.nasa.gov/resource/first-look-change-4/)** · first soft landing on the Moon’s far side | 2018-12-07 | | | | |
 | Planetary defence | **[DART](https://science.nasa.gov/mission/dart/)** · impact that changed the orbit of Dimorphos | 2021-11-24 | | | | |
 | Chandrayaan | **[Chandrayaan-3](https://www.isro.gov.in/ISRO_EN/Release_of_Chandrayaan-3_science_data_to_the_Scientific_Community.html)** · Vikram and Pragyan near the lunar south pole | 2023-07-14 | | | | |
-| Artemis | **[Artemis I](https://www.nasa.gov/mission/artemis-i/)** · Orion’s uncrewed trip around the Moon and back | 2022-11-16 | | | | |
 | Sputnik | **[Sputnik 2](https://www.nasa.gov/history/60-years-ago-the-first-animal-in-orbit/)** · Laika, the first animal to orbit Earth | 1957-11-03 | | | | |
 | Mercury | **[Freedom 7](https://www.nasa.gov/mission/mercury-redstone-3-freedom-7/)** · Alan Shepard, first American in space | 1961-05-05 | | | | |
-| Explorer | Explorer 1 | 1958-02-01 | | | | |
+| Explorer | **[Explorer 1](https://science.nasa.gov/mission/explorer-1/)** · first US satellite | 1958-02-01 | | | | |
 | Vanguard | Vanguard 1 | 1958-03-17 | | | | |
 | Sputnik | Sputnik 3 | 1958-05-15 | | | | |
 | Luna | Luna 1 | 1959-01-02 | | | | |
@@ -213,7 +214,6 @@
 | Planetary defence | Hera | 2024-10-07 | | | | |
 | Jupiter exploration | Europa Clipper | 2024-10-14 | | | | |
 | CLPS | Blue Ghost Mission 1 | 2025-01-15 | | | | |
-| Artemis | Artemis II | 2026-04-01 | | | | |
 
 ## Future missions and concepts
 

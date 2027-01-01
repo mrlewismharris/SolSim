@@ -52,7 +52,7 @@ function rollerChain(root, m, x, side, timing = false) {
       return p;
     };
     if (!timing) {
-      rod(sleeves, along(.16), along(.84), .016, m.steel);
+      rod(sleeves, along(.165), along(.835), .016, m.steel);
       for (const t of [.16, .83]) rod(sleeves, along(t), along(t + .01), .018, m.alloy);
     }
     for (const t of branch < 0 ? [0, 1 / 7, 6 / 7] : [1, 6 / 7, 1 / 7]) path.push(along(t));
@@ -177,7 +177,7 @@ function engine(root, m) {
     // Seat the bearers on the spars. Keep the grain parallel to the load.
     plate(body, -.007, .563, z, .052, 1.16, .035, m.wood, .004).rotation.z = PI / 2;
     for (const x of [-.562, .548]) {
-      plate(body, x, .525, z, .047, .076, .035, m.ash, .002);
+      plate(body, x, .525, z, .047, .076, .03, m.ash, .002);
       plate(body, x, .563, z, .026, .056, .039, m.steel, .002);
       rod(body, v(x, .59, z), v(x, .599, z), .007, m.brass, .007, 6);
     }
@@ -208,7 +208,7 @@ function engine(root, m) {
   axial(body, m.bronze, .435, crankY, crankZ, .03, .006);
   for (let i = 0; i < 9; ++i) {
     const a = tau * i / 9;
-    axial(body, m.iron, .426, crankY + .083 * sin(a), crankZ + .083 * cos(a), .008, .003, 12);
+    axial(body, m.iron, .427, crankY + .083 * sin(a), crankZ + .083 * cos(a), .008, .004, 12);
     axial(body, m.alloy, .428, crankY + .083 * sin(a), crankZ + .083 * cos(a), .005, .009, 6);
   }
   for (let i = 0; i < 8; i++) {
@@ -329,7 +329,7 @@ function plumbing(root, m) {
   rod(body, tank, v(.519, 2.302, -1.036), .037, m.steel, .037, 24);
   for (const y of [2.053, 2.27]) {
     rod(body, v(.519, y - .008, -1.036), v(.519, y + .008, -1.036), .039, m.brass);
-    plate(body, .549, y, -1.036, .082, .016, .025, m.iron);
+    plate(body, .549, y, -1.036, .082, .012, .025, m.iron);
   }
   rod(body, v(.519, 2.301, -1.036), v(.519, 2.323, -1.036), .018, m.brass);
   wire(body, [[.519, 2.025, -1.036], [.55, 1.963, -1.03], [.564, 1.93, -.892],
@@ -378,7 +378,7 @@ function propeller(root, m, side, x) {
   for (const y of [.55, 2.346]) {
     const anchor = v(-.607, y, z);
     rod(support, anchor, fore, .015, m.steel);
-    rod(support, anchor, aft, .017, m.steel);
+    rod(support, anchor.clone().lerp(aft, .01), aft, .017, m.steel);
     rod(support, anchor, anchor.clone().lerp(aft, .052), .023, m.brass);
     for (const out of [1.037, 2.444])
       rod(support, fore, v(-.604, y, side * out), .0029, m.wire, .0029, 5);

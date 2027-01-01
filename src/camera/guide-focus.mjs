@@ -19,12 +19,16 @@ export function focusTarget(camera, target, up, start, z, fit, progress) {
 
 const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
 
+export function landmarkProgress({ elapsed, duration }) {
+  const seconds = Math.min(duration * .32, flightDuration() / 1000);
+  return reduced?.matches || !seconds ? 1 : Math.min(1, elapsed / seconds);
+}
+
 // Start with this instant's normal broadcast shot. Recomputing the move
 // from mission time keeps the same framing on rewind and during export.
 export function focusLandmark(camera, landmark, tangent, room) {
-  const { target, position, up, width, height, elapsed, duration } = landmark;
-  const seconds = Math.min(duration * .32, flightDuration() / 1000);
-  const progress = reduced?.matches || !seconds ? 1 : Math.min(1, elapsed / seconds);
+  const { target, position, up, width, height } = landmark;
+  const progress = landmarkProgress(landmark);
   const start = camera.quaternion.clone();
   camera.position.lerp(position, MathUtils.smootherstep(progress, 0, .8));
   const fit = halfFovTangent * position.distanceTo(target) / Math.max(width / room.width, height / room.height);
@@ -61,7 +65,12 @@ export function approachPart(camera, shot, part, progress, centre, defaultTangen
   // Cancel any existing manual magnification at the end of the move.
   const lens = shot?.tangent ?? defaultTangent;
   const tangent = lens * (part.tangent * zoom / lens) ** progress;
-  return { range: distance, eye, tangent, ground: part.ground };
+  // Keep the camera's foreground limit while leaving a mounted view.
+  // Otherwise use the interpolated range, including during the zoom.
+  return {
+    position: camera.position, range: distance, eye, tangent, ground: part.ground,
+    onboard: shot?.onboard || part.onboard, nearLimit: shot?.nearLimit ?? part.nearLimit,
+  };
 }
 
 // Aircraft scenes share a local metre frame and fit the lens to the free

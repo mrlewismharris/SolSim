@@ -30,14 +30,14 @@ function landing(bridge, m, y, radius) {
   for (const sign of sides) {
     const z = w * sign;
     for (const x of [.2, 1.37, 2.56, 3.76, back]) {
-      rod(bridge, v(x, y, z), v(x, y + 1.15, z), .033, m.paint);
+      rod(bridge, v(x, y + .07, z), v(x, y + 1.15, z), .033, m.paint);
       plate(bridge, x, y - .053, sign * 2.26, .118, .18, 1.025, m.paint);
     }
     for (const h of [-.04, .58, 1.14]) {
       const r = h < 0 ? .086 : .03;
-      rod(bridge, v(.2, y + h, z), v(back, y + h, z), r, m.paint);
-      rod(bridge, v(.2, y + h, z), v(.2, y + h, sign * (radius + .04)), r, m.paint);
-      rod(bridge, v(back, y + h, z), v(back, y + h, sign * .84), r, m.paint);
+      rod(bridge, v(.2, y + h, z), v(back - .016, y + h, z), r, m.paint);
+      rod(bridge, v(.2, y + h, z - sign * .01), v(.2, y + h, sign * (radius + .04)), r, m.paint);
+      rod(bridge, v(back, y + h, z - sign * .01), v(back, y + h, sign * .84), r, m.paint);
     }
     plate(bridge, 2.56, y + .15, z, 4.81, .15, .057, m.ochre);
     plate(bridge, 3.13, y - .164, sign * 1.97, 3.89, .12, .15, m.steel);
@@ -63,11 +63,12 @@ function shelter(deck, m) {
     const x = .61 * s;
     for (const z of [1.91, 2.86]) {
       plate(hood, x, .025, z, .118, .05, .123, m.iron);
-      rod(hood, v(x, 0, z), v(x, 1.78, z), .024, m.steel);
+      rod(hood, v(x, .05, z), v(x, 1.78, z), .024, m.steel);
       rod(hood, v(x, 1.78, z), v(0, 1.95, z), .024, m.steel);
     }
     rod(hood, v(x, 1.78, 1.91), v(x, 1.78, 2.86), .026, m.steel);
-    plate(hood, x / 2, 1.892, 2.384, .666, .025, 1.02, sheet).rotation.z = -.272 * s;
+    const roof = new T.PlaneGeometry(.61 / Math.cos(.272), 1.02).rotateX(-Math.PI / 2);
+    part(hood, roof, sheet, x / 2, 1.892, 2.384).rotation.z = -.272 * s;
     // Gathered side curtains, with folds that catch the low winter sun.
     const curtain = new T.PlaneGeometry(.97, 1.75, 48, 6);
     const pos = curtain.attributes.position;
@@ -78,7 +79,7 @@ function shelter(deck, m) {
     curtain.computeVertexNormals();
     part(hood, curtain, sheet, x, .9, 2.385).rotation.y = s * Math.PI / 2;
     plate(hood, x * .66, .892, 2.86, .398, 1.73, .029, sheet);
-    rod(hood, v(x * .34, .03, 2.875), v(x * .34, 1.757, 2.875), .016, m.zinc);
+    rod(hood, v(x * .34, .03, 2.875), v(x * .34, 1.742, 2.875), .016, m.zinc);
   }
   rod(hood, v(0, 1.95, 1.91), v(0, 1.95, 2.86), .025, m.steel);
   rod(hood, v(-.618, 1.78, 2.86), v(.618, 1.78, 2.86), .058, m.paint);
@@ -191,27 +192,36 @@ function railApproach(parent, m) {
     const length = side < 0 ? 79 : side > 0 ? 94 : 108;
     const centre = d => 9 * side * (1 - smooth(d, 0, length));
     const line = group(track);
-    for (let i = 0; i < length; ++i) {
-      const z = centre(i), next = centre(i + 1);
-      const angle = Math.atan(next - z);
-      const between = (y, offset, width, height, finish) => {
-        const piece = plate(line, -250.5 - i, y, (z + next) / 2 + offset,
-          Math.hypot(1, next - z), height, width, finish);
-        piece.rotation.y = angle;
-      };
-      // Set the side ballast just below the straight bed at the join.
-      between(side ? 5.884 : 5.899, 0, side ? 3.48 : 4.65, .1, m.ballast);
-      if (!side || Math.abs(z) > 2.5)
-        plate(line, -250 - i, 5.967, z, .21, .061, 2.43, m.iron).rotation.y = angle;
-      for (const hand of sides) between(side ? 5.976 : 5.98, hand * gauge, side ? .12 : .15, .10, m.zinc);
-    }
-    // The yard stops at x=-248 on the outer sidings. On the centre
-    // track the ballast reaches -250, but the rails only reach -249.
-    const gap = side ? 2 : 1;
-    if (side) plate(line, -249, 5.899, 9 * side, 2, .1, 3.48, m.ballast);
-    plate(line, -249, 5.964, 9 * side, .21, .064, 2.43, m.iron);
-    for (const hand of sides) {
-      plate(line, -250 + gap / 2, 5.98, 9 * side + hand * gauge, gap, .10, side ? .12 : .15, m.zinc);
+    // Bend a continuous strip across the turnout. Shared cross sections
+    // keep neighbouring metre-long segments from overlapping in the curves.
+    const strip = (start, limit, y, offset, width, finish) => {
+      let end = length;
+      while (side && Math.abs(centre(end - 1)) <= limit) --end;
+      const span = end - start;
+      const g = new T.BoxGeometry(span, finish === m.zinc ? .08 : .1, width, span);
+      const { position } = g.attributes;
+      for (let j = 0; j < position.count; j++) {
+        const d = start + span / 2 - position.getX(j);
+        position.setZ(j, position.getZ(j) + centre(d));
+        // Lower each siding slightly as it merges into the main line.
+        if (side) {
+          const drop = finish === m.zinc && side > 0 ? .024 : .012;
+          position.setY(j, position.getY(j) - drop * smooth(d, 0, 30));
+        }
+      }
+      g.computeVertexNormals();
+      part(line, g, finish, -250 - start - span / 2, y, offset);
+    };
+    // Sidings stop where they meet the through track. The yard stops
+    // at -248 on sidings, -249 for the main rails and -250 for its bed.
+    strip(side ? -2 : 0, 2.5, 5.899, 0, side ? 3.48 : 4.65, m.ballast);
+    for (const hand of sides)
+      strip(side ? -2 : -1, .1, 5.99, hand * gauge, side ? .12 : .15, m.zinc);
+    for (let i = -1; i < length; ++i) {
+      const z = centre(i);
+      if (side && Math.abs(z) <= 2.5) break;
+      const angle = Math.atan(centre(i + 1) - z);
+      plate(line, -250 - i, 5.967, z, .21, .061, 2.43, m.iron).rotation.y = angle;
     }
   }
   bake(track);

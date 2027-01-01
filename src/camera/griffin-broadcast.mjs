@@ -130,6 +130,6 @@ export function griffinFrame(id, flight, aspect) {
     position: lens, target: aim, up: world(vertical, 0),
     eye: point.clone().addScaledVector(lens, .001),
     tangent: Math.tan(degToRad(fov / 2)) / Math.min(1, aspect / 1.1),
-    range: lens.distanceTo(aim),
+    range: lens.distanceTo(aim), onboard: true,
   };
 }

@@ -301,3 +301,32 @@ body[data-mission-dock="bottom"] #guide {
   height: auto;
   margin-bottom: 5px;
 }
+
+#artemisBroadcast {
+  margin-top: var(--mission-gap);
+  color: #abc4d8;
+  font-size: 11px;
+}
+#guide #artemisFilm {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: 29cqh;
+}
+#artemisBroadcast .guideRow {
+  gap: var(--ui-tight);
+  flex-wrap: wrap;
+}
+#artemisSource {
+  flex: 1;
+  color: var(--cyan);
+}
+#guide #artemisBroadcast button {
+  padding-inline: var(--ui-tight);
+  height: var(--mission-small);
+  font-size: 11px;
+}
+#artemisStatus:not(:empty) {
+  display: block;
+  margin-top: var(--ui-tight);
+  font-size: 11px;
+}

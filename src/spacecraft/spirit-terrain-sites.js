@@ -120,7 +120,7 @@ function builder() {
     }
     mesh.instanceMatrix.needsUpdate = true;
   }
-  return { box, round, oval, glow, beam, visitor, random, pick, finish, shade, run };
+  return { part, box, round, oval, glow, beam, visitor, random, pick, finish, shade, run };
 }
 
 function woods(b,x,z,scale) {
@@ -133,6 +133,14 @@ function woods(b,x,z,scale) {
   }
 }
 
+// One folded deck spans each hangar. Preserve the sharp crease at the
+// ridge without the two coincident end faces of the original slabs.
+const roof = new T.BoxGeometry(1,1,1,1,1,2).toNonIndexed();
+const deck = roof.attributes.position;
+for (let i=0; i<deck.count; i++)
+  deck.setY(i,deck.getY(i)+3.6*(.5-2*Math.abs(deck.getZ(i))));
+roof.computeVertexNormals();
+
 function hangar(b,x,z,paris) {
   const width = paris ? 60 : 34;
   const height = paris ? 10.4 : 8.2;
@@ -141,15 +149,15 @@ function hangar(b,x,z,paris) {
   const trim = paris ? 0x554839 : 0x3f4843;
   b.box(x,height/2,z,width,height,34,wall);
   b.shade(x,z,width*1.56,56);
-  b.box(x,height*.414,face+.01,width-3,height*.828,.44,0x363834);
+  b.box(x,height*.414+.03,face+.01,width-3,height*.828-.06,.44,0x363834);
+  b.part(roof,x,height+1.56,z,width+1,1,35.6,trim);
   for (const d of [-1,1]) {
-    b.box(x,height+1.56,z+d*8.7,width+1,1,18.3,trim,[d*.2,0,0]);
     b.box(x+width*.333*d,height*.41,face+.37,width*.25,height*.82,.4,wall);
     b.box(x,height+1,face*d+(1-d)*z,width,2,.18,trim);
     b.box(x+d*(width/2-.34),height/2,face+.32,.45,height,.35,trim);
     b.box(x+d*width*.202,height*.41,face+.65,.28,height*.82,.32,trim);
     b.beam([x+d*width*.222,.21,face+.614],[x+d*width*.422,height*.78,face+.614],.163,trim);
-    b.beam([x+d*width*.422,.21,face+.614],[x+d*width*.222,height*.78,face+.614],.163,trim);
+    b.beam([x+d*width*.422,.21,face+.65],[x+d*width*.222,height*.78,face+.65],.163,trim);
     b.box(x+d*width*.327,height*.408,face+.63,width*.21,.24,.16,trim);
     for (const sign of [-1,1]) {
       b.box(x+d*width*.327+sign*width*.056,height*.408,face+.58,.11,height*.8,.14,trim);
@@ -222,13 +230,22 @@ export function createAirfields() {
   }
   for (let i=0;i<35;i++) woods(ny,1690+ny.random()*90,-59+ny.random()*65,1.86);
   for (let i=0;i<26;i++) motorcar(ny,12+7*i,-45-ny.random()*7,false);
-  for (let i=0;i<28;i++) motorcar(ny,124+i*42,-51-ny.random()*23,false);
+  for (let i=0;i<28;i++) motorcar(ny,127.5+i*42,-51-ny.random()*23,false);
   for (let i=0;i<158;i++) motorcar(fr,-465+i*6,-168-fr.random()*19,true);
   for (let i=0;i<380;i++) {
     const x = 12+ny.random()**2*251;
     ny.visitor(x,(ny.random()<.46?1:-1)*(18.2+ny.random()*13),true);
   }
-  for (let i=0;i<1240;i++) fr.visitor(-384+fr.random()*753,-102-fr.random()*43);
+  // Keep the distant crowd standing side by side, preserving the seeded
+  // positions and random sequence for everyone outside a collision.
+  const waiting = [];
+  for (let i=0;i<1240;i++) {
+    let x = -384+fr.random()*753;
+    const z = -102-fr.random()*43;
+    while (waiting.some(([a,b]) => Math.abs(x-a)<.42 && Math.abs(z-b)<.39)) x += .45;
+    waiting.push([x,z]);
+    fr.visitor(x,z);
+  }
   for (let i=0;i<264;i++) runners.visitor(-44+runners.random()*88,-runners.random()*19,true,true);
   for (let i=-7;i<=7;i++) {
     const x = 69*i;
@@ -298,7 +315,8 @@ function ironTower() {
     for (const sx of [-1,1]) for (const sz of [-1,1]) {
       for (const inset of [0,1]) {
         b.beam([sx*(r-inset*w),h,sz*r],[sx*(q-inset*s),top,sz*q],1.23,steel);
-        b.beam([sx*r,h,sz*(r-inset*w)],[sx*q,top,sz*(q-inset*s)],1.24,steel);
+        // The two adjoining faces share the corner pier.
+        if (inset) b.beam([sx*r,h,sz*(r-w)],[sx*q,top,sz*(q-s)],1.24,steel);
         b.beam([sx*(r-inset*w),h,sz*r],[sx*(q-(1-inset)*s),top,sz*q],.75,steel);
         b.beam([sx*r,h,sz*(r-inset*w)],[sx*q,top,sz*(q-(1-inset)*s)],.75,steel);
       }
@@ -319,10 +337,13 @@ function ironTower() {
       b.glow(r*d,h+1,i,1.64,1.5,1.63,bulbs);
     }
   }
-  for (let i=0;i<28;i++) for (const d of [-1,1]) {
-    const p = j => [2.65*(j-14), 47-33*((j-14)/14)**2];
-    b.beam([...p(i),d*39],[...p(i+1),d*39],2.78,steel);
-    b.beam([d*39,p(i)[1],p(i)[0]],[d*39,p(i+1)[1],p(i+1)[0]],2.78,steel);
+  // Join the sampled arch stations into one continuous curved member.
+  const curve = Array.from({length:29}, (_,i) =>
+    new T.Vector3(2.65*(i-14),47-33*((i-14)/14)**2,0));
+  const arch = new T.TubeGeometry(new T.CatmullRomCurve3(curve),28,1.39,8);
+  for (const d of [-1,1]) {
+    b.part(arch,0,0,d*39,1,1,1,steel);
+    b.part(arch,d*39,0,0,1,1,1,steel,[0,Math.PI/2,0]);
   }
   const group = b.finish();
   group.rotation.y = .69;

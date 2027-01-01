@@ -26,7 +26,7 @@ export function sitePart(node, name, description) {
 // the rocket. Bake each once, then share geometry between opposite arms.
 function bearing(frame, m, x, y, span) {
   const axle = (a, b, r, mat) => rod(frame, v(x, y, a), v(x, y, b), r, mat, r, 24);
-  axle(-span, span, 0.2, m.steel);
+  axle(0.6 - span, span - 0.6, 0.2, m.steel);
   for (const s of sides) {
     plate(frame, x, (y + 6) / 2, s * (span - 0.32), 1.1, y - 6, 0.45, m.paint);
     plate(frame, x, 6.26, s * (span - 0.32), 1.9, 0.46, 0.82, m.iron);
@@ -169,11 +169,11 @@ function access(m, clearance) {
       }
       const wing = (half + 0.39) * 0.5 * s;
       plate(tower, outer.x - 0.35, height, wing, 0.7, 0.16, half - 0.39, m.iron);
-      plate(tower, outer.x, height, wing, 0.09, 0.25, half - 0.39, m.paint);
+      plate(tower, outer.x, height, wing, 0.09, 0.25, half - 0.51, m.paint);
       for (let k = 0; k < 4; k++) {
-        plate(tower, cx - 0.35, height - 0.115, ((k + 0.5) * half * s) / 4, w - 0.7, 0.095, 0.058, m.zinc);
+        plate(tower, cx - 0.35, height - 0.1275, ((k + 0.5) * half * s) / 4, w - 0.74, 0.095, 0.058, m.zinc);
       }
-      plate(tower, cx, height - 0.11, half * s, w, 0.22, 0.11, m.paint);
+      plate(tower, cx, height - 0.11, half * s, w - 0.04, 0.22, 0.11, m.paint);
       rod(tower, nose, v(edge - 10.6, height - 2.1, 0.8 * s), 0.063, m.paint);
       for (let i = 0; i <= 4; i++) {
         const foot = outer.clone().lerp(nose, i / 4);
@@ -279,7 +279,7 @@ function tailHardware(m) {
       0.067,
       m.rubber,
     );
-    rod(umbilical, v(-1.83, -2.43, z - 0.1), v(-2.04, -2.43, z - 0.1), 0.091, m.steel);
+    rod(umbilical, v(-1.83, -2.43, z - 0.1), v(-2.04, -2.43, z - 0.1), 0.084, m.steel);
   }
   plate(umbilical, -2.04, -2.43, -0.1, 0.18, 0.25, 0.39, m.ochre).rotation.y = -0.55;
   return [bake(fork), bake(umbilical)];
@@ -289,7 +289,7 @@ function tailHardware(m) {
 function stairs(base, m) {
   for (let i = 0; i < 10; i++) {
     plate(base, 11.06 - i * 0.29, 6.19 + i * 0.195, 0, 0.31, 0.088, 1.26, m.iron);
-    plate(base, 11.19 - i * 0.29, 6.228 + i * 0.195, 0, 0.064, 0.02, 1.26, m.steel);
+    plate(base, 11.19 - i * 0.29, 6.228 + i * 0.195, 0, 0.064, 0.02, 1.22, m.steel);
   }
   for (const s of sides) {
     const z = 0.67 * s;

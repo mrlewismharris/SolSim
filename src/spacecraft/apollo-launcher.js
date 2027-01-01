@@ -176,8 +176,8 @@ export function mobileLauncher(parent, camera) {
     [14, -23.3],
   ];
   for (const s of [-1, 1]) {
-    plate(frame, 0, -3.8, s * opening, 13.8, 7.8, 0.22, dark);
-    plate(frame, s * opening, -3.8, 0, 0.22, 7.8, 13.8, dark);
+    plate(frame, 0, -3.8, s * opening, 2 * opening + 0.22, 7.8, 0.22, dark);
+    plate(frame, s * opening, -3.8, 0, 0.22, 7.8, 2 * opening - 0.22, dark);
     for (const y of [-7.4, -3.8, -0.5]) {
       plate(frame, -5.5, y, s * 20.55, 49.38, 0.28, 0.28, dark);
       plate(frame, -5.5 + s * 24.55, y, 0, 0.28, 0.28, 40.82, dark);
@@ -198,26 +198,29 @@ export function mobileLauncher(parent, camera) {
         plate(frame, x, -6.3 + 0.33 * i, s * 20.65, 2.7, 0.13, 0.18, steel);
     }
     // Perimeter walkway, feed lines and equipment enclosures.
-    plate(frame, -5.5, 0.02, s * 18.8, 46, 0.04, 0.15, yellow);
-    plate(frame, -5.5 + s * 23, 0.02, 0, 0.15, 0.04, 37.6, yellow);
+    plate(frame, -5.5, 0.02, s * 18.8, 46.15, 0.04, 0.15, yellow);
+    plate(frame, -5.5 + s * 23, 0.02, 0, 0.15, 0.04, 37.45, yellow);
+    // One saddle under each bank of pipes. Stagger the elbows so
+    // adjacent return legs run parallel all the way round the bend.
+    for (let x = -27; x <= 10; x += 5)
+      plate(frame, x, 0.22, s * 10.99, 0.3, 0.48, 2.67, dark);
     for (let i = 0; i < 4; i++) {
       const z = s * (10 + i * 0.66);
+      const elbow = 11 + i * 0.66;
       rod(
         frame,
         v(-29, 0.51, z),
-        v(11, 0.51, z),
+        v(elbow, 0.51, z),
         i ? 0.18 : 0.31,
         i ? steel : ivory,
       );
       rod(
         frame,
-        v(11, 0.51, z),
-        v(11, 0.51, z - s * 2),
+        v(elbow, 0.51, z),
+        v(elbow, 0.51, z - s * 2),
         i ? 0.18 : 0.31,
         i ? steel : ivory,
       );
-      for (let x = -27; x <= 10; x += 5)
-        plate(frame, x, 0.23, z, 0.3, 0.46, 0.69, dark);
       plate(frame, -25 + i * 8, 0.75, s * 15.4, 4.3, 1.5, 2.5, steel);
       plate(frame, -25 + i * 8, 1.55, s * 15.4, 4.5, 0.17, 2.7, ivory);
     }
@@ -237,7 +240,7 @@ export function mobileLauncher(parent, camera) {
         steel,
       );
       for (const x of [-11, -4, 3, 7])
-        rod(frame, v(x, 0.32, z), v(x + 0.15, 0.32, z), 0.2, dark);
+        rod(frame, v(x, 0.32, z), v(x + 0.15, 0.32, z), 0.185, dark);
     }
 
     // The pad remains behind during rollout. Six pedestals straddle
@@ -273,16 +276,10 @@ export function mobileLauncher(parent, camera) {
     for (let i = 1; i < profile.length; i++) {
       const [z, y] = profile[i - 1],
         [end, bottom] = profile[i];
-      panel(
-        pad,
-        0,
-        (y + bottom) / 2,
-        (s * (z + end)) / 2,
-        17.3,
-        0.62,
-        Math.hypot(end - z, bottom - y) + 0.1,
-        dark,
-      ).rotation.x = s * Math.atan2(y - bottom, end - z);
+      // Shear each panel to the two profile heights. Vertical end
+      // faces meet exactly, including at the crest of the deflector.
+      const skirt = plate(pad, 0, (y + bottom) / 2, s * (z + end) / 2, 17.3, 0.62, end - z, dark);
+      skirt.geometry.applyMatrix4(new T.Matrix4().makeShear(0, 0, 0, 0, 0, s * (bottom - y) / (end - z)));
     }
     // Pipe galleries and feed risers on both sides of the trench.
     for (const t of [-1, 1]) {
@@ -335,7 +332,7 @@ export function mobileLauncher(parent, camera) {
           pad,
           v(x, -12.8, t * 56),
           v(x, -23.5, t * 73),
-          0.47,
+          0.45,
           i ? steel : ivory,
         );
       }
@@ -383,11 +380,11 @@ export function mobileLauncher(parent, camera) {
   for (const x of [-16, 16]) {
     panel(pad, x, -19.16, 168.6, 13, 0.12, 200.24, deck).rotation.x =
       Math.atan2(9.885, 200);
-    panel(pad, Math.sign(x) * 16.92, -19.29, 64.05, 16.16, 9.93, 9.1, concrete);
-    panel(pad, x, -14.21, 44.55, 13, 0.15, 48.1, deck);
+    panel(pad, Math.sign(x) * 16.94, -19.29, 64.05, 16.12, 9.93, 9.1, concrete);
+    panel(pad, x, -14.21, 44.55, 13.04, 0.15, 48.1, deck);
   }
   // Recessed west-side equipment rooms and air intake beneath the apron.
-  panel(pad, -63.2, -21.35, 0, 19.5, 5.8, 42, concrete);
+  panel(pad, -63.2, -21.33, 0, 19.5, 5.76, 42, concrete);
   panel(pad, -63.2, -18.42, 0, 20.5, 0.3, 43, ivory);
   for (let z = -16; z <= 16; z += 8) {
     plate(pad, -73, -21.3, z, 0.4, 3.6, 6, dark);

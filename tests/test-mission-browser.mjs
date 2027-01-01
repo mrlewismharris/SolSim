@@ -59,12 +59,145 @@ try {
   await open();
   assert.ok(await p.isHidden("#globalResults"));
   assert.ok(await p.isHidden("#mainMenu"));
-  assert.equal(await p.locator("#missionList button").count(), 10);
+  assert.equal(await p.locator("#missionList button").count(), 12);
   await p.waitForFunction(() => document.querySelector("#missionPicture").naturalWidth);
   await snap("desktop");
+  const view = mode => p.getByRole("combobox", { name: "View", exact: true }).selectOption(mode);
+  const ids = () => p.locator("#missionList button").evaluateAll(buttons => buttons.map(b => b.value));
+  const picks = ["griffin1", "apollo11", "starlink313", "artemis2", "artemis1", "sputnik1"];
+  assert.equal(await p.inputValue("#missionView"), "split");
+  assert.equal(await p.inputValue("#missionOrder"), "recommended");
+  assert.deepEqual((await ids()).slice(0, 6), picks);
+  assert.equal(await p.innerText("#selectedMission"), "Griffin-1");
+  assert.ok(await p.isHidden("#missionPages"));
+  const recent = ["artemis2", "artemis1", "spirit", "sr71", "soyuz5", "vostok1", "wrightFlyer",
+    "sputnik1", "starlink313", "griffin1", "apollo11", "56287"];
+  await p.selectOption("#missionOrder", { label: "Recently Added" });
+  assert.deepEqual(await ids(), recent);
+  assert.equal(await p.innerText("#selectedMission"), "Artemis II");
+  await view("gallery");
+  assert.deepEqual(await ids(), recent.slice(0, 6));
+  await p.click("#nextMissionPage");
+  assert.deepEqual(await ids(), recent.slice(6));
+  await view("timeline");
+  assert.deepEqual(await ids(), recent);
+  await p.fill("#missionQuery", "Moon");
+  assert.deepEqual(await ids(), ["artemis2", "artemis1", "griffin1", "apollo11"]);
+  await p.click("#clearMissionFilters");
+  await view("split");
+  await p.selectOption("#missionOrder", "recommended");
+  await choose("soyuz5");
+  await p.fill("#missionQuery", "Apollo 11");
+  await p.click("#closeMissions");
+  await open();
+  assert.equal(await p.innerText("#selectedMission"), "Soyuz 5");
+  await view("gallery");
+  assert.equal(await p.inputValue("#missionPage"), "1");
+  await choose("sr71");
+  await p.selectOption("#missionOrder", "newest");
+  await p.reload();
+  await p.waitForSelector("#loading", { state: "detached" });
+  await open();
+  assert.equal(await p.inputValue("#missionView"), "gallery");
+  assert.equal(await p.inputValue("#missionOrder"), "newest");
+  assert.equal(await p.inputValue("#missionPage"), "0");
+  assert.deepEqual((await ids()).slice(0, 3), ["griffin1", "starlink313", "artemis2"]);
+  assert.equal(await p.locator("#missionList [aria-pressed=true]").getAttribute("value"), "sr71");
+  await view("split");
+  assert.equal(await p.innerText("#selectedMission"), "SR-71 Blackbird");
+  await p.selectOption("#missionOrder", "oldest");
+  const badges = () => p.locator("#missionList button").evaluateAll(buttons =>
+    buttons.map(button => [button.value, button.querySelector(".missionType").innerText]));
+  const catalogue = await badges();
+  assert.deepEqual(catalogue, [
+    ["wrightFlyer", "Aviation"], ["spirit", "Aviation"], ["sputnik1", "Satellite"],
+    ["vostok1", "Earth orbit"], ["soyuz5", "Earth orbit"], ["apollo11", "Lunar landing"],
+    ["sr71", "Aviation"], ["artemis1", "Lunar orbit"], ["56287", "Satellite"],
+    ["artemis2", "Lunar flyby"], ["starlink313", "Satellite"], ["griffin1", "Lunar landing"],
+  ]);
+  const size = () => p.locator("#missionBrowser").evaluate(el => [el.clientHeight, el.scrollHeight]);
+  const full = await size();
+  assert.equal(full[0], full[1]);
+  assert.ok(await p.locator("#missionList").evaluate(el => el.scrollHeight > el.clientHeight));
+  const toggle = async (key, ...values) => {
+    const filter = p.locator("#mission" + key);
+    await filter.locator("summary").click();
+    for (const value of values) await filter.getByLabel(value, { exact: true }).click();
+    await p.keyboard.press("Escape");
+    assert.ok(await p.isVisible("#missionBrowser"));
+    assert.ok(!await filter.evaluate(el => el.open));
+  };
+  await toggle("Program", "Starlink", "Apollo");
+  await toggle("Era", "1960s", "2020s");
+  await toggle("Type", "Satellite", "Lunar landing");
+  assert.deepEqual(await ids(), ["apollo11", "56287", "starlink313"]);
+  await p.selectOption("#missionOrder", "recommended");
+  assert.deepEqual(await ids(), ["apollo11", "starlink313", "56287"]);
+  await p.fill("#missionQuery", "Starship");
+  for (const mode of ["gallery", "timeline", "split"]) {
+    await view(mode);
+    assert.deepEqual(await badges(), [["starlink313", "Satellite"]]);
+    assert.equal(await p.locator(".missionFilters input:checked").count(), 6);
+    assert.equal(await p.inputValue("#missionQuery"), "Starship");
+    assert.deepEqual(await size(), full);
+  }
+  await toggle("Era", "2020s");
+  assert.ok(await p.isVisible("#missionEmpty"));
+  await p.click("#showAllMissions");
+  assert.equal(await p.locator(".missionFilters input:checked").count(), 0);
+  assert.deepEqual((await ids()).slice(0, 6), picks);
+  await p.selectOption("#missionOrder", "oldest");
+  assert.deepEqual(await badges(), catalogue);
+  await choose("soyuz5");
+  await p.selectOption("#launchScenario", "soyuz5-planned");
+  await view("gallery");
+  assert.deepEqual(await badges(), catalogue.slice(0, 6));
+  assert.ok(await p.isHidden("#missionDetail"));
+  await snap("gallery");
+  await choose("soyuz5");
+  assert.equal(await p.inputValue("#launchScenario"), "soyuz5-planned");
+  assert.match(await p.innerText("#missionMeta"), /Predicted/);
+  await p.click("#backToGallery");
+  await p.click("#nextMissionPage");
+  assert.deepEqual(await badges(), catalogue.slice(6));
+  assert.ok(await p.isDisabled("#nextMissionPage"));
+  await choose("griffin1");
+  assert.equal(await p.innerText("#missionBadge"), "Lunar landing");
+  await p.click("#backToGallery");
+  assert.equal(await p.inputValue("#missionPage"), "1");
+  assert.equal(await p.evaluate(() => document.activeElement.value), "griffin1");
+  await p.keyboard.press("Home");
+  await p.keyboard.press("ArrowDown");
+  assert.equal(await p.evaluate(() => document.activeElement.value), "vostok1");
+  await p.keyboard.press("Enter");
+  await view("timeline");
+  assert.deepEqual(await badges(), catalogue);
+  assert.equal(await p.innerText("#selectedMission"), "Vostok 1");
+  await p.click("#nextMission");
+  assert.equal(await p.inputValue("#launchScenario"), "soyuz5");
+  await choose("apollo11");
+  await snap("timeline");
+  await p.keyboard.press("ArrowRight");
+  assert.equal(await p.innerText("#selectedMission"), "SR-71 Blackbird");
+  await p.keyboard.press("End");
+  assert.ok(await p.isDisabled("#nextMission"));
+  await p.selectOption("#missionOrder", "newest");
+  assert.ok(await p.isDisabled("#prevMission"));
+  assert.deepEqual(await badges(), [...catalogue].reverse());
+  await p.selectOption("#missionOrder", "oldest");
+  await toggle("Type", "Lunar landing");
+  assert.deepEqual(await badges(), [catalogue[5], catalogue[11]]);
+  await p.click("#missionType summary");
+  await p.locator("#missionType").getByRole("button", { name: "Clear selection" }).click();
+  assert.deepEqual(await badges(), catalogue);
+  await toggle("Era", "1960s");
+  await p.click("#clearMissionFilters");
+  await p.click("#closeMissions");
+  await open();
+  assert.equal(await p.inputValue("#missionView"), "timeline");
+  await view("split");
   for (const text of ["Astrobotic", "Starlink 6-2", "Starlink Group 31-3", "Vostok"]) {
-    await p.locator("#missionSuggestions").getByText(text, { exact: true }).click();
-    assert.equal(await p.inputValue("#missionQuery"), text);
+    await p.fill("#missionQuery", text);
     assert.equal(await p.locator("#missionList button").count(), 1);
   }
   for (const [query, expected] of [
@@ -74,8 +207,10 @@ try {
     ["1960s", ["vostok1", "soyuz5", "apollo11"]], ["Soyuz-5", ["soyuz5"]], ["wire recorder", ["soyuz5"]], ["Vostok-1", ["vostok1"]], ["Gagarin", ["vostok1"]],
     ["8K72K", ["vostok1"]], ["Восток", ["vostok1"]],
     ["Sputnik-1", ["sputnik1"]], ["1950s", ["sputnik1"]], ["PS-1", ["sputnik1"]],
-    ["8K71PS", ["sputnik1"]], ["Спутник", ["sputnik1"]], ["Moon", ["apollo11", "griffin1"]], ["lunar landing", ["apollo11", "griffin1"]],
-    ["NASA", ["apollo11"]], ["Armstrong", ["apollo11"]], ["apOLLo11", ["apollo11"]],
+    ["8K71PS", ["sputnik1"]], ["Спутник", ["sputnik1"]], ["Moon", ["apollo11", "artemis1", "artemis2", "griffin1"]], ["lunar landing", ["apollo11", "griffin1"]],
+    ["Artemis 1", ["artemis1"]], ["Artemis 2", ["artemis2"]], ["Integrity", ["artemis2"]],
+    ["SLS", ["artemis1", "artemis2"]], ["Orion", ["artemis1", "artemis2"]],
+    ["NASA", ["apollo11", "artemis1", "artemis2"]], ["Armstrong", ["apollo11"]], ["apOLLo11", ["apollo11"]],
     ["Griffin1", ["griffin1"]], ["Starlink62", ["56287"]],
     ["SpaceX", ["56287", "starlink313", "griffin1"]], ["SpaceX 2023", ["56287"]],
     ["Tranquility", ["apollo11"]], ["Starlink 31-3", ["starlink313"]],
@@ -92,6 +227,10 @@ try {
   await p.keyboard.press("Home");
   assert.equal(await p.evaluate(() => document.activeElement.value), "apollo11");
   await p.keyboard.press("ArrowDown");
+  assert.equal(await p.evaluate(() => document.activeElement.value), "artemis1");
+  await p.keyboard.press("ArrowDown");
+  assert.equal(await p.evaluate(() => document.activeElement.value), "artemis2");
+  await p.keyboard.press("ArrowDown");
   assert.equal(await p.evaluate(() => document.activeElement.value), "griffin1");
   assert.equal(await p.innerText("#selectedMission"), "Griffin-1");
   await p.keyboard.press("Tab");
@@ -100,15 +239,16 @@ try {
   assert.ok(await p.isHidden("#missionDetail"));
   await p.getByRole("button", { name: "Show all missions" }).click();
   assert.equal(await p.inputValue("#missionQuery"), "");
-  assert.equal(await p.locator("#missionList button").count(), 10);
+  assert.equal(await p.locator("#missionList button").count(), 12);
   for (const [id, preview] of [["spirit", /wing icing/], ["sr71", /inlet unstart/], ["soyuz5", /wire recorder/], ["wrightFlyer", /all four flights/], ["vostok1", /two separate landings/], ["sputnik1", /radio signal/], ["apollo11", /footage, radio and captions/],
-    ["griffin1", /Written highlights.*rover/], ["56287", /Written highlights.*deployment/],
+    ["artemis1", /both lunar flybys/], ["artemis2", /NASA video/], ["griffin1", /Written highlights.*rover/], ["56287", /Written highlights.*deployment/],
     ["starlink313", /optional Flight 16 webcast/]]) {
     await choose(id);
     assert.ok(await p.isVisible("#guidePreview"));
     assert.match(await p.innerText("#guidePreview"), preview);
     assert.match(await p.innerText("#guidePreview"), /Automatic cameras/);
   }
+  await view("timeline");
   await p.fill("#missionQuery", "apollo 1969");
   await p.hover("#guidedLaunch");
   assert.match(await p.getAttribute("#guidedLaunch", "title"), /footage/);
@@ -119,10 +259,17 @@ try {
   await p.uncheck("#autoBroadcast");
   assert.ok(!(await p.isChecked("#autoBroadcast")));
   await open();
+  assert.equal(await p.innerText("#selectedMission"), "Apollo 11");
+  await view("split");
   await choose("griffin1");
   await p.setViewportSize({ width: 390, height: 844 });
   await snap("mobile");
-  assert.ok(await p.locator("#missionBrowser").evaluate(el => el.scrollWidth <= el.clientWidth));
+  for (const mode of ["split", "timeline", "gallery"]) {
+    await view(mode);
+    assert.ok(await p.locator("#missionBrowser").evaluate(el => el.scrollWidth <= el.clientWidth));
+    assert.equal(await p.locator("#missionList [aria-pressed=true]").getAttribute("value"), "griffin1");
+  }
+  await choose("griffin1");
   await p.click("#guidedLaunch");
   await p.waitForSelector("#eventGuide");
   await p.waitForFunction(() => document.querySelector("#autoBroadcast").checked);
@@ -154,6 +301,8 @@ try {
   await p.click("#playReplay");
   await p.waitForFunction(() => document.querySelector("#guidedEvents").selectedIndex === 2);
   assert.equal(await p.inputValue("#subject"), "griffin1");
+  assert.equal(await p.textContent("#followLabel"), "Centre selected object");
+  assert.equal(await p.getAttribute("#trackGlobe", "aria-label"), "Earth and ground track centred on the selected object");
   await snap("griffin-guide");
   await highlights.uncheck();
   await p.click("#guideClose");
@@ -162,10 +311,12 @@ try {
   await p.click("#eventForward");
   await p.waitForFunction(() => document.querySelector("#guidedEvents").selectedIndex === 3);
   await open();
+  await view("split");
   await choose("56287");
   await p.click("#guidedLaunch");
   await p.waitForSelector("#eventGuide");
   assert.equal(await p.inputValue("#subject"), "56287");
+  assert.equal(await p.textContent("#followLabel"), "Centre selected object");
   assert.ok(await p.isVisible("#broadcastControls"));
   await p.waitForFunction(() => document.querySelector("#autoBroadcast").checked);
   assert.ok(await p.isVisible("#engineStatus"));

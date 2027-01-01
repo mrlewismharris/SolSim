@@ -43,8 +43,8 @@ export function landerBody(parent, m) {
     plate(body, 0, y, 0, 2.65, 0.17, 2.65, m.black, 0.045);
     for (const s of [-1, 1]) {
       plate(body, 0, y + s * 0.076, 0, 2.69, 0.028, 2.69, m.alloy, 0.012);
-      plate(body, s * 1.331, y, 0, 0.018, 0.12, 2.64, m.white);
-      plate(body, 0, y, s * 1.331, 2.64, 0.12, 0.018, m.white);
+      plate(body, s * 1.331, y, 0, 0.018, 0.116, 2.64, m.white);
+      plate(body, 0, y, s * 1.331, 2.64, 0.116, 0.018, m.white);
       for (let i = -7; i <= 7; i++) {
         rod(
           body,
@@ -136,7 +136,7 @@ export function landerBody(parent, m) {
     );
     rod(
       bay,
-      v(s * 0.28, -0.33, 0.075),
+      v(s * 0.28, -0.33, 0.068),
       v(s * 0.28, -0.33, 0.153),
       0.038,
       m.alloy,
@@ -239,7 +239,7 @@ function leg(body, m, s, z) {
     const a = (j * pi) / 4;
     rod(
       base,
-      v(0, 0.102, 0),
+      v(0.04 * Math.cos(a), 0.088, 0.04 * Math.sin(a)),
       v(0.2 * Math.cos(a), 0.034, 0.2 * Math.sin(a)),
       0.011,
       m.chrome,

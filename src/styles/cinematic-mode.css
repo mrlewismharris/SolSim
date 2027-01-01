@@ -1,16 +1,62 @@
 #cinematicMode {
-  --edge: clamp(10px, 2vw, 28px);
-  --gutter: clamp(14px, var(--ui-pad), 20px);
-  zoom: var(--menu-scale, 1);
-  width: min(390px, 100vw / var(--menu-scale, 1) - 2 * var(--edge));
+  --cinematic-view-width: 50vw;
+  --cinematic-view-height: 100dvh;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  height: 100dvh;
   max-width: none;
-  max-height: calc(100dvh / var(--menu-scale, 1) - 2 * var(--edge));
-  margin: auto var(--edge) auto auto;
-  padding: var(--gutter);
-  background: #071624f2;
+  max-height: none;
+  overflow: hidden;
+  color: white;
+  background: transparent;
+}
+#cinematicDrawer {
+  --gutter: clamp(14px, var(--ui-pad), 20px);
+  container-type: inline-size;
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 50vw;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--gutter);
+  border-radius: 0;
+  border-width: 0 0 0 1px;
+  background: #071321fa;
   font-size: var(--ui-text);
   line-height: 1.45;
   overscroll-behavior: contain;
+}
+#cinematicForm {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+#cinematicSettings {
+  flex: 1;
+  overflow: auto;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 0 var(--gutter) 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #627e94 transparent;
+  scroll-padding-block: 8px;
+}
+#cinematicProgress { overflow: auto; }
+#cinematicSettings[hidden] ~ .cinematicActions { margin-top: 12px; }
+body:has(#cinematicMode[open]:not(.placingCamera) #cinematicDrawer:not([hidden]) #cinematicForm:not([hidden])) :is(#space, #cinematicOverlay) {
+  width: 50vw;
+}
+#cinematicOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  object-fit: contain;
 }
 #cinematicMode::backdrop { background: transparent; }
 body:has(#cinematicMode[open]) > #uiTooltip { visibility: visible; }
@@ -28,7 +74,19 @@ body:has(#cinematicMode[open]) > #uiTooltip { visibility: visible; }
   margin-block: 0;
 }
 #cinematicTitle svg { color: var(--cyan); width: 21px; height: 21px; flex: none; }
-.cinematicHeading { gap: 3px; }
+.cinematicHeading, .cinematicActions {
+  flex: none;
+  background: #071321;
+  padding-block: 10px;
+}
+.cinematicHeading { gap: 3px; border-bottom: 1px solid var(--line); }
+.cinematicActions { display: flex; gap: 8px; border-top: 1px solid var(--line); }
+.cinematicActions #previewShot[hidden] + #previewCinematic { width: 55%; }
+.cinematicActions:has(#previewShot:not([hidden])) {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+}
+.cinematicActions #startCinematic { grid-column: 1 / -1; }
 .cinematicHeading button {
   width: max(30px, var(--ui-control));
   height: max(30px, var(--ui-control));
@@ -37,14 +95,20 @@ body:has(#cinematicMode[open]) > #uiTooltip { visibility: visible; }
   flex: none;
 }
 #toggleCinematic[aria-expanded=true] { color: var(--cyan); background: var(--ui-selected); }
-#cinematicMode:has(#cinematicForm[hidden]) {
-  margin: var(--edge) var(--edge) auto auto;
+#cinematicDrawer:has(#cinematicForm[hidden]) {
+  container-type: normal;
+  bottom: auto;
   width: max-content;
-  padding: 5px;
+  padding: 0 6px;
 }
 #cinematicMode:has(#cinematicForm[hidden]) #cinematicTitle { display: none; }
 .cinematicShot {
-  margin: 12px 0 var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: var(--gutter) 0;
   padding: 10px 12px;
   border-radius: var(--ui-radius);
   background: #24c4fc12;
@@ -58,7 +122,7 @@ body:has(#cinematicMode[open]) > #uiTooltip { visibility: visible; }
   gap: 12px;
 }
 .cinematicFields label { display: grid; gap: 5px; min-width: 0; }
-.cinematicFields :is(input,select) {
+.cinematicFields :is(input,select), #cinematicFocus {
   background: var(--ui-field);
   border: 1px solid var(--ui-outline);
   padding: 0 7px;
@@ -90,12 +154,11 @@ body:has(#cinematicMode[open]) > #uiTooltip { visibility: visible; }
 }
 #cinematicMode p { color: var(--ui-muted); margin: 5px 0 0; font-size: 12px; }
 #cinematicStatus { overflow-wrap: anywhere; color: var(--cyan); }
-#cinematicStatus:not(:empty) { margin-top: 12px; }
+#cinematicStatus:not(:empty) { padding-block: 8px; }
 #cinematicStatus.error { color: #ffbf8e; }
 #cinematicOutput { margin-top: 10px; }
 #cinematicBar { width: 100%; height: 13px; accent-color: var(--cyan); margin: 10px 0; }
-#startCinematic, #cancelCinematic {
-  margin-top: var(--gutter);
+#startCinematic, #cancelCinematic, #previewCinematic, #previewShot {
   width: 100%;
   min-height: max(40px, var(--ui-control));
   font-size: 14px;
@@ -103,14 +166,216 @@ body:has(#cinematicMode[open]) > #uiTooltip { visibility: visible; }
 }
 #startCinematic { background: var(--cyan); color: #021924; }
 #startCinematic:enabled:hover { background: #a1eefe; }
-#cancelCinematic { border: 1px solid var(--ui-outline); }
-@media (max-width: 900px), (max-height: 580px) {
-  #cinematicMode { --menu-scale: 1; --edge: 8px; --gutter: 12px; }
+#cancelCinematic, #previewCinematic, #previewShot { border: 1px solid var(--ui-outline); }
+#cinematicFocus { width: 60%; }
+#cinematicLens label:last-child { margin: 10px 0; }
+#cinematicDrawer h3 { font-size: 14px; font-weight: 600; margin: 0 0 12px; }
+#cameraMovement { position: static; padding-bottom: var(--gutter); margin-bottom: var(--gutter); border-bottom: 1px solid var(--line); }
+#cameraMovement button {
+  min-height: max(32px, var(--ui-control));
+  border: 1px solid var(--ui-outline);
+  padding-inline: 8px;
 }
-@media (max-width: 900px) and (orientation: portrait) {
-  #cinematicMode { margin: auto auto var(--edge); max-height: 43dvh; }
+#cameraMovement button[aria-pressed=true], #cameraMovement .timelineAdd button {
+  color: var(--cyan);
+  background: var(--ui-selected);
+  border-color: var(--ui-active-border);
+}
+#cameraMovement button:enabled:hover { background: var(--ui-hover); }
+.segmentFields button, #cameraOverview { align-self: end; height: max(36px, var(--ui-control)); }
+.timelineReadout, .timelineAdd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.timelineTools {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-top: 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  background: #071321;
+}
+.timelineReadout { margin-bottom: 10px; }
+#cinematicDrawer .timelineReadout h3 { margin: 0 auto 0 0; }
+#shotReadout { font: 12px var(--mono); color: var(--cyan); }
+#shotScrub { flex: 1; min-width: 0; margin: 0 4px; }
+#shotTimeline { display: grid; gap: 10px; }
+.segment {
+  min-width: 0;
+  border: 1px solid var(--ui-outline);
+  border-radius: 10px;
+  background: #0c1c2c;
+  scroll-margin-block: 8px;
+}
+#shotTimeline :is(input, select, button), .segment { scroll-margin-top: 96px; }
+#cinematicMode:not(.previewing) .segment.selected, .segment.playing { border-color: var(--ui-active-border); }
+#cinematicMode:not(.previewing) .segment.selected .segmentHead, .segment.playing .segmentHead { background: #0e2d42; }
+.segmentHead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9px;
+  padding: 6px 8px;
+}
+#cameraMovement .segmentHead button {
+  border: 0;
+  padding: 0 7px;
+  background: transparent;
+  color: var(--ui-muted);
+}
+#cameraMovement .segmentHead .segmentTitle {
+  color: #e7f3fc;
+  gap: 9px;
+  padding-left: 0;
+  justify-content: start;
+  cursor: grab;
+  touch-action: none;
+  min-width: 0;
+  flex: 1;
+}
+.segmentTitle span { text-align: left; font-weight: 650; }
+.segmentTitle svg { flex: none; }
+.segmentTitle svg:first-child { color: var(--ui-muted); }
+.segmentTitle svg:nth-child(2), #cinematicMode:not(.previewing) .selected .segmentTitle span, .playing .segmentTitle span { color: var(--cyan); }
+.timeSegment .segmentTitle svg:nth-child(2), .timeSegment.selected .segmentTitle span { color: #ffcd83; }
+#cinematicMode:not(.previewing) .timeSegment.selected { border-color: #ffcd8388; }
+#cinematicMode:not(.previewing) .timeSegment.selected .segmentHead { background: #302a23; }
+.segmentStamp, .segmentTitle small { color: var(--ui-muted); font: 12px var(--mono); }
+.segmentStamp { margin-right: 8px; }
+.segmentTitle small { white-space: nowrap; }
+#cameraMovement .segmentHead [data-command=remove] { color: #ffb5a3; }
+.segmentHead [aria-expanded=true] svg { transform: rotate(180deg); }
+.segmentFields { padding: 12px; border-top: 1px solid var(--line); }
+.segment:has(.segmentFields:not([hidden])) .segmentHead { border-radius: 9px 9px 0 0; }
+.segment.dragging { opacity: .55; }
+.segment.destination { outline: 2px solid var(--ui-focus); }
+#cameraMovement .wide { grid-column: 1 / -1; margin: 0; }
+#cinematicPresets { margin-top: 14px; }
+.cinematicFields label { grid-template-rows: auto 1fr; }
+.cinematicFields label > :is(select, input) { align-self: end; }
+@container (min-width: 490px) {
+  #cameraMovement > .cinematicFields, .cameraSegment .segmentFields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .timeSegment .segmentFields { grid-template-columns: 1fr 1.6fr; }
+  .cinematicActions:has(#previewShot:not([hidden])) { grid-template-columns: 1fr 1.12fr 1.3fr; }
+  .cinematicActions #startCinematic { grid-column: auto; }
+  #cinematicPresets .cinematicFields { grid-template-columns: minmax(0,1fr) auto auto; align-items: end; }
+  #cinematicPresets .cinematicFields .wide { grid-column: auto; }
+  .outputFields, #cinematicSampling .cinematicFields {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (min-width: 595px) {
+  .cameraSegment .segmentFields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container (max-width: 538px) {
+  .segmentHead { flex-wrap: wrap; gap: 0; }
+  .segmentStamp { order: 1; width: 100%; padding-left: 23px; font-size: 11px; }
+  .segmentTitle small { font-size: 11px; }
+  #cameraMovement .segmentHead .segmentTitle { gap: 5px; }
+  #cameraMovement .segmentHead button { padding-inline: 5px; }
+}
+@container (max-width: 405px) {
+  #shotTimeline :is(input, select, button), .segment { scroll-margin-top: 132px; }
+  #cameraMovement > .cinematicFields { gap: 8px; }
+  #cameraMovement > .cinematicFields > :last-child:not([hidden]) { grid-column: 1 / -1; }
+  #shotScrub { flex: 1 0 100%; margin: 4px 0; }
+  .timelineAdd { flex-wrap: wrap; gap: 6px; }
+  .timelineAdd button { flex: 1; }
+  .segmentHead .segmentTitle svg:nth-child(2) { display: none; }
+  .segmentHead .segmentTitle { flex-wrap: wrap; }
+  .segmentFields { padding: 10px; gap: 8px; }
+  .timeSegment .segmentFields { grid-template-columns: 1fr; }
+  #cinematicStart { font-size: 11px; }
+  #cinematicTitle { font-size: 15px; }
+  .cinematicFields { font-size: 12px; }
+}
+#cinematicMode.previewing #cinematicDrawer { opacity: .76; }
+#cinematicMode.previewing .cinematicActions { visibility: hidden; }
+#cinematicPlayback {
+  container-type: inline-size;
+  width: var(--cinematic-view-width);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+#cinematicPlayback strong {
+  font: 750 32px/1 var(--ui-font);
+  text-align: center;
+  color: red;
+  text-shadow: 0 1px 4px #000;
+}
+.previewControls {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  width: min(680px, 100% - 24px);
+  padding: 12px 14px;
+  background: #071321ed;
+  border: 1px solid var(--ui-outline);
+  border-radius: var(--ui-radius);
+  font-size: 13px;
+}
+.previewReadout {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+#previewScope { font-weight: 600; }
+#previewUtc { margin-left: 6px; color: var(--ui-muted); font: 12px var(--mono); }
+#previewTime { margin-left: auto; color: var(--cyan); font: 12px var(--mono); }
+.previewControls button { min-height: max(36px, var(--ui-control)); padding-inline: 12px; }
+#pausePreview { min-width: 100px; background: var(--cyan); color: #021924; font-weight: 650; }
+#pausePreview.paused .lucide-pause, #pausePreview:not(.paused) .lucide-play { display: none; }
+#stopPreview { background: var(--ui-selected); }
+.previewTrack { position: relative; }
+#previewScrub { display: block; width: 100%; height: 32px; margin: 0; touch-action: none; }
+#previewCuts { position: absolute; inset: 4px 8px; pointer-events: none; }
+#previewCuts span {
+  position: absolute;
+  height: 100%;
+  width: 2px;
+  border-block: 5px solid var(--ui-muted);
+}
+@container (max-width: 520px) {
+  .previewControls { grid-template-columns: 1fr 1fr; gap: 4px 10px; padding: 10px; }
+  .previewTrack { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 900px), (max-height: 580px) {
+  #cinematicDrawer { --gutter: 12px; }
+  body:has(#cinematicMode[open]) { --menu-scale: 1; }
+}
+@media (max-height: 600px), (max-width: 720px) and (orientation: portrait) {
+  .timelineTools { position: static; }
+  #shotTimeline :is(input, select, button), .segment { scroll-margin-top: 8px; }
+}
+@media (max-width: 720px) and (orientation: portrait), (max-width: 540px) {
+  #cinematicMode { --cinematic-view-width: 100vw; --cinematic-view-height: 45dvh; }
+  #cinematicMode.previewing #cinematicDrawer { display: none; }
+  #cinematicDrawer:has(#cinematicForm:not([hidden])) {
+    top: 45dvh;
+    width: 100%;
+    border-width: 1px 0 0;
+  }
+  body:has(#cinematicMode[open]:not(.placingCamera) #cinematicDrawer:not([hidden]) #cinematicForm:not([hidden])) :is(#space, #cinematicOverlay) {
+    width: 100%;
+    height: 45dvh;
+  }
+  body:has(#cinematicMode[open].previewing:not(.placingCamera) #cinematicDrawer:not([hidden]) #cinematicForm:not([hidden])) :is(#space, #cinematicOverlay) {
+    height: 100%;
+  }
 }
 @media (max-width: 370px) {
+  #previewShot, #previewCinematic { font-size: 12px; padding-inline: 4px; }
   #cinematicTitle { font-size: 16px; }
   .cinematicFields { gap: 8px; font-size: 12px; }
   #cinematicEstimate, #cinematicWork { font-size: 12px; }

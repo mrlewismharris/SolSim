@@ -1,8 +1,17 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { Box3, DoubleSide, Group, Raycaster, Vector3 } from "three";
+import { Box3, DoubleSide, Group, Matrix4, PerspectiveCamera, Quaternion, Raycaster, Vector3 } from "three";
+import { createServer } from "vite";
+import { checkFaces, probeMissionShot } from "./mission-depth-probes.mjs";
+import { apolloOrbit } from "../src/spacecraft/apollo-orbit.js";
+import { apollo11, events as e } from "../src/spacecraft/apollo-events.mjs";
+import { broadcastStations, broadcastFrame } from "../src/camera/apollo-broadcast.mjs";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { apolloFinishes } from "../src/spacecraft/apollo-finishes.js";
+import { thirdStageHardware } from "../src/spacecraft/apollo-sivb.js";
+import { createSuit } from "../src/spacecraft/apollo-suit.js";
+import { createExperiments } from "../src/spacecraft/apollo-experiments.js";
+import { sites } from "../src/spacecraft/apollo-eva.js";
 import { mobileLauncher } from "../src/spacecraft/apollo-launcher.js";
 
 // Load the real meshes and material assignments. Stub image decoding and
@@ -12,7 +21,8 @@ globalThis.createImageBitmap = async () => ({});
 globalThis.document = {
   createElement: () => ({
     getContext: () => ({
-      fillRect() {},
+      fillRect() {}, fillText() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, arc() {}, fill() {},
+      createRadialGradient: () => ({ addColorStop() {} }),
       strokeRect() {},
       drawImage() {},
       scale() {},
@@ -34,6 +44,7 @@ const bounds = new Box3().setFromObject(struts);
 const blanket = scene.getObjectByName("group13_p2");
 const blanketBounds = new Box3().setFromObject(blanket);
 finishes.eagle(scene);
+checkFaces(scene, { opposing: false });
 assert.ok(struts.parent);
 assert.equal(scene.getObjectByName("group31_16"), undefined);
 assert.ok(new Box3().setFromObject(struts).equals(bounds));
@@ -62,7 +73,7 @@ assert.equal(finishes.flag.side, DoubleSide);
 assert.ok(finishes.flag.map.generateMipmaps);
 
 const world = new Group();
-mobileLauncher(world);
+const positionLauncher = mobileLauncher(world);
 world.updateMatrixWorld();
 const [frame, crawler, pad] = world.children[0].children;
 function checkFace(group, origin, direction) {
@@ -82,4 +93,86 @@ checkFace(frame, [-14.77, 8.5, 5.12], [0, 1, 0]);
 checkFace(pad, [13.7, -7, 0.1], [0, -1, 0]);
 checkFace(crawler, [14.53, -11.2, 14.2], [1, 0, 0]);
 checkFace(world.children[1], [-138.1, -1, 117.2], [0, 1, 0]);
-console.log("Apollo engine blanket, landing gear, flag, tower, pad and crawler surfaces verified");
+
+// Load the assembled scene through Vite so the same shaders and all four
+// local GLBs participate. Only texture decoding and the GPU are stubbed.
+const loader = await createServer({
+  server: { middlewareMode: true, hmr: false, watch: null, ws: false },
+  optimizeDeps: { noDiscovery: true },
+});
+const { drawApollo } = await loader.ssrLoadModule("/src/spacecraft/apollo-models.js")
+  .finally(() => loader.close());
+const models = new Map();
+for (const name of ["SaturnV", "ApolloLunarModule", "ApolloSoyuz", "Astronaut"]) {
+  const data = await readFile(new URL(`../public/apollo/${name}.glb`, import.meta.url));
+  models.set(`/apollo/${name}.glb`, await new GLTFLoader().parseAsync(
+    data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), ""));
+}
+const renderer = {
+  shadowMap: { enabled: true }, capabilities: { maxTextureSize: 2048 },
+  compile() {}, render() {}, clearDepth() {}, getDrawingBufferSize: v => v.set(1120, 700),
+};
+globalThis.matchMedia = () => ({ matches: false });
+const camera = new PerspectiveCamera();
+const sun = new Vector3(0, 1, 0);
+const moon = new Vector3(384400, 0, 0);
+const at = t => apolloOrbit(apollo11.start + t * 1000, moon).pos.flight;
+function draw(state) {
+  const { forward, up, right } = state;
+  const orientation = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(forward, up, right));
+  return drawApollo(renderer, camera, state, orientation, sun);
+}
+// Check imports before the renderer splits them into clipped copies.
+const saturn = models.get("/apollo/SaturnV.glb").scene;
+const suit = createSuit(models.get("/apollo/Astronaut.glb").scene);
+// The flight renderer takes only Columbia from the combined asset.
+const columbia = new Group();
+models.get("/apollo/ApolloSoyuz.glb").scene.traverse(mesh => {
+  if (!mesh.isMesh) return;
+  mesh.geometry.computeBoundingBox();
+  if (mesh.geometry.boundingBox.max.x <= 0) columbia.add(mesh.clone());
+});
+assert(columbia.children.length);
+checkFaces(columbia, { opposing: false });
+checkFaces(saturn, { opposing: false });
+checkFaces(suit.root, { opposing: false });
+const third = new Group(), experiments = new Group();
+thirdStageHardware(third, finishes.alloy);
+createExperiments(experiments, finishes, sites)(e.laser + 60);
+checkFaces(third, { opposing: false });
+checkFaces(experiments, { opposing: false });
+for (const t of [e.pad, -300, -5, 8]) {
+  positionLauncher(at(t));
+  checkFaces(world, { opposing: false });
+}
+const original = GLTFLoader.prototype.load;
+try {
+  GLTFLoader.prototype.load = (url, ready) => {
+    assert(models.has(url), url);
+    ready(models.get(url));
+    models.delete(url);
+  };
+  draw(at(-5));
+  assert.equal(models.size, 0);
+} finally {
+  GLTFLoader.prototype.load = original;
+}
+
+let shots = 0, samples = 0;
+for (const id of [...Object.keys(broadcastStations), "eva"]) {
+  const close = ["overhead", "tower", "deck"].includes(id);
+  const times = id === "eva" ? [e.porch + 2, e.flag, e.laser, e.inside2 - 1] :
+    close ? [-5, 6, 12, 15, 19, 44] : [-5, 6, 44];
+  for (const aspect of close ? [.55, 1.6, 2.45] : [1.6]) for (const t of times) {
+    const state = at(t);
+    const shot = broadcastFrame(id, state, aspect);
+    camera.position.copy(shot.position);
+    camera.updateMatrixWorld();
+    const { scene } = draw(state);
+    const label = `Apollo ${id} at ${t}, aspect ${aspect}`;
+    samples += probeMissionShot(scene, shot, id, label, undefined, aspect);
+    shots++;
+  }
+}
+assert(samples > shots);
+console.log(`Apollo 11, ${shots} shots and ${samples} foreground samples passed`);

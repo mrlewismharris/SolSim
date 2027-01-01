@@ -9,7 +9,7 @@ import { padLights } from "./pad-lights.js";
 import { apolloExhaust, launchNoise } from "./apollo-exhaust.js";
 import { lunarDust } from "./apollo-dust.js";
 import { launchIce } from "./apollo-ice.js";
-import { stackCentre, padDeparture } from "./apollo-launch.mjs";
+import { padDeparture } from "./apollo-launch.mjs";
 import { apolloPart } from "./apollo-inspection.js";
 import { tranquilityFloor } from "./tranquility.js";
 import { createSuit } from "./apollo-suit.js";
@@ -22,7 +22,7 @@ import { createSplashdown } from "./apollo-splash";
 import { moonBlocksColumbia } from "./apollo-columbia.mjs";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { columbiaPitch, serviceClear, setApolloAttitude } from "./apollo-descent.mjs";
+import { apolloCentre, columbiaPitch, serviceClear, setApolloAttitude } from "./apollo-descent.mjs";
 import { events as e } from "./apollo-events.mjs";
 const pi = Math.PI,
   smooth = T.MathUtils.smoothstep;
@@ -313,20 +313,8 @@ function create(renderer, camera) {
     world.quaternion.copy(orientation);
     light.position.copy(sun).multiplyScalar(120);
     const returning = t >= e.sm;
-    const raised =
-      smooth(t, e.split, e.split + 15) * 42.5 +
-      smooth(t, e.split2, e.split2 + 20) * 30.8;
-    // Keep the combined centre in frame through both dockings.
-    const offset =
-      t < e.detach
-        ? stackCentre + raised * 0.47
-        : 3.5 *
-          (smooth(t, e.rcs, e.dock) -
-            smooth(t, e.undock, e.undock + 30) +
-            smooth(t, e.redock - 180, e.redock) -
-            smooth(t, e.jettison, e.jettison + 40));
     setApolloAttitude(vehicle, state);
-    vehicle.position.set(0, -offset, 0).applyQuaternion(vehicle.quaternion);
+    vehicle.position.set(0, -apolloCentre(t), 0).applyQuaternion(vehicle.quaternion);
     const site = launcher(state);
     illuminate ??= padLights(site, vehicle, site, true);
     const night = illuminate(renderer, t, state.crawl < 1 ? 1 : state.up.dot(sun), altitude);

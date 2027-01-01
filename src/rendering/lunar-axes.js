@@ -5,8 +5,12 @@ const Y = new V(0, 1, 0), rad = Math.PI / 180;
 
 // IAU pole and prime meridian in the same Earth-fixed axes as the sky.
 // Use the actual spin instead of pinning the lunar equator to Earth's.
-export function lunarAxes(date, sidereal, rotation = Rotation_EQJ_EQD(date)) {
-  const axis = RotationAxis("Moon", date);
+export function lunarAxes(date, sidereal, rotation) {
+  return bodyAxes("Moon", date, sidereal, rotation);
+}
+
+export function bodyAxes(body, date, sidereal, rotation = Rotation_EQJ_EQD(date)) {
+  const axis = RotationAxis(body, date);
   function world(v) {
     const q = RotateVector(rotation, v);
     return new V(q.x, q.z, -q.y).applyAxisAngle(Y, -sidereal);

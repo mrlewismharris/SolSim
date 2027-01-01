@@ -299,7 +299,7 @@ function fabric(parent, m, upper) {
 function rigging(parent, m) {
   const truss = group(parent);
   const cable = (a, b, r = .0025) => {
-    rod(truss, a, b, r, m.wire, r, 6);
+    rod(truss, a, b, r, m.wire, r, 8);
     // Thimbles, seized ends and short metal collars move with the stays.
     const direction = b.clone().sub(a).normalize();
     for (const p of [a, b]) {
@@ -336,8 +336,12 @@ function rigging(parent, m) {
         const base = point(x, prev, 0), cap = point(x, prev, 1);
         // The rear truss must remain flexible outside station 2.
         if (x > 0 || i <= 2) {
-          cable(lo, cap);
-          cable(hi, base);
+          // Attach the crossed stays either side of the horizontal
+          // tie. All three terminate within the same post ferrules.
+          const fore = p => p.clone().setX(x + .007);
+          const aft = p => p.clone().setX(x - .007);
+          cable(fore(lo), fore(cap));
+          cable(aft(hi), aft(base));
           cable(lo.clone().lerp(hi, .5), base.clone().lerp(cap, .5));
         } else if (i === 4) {
           for (const deck of [0, 1]) {

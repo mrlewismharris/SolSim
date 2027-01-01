@@ -19,12 +19,35 @@ export default [
     "Press `Esc` or select *×* to restore the camera. Live views return to the current time. A replay resumes at its previous speed or stays paused."
   ]}],
   ["cinematic", "camera", "Cinematic render mode", "Export a silent MP4 or WebM at a fixed frame rate, even when playback runs slowly.", "cinematic", [
-    "Frame the view. For a replay, [timeline|seek to the first frame] and turn on [auto] if you want the broadcast cuts.",
-    "Open *☰ → Cinematic render mode*. Check the camera and start time. Choose a resolution or enter custom dimensions, then check the crop in the preview.",
-    "Set the frame rate, duration and simulation speed. At 60 fps and 5× speed, a 10-second clip covers 50 seconds of flight in 600 frames. Use a negative speed to rewind.",
+    "Open *☰ → Cinematic render mode*. Choose a resolution or enter custom dimensions and check the crop in the viewer. Hover over a control or use Tab for help.",
+    "Use *Start time* to play, pause, rewind or fast-forward. Step by 30 seconds, 1, 5 or 10 minutes, or jump between mission stages. Enter a UTC date and time or a mission time such as `T-00:00:10` and press Enter.",
+    "Keep *Simple* to use the current camera and one duration under *Camera Movement*. Set the frame rate and simulation speed. At 60 fps and 5× speed, a 10-second clip covers 50 seconds of flight in 600 frames. Use a negative speed to rewind.",
+    "In a [timeline|mission replay], choose *Auto-switch cameras* to follow the same shots and subjects as [auto]. Set the duration and speed. Your live camera returns when you close the editor.",
     "Choose *MP4* (H.264) or *WebM* (VP9) and a quality preset or custom bitrate. Available formats depend on your browser and resolution."
-  ], {"Fine-tune the image": [
-    "Open *Lens settings* for exposure, bloom and depth of field. The centre of the shot stays in focus.",
+  ], {"Build a sequence": [
+    "Choose *Advanced* and select *+ Camera* under *Timeline* to add a shot. Each box contains the controls for one segment. Each shot starts when the previous one ends. The solar-system overview uses perspective and scaled map units.",
+    "Use the *+* between segments or above the first one to insert a camera or time action there. Click the overlapping squares to make an independent copy just below the original.",
+    "Choose *Static* and select *Place camera*. Move with WASD and rise or descend with E or Q. Drag or use the arrow keys to look around. Choose *Set camera* to keep the position.",
+    "Choose *Fixed to object* to ride along as a vehicle turns or a planet spins. Use *Pick anchor* to click a surface point. Select *Show cameras* to see the numbered cameras and attachments.",
+    "Choose *Orbit* to circle an object at a set distance and speed. Use *Look at* to keep the original direction, follow a subject, pan or slide the camera with *Track*.",
+    "Choose *+ Time action* before the next shot to jump to UTC or mission time, change speed, pause the simulation or resume it. The camera keeps moving when the simulation is paused.",
+    "For example, start at `T-00:00:10` with a 20-second shot at 1×. Add *Go to mission time* and enter `T+00:20:00`, then add a camera. The camera and time switch together at 20 seconds of video.",
+    "Scrub to check your cuts. Drag a segment or use the arrows to move it. Check the new times before confirming.",
+    "Open *Camera & scene presets* to save a reusable shot or a timeline with its time actions, start time, speed, instrument layout and lens settings. Load it in the matching view in this browser."
+  ], "Add instruments": [
+    "Open *Instrument panels* in any camera mode. Choose *Telemetry*, *Ground track map* or *Gimbal* for a vehicle or satellite. *Mission time* shows the replay clock and stage. *UTC clock* shows the date and time in every view.",
+    "Drag a panel in the viewer and resize it with its slider. For precise placement, select its *Move* button and use the arrow keys. Hold Shift to move 10 video pixels at once. *Reset positions* preserves the sizes.",
+    "Preview the clip to check that the panels leave room for your subject and captions. They keep their positions throughout the video and follow the simulation time at each cut."
+  ], "Label a shot": [
+    "Open *Text overlay* in a camera segment and type a caption. Press Enter for another line. Choose a font, style, colour and corner. Clear the text to remove it.",
+    "Set size and margins in pixels at the final video resolution. For example, choose *Bottom left* with a left margin of 84 px and a bottom margin of 72 px.",
+    "Set the start in seconds from the beginning of this shot. Duration includes both fades. Leave it blank for the rest of the shot. Use zero for an instant fade or let longer fades shorten to fit.",
+    "Text stays visible while you edit it. Scrub to check the fades, even with the simulation paused. Both camera and scene presets keep the text."
+  ], "Fine-tune the image": [
+    "Open *Lens settings* for exposure, bloom and depth of field. Raise the blur amount and choose *Keep in focus* to follow an object independently of your aim.",
+    "In *Advanced*, select a shot and choose *Preview shot* to play it from its original start time. Choose *Preview timeline* to watch all the shots in order. In *Simple* or *Auto-switch cameras*, choose *Preview*.",
+    "Use *Pause* or press `Space` to pause or resume a preview. Drag the slider to scrub through the shot or timeline. Tick marks show where the camera changes.",
+    "Previews play at low resolution. Press Esc or *Stop preview* to return to your editing position. The red PREVIEW MODE label stays out of the export.",
     "Open *Supersampling & motion blur* to smooth edges or blend motion during export. Try a 180° shutter for a half-frame exposure. Lower the angle for sharper movement.",
     "Both effects require floating-point rendering support. Their sample counts multiply. Four spatial samples and eight motion samples can take 32 renders per frame."
   ], "Render and save": [
@@ -174,7 +197,7 @@ export default [
     "Press `Space` or select the pause icon. Look for *PAUSED*.",
     "Drag or zoom to change the framing.",
     "Select a speed in the top bar, then press play to resume.",
-    "If a field is active, click the play button directly."
+    "In search and text fields, `Space` inserts a space. Use the play button to change playback while typing."
   ]],
   ["speed", "time", "Playback speed", "Slow a separation or fast-forward through a long coast.", "time", [
     "Select the rate beside play. Try *0.25×* for slow motion or *100×* for an orbit.",

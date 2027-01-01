@@ -84,7 +84,8 @@ function wheel(m, small) {
     for (const s of [-1, 1]) {
       const rib = plate(
         spoke,
-        s * 0.18,
+        // Leave a narrow central groove between CubeRover tread blocks.
+        s * (small ? 0.195 : 0.18),
         0.957,
         0,
         0.38,
@@ -328,7 +329,7 @@ export function rover(parent, m, small) {
     flipBus(body, m);
     const support = group(body, 0, 0.546, 0.414);
     rod(support, v(), v(0, 0.83, 0), 0.045, m.alloy, 0.036, 20);
-    for (const h of [0, 0.072, 0.42, 0.74])
+    for (const h of [0.008, 0.072, 0.42, 0.74])
       rod(support, v(0, h, 0), v(0, h + 0.043, 0), 0.061, m.black);
     wire(
       support,

@@ -1,3 +1,4 @@
+import { cinematicCapture, directCamera, target } from "./cinematic-frame.js";
 import { approachBody, orbitAngles, pairOrbit } from "../camera/view-flight.js";
 import * as T from "three";
 import { GeoVector, RotateVector, RotationAxis } from "astronomy-engine";
@@ -337,7 +338,8 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky, pos) {
   const name = view.body ?? "Earth",
     craft = orbiterByName.get(name),
     parent = craft?.parent ?? moons[name]?.[0] ?? name;
-  update(date, parent, extra, view.cinematic);
+  const capture = view.body && cinematicCapture(view);
+  update(date, parent, extra, view.cinematic || capture?.director);
   const height = view.cinematic ? sky.viewportHeight.value : innerHeight;
   const onboard = craft && view.mode !== "third";
   const radial = craft && toEquatorial(pos.position.clone(), axes[parent]);
@@ -459,13 +461,61 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky, pos) {
   } else offset.copy(sky.eye.value);
   for (const mesh of models.values()) mesh.visible = false;
   const bodies = {};
-  for (const key of Object.keys(positions)) {
-    if (onboard && key === name) continue;
-    if (orbiterByName.has(key) && key !== name) continue;
-    if (!view.body && key !== extra) continue;
-    if (moons[key] && moons[key][0] !== parent && key !== extra) continue;
+  function visible(key) {
+    return !(onboard && key === name) && (!orbiterByName.has(key) || key === name)
+      && (view.body || key === extra) && (!moons[key] || moons[key][0] === parent || key === extra);
+  }
+  const keys = Object.keys(positions).filter(visible);
+  function craftAttitude() {
+    const q = new T.Quaternion().setFromRotationMatrix(
+      new T.Matrix4().makeBasis(side.clone().negate(), up, north),
+    );
+    if (craft.wideOrbit) q.multiply(new T.Quaternion().setFromAxisAngle(X, -50 * rad));
+    return q;
+  }
+  let pose, lens, sample;
+  if (capture?.director) {
+    // A still camera near Mars stays with Mars. Remove the observer's
+    // sidereal turn while retaining the body's own axial rotation.
+    const origin = positions[craft?.parent ?? name];
+    const axes = new T.Quaternion().setFromAxisAngle(Y, name === "Earth" ? 0 : sidereal);
+    const relative = key => fixed(positions[key].clone().sub(origin));
+    const ordered = [name, ...keys.filter(key => key !== name)];
+    const targets = new Map(ordered.map(key => {
+      const q = craft && key === name ? craftAttitude() : orientation(key);
+      return [key, target(relative(key).applyQuaternion(axes).multiplyScalar(1000),
+        q.premultiply(axes), radius(key) * 1000)];
+    }));
+    const centre = relative(name);
+    const rotation = axes.clone().multiply(camera.quaternion);
+    if (view.thirdRotation && view.mode === "third" && !view.pair) rotation.multiply(view.thirdRotation);
+    if (!(view.mode === "ground" && view.lock))
+      rotation.multiply(new T.Quaternion().setFromAxisAngle(Y, view.turn * rad));
+    sample = {
+      targets, modelRotation: axes, modelOrigin: new V(),
+      position: offset.clone().add(centre).applyQuaternion(axes).multiplyScalar(1000),
+      rotation, fov: camera.fov,
+    };
+    pose = directCamera(capture, camera, sample);
+    if (pose) {
+      offset.copy(pose.position).multiplyScalar(.001).applyQuaternion(axes.clone().invert()).sub(centre);
+      sky.eye.value.copy(fixed(positions[name])).add(offset);
+    }
+  }
+  // A placed shot can be beside a different moon or planet. Keep that
+  // surface clear of the near plane even when the original subject is far.
+  let depthScale = range;
+  if (pose) {
+    let nearest = Infinity;
+    for (const body of sample.targets.values()) {
+      const distance = body.position.distanceTo(pose.position);
+      nearest = Math.min(nearest, distance, 25 * Math.abs(distance - body.radius));
+    }
+    depthScale = Math.max(1e-9, nearest * .001);
+  }
+  for (const key of keys) {
     const dir = fixed(positions[key].clone().sub(positions[name])).sub(offset);
-    const distance = dir.length(),
+    const distance = Math.max(1e-12, dir.length()),
       size = radius(key) / distance;
     dir.normalize();
     bodies[key] = { dir, radius: size, distance };
@@ -482,7 +532,7 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky, pos) {
     }
     // Earth and its Sun and Moon discs are composited by the ISS sky shader.
     if (view.body === "Earth" && ["Earth", "Sun", "Moon"].includes(key)) continue;
-    if (site && key === name) continue;
+    if (site && !pose && key === name) continue;
     if (size * height * view.zoom < 0.25 && moons[key]) continue;
     const mesh = model(key, sky);
     if (
@@ -514,15 +564,21 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky, pos) {
       }
     }
     // Compress large distances for depth precision while preserving angular size.
-    const depth = view.body ? 100 * Math.min(1e4, distance / range) : 40;
+    const depth = view.body ? 100 * Math.min(1e4, distance / depthScale) : 40;
     mesh.position.copy(dir).multiplyScalar(depth);
     mesh.scale.setScalar(depth * size);
+    if (sample) {
+      // Uncompress surface picks against the actual model, including
+      // spacecraft appendages and the flattened poles of gas giants.
+      const body = sample.targets.get(key);
+      body.model = mesh;
+      body.modelScale = depth / (distance * 1000);
+    }
+    if (capture?.focusTarget === key)
+      lens = { offset: mesh.position.clone(), radius: orbiterByName.has(key) ? 0 : mesh.scale.x };
     if (craft && key === name) {
-      mesh.quaternion.setFromRotationMatrix(
-        new T.Matrix4().makeBasis(side.clone().negate(), up, north),
-      );
+      mesh.quaternion.copy(craftAttitude());
       if (craft.wideOrbit) {
-        mesh.rotateX(-50 * rad);
         pos.top = new V(0, 1, 0).applyQuaternion(mesh.quaternion).applyQuaternion(orientation(parent).invert());
       }
       continue;
@@ -550,7 +606,7 @@ export function solarFrame(date, rotation, sidereal, view, camera, sky, pos) {
   sky.sun.value.copy(bodies.Sun.dir);
   sky.moon.value.copy(bodies.Moon.dir);
   sky.moonRadius.value = bodies.Moon.radius;
-  return { up, north, side, orbiter: craft && !onboard ? models.get(name) : null };
+  return { up, north, side, pose, lens, sample, orbiter: craft && !onboard ? models.get(name) : null };
 }
 export function renderSolar(renderer, camera) {
   renderer.render(scene, camera);

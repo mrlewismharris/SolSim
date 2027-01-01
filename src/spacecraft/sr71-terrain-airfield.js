@@ -125,11 +125,16 @@ function structures(field) {
     parts.get(geo).push({ color, transform });
   }
   const cream = 0xc5bfb1, steel = 0x858686, shadow = 0x474b4b;
+  // Share the ridge vertex. Two rectangular slabs cut into one another
+  // and left coplanar triangles at both gable ends of every hangar.
+  const roof = new T.BoxGeometry(1, 1, 1, 2, 1, 1).toNonIndexed();
+  const p = roof.attributes.position;
+  for (let i = 0; i < p.count; i++)
+    p.setY(i, p.getY(i) > 0 ? .03 * (1 - 2 * Math.abs(p.getX(i))) : -.012);
+  roof.computeVertexNormals();
   function hangar(x, z, w, h, d) {
     part(box, cream, x, h / 2 - .5, z, w, h, d);
-    for (const side of [-1, 1]) {
-      part(box, steel, x + side * w * .25, h + w * .015, z, w * .52, 1.3, d + 2, -.06 * side);
-    }
+    part(roof, steel, x, h, z, w * 1.04, w, d + 2);
     part(box, shadow, x, h * .39, z + d / 2, w - 4, h * .82, .9);
     for (let i = 0; i < 6; ++i) {
       part(box, 0xa2a299, x + (i - 2.5) * (w - 5) / 6, h * .39,
@@ -142,14 +147,14 @@ function structures(field) {
   hangar(550, -891, 172, 24, 128);
   hangar(936, -711, 75, 17, 94);
   hangar(1595, -948, 102, 16, 90);
-  for (const [x, z] of [[147, -873], [301, -983], [1540, -722], [2280, -802]]) {
+  for (const [x, z] of [[147, -873], [301, -983], [1590, -722], [2280, -802]]) {
     part(box, cream, x, 4, z, 62, 9, 47);
     part(box, steel, x, 8.5, z, 63, .9, 48);
   }
   // Estimated control tower silhouette, with a flared glass cab,
   // gallery, aerials and a low operations annex.
   part(box, cream, towerX, 14, towerZ, 9, 29, 9);
-  part(box, steel, towerX - 1, 13, towerZ + 4.6, 2, 27, .35);
+  part(box, steel, towerX - 1, 13, towerZ + 4.6, 2, 26.8, .35);
   part(box, cream, towerX - 26, 4, towerZ, 41, 9, 22);
   part(box, shadow, towerX - 26, 6, towerZ + 11, 38, 1.4, .4);
   part(post, cream, towerX, 29, towerZ, 14, 5, 14);
@@ -182,11 +187,15 @@ function structures(field) {
 
 export function bealeAirfield() {
   const field = new T.Group();
-  const concrete = concreteGeometry();
   for (const end of [14, 32]) {
+    // Quantise both halves in runway coordinates so the two painted
+    // edges at the midpoint transform to exactly the same vertices.
+    const concrete = concreteGeometry();
+    if (end === 32) concrete.rotateY(Math.PI);
+    const p = concrete.attributes.position;
+    for (let i = 0; i < p.count; i++)
+      p.setX(i, (end === 14 ? 0 : length / 2) + (p.getX(i) > 0 ? length / 2 : 0));
     const deck = new T.Mesh(concrete, pavement(end));
-    deck.position.x = length * (end === 14 ? .25 : .75);
-    if (end === 32) deck.rotation.y = Math.PI;
     deck.receiveShadow = true;
     field.add(deck);
   }

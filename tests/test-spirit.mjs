@@ -40,6 +40,7 @@ try {
       detail.render = function(scene,camera) {
         if (scene.fog && camera.far === 180000) {
           window.shotRange = camera.position.length();
+          window.shotFov = camera.fov;
           if (!document.getElementById("guideIssue").hidden) window.stopRanges.push(window.shotRange);
         }
         return render.call(this,scene,camera);
@@ -122,19 +123,27 @@ try {
   assert(Math.abs((await scrub())-e.countdown)<5);
   await launch(true);
   assert.equal(await page.locator("#guideChapters option").count(),spiritChapters.length);
+  const plymouthStart = spiritChapters.find(c => c.key === "plymouth").start;
+  await seek(plymouthStart);
+  const opening = await page.evaluate(() => ({ range: window.shotRange, fov: window.shotFov }));
+  assert(opening.range > 7 && opening.range < 16);
+  await seek(plymouthStart + 1);
+  assert(await page.evaluate(open => Math.abs(window.shotRange - open.range) < .001 &&
+    window.shotFov <= open.fov, opening));
   await seek(e.plymouth);
   const marker = page.locator("#aimPoint");
   assert(await marker.isVisible());
   assert.equal(await marker.getAttribute("data-landmark"), "Plymouth");
-  assert(await page.evaluate(() => window.shotRange > 10000));
+  assert(await page.evaluate(open => Math.abs(window.shotRange - open.range) < .001 &&
+    window.shotFov < open.fov / 2, opening));
   await seek(e.paris);
   assert(await marker.isHidden());
   assert.equal(await page.innerText("#cameraSubject"), "Focus · Eiffel Tower");
   const towerRange = await page.evaluate(() => window.shotRange);
-  assert(towerRange > 900);
+  assert(towerRange > 7 && towerRange < 16);
   await page.selectOption("#broadcastCamera", "profile");
   await frame();
-  assert(await page.evaluate(() => window.shotRange < 40));
+  assert(await page.evaluate(() => window.shotRange > 19 && window.shotRange < 22));
   await page.check("#autoBroadcast");
   await frame();
   assert.equal(await page.evaluate(() => window.shotRange), towerRange);
@@ -196,6 +205,8 @@ try {
   }
   await page.selectOption("#missionRate","1");
   await page.emulateMedia({reducedMotion:"reduce"});
+  await seek(plymouthStart);
+  assert(await page.evaluate(open => window.shotFov < open.fov / 2, opening));
   await page.evaluate(() => { window.stopRanges=[]; });
   await page.locator('[data-event="ice"]').dispatchEvent("click");
   await warning.waitFor();

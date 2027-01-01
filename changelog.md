@@ -4,7 +4,47 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2026-12-31 · Global Space shortcut
+## 2027-01-01 · Artemis I and II, cinematic timelines and mission replay fixes
+
+### Major changes
+
+- **Added** Split view, Gallery and Timeline to [Explore Missions](docs/missions.md), with type badges, multi-select filters and Recommended and Recently Added sorting. Split view opens first with up to 50 results per page. The browser remembers the last view, sort order and mission selected.
+- **Added** [Artemis I](docs/missions.md#artemis-i) with SLS Block 1, Launch Complex 39B, Orion’s lunar flight and skip entry, 36 guided chapters, 37 cameras and three equipment close-ups.
+- **Added** [NASA TV coverage](docs/artemis-tv.md) in the Artemis I guide, with automatic camera cuts timed to the launch and recovery broadcasts.
+- **Added** [Artemis II](docs/missions.md#artemis-ii) from Kennedy to Pacific recovery with 59 guided chapters, 44 cameras, four equipment stops, Orion’s postflight trajectory and attitude, and [NASA footage](docs/artemis2-tv.md) synchronised with Auto-Switch Cameras.
+- **Added** an Advanced timeline with static, object-mounted and orbit shots, first-person placement, surface anchors, numbered cameras, object tracking, pans and tracking moves.
+- **Added** timeline scrubbing, reorder warnings, local camera and scene presets, and low-resolution previews of a selected shot or the entire timeline with a PREVIEW MODE watermark. Pause, resume or scrub either preview and use cut markers to find shot changes.
+- **Added** a start clock with UTC and mission time entry, playback, rewind, fast-forward, timed steps and stage jumps. Time actions jump, change speed, pause or resume the simulation on the same frame as the next camera cut.
+- **Added** controls to insert cameras and time actions between segments and duplicate either one with independent settings.
+- **Added** per-shot text overlays with multiple lines, font and colour choices, corner placement, pixel margins and timed fades. Previews, exports and presets include the overlays.
+- **Added** Auto-switch cameras to follow mission broadcast cuts and vehicle changes during cinematic previews and exports.
+- **Added** movable, resizable telemetry, ground track, gimbal, UTC and mission time panels for videos. Scene presets keep the layout.
+- **Added** depth of field that keeps a selected object in focus independently of camera aim.
+- **Modified** Cinematic render mode to split the viewer and controls evenly on desktop, group each segment’s settings in a collapsible box and show tooltips. Simple stays the default. Shot lengths set the Advanced duration.
+
+### Minor changes
+
+- **Added** a searchable [mission roadmap](https://mrlewismharris.github.io/SolSim/catalogue.html#roadmap) to the catalogue with replay availability, test flights, failures, scrubs, cancellations and mission ideas.
+- **Added** LC-39B imagery and elevations, [paired replay clips](docs/artemis.md) and [historical checks](docs/artemis-history.md) against SLS flight data, NASA tracking updates, JPL lunar positions and Orion entry loads.
+- **Added** [Artemis II comparisons](docs/artemis2.md) and tests for the trajectory, vehicle, docking targets, archive timing, cameras, instruments and replay controls.
+- **Added** camera and surface checks for all twelve playable missions in `npm run test:depth`, with [Artemis](docs/media/artemis-depth-retest.mp4) and [catalogue](docs/media/mission-depth-retest.mp4) comparison clips.
+- **Added** the “Exploration for Everyone” tagline to the loading screen, 50 px above “Loading...”.
+- **Added** tests for camera motion, mounting, focus, cuts, preset loading, insertion, duplication, text placement and fades in encoded frames, automatic vehicle changes, instrument timing and positioning, time actions, clock controls, preview timing, scrubbing, editor restoration, multi-shot export and multi-word searches.
+- **Modified** the [mission creation rules](docs/mission-creation.md) to require available broadcasts in Guided, matching automatic cameras and surface checks for every new mission. Added checks for manual pans and closed fairings.
+- **Modified** [mission camera depth](docs/mission-depth.md) to follow the subject range. Removed overlapping faces from both Artemis launchers, LC-39B, Orion and the Artemis II docking targets.
+- **Modified** [the other ten replays](docs/mission-depth.md#checks-across-the-catalogue) to reduce shimmer on aircraft, launch sites, spacecraft and rovers. Kept the Falcon payload camera inside the fairing and the Apollo tower in view during manual pans.
+- **Modified** the Cape terrain transition at dusk so the launch site fades smoothly in the downward camera. The [LC-39B inset](docs/media/artemis-pad-depth-retest.mp4) fades before the pad leaves view at T+75.
+- **Modified** Orion’s release times using the onboard images and NASA commentary. Fixed [flicker on the folded solar wings](docs/media/artemis-wings-retest.mp4) and kept them clear of the engine readout.
+- **Modified** Ground track to name the tracked object and use “Centre selected object” for replays.
+- **Modified** mission search to distinguish short designators such as PS-1 from letters within ICPS.
+- **Modified** timeline dragging to track the drop target as the editor scrolls.
+- **Modified** cinematic duration, move time, orbit distance and field of view controls so the arrows count from 1 after clearing a field. Typed decimals retain their precision.
+- **Modified** Space to control the start clock or active preview and allow spaces in search and text fields without changing playback.
+- **Modified** [Spirit of St. Louis](docs/missions.md#spirit-of-st-louis) Guided Focus to zoom in on landmarks from behind the plane. Adjusted coastal markers and framing for the lower viewing angle.
+- **Modified** the cinematic guide to cover the editor and the roadmap to include camera waypoints and an optional local MCP server for cinematic rendering.
+- **Removed** the Milestones tab and column from the catalogue. Satellite launch links now open the matching mission. Simulator timelines are unchanged.
+
+## 2026-12-31 · Global Space shortcut · [`7008b7b`](https://github.com/mrlewismharris/SolSim/commit/7008b7b9ff66769d72193908a2def59e7c62b455)
 
 ### Minor changes
 

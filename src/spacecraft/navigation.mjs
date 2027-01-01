@@ -8,6 +8,8 @@ const gravityRatio = MassProduct("Moon") / MassProduct("Earth");
 // trajectories. Compare GM/r² at the craft, independently of camera cuts.
 export function referenceBody({ flight }, parent) {
   if (parent) return parent;
+  // Orion's flight-day logs use a fixed lunar sphere of influence.
+  if (flight?.artemis) return flight.local ? "Moon" : "Earth";
   if (flight?.moon && flight.point.distanceToSquared(flight.moon) <
       gravityRatio * flight.point.lengthSq()) return "Moon";
   return "Earth";

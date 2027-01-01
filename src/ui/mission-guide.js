@@ -1,5 +1,11 @@
 import { spirit } from "../spacecraft/spirit-events.mjs";
 import { spiritChapters, spiritIssues } from "../spacecraft/spirit-guide.mjs";
+import { artemis2 } from "../spacecraft/artemis2-events.mjs";
+import { artemis2Chapters, artemis2Issues } from "../spacecraft/artemis2-guide.mjs";
+import { artemis2Video } from "../spacecraft/artemis2-archive.mjs";
+import { artemis1 } from "../spacecraft/artemis-events.mjs";
+import { artemisChapters, artemisIssues } from "../spacecraft/artemis-guide.mjs";
+import { artemisVideo } from "../spacecraft/artemis-archive.mjs";
 import { sr71 } from "../spacecraft/sr71-events.mjs";
 import { sr71Chapters, sr71Issues } from "../spacecraft/sr71-guide.mjs";
 import { wrightFlyer } from "../spacecraft/wright-events.mjs";
@@ -29,8 +35,8 @@ import "../styles/mission-guide.css";
 const $ = (id) => document.getElementById(id);
 const guides = new Map([
   [spirit, spiritChapters], [sr71, sr71Chapters], [soyuz5, soyuzChapters], [soyuz5Planned, plannedChapters],
-  [apollo11, chapters], [sputnik1, sputnikChapters], [vostok1, vostokChapters], [wrightFlyer, wrightChapters]]);
-const criticalIssues = new Map([[soyuz5, soyuzIssues], [sr71, sr71Issues], [spirit, spiritIssues]]);
+  [artemis1, artemisChapters], [artemis2, artemis2Chapters], [apollo11, chapters], [sputnik1, sputnikChapters], [vostok1, vostokChapters], [wrightFlyer, wrightChapters]]);
+const criticalIssues = new Map([[artemis1, artemisIssues], [artemis2, artemis2Issues], [soyuz5, soyuzIssues], [sr71, sr71Issues], [spirit, spiritIssues]]);
 const elapsed = (ms) => (ms - apollo11.start) / 1000;
 
 // Text tours use the replay's own event times, including the predicted
@@ -70,15 +76,18 @@ function guideArrow(button, action, destination) {
 
 // Use the simulation clock even after a scrub, a dropped frame or a slow load.
 // Avoid replacing an in-flight seek with another seek every animation frame.
-function track(element) {
-  let source,
+function track(element, { playingTolerance = .32, pausedTolerance = .08 } = {}) {
+  let source, stop,
     blocked = false;
-  function sync(src, offset, playing) {
-    if (src !== source) {
+  function sync(src, offset, playing, end) {
+    if (src !== source || stop !== end) {
       element.pause();
       blocked = false;
       source = src;
-      if (src) element.src = src;
+      stop = end;
+      // Start a long NASA recording at the requested byte range even
+      // when the browser ignores currentTime until metadata arrives.
+      if (src) element.src = end == null ? src : src + "#t=" + offset.toFixed(3) + "," + end.toFixed(3);
       else {
         element.removeAttribute("src");
         element.load();
@@ -88,7 +97,7 @@ function track(element) {
     if (!playing && !element.paused) element.pause();
     if (
       !element.seeking &&
-      Math.abs(offset - element.currentTime) > (playing ? 0.32 : 0.08)
+      Math.abs(offset - element.currentTime) > (playing ? playingTolerance : pausedTolerance)
     )
       element.currentTime = offset;
     if (
@@ -113,6 +122,70 @@ function track(element) {
       !element.seeking &&
       element.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA,
   };
+}
+
+// Share the guide clock with the film, including between chapters in
+// continuous mode. Avoid repeated range requests during fast playback.
+function artemisReplay() {
+  const panel = $("artemisBroadcast"), film = $("artemisFilm"), source = $("artemisSource");
+  const sound = $("artemisSound"), toggle = $("artemisToggle"), status = $("artemisStatus");
+  const movie = track(film, { playingTolerance: .14, pausedTolerance: .025 });
+  let enabled = true, recording;
+  function mute(value) {
+    film.muted = value;
+    sound.textContent = value ? "Unmute" : "Mute";
+  }
+  function close() {
+    movie.clear();
+    panel.hidden = true;
+    recording = undefined;
+    mute(true);
+  }
+  sound.onclick = () => mute(!film.muted);
+  toggle.onclick = () => {
+    if (movie.failed()) movie.clear();
+    else enabled = !enabled;
+  };
+  function sync(clip, speed, mission) {
+    if (!clip) {
+      if (!panel.hidden) {
+        movie.clear();
+        panel.hidden = true;
+        recording = undefined;
+      }
+      return;
+    }
+    if (panel.hidden) panel.hidden = false;
+    const label = (clip.source ?? "NASA TV") + " · " + clip.title + " ↗";
+    if (recording !== clip.id || source.textContent !== label) {
+      recording = clip.id;
+      film.setAttribute("aria-label", "NASA " + mission.title + " · " + clip.title);
+      source.href = "https://images.nasa.gov/details/" + clip.id;
+      source.textContent = label;
+    }
+    const fast = speed !== 0 && speed !== 1;
+    if (enabled && !fast) {
+      movie.sync(clip.src, clip.seconds, speed === 1, clip.end);
+      // Correct smaller decoding delays without flushing the video
+      // buffer at every cut. A scrub still goes straight to the frame.
+      const lag = clip.seconds - film.currentTime;
+      const nudge = speed === 1 && film.readyState >= 3 && Math.abs(lag) > .04 ? Math.sign(lag) * .04 : 0;
+      const rate = clip.rate + nudge;
+      if (Math.abs(film.playbackRate - rate) > .00001) film.playbackRate = rate;
+    } else movie.clear();
+    const failed = movie.failed();
+    const control = failed ? "Retry video" : enabled ? "Hide video" : "Show video";
+    const note = !enabled ? "" : fast ? "NASA video follows playback at 1×."
+      : failed ? "Video unavailable. Retry or open the NASA archive."
+      : film.readyState < 2 ? "Loading NASA video…" : "";
+    if (status.textContent !== note) status.textContent = note;
+    if (toggle.textContent !== control) toggle.textContent = control;
+    const hide = !enabled || fast || !!failed;
+    if (film.hidden !== hide || sound.hidden !== hide) film.hidden = sound.hidden = hide;
+    if (toggle.getAttribute("aria-expanded") !== String(!hide))
+      toggle.setAttribute("aria-expanded", String(!hide));
+  }
+  return { sync, close, pause: () => film.pause() };
 }
 
 // Only contact YouTube after the viewer explicitly opens a video.
@@ -227,6 +300,7 @@ function flight16Replay(rate) {
 
 export function missionGuide(current, setTime, rate, clockAnchor) {
   const webcast = flight16Replay(rate);
+  const nasa = artemisReplay();
   const panel = $("guide"),
     highlights = $("guideHighlights"),
     gap = $("guideGap"),
@@ -441,6 +515,7 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
     if (panel.hidden) return;
     if (!interview.hidden) stopInterview();
     webcast.close();
+    nasa.pause();
     film.pause();
     radio.pause();
     commentary.pause();
@@ -454,6 +529,7 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
     steps = activeMission = null;
     issues = [];
     webcast.panel.hidden = true;
+    nasa.close();
     $("guideInclude").checked = false;
     $("guideStart").setAttribute("aria-pressed", "false");
     shown = undefined;
@@ -641,6 +717,8 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
       if ((crossed || resumed) && steps[i + 1]) return playStep(i + 1);
     }
     if (interview.hidden) navigation(t, i, active);
+    if (mission === artemis1) nasa.sync(artemisVideo(t), speed, mission);
+    else if (mission === artemis2) nasa.sync(artemis2Video(t), speed, mission);
     if (guides.has(mission) && mission !== apollo11 && mission !== sputnik1) return story(active ? steps[i] : null);
     if (mission === sputnik1) return sputnikStory(t, active ? steps[i] : null, speed);
     if (mission !== apollo11) {

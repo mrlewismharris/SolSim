@@ -11,7 +11,8 @@
     <div id="loading" role="status">
       <span class="loadingEclipse" aria-hidden="true"></span>
       <strong>SolSim</strong>
-      <span>Loading</span>
+      <span class="loadingTagline">Exploration for Everyone</span>
+      <span>Loading...</span>
     </div>
     <canvas id="space" aria-label="3D orbital simulation"></canvas>
     <canvas id="scaledSpace" hidden aria-hidden="true"></canvas>
@@ -110,133 +111,257 @@
       </div>
       <div id="photoStatus" role="status"></div>
     </dialog>
-    <dialog id="cinematicMode" class="glass" aria-labelledby="cinematicTitle">
-      <div class="cinematicHeading">
-        <h2 id="cinematicTitle"><i data-lucide="clapperboard"></i>Cinematic render mode</h2>
-        <button id="toggleCinematic" aria-controls="cinematicForm" aria-expanded="true" aria-label="Hide controls" title="Hide controls"><i data-lucide="sliders-horizontal"></i></button>
-        <button id="closeCinematic" aria-label="Exit cinematic render mode" title="Exit (Esc)"><i data-lucide="x"></i></button>
+    <dialog id="cinematicMode" aria-labelledby="cinematicTitle">
+      <canvas id="cinematicOverlay" aria-hidden="true" hidden></canvas>
+      <div id="cinematicInstrumentsLayer" hidden></div>
+      <div id="cinematicPlayback" hidden>
+        <strong>PREVIEW MODE</strong>
+        <div class="previewControls">
+          <div class="previewReadout">
+            <span id="previewScope"></span>
+            <span id="previewUtc" title="Simulation time at the displayed frame"></span>
+            <output id="previewTime" for="previewScrub" aria-live="off"></output>
+          </div>
+          <button id="pausePreview" type="button" aria-keyshortcuts="Space" title="Pause preview (Space)">
+            <i data-lucide="pause"></i><i data-lucide="play"></i><span>Pause</span>
+          </button>
+          <div class="previewTrack">
+            <div id="previewCuts" aria-hidden="true"></div>
+            <input id="previewScrub" type="range" min="0" step="any" value="0" aria-label="Preview position" />
+          </div>
+          <button id="stopPreview" type="button">Stop preview</button>
+        </div>
       </div>
-      <form id="cinematicForm">
-        <div id="cinematicSettings">
-          <div class="cinematicShot">
-            <strong id="cinematicCamera"></strong>
-            <span id="cinematicStart"></span>
-          </div>
-          <div class="cinematicFields">
-            <label>Resolution
-              <select id="cinematicSize" autofocus>
-                <option value="1280x720">1280 × 720</option>
-                <option value="1920x1080" selected>1920 × 1080</option>
-                <option value="2560x1440">2560 × 1440</option>
-                <option value="3840x2160">3840 × 2160</option>
-                <option value="7680x4320">7680 × 4320</option>
-                <option value="1080x1920">1080 × 1920</option>
-                <option value="1080x1080">1080 × 1080</option>
-                <option value="custom">Custom</option>
-              </select>
-            </label>
-            <label>Frame rate (fps)
-              <input id="cinematicFps" type="number" min="1" max="240" value="60" list="cinematicRates" required />
-              <datalist id="cinematicRates">
-                <option value="24"></option><option value="25"></option><option value="30"></option>
-                <option value="50"></option><option value="60"></option><option value="120"></option>
-              </datalist>
-            </label>
-            <label hidden>Width (px)
-              <input id="cinematicWidth" type="number" min="16" max="8192" step="2" value="1920" required />
-            </label>
-            <label hidden>Height (px)
-              <input id="cinematicHeight" type="number" min="16" max="8192" step="2" value="1080" required />
-            </label>
-            <label>Duration (seconds)
-              <input id="cinematicDuration" type="number" min="0.001" step="any" value="10" required />
-            </label>
-            <label>Simulation speed (×)
-              <input id="cinematicRate" type="number" step="any" value="1" list="cinematicSpeeds" required />
-              <datalist id="cinematicSpeeds">
-                <option value="-1">Reverse</option><option value="0.25"></option><option value="0.5"></option>
-                <option value="1">Real time</option><option value="2"></option><option value="5"></option>
-                <option value="10"></option><option value="100"></option><option value="1000"></option>
-              </datalist>
-            </label>
-            <label>Format
-              <select id="cinematicFormat">
-                <option value="mp4">MP4 · H.264</option>
-                <option value="webm">WebM · VP9</option>
-              </select>
-            </label>
-            <label>Quality
-              <select id="cinematicQuality">
-                <option value="0.08">Standard</option>
-                <option value="0.15" selected>High</option>
-                <option value="0.25">Ultra</option>
-                <option value="custom">Custom bitrate</option>
-              </select>
-            </label>
-            <label hidden>Bitrate (Mbps)
-              <input id="cinematicBitrate" type="number" min="0.1" max="500" step="0.1" value="20" required />
-            </label>
-          </div>
-          <details id="cinematicSampling">
-            <summary>Supersampling &amp; motion blur</summary>
-            <div class="cinematicFields">
-              <label>Supersampling
-                <select id="cinematicSpatial" aria-describedby="cinematicSamplingHint">
-                  <option value="1">Off</option>
-                  <option value="2">2 samples</option>
-                  <option value="4">4 samples</option>
-                  <option value="8">8 samples</option>
-                  <option value="16">16 samples</option>
+      <div id="cinematicDrawer" class="glass">
+        <div class="cinematicHeading">
+          <h2 id="cinematicTitle"><i data-lucide="clapperboard"></i>Cinematic render mode</h2>
+          <button id="toggleCinematic" aria-controls="cinematicForm" aria-expanded="true" aria-label="Hide controls" title="Hide controls"><i data-lucide="sliders-horizontal"></i></button>
+          <button id="closeCinematic" aria-label="Exit cinematic render mode" title="Exit (Esc)"><i data-lucide="x"></i></button>
+        </div>
+        <form id="cinematicForm">
+          <div id="cinematicSettings">
+            <div class="cinematicShot">
+              <strong id="cinematicCamera"></strong>
+              <span id="cinematicStart"></span>
+            </div>
+            <section id="cameraMovement" aria-labelledby="movementTitle">
+              <h3 id="movementTitle">Camera Movement</h3>
+              <div class="cinematicFields">
+                <label>Mode
+                  <select id="cinematicBehavior">
+                    <option value="simple">Simple</option>
+                    <option value="auto">Auto-switch cameras</option>
+                    <option value="advanced">Advanced</option>
+                  </select>
+                </label>
+                <label id="simpleDuration">Duration (seconds)
+                  <input id="cinematicDuration" type="number" min="0" data-minimum="0.001" step="any" value="10" required />
+                </label>
+                <label>Starting speed (×)
+                  <input id="cinematicRate" type="number" step="any" value="1" list="cinematicSpeeds" required />
+                  <datalist id="cinematicSpeeds">
+                    <option value="-1">Reverse</option><option value="0.25"></option><option value="0.5"></option>
+                    <option value="1">Real time</option><option value="2"></option><option value="5"></option>
+                    <option value="10"></option><option value="100"></option><option value="1000"></option>
+                  </datalist>
+                </label>
+                <button type="button" id="cameraOverview" aria-pressed="false" hidden>Show cameras</button>
+              </div>
+              <p id="cinematicAutoHint" hidden>Start a mission replay to use Auto-switch cameras.</p>
+              <p id="cinematicMapHint" hidden>The overview uses scaled map units. Advanced adds perspective.</p>
+              <div id="advancedCamera" hidden>
+                <div class="timelineTools">
+                  <div class="timelineReadout"><h3>Timeline</h3><output id="shotReadout"></output></div>
+                  <div class="timelineAdd">
+                    <button type="button" id="addShot" title="Append a camera movement at the end of the timeline"><i data-lucide="plus"></i>Camera</button>
+                    <button type="button" id="addTime" title="Set the time or change playback for the next camera and following shots"><i data-lucide="plus"></i>Time action</button>
+                    <input type="range" id="shotScrub" min="0" max="10" step="any" value="0" aria-label="Timeline position" />
+                  </div>
+                </div>
+                <div id="shotTimeline" role="group" aria-label="Timeline segments"></div>
+                <template id="shotTemplate">
+                  <label>Type
+                    <select data-role="shotType" data-field="type">
+                      <option value="static">Static</option>
+                      <option value="fixed">Fixed to object</option>
+                      <option value="orbit">Orbit</option>
+                    </select>
+                  </label>
+                  <label>Duration (seconds)<input data-role="shotDuration" data-field="duration" type="number" min="0" data-minimum="0.001" step="any" required /></label>
+                  <label>Field of view (°)<input type="number" step="any" min="0" data-minimum="0.000001" max="179.99" data-field="fov" required /></label>
+                  <button type="button" data-role="placeCamera">Place camera</button>
+                  <label data-types="fixed orbit">Object<select data-role="shotTarget" data-field="target"></select></label>
+                  <button type="button" data-role="pickAnchor" data-types="fixed">Pick anchor</button>
+                  <label data-types="orbit">Orbit direction
+                    <select data-field="axis"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select>
+                  </label>
+                  <label data-types="orbit"><span>Distance (<span class="distanceUnit">m</span>)</span><input type="number" data-field="distance" step="any" min="0" data-minimum="0.001" required /></label>
+                  <label data-types="orbit">Orbit speed (°/s)<input type="number" data-field="speed" step="any" required /></label>
+                  <label>Look at
+                    <select data-role="shotAim" data-field="aim">
+                      <option value="static">Static</option>
+                      <option value="focused">Focused</option>
+                      <option value="pan">Pan</option>
+                      <option value="track">Track</option>
+                    </select>
+                  </label>
+                  <label data-aims="focused">Focus on<select data-role="shotFocus" data-field="focus"></select></label>
+                  <label data-aims="pan track">Direction
+                    <select data-field="direction"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select>
+                  </label>
+                  <label data-aims="pan">Pan angle (°)<input data-field="angle" type="number" step="any" required /></label>
+                  <label data-aims="track"><span>Track speed (<span class="distanceUnit">m</span>/s)</span><input data-field="trackSpeed" type="number" step="any" required /></label>
+                  <label data-aims="pan track">Move time (s)<input type="number" min="0" data-minimum="0.001" step="any" data-field="moveDuration" placeholder="Full shot" /></label>
+                  <label data-aims="pan track">Animation curve
+                    <select data-field="curve">
+                      <option value="linear">Linear</option><option value="ease-in">Ease in</option>
+                      <option value="ease-out">Ease out</option><option value="ease-in-out">Ease in-out</option>
+                    </select>
+                  </label>
+                  <p class="wide" data-aims="pan track">Positive values move right or up. Leave move time blank to use the full shot.</p>
+                  <p class="wide" data-types="fixed">Geosynchronous mount. The camera turns with the object. Placement uses the closest surface point.</p>
+                </template>
+                <template id="timeTemplate">
+                  <label>Time action
+                    <select data-role="timeOperation" title="Apply this change at the start of the next camera shot">
+                      <option value="utc" title="Jump to an exact UTC date and time">Go to UTC</option>
+                      <option value="mission" title="Jump relative to the start of this mission">Go to mission time</option>
+                      <option value="speed" title="Set a new simulation speed and start playback">Change speed</option>
+                      <option value="pause" title="Freeze the simulation while camera movements continue">Pause simulation</option>
+                      <option value="resume" title="Continue at the last speed before pausing">Resume simulation</option>
+                    </select>
+                  </label>
+                  <label><span>Time</span><input data-role="timeValue" required autocomplete="off" spellcheck="false" /></label>
+                  <p class="wide timeHint"></p>
+                </template>
+                <details id="cinematicPresets">
+                  <summary>Camera &amp; scene presets</summary>
+                  <div class="cinematicFields">
+                    <label class="wide">Name<input type="text" id="presetName" maxlength="80" autocomplete="off" placeholder="Name this camera or scene" /></label>
+                    <button type="button" id="saveCamera">Save camera</button>
+                    <button type="button" id="saveScene">Save scene</button>
+                    <label class="wide">Saved in this browser<select id="presetList"></select></label>
+                    <button type="button" id="loadPreset">Load</button>
+                    <button type="button" id="deletePreset">Delete</button>
+                  </div>
+                  <p id="presetInfo" role="status"></p>
+                </details>
+              </div>
+            </section>
+            <details id="cinematicInstruments">
+              <summary title="Choose and arrange instrument panels in your video">Instrument panels</summary>
+            </details>
+            <h3>Output</h3>
+            <div class="cinematicFields outputFields">
+              <label>Resolution
+                <select id="cinematicSize" autofocus>
+                  <option value="1280x720">1280 × 720</option>
+                  <option value="1920x1080" selected>1920 × 1080</option>
+                  <option value="2560x1440">2560 × 1440</option>
+                  <option value="3840x2160">3840 × 2160</option>
+                  <option value="7680x4320">7680 × 4320</option>
+                  <option value="1080x1920">1080 × 1920</option>
+                  <option value="1080x1080">1080 × 1080</option>
+                  <option value="custom">Custom</option>
                 </select>
               </label>
-              <label>Motion blur
-                <select id="cinematicTemporal" aria-describedby="cinematicSamplingHint">
-                  <option value="1">Off</option>
-                  <option value="2">2 samples</option>
-                  <option value="4">4 samples</option>
-                  <option value="8">8 samples</option>
-                  <option value="16">16 samples</option>
-                  <option value="32">32 samples</option>
-                  <option value="64">64 samples</option>
-                </select>
-              </label>
-              <label>Shutter angle (°)
-                <input id="cinematicShutter" type="number" min="0" max="360" step="any" value="180"
-                  list="cinematicAngles" aria-describedby="cinematicSamplingHint" required disabled />
-                <datalist id="cinematicAngles">
-                  <option value="0"></option><option value="45"></option><option value="90"></option>
-                  <option value="180"></option><option value="270"></option><option value="360"></option>
+              <label>Frame rate (fps)
+                <input id="cinematicFps" type="number" min="1" max="240" value="60" list="cinematicRates" required />
+                <datalist id="cinematicRates">
+                  <option value="24"></option><option value="25"></option><option value="30"></option>
+                  <option value="50"></option><option value="60"></option><option value="120"></option>
                 </datalist>
               </label>
-              <label>Exposure time
-                <output id="cinematicExposureTime" for="cinematicFps cinematicShutter cinematicTemporal">Off</output>
+              <label hidden>Width (px)
+                <input id="cinematicWidth" type="number" min="16" max="8192" step="2" value="1920" required />
+              </label>
+              <label hidden>Height (px)
+                <input id="cinematicHeight" type="number" min="16" max="8192" step="2" value="1080" required />
+              </label>
+              <label>Format
+                <select id="cinematicFormat">
+                  <option value="mp4">MP4 · H.264</option>
+                  <option value="webm">WebM · VP9</option>
+                </select>
+              </label>
+              <label>Quality
+                <select id="cinematicQuality">
+                  <option value="0.08">Standard</option>
+                  <option value="0.15" selected>High</option>
+                  <option value="0.25">Ultra</option>
+                  <option value="custom">Custom bitrate</option>
+                </select>
+              </label>
+              <label hidden>Bitrate (Mbps)
+                <input id="cinematicBitrate" type="number" min="0.1" max="500" step="0.1" value="20" required />
               </label>
             </div>
-            <p id="cinematicSamplingHint">Supersampling smooths edges. Motion blur blends samples over the exposure. Use 0° for no blur or 360° for the longest trails. Both effects apply only during export.</p>
-          </details>
-          <details id="cinematicLens">
-            <summary>Lens settings</summary>
-            <label for="cinematicExposure">Exposure<output for="cinematicExposure"></output></label>
-            <input id="cinematicExposure" type="range" min="-3" max="3" step="0.1" value="0" />
-            <label for="cinematicBloom">Bloom<output for="cinematicBloom"></output></label>
-            <input id="cinematicBloom" type="range" min="0" max="250" value="100" />
-            <label for="cinematicDof">Depth of field · centre focus<output for="cinematicDof"></output></label>
-            <input id="cinematicDof" type="range" min="0" max="100" value="0" />
-          </details>
-          <div id="cinematicEstimate"></div>
-          <div id="cinematicWork" role="status"></div>
-          <p>Every frame renders in full, even if export takes longer than playback. No sound or interface.</p>
-        </div>
-        <div id="cinematicProgress" hidden>
-          <div id="cinematicOutput"></div>
-          <progress id="cinematicBar" value="0" aria-label="Rendering progress"></progress>
-          <div id="cinematicFrames"></div>
-          <p id="cinematicSpeed"></p>
-        </div>
-        <div id="cinematicStatus" role="status"></div>
-        <button id="startCinematic" disabled><i data-lucide="clapperboard"></i>Start rendering</button>
-        <button id="cancelCinematic" type="button" hidden>Cancel render</button>
-      </form>
+            <details id="cinematicSampling">
+              <summary>Supersampling &amp; motion blur</summary>
+              <div class="cinematicFields">
+                <label>Supersampling
+                  <select id="cinematicSpatial" aria-describedby="cinematicSamplingHint">
+                    <option value="1">Off</option>
+                    <option value="2">2 samples</option>
+                    <option value="4">4 samples</option>
+                    <option value="8">8 samples</option>
+                    <option value="16">16 samples</option>
+                  </select>
+                </label>
+                <label>Motion blur
+                  <select id="cinematicTemporal" aria-describedby="cinematicSamplingHint">
+                    <option value="1">Off</option>
+                    <option value="2">2 samples</option>
+                    <option value="4">4 samples</option>
+                    <option value="8">8 samples</option>
+                    <option value="16">16 samples</option>
+                    <option value="32">32 samples</option>
+                    <option value="64">64 samples</option>
+                  </select>
+                </label>
+                <label>Shutter angle (°)
+                  <input id="cinematicShutter" type="number" min="0" max="360" step="any" value="180"
+                    list="cinematicAngles" aria-describedby="cinematicSamplingHint" required disabled />
+                  <datalist id="cinematicAngles">
+                    <option value="0"></option><option value="45"></option><option value="90"></option>
+                    <option value="180"></option><option value="270"></option><option value="360"></option>
+                  </datalist>
+                </label>
+                <label>Exposure time
+                  <output id="cinematicExposureTime" for="cinematicFps cinematicShutter cinematicTemporal">Off</output>
+                </label>
+              </div>
+              <p id="cinematicSamplingHint">Supersampling smooths edges. Motion blur blends samples over the exposure. Use 0° for no blur or 360° for the longest trails. Both effects apply only during export.</p>
+            </details>
+            <details id="cinematicLens">
+              <summary>Lens settings</summary>
+              <label for="cinematicExposure">Exposure<output for="cinematicExposure"></output></label>
+              <input id="cinematicExposure" type="range" min="-3" max="3" step="0.1" value="0" />
+              <label for="cinematicBloom">Bloom<output for="cinematicBloom"></output></label>
+              <input id="cinematicBloom" type="range" min="0" max="250" value="100" />
+              <label for="cinematicDof">Depth of field<output for="cinematicDof"></output></label>
+              <input id="cinematicDof" type="range" min="0" max="100" value="0" />
+              <label>Keep in focus<select id="cinematicFocus"><option value="">Centre of frame</option></select></label>
+            </details>
+            <div id="cinematicEstimate"></div>
+            <div id="cinematicWork" role="status"></div>
+            <p>Export renders every frame with your chosen text and panels. The video is silent.</p>
+          </div>
+          <div id="cinematicProgress" hidden>
+            <div id="cinematicOutput"></div>
+            <progress id="cinematicBar" value="0" aria-label="Rendering progress"></progress>
+            <div id="cinematicFrames"></div>
+            <p id="cinematicSpeed"></p>
+          </div>
+          <div id="cinematicStatus" role="status"></div>
+          <div class="cinematicActions">
+            <button id="previewShot" type="button" disabled hidden><i data-lucide="play"></i>Preview shot</button>
+            <button id="previewCinematic" type="button" disabled><i data-lucide="play"></i><span>Preview</span></button>
+            <button id="startCinematic" disabled><i data-lucide="clapperboard"></i>Start rendering</button>
+            <button id="cancelCinematic" type="button" hidden>Cancel render</button>
+          </div>
+        </form>
+      </div>
     </dialog>
     <dialog id="whatsNewDialog" class="glass" aria-labelledby="whatsNewTitle">
       <div class="whatsNewHeading">
@@ -694,7 +819,7 @@
             <canvas id="flatTrack" width="660" height="330" aria-label="Ground track and camera bearing"></canvas>
           </div>
           <div class="trackProjection">
-            <canvas id="trackGlobe" width="360" height="360" aria-label="Earth and orbital ground track centred on the satellite"></canvas>
+            <canvas id="trackGlobe" width="360" height="360" aria-label="Earth and ground track centred on ISS"></canvas>
           </div>
         </div>
         <button type="button"
@@ -736,6 +861,7 @@
           <canvas width="620" height="102" role="img" aria-label="Reconstructed altitude from launch to landing"></canvas>
           <div><span></span><span></span></div>
         </div>
+        <canvas id="artemisTrack" width="620" height="300" hidden role="img" aria-label="Orion in the rotating Earth–Moon frame. Solid past and dashed future track. Body sizes exaggerated."></canvas>
         <div id="apolloTrack">
           <div class="trackHeading">
             <output></output>
@@ -816,6 +942,15 @@
             </div>
           </div>
         <p id="eventExplanation" hidden></p>
+        <div id="artemisBroadcast" hidden>
+          <video id="artemisFilm" aria-label="NASA Artemis broadcast" muted playsinline preload="metadata" hidden></video>
+          <div class="guideRow">
+            <a id="artemisSource" target="_blank" rel="noopener"></a>
+            <button id="artemisSound" aria-controls="artemisFilm">Unmute</button>
+            <button id="artemisToggle" aria-controls="artemisFilm" aria-expanded="true">Hide video</button>
+          </div>
+          <small id="artemisStatus" role="status"></small>
+        </div>
         <div id="flight16Replay" hidden>
           <div class="guideRow">
             <button id="flight16Watch" aria-expanded="false" aria-controls="flight16Player">Watch webcast</button>
@@ -1027,26 +1162,78 @@
       <dialog class="glass" id="missionBrowser" aria-labelledby="missionHeading">
         <div class="missionHeading">
           <h2 id="missionHeading">Explore Missions</h2>
-          <button id="closeMissions" aria-label="Close mission browser">×</button>
+          <label for="missionView">View</label>
+          <select id="missionView">
+            <option value="split">Split view</option>
+            <option value="gallery">Gallery</option>
+            <option value="timeline">Timeline</option>
+          </select>
+          <button id="closeMissions" aria-label="Close mission browser"><i data-lucide="x" aria-hidden="true"></i></button>
         </div>
-        <input type="search" id="missionQuery" aria-label="Search missions" placeholder="Search by program, mission or era…" autocomplete="off" />
-        <div id="missionSuggestions"></div>
+        <div class="missionFilters" role="group" aria-label="Mission filters">
+          <label class="missionSearch">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input type="search" id="missionQuery" aria-label="Search missions" placeholder="Search missions…" autocomplete="off" />
+          </label>
+          <button id="clearMissionFilters" aria-label="Clear filters and search" title="Clear filters and search" hidden>
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+          </button>
+          <details id="missionProgram" name="missionFilters">
+            <summary><span>All programs</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+            <div role="group" aria-label="Program"></div>
+          </details>
+          <details id="missionEra" name="missionFilters">
+            <summary><span>All eras</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+            <div role="group" aria-label="Era"></div>
+          </details>
+          <details id="missionType" name="missionFilters">
+            <summary><span>All types</span><i data-lucide="chevron-down" aria-hidden="true"></i></summary>
+            <div role="group" aria-label="Mission type"></div>
+          </details>
+        </div>
+        <div id="missionEmpty" hidden>
+          <p role="status">No matching missions</p>
+          <button id="showAllMissions">Show all missions</button>
+        </div>
         <div class="missionColumns">
-          <div id="missionList" role="group" aria-label="Available missions"></div>
+          <div class="missionResults">
+            <div class="missionSummary">
+              <button id="backToGallery" hidden><i data-lucide="arrow-left" aria-hidden="true"></i>Back to gallery</button>
+              <span id="missionCount" role="status"></span>
+              <select id="missionOrder" aria-label="Sort missions">
+                <option value="recommended">Recommended</option>
+                <option value="recent">Recently Added</option>
+                <option value="oldest">Oldest first</option>
+                <option value="newest">Newest first</option>
+              </select>
+            </div>
+            <div class="missionRail">
+              <button id="prevMission" aria-label="Previous mission" hidden></button>
+              <div id="missionList" role="group" aria-label="Available missions"></div>
+              <button id="nextMission" aria-label="Next mission" hidden></button>
+            </div>
+            <div id="missionPages" hidden>
+              <button id="prevMissionPage" aria-label="Previous page"></button>
+              <select id="missionPage" aria-label="Mission page"></select>
+              <button id="nextMissionPage" aria-label="Next page"></button>
+            </div>
+          </div>
           <div id="missionDetail">
             <img id="missionPicture" alt="" />
-            <small id="missionMeta"></small>
-            <h3 id="selectedMission"></h3>
-            <select id="launchScenario" aria-label="Mission scenario" hidden>
-              <option value="soyuz5">Historical · Emergency return</option>
-              <option value="soyuz5-planned">Planned · What if all went well?</option>
-            </select>
-            <p id="missionDescription"></p>
-            <p id="guidePreview"></p>
-            <small id="launchUnavailable" hidden>Waiting for the satellite catalogue</small>
-            <div class="launchChoices">
-              <button id="standardLaunch">Standard Launch</button>
-              <button id="guidedLaunch">Launch Guided Mission</button>
+            <div class="missionCopy">
+              <div class="missionInfo"><span id="missionBadge"></span><span id="missionMeta"></span></div>
+              <h3 id="selectedMission"></h3>
+              <select id="launchScenario" aria-label="Mission scenario" hidden>
+                <option value="soyuz5">Historical · Emergency return</option>
+                <option value="soyuz5-planned">Planned · What if all went well?</option>
+              </select>
+              <p id="missionDescription"></p>
+              <p id="guidePreview"></p>
+              <small id="launchUnavailable" hidden>Waiting for the satellite catalogue</small>
+              <div class="launchChoices">
+                <button id="standardLaunch">Standard Launch</button>
+                <button id="guidedLaunch" aria-describedby="guidePreview"><i data-lucide="play" aria-hidden="true"></i>Launch Guided Mission</button>
+              </div>
             </div>
           </div>
         </div>

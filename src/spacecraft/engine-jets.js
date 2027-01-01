@@ -26,7 +26,7 @@ function updateBounds(mesh) {
   mesh.boundingSphere.radius = Math.max(nozzle.value * 3, Math.hypot(extent.value, rim));
 }
 
-export function createJets(turbulence) {
+export function createJets(turbulence, launchExposure = 1) {
   // Noise advection repeats at 32 s in vacuum, 128 s for the booster.
   const clock = { value: 0 };
   const down = new T.Vector3(0, -1, 0);
@@ -114,7 +114,7 @@ export function createJets(turbulence) {
       flameFlare(
         mesh,
         -radius * (profile ? 1.35 : 3),
-        profile?.flare ?? 1,
+        profile?.flare ?? launchExposure,
         shine,
         !profile || !!kerosene,
       );

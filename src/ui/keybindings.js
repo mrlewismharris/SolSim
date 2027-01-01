@@ -357,14 +357,18 @@ export function setupKeybindings({ move, zoom, speed, playback, togglePlayback }
   });
   refresh();
 
-  // Intercept both halves before dialogs and focused controls. Buttons
-  // activate on keyup, and a held key must toggle the clock only once.
+  // Let the browser insert spaces while typing. Intercept both halves
+  // elsewhere since buttons activate on keyup and a held key can repeat.
   function spacePlayback(e) {
-    if (e.key !== " " || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.key !== " " || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+    const field = e.target;
+    const textInput = field instanceof HTMLInputElement &&
+      ["text", "search", "url", "tel", "email", "password"].includes(field.type);
+    if (field.isContentEditable || (!field.readOnly && (textInput || field instanceof HTMLTextAreaElement))) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     if (e.type !== "keydown" || e.repeat) return;
-    if (recording) status.textContent = "Space always controls playback. Choose another shortcut.";
+    if (recording) status.textContent = "Space is reserved for playback. Choose another shortcut.";
     togglePlayback();
   }
   window.addEventListener("keydown", spacePlayback, true);

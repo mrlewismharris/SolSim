@@ -112,7 +112,7 @@ function quilt(p, y, length, radius, color, taper, depth = 1) {
 function buckle(p, x, y, z, size) {
   for (const s of sides) {
     plate(p, x, y + s * size * .34, z, size, .006, .009, steel);
-    plate(p, x + s * size * .45, y, z, .006, .7 * size, .009, steel);
+    plate(p, x + s * size * .45, y, z, .006, .68 * size - .006, .009, steel);
   }
   plate(p, x, y, z + .004, .006, size * .64, .006, steel);
 }
@@ -188,7 +188,7 @@ function face(head, m, cloth, index) {
   // Uneven shearling trim following the opening, with windblown tufts.
   for (let j = 0; j < 54; j++) {
     const a = 2 * PI * j / 54;
-    const x = .124 * sin(a), y = .078 + .137 * cos(a), z = .091 + .01 * sin(9 * a);
+    const x = .124 * sin(a), y = .078 + .137 * cos(a), z = .091 + .01 * sin(8 * a);
     const color = [fleece, 0xb8a481, 0x958166, 0x84735c][(j * 17 + index) % 4];
     oval(head, x, y, z, .034 + .002 * sin(j), .02, .037, color, 8).rotation.z = -a;
     oval(head, x, y, z + .027, .031, .008, .013, color, 6).rotation.z = -a + .52 * cos(5 * a);
@@ -201,10 +201,11 @@ function face(head, m, cloth, index) {
     }
   }
   plate(head, 0, .173, .118, .069, .028, .022, leather, .006);
-  for (let j = 0; j < 5; j++) {
-    const a = j * PI * .4;
-    plate(head, .005 * sin(a), .173 + .005 * cos(a), .13, .007, .014, .003, red).rotation.z = -a;
-  }
+  const badge = new T.Shape(Array.from({ length: 10 }, (_, j) => {
+    const a = j * PI / 5, r = j % 2 ? .005 : .012;
+    return new T.Vector2(r * sin(a), r * cos(a));
+  }));
+  part(head, new T.ExtrudeGeometry(badge, { depth: .003, bevelEnabled: false }), red, 0, .173, .129);
   return sew(head, m);
 }
 

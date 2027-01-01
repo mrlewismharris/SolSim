@@ -20,7 +20,7 @@ function catchNet(parent, m) {
     rod(frame, root, tip, .12, m.paint, .085);
     for (let j = 0; j < 9; j++) {
       const a = root.clone().lerp(tip, j / 9);
-      rod(frame, a, v(a.x, y, end), .067, m.paint);
+      rod(frame, a, v(a.x, y - .045, end), .067, m.paint);
       rod(frame, a, v(a.x + 1.78, y, end), .042, m.steel);
     }
     for (let i = 0; i <= 8; i++) {
@@ -56,13 +56,13 @@ function catchNet(parent, m) {
 function boardingDeck(boom, m, side) {
   const half = group(boom, 15.9, 24.1);
   const shape = new T.Shape();
-  shape.moveTo(-6.92, .02);
+  shape.moveTo(-6.91, .02);
   shape.lineTo(-1.47, .02);
   shape.absarc(0, 0, 1.47, Math.PI, 0, true);
   shape.lineTo(2.85, .02);
   shape.lineTo(2.85, 2.14);
   shape.lineTo(1.82, 2.9);
-  shape.lineTo(-6.92, 2.9);
+  shape.lineTo(-6.91, 2.9);
   shape.closePath();
   const floor = new T.ExtrudeGeometry(shape, { depth: .11, bevelEnabled: false, curveSegments: 24 });
   part(half, floor.rotateX(-Math.PI / 2), m.iron, 0, -.11);
@@ -97,7 +97,7 @@ function erector(parent, m) {
   plate(base, -15.32, 7.28, 0, 7.94, .79, 3.18, m.paint);
   plate(base, -15.32, 7.77, 0, 8.26, .2, 3.38, m.iron);
   for (const s of sides) {
-    plate(base, -20.83, 7.15, s * 1.14, 4.09, .53, .56, m.iron);
+    plate(base, -21.0825, 7.15, s * 1.14, 3.585, .53, .56, m.iron);
     for (const x of [-21.7, -20.56, -13.5, -12.36]) {
       rod(base, v(x, 6.532, .5 * s), v(x, 6.532, .88 * s), .43, m.black, .43, 20);
       rod(base, v(x, 6.532, .88 * s), v(x, 6.532, 1.1 * s), .19, m.steel, .19, 18);

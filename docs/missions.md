@@ -1,8 +1,14 @@
 # Mission guide
 
-[Back to SolSim](../README.md) · [Wright Flyer](#wright-flyer) · [Spirit of St. Louis](#spirit-of-st-louis) · [Sputnik 1](#sputnik-1) · [Vostok 1](#vostok-1) · [Soyuz 5](#soyuz-5) · [Apollo 11](#apollo-11) · [SR-71 Blackbird](#sr-71-blackbird) · [Starlink 6-2](#starlink-6-2) · [Starlink Group 31-3](#starlink-group-31-3) · [Griffin-1](#griffin-1)
+[Back to SolSim](../README.md) · [Wright Flyer](#wright-flyer) · [Spirit of St. Louis](#spirit-of-st-louis) · [Sputnik 1](#sputnik-1) · [Vostok 1](#vostok-1) · [Soyuz 5](#soyuz-5) · [Apollo 11](#apollo-11) · [SR-71 Blackbird](#sr-71-blackbird) · [Artemis I](#artemis-i) · [Starlink 6-2](#starlink-6-2) · [Artemis II](#artemis-ii) · [Starlink Group 31-3](#starlink-group-31-3) · [Griffin-1](#griffin-1)
 
-Open **Main menu → Explore Missions** and choose a flight. **Standard Launch** starts four seconds before liftoff for Sputnik 1, five seconds before liftoff for other rockets, ten seconds before the first Wright Flyer takeoff, 50 seconds before the Spirit of St. Louis lifts off and 33 seconds before the Blackbird lifts off. **Launch Guided Mission** adds timed chapters. In **Mission control**, drag the timeline to seek or select an event. Hover over the timeline for UTC.
+Open **Main menu → Explore Missions**. Use **View** to choose **Split view** for a scrolling list beside a preview, **Gallery** for six photos per page or **Timeline** for a horizontal strip of flights. Select a gallery photo to preview the mission, then use **Back to gallery** to return. Split view shows up to 50 flights per page. SolSim remembers your view, sort order and last selected mission in this browser.
+
+**Recommended** starts with Griffin-1, Apollo 11 and Starlink Group 31-3. Choose **Recently Added** to see the latest additions to SolSim first. **Oldest first** and **Newest first** sort by launch date.
+
+Search by name, vehicle or year. Pick any number of programs, eras and mission types in any view. For example, select **Apollo** and **Artemis** to see both programs, then choose **1960s** to narrow the list to Apollo 11. The badge on each flight shows its type. Switching views keeps the filters and the selected flight.
+
+**Standard Launch** starts four seconds before liftoff for Sputnik 1, five seconds before liftoff for other rockets, ten seconds before the first Wright Flyer takeoff, 50 seconds before the Spirit of St. Louis lifts off and 33 seconds before the Blackbird lifts off. **Launch Guided Mission** adds timed chapters. In **Mission control**, drag the timeline to seek or select an event. Hover over the timeline for UTC.
 
 In Guided mode, **Auto-Switch Cameras** uses **Focus** to frame landmarks as the guide describes them. Check the camera status for the name of the landmark. Choose a camera to take over and turn **Auto-Switch Cameras** back on to rejoin the tour.
 
@@ -16,7 +22,7 @@ Select the mission clock to enter an elapsed time or seconds. With the slider fo
 
 Tab into the event list at the current event. Use the arrow keys to browse and Enter to jump. If you set the camera manually, use the **Show** action beside the camera status to switch to the event’s subject. After dragging out of an automatic view, **Resume auto** restores the camera cuts.
 
-If the UTC clock falls outside Wright Flyer, Spirit of St. Louis, Sputnik 1, Vostok 1, Soyuz 5, Apollo 11, SR-71 Blackbird or Griffin-1, the third-person view shows the replay dates. Choose **Start replay** for the standard countdown or **Start guided replay** for the first chapter. Starlink satellites with catalogue orbits can still be followed beyond the replay.
+If the UTC clock falls outside Wright Flyer, Spirit of St. Louis, Sputnik 1, Vostok 1, Soyuz 5, Apollo 11, SR-71 Blackbird, Artemis I, Artemis II or Griffin-1, the third-person view shows the replay dates. Choose **Start replay** for the standard countdown or **Start guided replay** for the first chapter. Starlink satellites with catalogue orbits can still be followed beyond the replay.
 
 Click or tap a model part to read its description beside the selected point. The card opens on the other side when space is tight. Drag the title to move it or press **Esc** to dismiss it.
 
@@ -28,7 +34,7 @@ The gimbal opens in the lower-right corner of spacecraft views. Drag its title t
 - **Travel** shows motion relative to the rotating surface. A cyan ring marks forward travel. **AFT** means the craft is moving backwards. The rim arrow shows which way to turn, or a crossed ring marks travel directly behind you. A stationary vehicle has no travel direction.
 - **Heading** runs clockwise from north. A dash means the direction is vertical. **Pitch** is positive above the horizon and negative below it.
 
-The title names the reference body. On the Apollo and Griffin transfers the gimbal compares the gravitational pull of Earth and the Moon at the spacecraft. Other orbiters use their parent body. The instrument follows the simulated path and model orientation, including when you pause or rewind.
+The title names the reference body. On the Apollo and Griffin transfers the gimbal compares the gravitational pull of Earth and the Moon at the spacecraft. On the Artemis flights the gimbal follows NASA’s lunar sphere of influence. Artemis I crosses it four times and Artemis II twice. Other orbiters use their parent body. The instrument follows the simulated path and model orientation, including when you pause or rewind.
 
 The **engine indicators** use the same clock as the exhaust. White dots mark firing engines and grey dots mark idle engines. The count beside each group name shows how many engines are firing. On the R-7 stages of Sputnik 1, Vostok 1 and Soyuz 5, each dot represents a main combustion chamber. For example, **3/9** means three of the nine engines are firing.
 
@@ -44,7 +50,7 @@ Hover over an engine group’s name to see its full name above the panel. Hover 
 The badge beside the title describes the flight path. Each timeline badge describes the **event time** independently of the animated motion.
 
 - **Recorded** — A time documented in a historical mission record, such as Apollo 11 touchdown.
-- **Reconstructed** — A historical path or estimated event time assembled from published information. This covers the Wright Flyer, Spirit of St. Louis, Sputnik 1, Vostok 1, Soyuz 5, Apollo 11, SR-71 Blackbird, Starlink 6-2 and Starlink Group 31-3 trajectories.
+- **Reconstructed** — A historical path or estimated event time assembled from published information. This covers the Wright Flyer, Spirit of St. Louis, Sputnik 1, Vostok 1, Soyuz 5, Apollo 11, SR-71 Blackbird, Artemis I, Starlink 6-2, Artemis II and Starlink Group 31-3 trajectories.
 - **Predicted** — A simulated flight plan or alternative outcome. This covers Griffin-1 and the Planned scenario for Soyuz 5, including its shared events.
 
 ## Wright Flyer
@@ -72,6 +78,8 @@ The [flight records](wright-history.md) explain the approximate local times, com
 20–21 May 1927 · Roosevelt Field, New York to Le Bourget, France. Charles Lindbergh flew the single-engine Ryan NYP **N-X-211** alone across the Atlantic in **33 hours 30 minutes**. [Watch the replay preview](media/spirit.mp4).
 
 Search for **Lindbergh** or **Spirit of St. Louis** in **Explore Missions**. **Launch Guided Mission** begins before the engine starts. With **Highlights** on, the 28 chapters take just under ten minutes at 1×, plus your stop to inspect the ice. Clear Highlights to keep the clock running between chapters. **Standard Launch** begins just before the takeoff run and continues through icing without a pause.
+
+With **Auto-Switch Cameras** on in Guided mode, **Focus** looks over the tail, then pans and zooms in on each landmark as the plane flies past. For the tractor and telephone wires, the camera looks across the left wing so you can see the obstacles below.
 
 | Mission time | Camera to try | What to watch |
 | --- | --- | --- |
@@ -216,6 +224,30 @@ Chapter material is bundled locally. A failed film or photo offers a retry butto
 
 The date, crew, aircraft and record are documented. The UTC clock, flight path, gate locations, split speeds and control movements are reconstructed. Modern images cover the route. See the [flight evidence](sr71-flight.md), [aircraft](sr71-aircraft.md), [airfield and terrain](sr71-terrain.md) and [comparison with Apollo 11](sr71-audit.md).
 
+## Artemis I
+
+[16 November to 11 December 2022](https://www.nasa.gov/mission/artemis-i/). Search for **Artemis I**, **SLS** or **Orion** in **Explore Missions**. Fly the first Space Launch System Block 1 from Kennedy’s Launch Complex 39B. The uncrewed spacecraft tested the lunar flight systems and the heat shield needed for a return from the Moon.
+
+**Standard Launch** starts at T−5 seconds. Jump back to **Launch Complex 39B** for the full minute on the pad. **Launch Guided Mission** follows 36 chapters. Leave **Highlights** on at 1× to skip long coasts or turn it off to follow the full 25-day flight. The guide pauses to inspect the service module power system, missing heat shield material and separation bolts. Choose **Continue** to resume. Standard playback runs through all three events.
+
+**NASA TV** plays muted in the guide at 1× during recorded portions of launch, Earth orbit, the outbound flyby, lunar orbit insertion and departure, entry and splashdown. Choose **Unmute** for the commentary or **Hide video** to stop streaming. Pausing and seeking move the film with the replay. Other speeds leave the simulated flight running on its own. **Auto-Switch Cameras** follows [broadcast cuts](artemis-tv.md) during launch and recovery. Turn off **Highlights** to see every countdown and tracking view. Choose **Booster separation** for a side view of the departing casings or **Waterline** to watch splashdown up close. **Resume auto** rejoins the current shot.
+
+| Mission time | What to watch |
+| --- | --- |
+| T−00:00:06.36 | Choose **Engine deck** to see the four RS-25s start before the solid boosters ignite. |
+| T+00:02:10.818 | Watch the boosters separate. The service module panels, abort tower and core follow. |
+| T+00:18:09 | The four solar wings take about twelve minutes to unfold. Select **Solar wing camera** once they extend. |
+| T+01:27:00 | The upper stage relights for translunar injection. Orion separates at about T+01:54:53. |
+| T+126:09:53 | Look across the lunar horizon on the first low pass. Orion later enters a distant retrograde orbit. |
+| T+297:17:40 | Choose **Earth occultation** for first contact. Jump to **Earth disappears behind the Moon** or **Earth begins to reappear** to follow the crossing. |
+| T+465:56:14 | Orion passes low over the Moon a second time during the return burn. |
+| T+610:32:27 | The capsule enters the atmosphere, climbs back into thinner air and descends again. |
+| T+610:52:29 | Watch the splash west of Baja California and the five flotation bags. The replay ends 45 seconds after contact. |
+
+The map changes from a ground track to a rotating **Earth–Moon track** at translunar injection. Solid lines show the route flown and dashes show the remaining flight. The transverse scale is compressed. Speed changes from Earth-fixed to inertial at injection and returns to Earth-fixed just after atmospheric entry. The speed, altitude and gimbal switch to the Moon for each close pass and back to Earth for the distant orbit and the trip home.
+
+The [flight reconstruction](artemis-orbit.md) uses postflight Orion positions and velocities in space. Ascent and entry use postflight measurements with reconstructed motion between them. Roll, individual thruster firings, fuel use and the timing of damage are estimates. See the [launch site](artemis-pad.md), [hardware](artemis-vehicle.md), [comparison with Apollo 11](artemis.md) and [paired replay clips](media/artemis-motion.mp4).
+
 ## Starlink 6-2
 
 [19 April 2023](https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/), 14:31 UTC. Falcon 9 carries [21 satellites](https://planet4589.org/space/con/star/sg82/). Search for a payload and choose **Replay launch**, or switch satellites in **Mission control** without restarting. Select **Auto-follow booster recovery** for landing.
@@ -227,6 +259,25 @@ The [published mission schedule](https://spacex.com.pl/files/2023-04/starlink-gr
 Separation and orbit raising are illustrative. Over one simulated day, 18 paths blend into orbits extrapolated from individual catalogue elements. STARLINK-30096, 30090 and 30097 have no bundled elements. Their estimated paths end at 24 hours, independent of their actual retirement dates.
 
 While viewing a Starlink, enable **Sky → Starlink links · estimated**. The lines show up to three nearby candidates in line of sight, with arrows indicating bearings to distant or off-screen neighbours. The first day uses the launch group. Later views use the wider catalogue. SpaceX describes [optical intersatellite links](https://starlink.com/technology), but actual routing and link activation times are unknown.
+
+## Artemis II
+
+[1–11 April 2026 UTC](https://www.nasa.gov/mission/artemis-ii/). In **Explore Missions**, search for **Artemis II** or **Integrity**. Choose **Launch Guided Mission** to follow Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen from Launch Complex 39B to the Pacific off San Diego.
+
+Leave **Auto-Switch Cameras** on and play at **1×**. The guide streams [NASA’s launch broadcast, flight-day excerpts and onboard video](artemis2-tv.md) when a recording covers the current moment. Choose **Unmute** to listen or **Hide video** to stop streaming. Scrub to move the recording and simulation together. If a stream is unavailable, the replay still works. Turn off **Highlights** to keep flying between the 59 chapters.
+
+| Choose a chapter | What to watch |
+| --- | --- |
+| **Liftoff** | Follow SLS from the engine skirts to the far side of the lagoon. Choose a camera yourself, then select **Resume auto** to rejoin the broadcast sequence. |
+| **Inside the ring** and **A second target** | Watch two different crosses grow in the docking camera. The crew practises approaching the upper stage without docking. |
+| **Departure for the Moon** | Watch Orion fire its main engine. The Earth–Moon track shows how the Moon bends the path back towards Earth. |
+| **The last sliver** and **Earthrise** | See Earth disappear and return at the lunar limb. The radio blackout has its own start and end times. |
+| **In the Moon’s shadow** | Watch the Moon cover the Sun. Jump to **Sunlight returns** for the other edge of the eclipse. |
+| **Back in the Pacific** | Watch the last seconds under three parachutes and the first spray at contact. Splashdown is on 10 April in California and 11 April on the UTC clock. |
+
+The guide pauses four times for radio and waste system problems. Inspect the highlighted equipment and choose **Continue**. The warning times and cabin cutaway are approximate. Standard playback passes these events without stopping.
+
+The [flight reconstruction](artemis2-orbit.md) uses postflight Orion positions and pointing data. The [hardware notes](artemis2-vehicle.md) explain the reconstructed approaches, releases and entry. See the [replay audit](artemis2.md) for tests and limits.
 
 ## Starlink Group 31-3
 

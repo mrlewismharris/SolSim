@@ -51,7 +51,27 @@ body[data-mission-dock="bottom"]:not(.lunarMission) #map:not(.placed) {
 #mission {
   z-index: 2;
 }
-body.lunarMission:not(.apollo) #map,
+body.artemis.mission-open:not(.ui-hidden) #map { visibility: visible; }
+body.artemis #map:has(#artemisTrack:not([hidden])) :is(#trackViews, #followLabel, #relay) {
+  display: none;
+}
+body.artemis #map:not(.placed) {
+  width: clamp(250px, 22cqw, 330px);
+  bottom: calc(var(--pad) + 60px);
+}
+body.artemis[data-mission-dock="bottom"] #map:not(.placed) {
+  bottom: calc(var(--pad) + 190px);
+}
+#artemisTrack {
+  width: 100%;
+  object-fit: contain;
+  max-height: 154px;
+}
+body.artemis:not([data-mission-dock="bottom"]) #ui:has(#map:not(.placed,.suppressed)) #engineStatus {
+  --track-gap: max(102px, var(--track-height, 0px) + 122px);
+}
+body.artemis #map.outsideArtemis,
+body.lunarMission:not(.apollo,.artemis) #map,
 body.apollo #map:has(#apolloTrack[hidden]) {
   display: none !important;
 }
@@ -465,19 +485,19 @@ body.apollo #apolloTrack {
   .trackHeading output { display: none; }
 }
 @container (max-height: 1040px) or (max-width: 1100px) {
-  body.mission-open.apollo #telemetry:not(.placed) {
+  body.mission-open:is(.apollo,.artemis) #telemetry:not(.placed) {
     top: calc(var(--pad) + 66px);
   }
-  body.mission-open.apollo #stats {
+  body.mission-open:is(.apollo,.artemis) #stats {
     display: grid;
     grid-template-columns: auto auto;
     gap: 0 16px;
   }
-  body.mission-open.apollo .stat {
+  body.mission-open:is(.apollo,.artemis) .stat {
     margin-top: 10px;
   }
-  body.mission-open.apollo .stat div { font-size: 17px; }
-  body.mission-open.apollo #stats:has(#lunarStats:not([hidden])) .stat:first-child {
+  body.mission-open:is(.apollo,.artemis) .stat div { font-size: 17px; }
+  body.mission-open:is(.apollo,.artemis) #stats:has(#lunarStats:not([hidden])) .stat:first-child {
     grid-row: span 3;
   }
 }

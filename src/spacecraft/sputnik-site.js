@@ -120,9 +120,9 @@ function rectangle(w) {
   );
 }
 const circle = (r) => new T.Path().absarc(0, 0, r, 0, 2 * pi);
-function handrail(node, a, b, m) {
+function handrail(node, a, b, m, first = 0) {
   const n = Math.ceil(a.distanceTo(b) / 2.2);
-  for (let i = 0; i <= n; i++) {
+  for (let i = first; i <= n; i++) {
     const p = a.clone().lerp(b, i / n);
     rod(node, p, p.clone().add(v(0, 1.03, 0)), 0.038, m.iron, 0.038, 6);
   }
@@ -234,7 +234,7 @@ function channel(pit, m) {
     const exit = v(186, soil, 19.35 * s);
     handrail(pit, lip, exit, m);
     for (let j = 1; j < 12; j++) {
-      const post = lip.clone().lerp(exit, j / 12);
+      const post = lip.clone().lerp(exit, (j + .18) / 12);
       rod(pit, post, post.clone().add(v(0, 1.18, 0)), 0.066, m.iron, 0.066, 6);
       plate(pit, post.x, soil + 1.18, post.z, 0.29, 0.12, 0.17, m.lamp);
     }
@@ -321,19 +321,19 @@ function bridge(pit, m) {
   const beam = (x, bottom, top, a, b) => {
     const dz = b - a,
       dy = top - bottom;
-    plate(pit, x, (top + bottom) / 2, (a + b) / 2, 0.19, 0.22, Math.hypot(dy, dz), m.paint).rotation.x = -Math.atan2(
+    plate(pit, x, (top + bottom) / 2, (a + b) / 2, 0.19, 0.22, Math.hypot(dy, dz) - 0.28, m.paint).rotation.x = -Math.atan2(
       dy,
       dz,
     );
   };
-  plate(pit, 19.48, 5.85, 0, 1.04, 0.29, 40, m.zinc);
+  plate(pit, 19.46, 5.85, 0, 1.04, 0.29, 39.8, m.zinc);
   plate(pit, 19.4, 4.14, 0, 1.02, 0.25, 40, m.iron);
   // A cantilevered apron over the mouth of the channel, visible in
   // the 1957 installation and ignition photographs.
   plate(pit, 21.25, 5.88, 0, 2.5, 0.24, 40, m.zinc);
-  plate(pit, 22.42, 5.69, 0, 0.19, 0.39, 40, m.iron);
+  plate(pit, 22.42, 5.69, 0, 0.19, 0.39, 39.94, m.iron);
   handrail(pit, v(22.39, 6, -20), v(22.39, 6, 20), m);
-  for (const side of sides) handrail(pit, v(18.85, 6, 20 * side), v(22.39, 6, 20 * side), m);
+  for (const side of sides) handrail(pit, v(22.39, 6, 20 * side), v(18.85, 6, 20 * side), m, 1);
   for (let i = 0; i < 16; i++) {
     const z = i * 2.5 - 20;
     rod(pit, v(19.4, 4.18, z), v(22.4, 5.68, z), 0.118, m.iron, 0.118, 6);
@@ -345,16 +345,16 @@ function bridge(pit, m) {
   }
   for (const s of sides) {
     for (const y of [-8, -4, 0]) {
-      plate(pit, 19.72, y, s * 15, 1.56, 0.3, 10, m.zinc);
+      plate(pit, 19.72, y, s * 15, 1.56, 0.3, 9.9, m.zinc);
       handrail(pit, v(20.43, y + 0.15, 10 * s), v(20.43, y + 0.15, 20 * s), m);
       for (let k = 0; k < 3; k++) {
         const a = (10 + (10 * k) / 3) * s,
           b = a + (10 / 3) * s;
         beam(20.06, y, y + 4, a, b);
-        plate(pit, 19.94, y + 2, a, 0.37, 4.08, 0.24, m.paint);
-        plate(pit, 19.16, y + 2, (a + b) / 2, 0.32, 2.4, 2.7, m.iron);
+        plate(pit, 19.94, y + 2, a, 0.37, 3.7, 0.24, m.paint);
+        plate(pit, 19.16, y + 2, (a + b) / 2, 0.28, 2.4, 2.7, m.iron);
         for (let i = -2; i <= 2; i++) {
-          plate(pit, 19.33, y + 2.18 + i * 0.21, (a + b) / 2, 0.18, 0.09, 2.39, m.zinc);
+          plate(pit, 19.32, y + 2.18 + i * 0.21, (a + b) / 2, 0.18, 0.09, 2.39, m.zinc);
         }
         if (k === 1) {
           plate(pit, 19.49, y + 3.2, (a + b) / 2, 0.42, 0.31, 1.62, m.iron);
@@ -362,8 +362,8 @@ function bridge(pit, m) {
         }
       }
     }
-    plate(pit, 19.94, -2, 19.86 * s, 0.37, 12, 0.28, m.paint);
-    for (const z of [10.31, 14.94, 19.65]) plate(pit, 19.39, -9.03, s * z, 0.78, 2, 0.86, m.iron);
+    plate(pit, 19.94, -2, 19.84 * s, 0.37, 12, 0.26, m.paint);
+    for (const z of [10.31, 14.94, 19.65]) plate(pit, 19.42, -9.03, s * z, 0.78, 2, 0.86, m.iron);
   }
 }
 
@@ -409,8 +409,8 @@ function trench(parent, m) {
         m.steel,
       );
     }
-    plate(pit, 18.83, soil, s * 46.5, 0.34, 0.26, 53, m.zinc);
-    handrail(pit, v(18.85, 5.97, s * 20), v(18.85, 5.97, s * 73), m);
+    plate(pit, 18.87, soil, s * 46.5, 0.34, 0.26, 52.8, m.zinc);
+    handrail(pit, v(18.85, 5.97, s * 20), v(18.85, 5.97, s * 73), m, 1);
     for (const z of [2.82, 8.45]) {
       plate(pit, -9.31, -3, s * z, 0.22, 14.22, 0.29, m.zinc);
       for (let y = -9.8; y < 4; y += 1.7) {
@@ -425,7 +425,7 @@ function trench(parent, m) {
     }
   }
   for (let y = -0.8; y < 3.8; y += 1.7) {
-    rod(pit, v(-9.7, y, -10), v(-9.7, y, 10), 0.25, m.zinc);
+    rod(pit, v(-9.7, y, -9.96), v(-9.7, y, 9.96), 0.25, m.zinc);
     for (let z = -8; z < 9; z += 2) plate(pit, -9.51, y, z, 0.23, 0.57, 0.19, m.iron);
   }
   bake(pit);
@@ -439,18 +439,28 @@ function trench(parent, m) {
 function turntable(parent, m, yaw) {
   const pad = group(parent);
   surface(pad, rectangle(20), circle(10.9), 6, m.concrete);
-  // Cover the 15 cm step from the slab to the surrounding yard.
-  for (const s of sides) plate(pad, 0, 5.92, s * 19.95, 40, 0.16, 0.1, m.zinc);
-  plate(pad, -19.95, 5.92, 0, 0.1, 0.16, 39.8, m.zinc);
+  // Vertical flashing covers the step without capping the concrete.
+  for (const s of sides)
+    part(pad, new T.PlaneGeometry(40, 0.16), m.zinc, 0, 5.92, s * 20).rotation.y = s > 0 ? 0 : pi;
+  part(pad, new T.PlaneGeometry(40, 0.16), m.zinc, -20, 5.92, 0).rotation.y = -pi / 2;
   const rim = (r, top, height, mat) => {
     part(pad, new T.CylinderGeometry(r, r, height, 96, 1, true), mat, 0, top - height / 2, 0);
   };
   const disc = (inner, outer, y, mat) => part(pad, new T.RingGeometry(inner, outer, 96).rotateX(-pi / 2), mat, 0, y, 0);
-  disc(5.9, 10.95, 6.02, m.iron);
+  // The rings replace the underlying surface along their whole width.
+  disc(6.13, 6.35, 6.02, m.iron);
+  disc(9.85, 10.46, 6.02, m.iron);
+  disc(10.68, 10.9, 6.02, m.iron);
   disc(5.9, 6.13, 6.06, m.steel);
   disc(6.35, 9.85, 6.04, m.paint);
   disc(10.46, 10.68, 6.05, m.steel);
-  rim(5.91, 6.01, 1.9, m.burnt);
+  rim(5.9, 6.06, 1.94, m.burnt);
+  rim(6.13, 6.06, 0.04, m.steel);
+  rim(6.35, 6.04, 0.02, m.paint);
+  rim(9.85, 6.04, 0.02, m.paint);
+  rim(10.46, 6.05, 0.03, m.steel);
+  rim(10.68, 6.05, 0.03, m.steel);
+  rim(10.9, 6.02, 0.02, m.iron);
   surface(pad, rectangle(19), circle(5.9), 4.12, m.burnt);
   // Keeper rings and utility ducts are visible from below through the pit.
   for (const r of [6.25, 6.61, 7.89]) {
@@ -471,7 +481,7 @@ function turntable(parent, m, yaw) {
     plate(sector, 6.1, 4.53, 0, 0.79, 0.74, 0.16, m.iron);
     rod(sector, v(5.73, 4.8, 0), v(5.52, 4.48, 0), 0.085, m.steel);
   }
-  plate(pad, 18.9, 5.01, 0, 0.2, 1.98, 20, m.iron);
+  plate(pad, 18.9, 5.04, 0, 0.2, 1.84, 19.98, m.iron);
   for (const s of sides) {
     for (const z of [2.7, 3, 3.3, 3.6]) {
       wire(
@@ -542,7 +552,7 @@ function turntable(parent, m, yaw) {
     // Single central transporter track between the propellant sidings.
     const gauge = 0.762;
     plate(pad, -65, 6.052, gauge * s, 108, 0.1, 0.13, m.zinc);
-    plate(pad, -65, 6.024, gauge * s, 108, 0.06, 0.25, m.black);
+    plate(pad, -65, 6.024, gauge * s, 107.95, 0.06, 0.25, m.black);
     for (let i = 0; i < 38; i++) {
       plate(pad, -11 - i * 0.85, 6.045, (gauge - 0.14) * s, 0.16, 0.075, 0.088, m.iron);
     }
@@ -607,7 +617,7 @@ function lights(parent, m, daylight) {
       landing.rotation.y = Math.atan2(-x, -z);
       plate(landing, 0, -0.92, 0, 4.18, 0.15, 2.89, m.paint);
       handrail(landing, v(-2, -0.85, -1.36), v(2, -0.85, -1.36), m);
-      for (const s of sides) handrail(landing, v(s * 2, -0.85, -1.36), v(s * 2, -0.85, 1.37), m);
+      for (const s of sides) handrail(landing, v(s * 2, -0.85, -1.36), v(s * 2, -0.85, 1.37), m, 1);
       plate(landing, 0, -0.49, 0.96, 3.98, 0.085, 0.15, m.iron);
       const bank = group(towers, x, y, z);
       bank.quaternion.setFromRotationMatrix(new T.Matrix4().lookAt(aim, at, v(0, 1, 0)));
@@ -688,7 +698,7 @@ function range(parent, m, yaw, daylight, tankWagons) {
     for (const d of sides) plate(yard, x, 12, z + s * 1.35 + 0.14 * d, 0.41, 0.11, 0.026, m.zinc);
     spill(x, z + s * 3, 13, 15);
   };
-  // Slabs are separate from the original earth and rail embankments.
+  // Run each slab to the edge of its crossing so intersections have one road surface.
   const slab = (x, z, w, d, mat = m.road) => {
     const block = plate(yard, x, 5.899, z, w, 0.1, d, mat);
     const { position, uv } = block.geometry.attributes;
@@ -701,17 +711,17 @@ function range(parent, m, yaw, daylight, tankWagons) {
 
   slab(-40, 66, 80, 6.5);
   slab(-99, 66, 38, 6.5);
-  slab(-51, 51, 6, 24);
+  slab(-51, 50.875, 6, 23.75);
   slab(-39.5, -61, 86, 6.5);
   slab(-62, -146, 5.75, 163);
-  slab(-115, 81, 5.75, 26);
+  slab(-115, 78.125, 5.75, 17.75);
   for (const z of [-86, -155, -192]) post(-65.5, z, -1);
   for (const x of [-72, -96]) post(x, 70, 1);
   for (const s of sides) {
-    slab(0, 29.5 * s, 38, 19);
+    slab(-.05, 29.5 * s, 37.9, 19);
     slab(-51, 23.25 * s, 64, 6.5);
-    slab(-76, 42 * s, 6, 32);
-    slab(0, 51 * s, 7, 24);
+    slab(-76, s > 0 ? 42.25 : -42.125, 6, s > 0 ? 31.5 : 31.25);
+    slab(0, s > 0 ? 50.875 : -48.375, 7, s > 0 ? 23.75 : 18.75);
     slab(-51, 12.75 * s, 62, 14.5, m.ballast);
     for (const x of [-75, -53, -31]) {
       plate(yard, x, 6.02, s * 5.42, 20.9, 0.14, 0.21, m.zinc);
@@ -719,7 +729,7 @@ function range(parent, m, yaw, daylight, tankWagons) {
     // Drain grates along the two landing areas for the lowered towers.
     for (const d of sides) {
       plate(yard, 8.3 * d, 5.974, s * 29.5, 0.59, 0.05, 18.9, m.black);
-      for (let z = 20.3; z < 39; z += 0.42) plate(yard, 8.3 * d, 6.008, s * z, 0.59, 0.025, 0.062, m.zinc);
+      for (let z = 20.3; z < 39; z += 0.42) plate(yard, 8.3 * d, 6.008, s * z, 0.55, 0.025, 0.062, m.zinc);
     }
     for (const x of [-111, -89, -66, -45, -32]) post(x, s * 6.14, -s);
     post(-16.2, s * 32, -s);
@@ -733,10 +743,10 @@ function range(parent, m, yaw, daylight, tankWagons) {
       }
       plate(cradles, 0, y, z * s, 3, 0.22, 0.87, m.paint);
     }
-    plate(yard, -184, 5.98, s * 0.762, 130, 0.1, 0.15, m.zinc);
+    plate(yard, -184, 5.99, s * 0.762, 130, 0.08, 0.15, m.zinc);
     slab(-165, s * 9, 166, 3.48, m.ballast);
     for (const hand of sides) {
-      plate(yard, -137, 5.98, s * 9 + hand * 0.762, 222, 0.1, 0.12, m.zinc);
+      plate(yard, -137, 5.99, s * 9 + hand * 0.762, 222, 0.08, 0.12, m.zinc);
       rod(yard, v(-26, 6.03, s * 9 + hand * 0.762), v(-25, 6.93, s * 9 + hand * 0.762), 0.08, m.iron);
     }
     plate(yard, -25, 6.94, s * 9, 0.22, 0.29, 2.48, m.iron);
@@ -757,7 +767,9 @@ function range(parent, m, yaw, daylight, tankWagons) {
     [-82, -221, 17, 37],
     [-129, 94, 34, 10],
   ]) {
-    slab(x + 3, z, w + 13, d + 4);
+    // Trim the apron where its edge meets a service road.
+    const trim = z === -221 ? .875 : 0;
+    slab(x + 3 - trim / 2, z, w + 13 - trim, d + (z === -72 ? 3.5 : 4));
     plate(yard, x, 8.2, z, w, 4.8, d, m.shed);
     plate(yard, x, 10.67, z, w + 0.6, 0.29, d + 0.75, m.black);
     for (let dx = -w / 2; dx < w / 2; dx += 2.2) plate(yard, x + dx, 10.84, z, 0.12, 0.12, d, m.iron);

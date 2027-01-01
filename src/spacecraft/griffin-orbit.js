@@ -15,6 +15,17 @@ const earth = 6371,
   moonRadius = 1737.4,
   mu = 4902.8;
 const smooth = M.smoothstep;
+
+// The camera and Griffin model share the roll towards the Sun after release.
+export function griffinRotation({ t, e, pitch }, orientation, sun) {
+  const turn = smooth(t, e.acquire, e.acquire + 90);
+  const localSun = sun.clone().applyQuaternion(orientation.clone().invert());
+  const brake = smooth(t, e.loi - 150, e.loi - 10);
+  const roll = Math.atan2(localSun.x, localSun.z) * turn * (1 - brake);
+  const angle = -pitch * rad * (1 - turn) + Math.PI / 2 * (brake - smooth(t, e.pdi, e.vertical));
+  return new Quaternion().setFromAxisAngle(new V(0, 0, 1), angle).multiply(new Quaternion().setFromAxisAngle(Y, roll));
+}
+
 const epochAngle = SiderealTime(new Date(griffin1.start)) * 15 * rad;
 const pad = new V().setFromSphericalCoords(
   1,

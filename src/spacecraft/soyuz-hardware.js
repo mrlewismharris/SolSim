@@ -192,7 +192,7 @@ function lockShell(parent, m) {
   }
   // Inside the airlock, a bench, panels and the inter-module hatch.
   plate(parent, 0, 2.093, -.836, 1.03, .51, .26, m.tape, .084);
-  plate(parent, 0, 2.35, -.727, .975, .07, .071, m.ivory);
+  plate(parent, 0, 2.35, -.731, .975, .07, .071, m.ivory);
   for (let i = -3; i <= 3; i++) plate(parent, i * .123, 2.18, -.696, .056, .056, .019, m.graphite);
   for (const y of [1.23, 1.582, 2.06, 2.36, 2.76, 3.117]) {
     const radius = Math.sqrt(1.1 ** 2 - Math.max(0, Math.abs(y - lockY) - .15) ** 2);
@@ -268,7 +268,7 @@ function dockingDrive(orbital, m) {
   for (let i = 0; i < 4; i++) {
     const p = group(pushers);
     p.rotation.y = i * pi / 2;
-    rod(p, v(0, 3.639, .501), v(0, 3.714, .501), .015, m.alloy);
+    rod(p, v(0, 3.62, .501), v(0, 3.709, .501), .015, m.alloy);
     rod(p, v(0, 3.709, .501), v(0, 3.717, .501), .021, m.steel);
   }
   bake(pushers);
@@ -367,16 +367,16 @@ function solarWing(service, m, side) {
   const wing = inspect(service, "Solar array", "Four hinged sections",
     "The arrays attach to the instrument module. Seeing one from the capsule after the release command alerted Volynov to the failure.");
   wing.rotation.y = side < 0 ? pi : 0;
-  const panels = [], length = .75;
+  const panels = [], length = .75, hinge = .018;
   for (let i = 0; i < 4; i++) {
     const panel = group(wing);
-    plate(panel, length / 2, 0, 0, length - .028, 2.29, .012, m.solar);
-    for (const x of [.011, length - .011]) {
+    plate(panel, length / 2, 0, 0, length - .044, 2.29, .012, m.solar);
+    for (const x of [hinge, length - hinge]) {
       plate(panel, x, 0, 0, .012, 2.32, .022, m.steel);
       for (const y of [-1.12, -.51, .51, 1.12])
-        rod(panel, v(x, y - .047), v(x, y + .047), .0165, m.foil);
+        rod(panel, v(x, y - .047), v(x, y + .047), hinge, m.foil, hinge, 12);
     }
-    for (let j = -2; j <= 2; j++) plate(panel, length / 2, .578 * j, 0, length - .018, .009, .021, m.steel);
+    for (let j = -2; j <= 2; j++) plate(panel, length / 2, .578 * j, 0, length - 2 * hinge, .009, .021, m.steel);
     bake(panel);
     panels.push(panel);
   }
@@ -395,14 +395,17 @@ function solarWing(service, m, side) {
   return {
     wing, panels,
     update(deploy) {
-      const angle = (pi / 2 - .059) * (1 - deploy);
+      const angle = pi / 2 * (1 - deploy);
       const z = Math.sin(angle) * length, dx = Math.cos(angle) * length;
+      // The two hinge axes stay one barrel diameter apart as the
+      // panel span projects outwards from the folded stack.
+      const pitch = (length - 2 * hinge) * Math.cos(angle) + 2 * hinge;
       for (const [i, leaf] of panels.entries()) {
         const sign = i % 2 ? -1 : 1;
-        leaf.position.set(1.119 + deploy * .041 + dx * i, -2.15, sign * z / 2);
+        leaf.position.set(1.119 + deploy * .041 + pitch * i, -2.15, sign * z / 2);
         leaf.rotation.y = sign * angle;
       }
-      whip.position.set(1.119 + deploy * .041 + dx * 4, -1.014, z / 2 + .027);
+      whip.position.set(1.119 + deploy * .041 + pitch * 3 + dx, -1.014, z / 2 + .027);
       whip.rotation.x = pi * (1 - deploy);
       const root = panels[0].position;
       for (const link of links) {
@@ -439,7 +442,7 @@ function truss(body, pushers, m) {
     if (i % 2) continue;
     const spring = group(pushers);
     spring.rotation.y = p.rotation.y;
-    rod(spring, v(0, -.98, 1.143), v(0, splitPlane, 1.143), .021, m.alloy);
+    rod(spring, v(0, -.98, 1.143), v(0, splitPlane - .012, 1.143), .021, m.alloy);
     rod(spring, v(0, splitPlane - .012, 1.143), v(0, splitPlane, 1.143), .037, m.steel);
   }
   bake(pushers);
@@ -501,7 +504,7 @@ export function serviceModule(parent, m, active) {
       [.956 * r, -span], [r, -span]], m.copper);
     collar(pod, -span, r, .007, m.steel);
     for (let j = 0; j < 4; j++) collar(pod, -.045 * j, r * .561, .004, m.alloy);
-    rod(pod, v(0, -.013), v(), .5 * r, m.graphite, .5 * r, 24);
+    rod(pod, v(0, -.013), v(0, -.004), .5 * r, m.graphite, .5 * r, 24);
   }
   bake(body);
   const wings = [-1, 1].map(side => solarWing(service, m, side));
@@ -734,7 +737,7 @@ export function descentModule(parent, m, active, jets) {
   for (let i = 0; i < 6; i++) {
     const yoke = group(cover);
     yoke.rotation.y = i * pi / 3;
-    plate(yoke, 0, -.074, .184, .031, .039, .348, m.steel);
+    plate(yoke, 0, -.074, .212, .031, .039, .292, m.steel);
     plate(yoke, 0, -.088, .31, .064, .023, .091, m.graphite, .006);
     for (const z of [.202, .31]) {
       rod(yoke, v(0, -.108, z), v(0, -.091, z), .011, m.alloy, .012, 6);

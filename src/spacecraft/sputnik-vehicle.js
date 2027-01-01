@@ -446,20 +446,20 @@ function reflectors(core, m, collars) {
   const lower = group(panel, 0, 0, 0.049);
   plate(lower, 0, 0.349, 0, 0.66, 0.634, 0.011, m.steel);
   for (const sign of [-1, 1]) {
-    const x = 0.319 * sign;
-    plate(lower, x, 0.35, 0.006, 0.022, 0.634, 0.016, m.alloy);
+    const x = 0.317 * sign;
+    plate(lower, x, 0.349, 0.0095, 0.022, 0.63, 0.008, m.alloy);
     plate(lower, sign * 0.25, 0.025, 0, 0.034, 0.052, 0.028, m.graphite);
     for (const y of [0.077, 0.262, 0.447, 0.632])
       rod(lower, v(x, y, 0.013), v(x, y, 0.019), 0.007, m.steel, 0.007, 6);
   }
-  for (const y of [0.05, 0.657]) plate(lower, 0, y, 0.006, 0.622, 0.018, 0.016, m.alloy);
+  for (const y of [0.05, 0.657]) plate(lower, 0, y, 0.0095, 0.612, 0.018, 0.008, m.alloy);
   bake(lower);
 
   const side = group(panel, -0.314, 0.066, 0.021);
   const shape = new T.Shape([new T.Vector2(), new T.Vector2(0.59, 0), new T.Vector2(0, 0.59)]);
   part(side, new T.ExtrudeGeometry(shape, { depth: 0.008, bevelEnabled: false }), m.steel, 0, 0, -0.004);
   rod(side, v(0, 0.59, 0), v(0.59, 0, 0), 0.01, m.alloy);
-  for (const y of [0, 0.53]) {
+  for (const y of [0.005, 0.53]) {
     rod(side, v(0, y, 0), v(0, y + 0.05, 0), 0.019, m.graphite);
   }
   bake(side);

@@ -281,6 +281,18 @@ try {
   assert.equal(subtitleRequests, 0);
   assert.equal(await page.textContent("#guideChannel"), "NASA PAO");
   assert.equal(await page.inputValue("#broadcastCamera"), "press");
+  // Moving the cinematic clock must leave the chapter's film and radio
+  // paused at the original replay time until the editor closes.
+  await page.click("#menuBtn");
+  await page.click("#openCinematic");
+  await page.fill("#cinematicElapsed", "T+00:20:00");
+  await page.press("#cinematicElapsed", "Enter");
+  await page.waitForFunction(() => document.getElementById("guideFilm").paused &&
+    window.tracks.every(t => t.paused));
+  await page.click("#closeCinematic");
+  await page.waitForFunction(() => !document.getElementById("guideFilm").paused &&
+    window.tracks.some(t => !t.paused));
+  assert.equal(await page.textContent("#guideProgress"), "Chapter 1 of 30");
   await page.click("#systemButton");
   await page.waitForFunction(() => document.getElementById("guideFilm").paused &&
     window.tracks.every(t => t.paused));

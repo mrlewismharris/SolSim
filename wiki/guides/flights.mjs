@@ -9,12 +9,12 @@ export default [
   ]}],
   ["spirit", "missions", "Spirit of St. Louis", "Follow Charles Lindbergh’s solo crossing from New York to Paris on 20–21 May 1927.", "spirit-ice", [
     "Open *☰ → Explore Missions*. Search for *Lindbergh*, then choose *Launch Guided Mission*.",
-    "Keep [highlights] on for a 27-chapter tour. Turn it off to follow all 33½ hours of flying.",
-    "Watch the airfield tracker at takeoff. Use [auto] to see the wheels clear the tractor and telephone wires.",
+    "Keep [highlights] on for a 28-chapter tour. Turn it off to follow all 33½ hours of flying.",
+    "Leave [auto] on to follow landmarks from behind the plane. At takeoff, look across the left wing as the wheels clear the tractor and telephone wires.",
     "Follow the cyan line on the *Atlantic crossing* map. The dashed route ahead, engine speed, weather and fuel are estimates.",
     "At *T+13:00:00*, the clock stops and the camera moves to the iced wing. Select *Continue* to resume at your chosen speed."
   ], {"Approaching Paris": [
-    "Choose *Above the Eiffel Tower* from the [chapters]. Look for the tower below the wing.",
+    "Choose *Above the Eiffel Tower* from the [chapters]. The camera looks over the tail, then turns right and zooms in on the tower as the plane circles Paris.",
     "Select *Paris at last* to follow the touchdown, rollout and turn towards the crowd."
   ]}],
   ["sputnik", "missions", "Sputnik 1", "Follow the first satellite from its launch in October 1957 to re-entry in January 1958.", "sputnik", [
@@ -164,6 +164,29 @@ export default [
     "Choose *Aboard USS Hornet* to finish recovery."
   ]],
 
+  ["artemis", "missions", "Artemis I", "Fly Orion around the Moon and back to the Pacific from 16 November to 11 December 2022.", "artemis", [
+    "Search for *SLS* in [browser]. Select *Artemis I → Launch Guided Mission*.",
+    "Keep [highlights] on at *1×* for a 36-chapter tour. Turn it off for continuous flight.",
+    "Watch NASA TV inside the guide during launch, selected lunar events and the return to Earth. Choose *Unmute* to hear the commentary or *Hide video* to stop streaming.",
+    "Turn off [highlights] to watch every countdown shot. Keep *Auto-Switch Cameras* on for the view from the engine skirts, the tower and then across the water.",
+    "Choose *A camera on each wing* from the [chapters]. The camera looks back at Orion along a moving solar wing.",
+    "Choose *Over the far side* for the first low pass. In the *Earth–Moon track*, the solid line shows where Orion has flown. Dashes show its route home.",
+    "Jump to *Two worlds in line* to see the Moon begin to cover Earth. Use the phase selector to jump to the disappearance or reappearance of Earth."
+  ], {"Returning to Earth": [
+    "During the power interruption and the two heat shield inspections, the clock pauses. Read the orange warning and select *Continue* to resume. Rewind across an issue to replay the close-up.",
+    "Follow *Climbing again* and *Back into thick air* to see the two parts of skip entry. Select *Back in the Pacific* to watch splashdown.",
+    "NASA’s postflight records guide the route in space. Ascent, entry, attitude and the timing of damage are reconstructed."
+  ]}],
+  ["artemis-ii", "missions", "Artemis II", "Ride with the four astronauts aboard Integrity from Kennedy to the Pacific.", "artemis-ii", [
+    "Search for *Integrity* in [browser]. Choose *Artemis II → Launch Guided Mission*.",
+    "Keep [auto] on and play at *1×*. NASA’s recorded launch programme appears in the guide. Choose *Unmute* to listen or *Hide video* to stop streaming.",
+    "Use [chapters] to jump to *Inside the ring* and *A second target*. Look for the cross in the docking camera on each approach to the upper stage.",
+    "When the guide pauses for a communications or waste system problem, read the warning and choose *Continue*."
+  ], {"Around the Moon": [
+    "Jump to *The last sliver* and then *Earthrise* to watch Earth disappear and return at the lunar horizon.",
+    "Choose *In the Moon’s shadow* for the solar eclipse and *Sunlight returns* to see its end.",
+    "Choose *Back in the Pacific* to watch the splash. The guide uses NASA camera recordings and edited highlights where available. The flight continues between clips."
+  ]}],
   ["falcon", "missions", "Starlink 6-2", "Follow a Falcon 9 launch, a drone ship landing and 21 satellites.", "falcon", [
     "Open *☰ → Explore Missions → Starlink 6-2*. Choose *Launch Guided Mission*.",
     "Leave [auto] on for the launch. Select *Stage separation* on the timeline.",

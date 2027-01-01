@@ -222,7 +222,7 @@ function flange(body, { steel, graphite, alloy, copper }) {
       for (const z of [-0.031, 0.031])
         rod(base, v(s * 0.015, 0.005, z), v(s * 0.015, 0.008, z), 0.0038, graphite, 0.0038, 6);
     }
-    rod(foot, v(-0.021, 0.063, 0.317), v(0.021, 0.063, 0.317), 0.009, steel);
+    rod(foot, v(-0.017, 0.063, 0.317), v(0.017, 0.063, 0.317), 0.009, steel);
   }
 
   // Rear separation heel, concentric electrical contacts and a recessed
@@ -286,7 +286,8 @@ function whip(arm, length, shaftMetal, { steel, graphite, ivory, copper, alloy }
   shaft(0.087, 0.102, 0.018, steel);
   shaft(0.102, 0.13, 0.014, alloy, 0.01);
   shaft(0.13, 0.148, 0.011, graphite);
-  shaft(0.148, length, 0.0087, shaftMetal, 0.0052);
+  // The whip spans the collars. Each end has just one exposed cap.
+  shaft(0.23, length - 0.028, 0.0087, shaftMetal, 0.0052);
   shaft(0.148, 0.23, 0.0102, alloy);
   shaft(0.92, 0.955, 0.009, alloy);
   shaft(length - 0.028, length, 0.0065, shaftMetal);

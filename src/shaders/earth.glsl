@@ -13,7 +13,7 @@ uniform sampler2D dayMap,nightMap,clouds,moonMap,waterMap;
 uniform vec3 eye,sun,moon,lunarEye,lunarFace,lunarPole;
 uniform bool ground,clearSky,nearMoon,auroraLesson,lunarLesson;
 uniform float earthHeight;
-uniform float launchSky;
+uniform float launchSky,nightExposure,coastWeight;
 uniform bool coastalLaunch,capeReady,texas,baikonur,soyuzWinter,pacific,pressForeground;
 uniform sampler2D surfaceDetail;
 uniform float moonRadius,airColumn;
@@ -532,7 +532,7 @@ vec3 planet(vec3 ray, float h, float b, vec4 bolt){
                          : offset/radians(vec2(.4096,.36864)));
   if(baikonur) patchUV=.5+offset/radians(vec2(1.3,.9));
   float edge=max(abs(patchUV.x-.5),abs(patchUV.y-.5));
-  float weight=(1.-surface.aerial)*(1.-smoothstep(.415,.5,edge));
+  float weight=coastWeight*(1.-surface.aerial)*(1.-smoothstep(.415,.5,edge));
   if(texas){
     // The National Map has no data offshore or across the Mexican
     // border. Feather out inside the coverage bounds before sampling.
@@ -595,6 +595,12 @@ vec3 planet(vec3 ray, float h, float b, vec4 bolt){
  color=mix(color,deck.rgb,deck.a);
  if(bolt.w<range)color+=bolt.rgb;
  color+=cities*(1.-day)*deck.a*(.13+.25*(1.-deck.a));
+ // Increase exposure for Orion’s long-exposure night photograph. Keep
+ // the dark hemisphere, cloud deck and city lights in geographic register.
+ if(nightExposure>0.){
+  vec3 moonlit=tex*vec3(.23,.33,.48)*(1.-deck.a)+vec3(.17,.23,.32)*deck.a;
+  color+=(moonlit+5.*color)*(1.-day)*nightExposure;
+ }
  if(earthHeight>0.){
   float fog=(1.-exp(-range*.06))*exp(-earthHeight*.24);
   vec3 horizon=baikonur ? mix(vec3(.066,.098,.154),vec3(.67,.81,.94),day) : vec3(.67,.81,.94)*day;
@@ -639,6 +645,17 @@ void main(){
  float opacity=length(ray-moon)<moonRadius || length(ray-sun)<.0049 ? 1. : 0.;
  if(length(lunarEye)>0.){
   opacity=length(ray-sun)<.0049?1.:0.;
+  if(solarDisc.y>0.){
+   // The lunar disc is much larger than the Sun from Integrity.
+   // Show the outer corona only in the unobstructed sky near the limb.
+   float separation=length(ray-sun);
+   vec3 east=normalize(cross(sun,vec3(0.,1.,0.)));
+   float a=atan(dot(ray,cross(east,sun)),dot(ray,east));
+   float rays=.75+.15*sin(a*9.+sin(a*6.))+.07*sin(a*33.)+.03*cos(a*91.);
+   float corona=solarDisc.y*rays*exp(-max(0.,separation-solarDisc.x)*52.);
+   color+=vec3(.8,.89,1.)*corona;
+   opacity=max(opacity,min(1.,corona*5.));
+  }
   // True sphere intersection keeps the Moon solid near the surface.
   float b=dot(lunarEye,ray);
   float c=(length(lunarEye)-1737.4)*(length(lunarEye)+1737.4);

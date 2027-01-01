@@ -1,0 +1,48 @@
+/* Each gap belongs to the following segment, including the first gap. */
+#shotTimeline .segment {
+  --insert-size: max(24px, var(--ui-small));
+  position: relative;
+  margin-top: var(--insert-size);
+}
+#shotTimeline .segment:first-child { margin-top: calc(var(--insert-size) + 6px); }
+.segmentInsert {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% + 5px);
+  display: grid;
+  grid-template-columns: 1fr var(--insert-size) 1fr;
+  gap: 8px;
+  align-items: center;
+  justify-items: start;
+}
+#shotTimeline .segmentInsert button {
+  grid-row: 1;
+  min-height: var(--insert-size);
+  font-size: 12px;
+  color: var(--cyan);
+  background: var(--ui-selected);
+}
+#shotTimeline .segmentInsert [data-command="insert"] {
+  grid-column: 2;
+  width: var(--insert-size);
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ui-muted);
+  background: transparent;
+}
+#shotTimeline [data-command="insert"]:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  border-color: var(--ui-active-border);
+  color: var(--cyan);
+}
+.segmentInsert [aria-expanded="true"] svg { transform: rotate(45deg); }
+.segmentInsert [aria-expanded="false"] ~ button { display: none; }
+.segmentInsert [data-command="insertCamera"] { grid-column: 1; justify-self: end; }
+#shotTimeline .segmentInsert [data-command="insertTime"] { grid-column: 3; color: #ffcd83; background: #302a23; }
+
+@container (max-width: 405px) {
+  #cameraMovement .segmentHead button:not(.segmentTitle) {
+    min-width: max(24px, var(--touch-small, 0px));
+    padding-inline: 3px;
+  }
+  .segmentInsert svg { width: 14px; height: 14px; }
+}

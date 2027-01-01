@@ -27,6 +27,11 @@ function skin(model, { body, head, left, right }) {
     }
     for (let i = 0; i < p.count; i++) {
       const x = Math.abs(p.getX(i)), y = p.getY(i), z = p.getZ(i);
+      // Stand the horizontal catch 2 mm proud of the chest buckle.
+      // The two textured faces in Astronaut.glb otherwise occupy one plane.
+      if (p.getX(i) < 0 && (Math.abs(x - 0.096025) < 0.00001 || Math.abs(x - 0.068887) < 0.00001) &&
+          y > 1.429 && y < 1.439 && Math.abs(z - 0.265614) < 0.00001)
+        p.setZ(i, z + 0.002);
       const { arm, forearm, wrist, thigh, shin, boot } = p.getX(i) > 0 ? left : right;
       const pack = z < -0.106 || (y > 0.64 && x > 0.232 && z < -0.015);
       if (y < 0.93 && !pack) {

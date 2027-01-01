@@ -77,7 +77,9 @@ Open **☰ → Explore Missions**. Choose **Standard Launch** to control the rep
 | [Soyuz 5](docs/missions.md#soyuz-5) · [Compare the returns](docs/media/soyuz-returns.mp4) | Follow the [spacewalks, capsule exit and parachute rescue](docs/media/soyuz-spacewalk-recovery.mp4). Compare the emergency return with a simulated soft landing. |
 | Apollo 11 | Follow Eagle to the lunar surface, then rejoin Columbia for the flight home. |
 | [SR-71 Blackbird](docs/missions.md#sr-71-blackbird) · [Preview](docs/media/sr71.mp4) | Cross the 25 km speed course both ways with Eldon Joersz and George Morgan. Watch an inlet unstart interrupt the second pass. |
+| [Artemis I](docs/missions.md#artemis-i) | Launch at night from Kennedy, watch the Moon cross Earth from Orion and return through a skip entry. |
 | Starlink 6-2 | Switch between the Falcon 9 booster landing and the deployment of 21 satellites. |
+| [Artemis II](docs/missions.md#artemis-ii) | Fly with the crew of Integrity, watch Earth set behind the Moon and follow NASA’s cameras to splashdown. |
 | Starlink Group 31-3 | Watch Starship deploy 24 V3 satellites and see the tower catch each stage at Starbase. |
 | Griffin-1 | Follow a simulated lunar landing and the deployment of two rovers. |
 
@@ -91,7 +93,7 @@ Distances use miles first with kilometres in brackets. Speeds follow the same or
 |---|---|
 | `/` | Search by name or NORAD ID. Choose **Go to** to change subjects or **Focus** to track a target. |
 | Drag · Shift + drag · Scroll | Rotate, pan or zoom |
-| Space | Pause or resume from anywhere, including text fields. Use Enter to activate a focused button. |
+| Space | Pause or resume playback. In Cinematic mode, Space controls the start clock or the active preview. In search and text fields, Space inserts a space. Use Enter to activate a focused button. |
 | `,` · `.` | Slow down or speed up playback. Keep pressing `,` to reverse. |
 | `H` · `S` | Toggle the interface or open settings |
 | `P` | Open [Photo mode](#photo-mode) |
@@ -110,9 +112,39 @@ Press `Esc` or select **×** to restore the camera. Live views return to the cur
 
 ### Cinematic render mode
 
-Frame a shot, then choose **☰ → Cinematic render mode** beside Photo mode. The clip starts at the time shown in the panel. For a mission, scrub to the start first and enable **Auto-Switch Cameras** if you want the broadcast cuts. Preview and export temporarily turn off **Low quality**. Closing the panel restores your previous settings.
+Frame a shot and choose **☰ → Cinematic render mode**. The viewer and editor share the screen. Hover over a control or focus it with the keyboard for a tip. **Simple** uses the current camera and one duration under **Camera Movement**. During a mission replay, choose **Auto-switch cameras** to follow the mission’s broadcast cuts and changes of subject for the duration of the clip. Closing the editor restores your live camera.
 
-Choose a resolution, frame rate, duration, simulation speed and quality. You can enter custom dimensions and bitrate, or adjust exposure, bloom and centre-focused depth of field under **Lens settings**. The preview shows the output shape. Check the frame count and estimated file size, then select **Start rendering**.
+Use **Start time** over the viewer to play, pause, rewind or fast-forward. Use **−** and **+** to step by 30 seconds, 1 minute, 5 minutes or 10 minutes. During a mission, skip to the previous or next stage. You can also type a UTC date and time, a time on the current UTC day or a mission time like `T-00:00:10`. Press Enter to set the opening frame. Closing the editor restores the original simulation clock.
+
+Choose **Advanced** and select **+ Camera** under **Timeline** to append a shot. Use the **+** before the first segment or between segments to insert a camera or time action there. Select the two overlapping squares to duplicate a segment immediately below it. Each copy has independent settings. Click the chevron to collapse a segment. The shots play back to back with hard cuts. The timeline length is the sum of their durations. The solar-system overview uses perspective and scaled map units in Advanced.
+
+- **Static** keeps the camera in place. Select **Place camera** to pause at the start of the shot. Move with WASD, rise or descend with E or Q, and drag or press the arrow keys to look around. Adjust the speed with the wheel or slider. Choose **Set camera** or press Esc to cancel.
+- **Fixed to object** moves and turns with a vehicle or rotating body. Placement finds the closest surface point. Use **Pick anchor** to click a different point. **Show cameras** displays numbered cameras and their attachment lines.
+- **Orbit** moves around a selected object. Set the distance from its centre, direction and angular speed. Use a negative speed to reverse the orbit.
+
+Under **Look at**, keep the placed direction with **Static**, aim at a moving object with **Focused**, turn in place with **Pan**, or slide the camera with **Track**. Pans and tracking moves can run for the full shot or finish early. Choose a direction and easing curve.
+
+Open **Text overlay** on a camera shot and type a title or caption. Press Enter for a line break. Choose a font, style, colour and corner. Font size and the two edge margins use pixels at the selected output resolution. The viewer shows the text at full opacity while you edit it. Clear the text to remove it.
+
+**Start** counts from the beginning of the shot. **Duration** includes both fades and defaults to the rest of the shot. Set either fade to zero for an instant change. Long fades shorten proportionally to fit. Scrub to check the timing. Text follows video time even when the simulation pauses or reverses. Both camera and scene presets keep the text settings.
+
+Use **+ Time action** before the camera that should start at a different time or speed. Jump to UTC or mission time, change speed, pause the simulation while the camera moves, or resume the previous speed. Changes take effect on the first frame of the next shot and persist until changed. Time actions add no video length.
+
+For example, set the start to `T-00:00:10` and add a 20-second shot at 1×. Add a time action, choose **Go to mission time** and enter `T+00:20:00`, or choose **Go to UTC** and enter `14:20:30`. Then add the second camera. The time and camera change together at 20 seconds.
+
+Scrub to check a cut. Drag segments or use the arrows to change their order. Review the timing warning because objects can move between shot starts. Under **Camera & scene presets**, name and save a camera to append it later, or save the whole timeline with its time actions, start time, speed, instrument layout and lens settings. Presets stay in this browser and load in the matching scene and view.
+
+Open **Instrument panels** in any camera mode. Choose **Telemetry**, **Ground track map**, **Gimbal**, **UTC clock** or **Mission time**. The UTC clock shows the simulation date and time in every view. Flight instruments require a vehicle or satellite. Mission time includes the current stage during replays.
+
+Drag a panel in the viewer and adjust its size with the slider. To position it precisely, select its **Move** button and press an arrow key. Hold Shift to move 10 output pixels at a time. **Reset positions** keeps your sizes. The same panels appear throughout the clip and follow the simulation clock through cuts, jumps and rewinds.
+
+Choose a resolution, frame rate, simulation speed and quality. You can enter custom dimensions and bitrate. Under **Lens settings**, adjust exposure and bloom. Raise **Depth of field** and choose **Keep in focus** to hold focus on an object independently of the camera’s aim.
+
+In **Advanced**, select a shot and choose **Preview shot** to play just that movement from its start in the simulation. **Preview timeline** plays every shot in order from the beginning. **Simple** and **Auto-switch cameras** each have one **Preview** button. Previews play in real time at low resolution.
+
+Use **Pause** or press **Space** to pause and resume a preview. Drag the slider to inspect any point in the shot or timeline. Tick marks show camera cuts. Release to continue playing, or stay on the selected frame if you paused first. Press Esc or **Stop preview** to return to the same editing position.
+
+Check the frame count and estimated file size, then select **Start rendering**. Editing and export turn off **Low quality** until you close the panel. Camera markers and the red **PREVIEW MODE** label stay out of the video.
 
 Open **Supersampling & motion blur** to smooth fine edges and moving objects. Both effects start off and apply only during export.
 

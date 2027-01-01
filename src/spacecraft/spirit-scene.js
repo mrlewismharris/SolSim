@@ -1,7 +1,8 @@
-import { aimAircraft } from "../camera/guide-focus.mjs";
+import { directAircraft } from "../rendering/cinematic-frame.js";
+import { aimAircraft, landmarkProgress } from "../camera/guide-focus.mjs";
 import * as T from "three";
 import { cameraTime, frameCapture } from "../camera/photo.js";
-import { spiritRotation, spiritFrame } from "../camera/spirit-broadcast.mjs";
+import { spiritRotation, spiritFrame, spiritFocusFrame } from "../camera/spirit-broadcast.mjs";
 import { createSpiritModel } from "./spirit-model.js";
 import { prepareSpiritTerrain } from "./spirit-terrain.js";
 import { spiritWeather } from "./spirit-weather.js";
@@ -39,13 +40,13 @@ export function drawSpirit(renderer, camera, f, view, layout, daylight, moonligh
   const { scene, plane, terrain, weather } = model;
   plane.update(f);
   plane.group.rotation.copy(spiritRotation(f));
-  const { bottom } = layout;
+  const { bottom, landmark } = layout;
   // Keep the near wingtip clear of the track panel on wide displays.
   const extra = T.MathUtils.smoothstep(innerWidth-layout.left-layout.right,400,660);
-  const clearance = layout.landmark ? 352 : 136;
+  const clearance = landmark ? 352 : 136;
   // Above the portrait drawer, the engine gauge and gimbal occupy both
   // lower corners and the telemetry sits just above the tower.
-  const portraitFocus = bottom && layout.landmark;
+  const portraitFocus = bottom && landmark;
   const left = layout.left + (layout.left && !bottom ? clearance*extra : 0);
   const right = Math.max(0,layout.right - (layout.right > 360 ? 56*extra : 0));
   const room = layout.room ?? {
@@ -59,12 +60,17 @@ export function drawSpirit(renderer, camera, f, view, layout, daylight, moonligh
     focus.start ??= now;
     progress = reduced.matches ? 1 : T.MathUtils.smootherstep(now-focus.start,120,1720);
   }
-  const shot = spiritFrame(f,view,room,progress);
-  const framing = aimAircraft(camera, shot, view, room, layout.landmark, progress);
+  const shot = landmark
+    ? spiritFocusFrame(landmark, room, landmarkProgress(landmark))
+    : spiritFrame(f,view,room,progress);
+  // The tail shot already tracks the landmark. Lock manual turn and pan
+  // without applying the shared flight to a remote camera position.
+  const framing = aimAircraft(camera, shot, view, room, null, landmark ? 1 : progress);
   const shift = portraitFocus ? 0 : (left-right)/(2*innerHeight);
   const lift = (bottom + (layout.left ? 62*extra : 0))/(2*innerHeight);
   camera.setViewOffset(camera.aspect,1,-view.offset.x*framing/2-shift,
     view.offset.y*framing/2+lift,camera.aspect,1);
+  directAircraft(camera, view, plane.group, f, 7);
   frameCapture(camera,view);
   camera.updateMatrixWorld();
   terrain.update(f,camera,daylight);

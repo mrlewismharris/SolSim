@@ -199,6 +199,9 @@ function cockpit(body, m) {
       rod(body, points[i][strip], points[i + 1][strip], 0.017, m.gasket);
     }
   }
+  // Adjacent panes share a bow and its fasteners. Build each edge only
+  // once so the two sets of triangles cannot compete in the depth pass.
+  const bows = new Set(), rails = new Set();
   for (let i = 0; i < sections.length - 1; i++) {
     for (let j = 0; j < 6; j++) {
       const glass =
@@ -222,9 +225,12 @@ function cockpit(body, m) {
       }
       if (glass) {
         for (const side of [i, i + 1]) {
+          const key = side * 7 + j;
+          if (bows.has(key)) continue;
+          bows.add(key);
           const a = points[side][j],
             b = points[side][j + 1];
-          rod(body, a, b, 0.032, m.edge);
+          rod(body, a, b, 0.032, m.edge, 0.032, 12);
           if (j === 1 || j === 4)
             for (let k = 1; k < 6; k++) {
               const p = a.clone().lerp(b, k / 6);
@@ -238,7 +244,12 @@ function cockpit(body, m) {
               );
             }
         }
-        for (const edge of [j, j + 1]) rod(body, points[i][edge], points[i + 1][edge], 0.02, m.edge);
+        for (const edge of [j, j + 1]) {
+          const key = i * 7 + edge;
+          if (rails.has(key)) continue;
+          rails.add(key);
+          rod(body, points[i][edge], points[i + 1][edge], 0.02, m.edge);
+        }
       }
     }
   }
@@ -282,7 +293,7 @@ function engine(body, root, m, s) {
   const spike = group(root, -2.12, 0.2, 4.22 * s);
   spike.name = s === 1 ? "Starboard spike" : "Port spike";
   spike.rotation.z = -0.027;
-  rod(spike, v(-1.6, 0, 0), v(-0.22, 0, 0), 0.6, m.seam, 0.555, 48);
+  part(spike, new T.CylinderGeometry(.555, .6, 1.38, 64, 1, true), m.seam, -.91).rotation.z = -PI / 2;
   rod(spike, v(-0.22, 0, 0), v(1.52, 0, 0), 0.555, m.panel, 0.009, 64);
   ring(spike, -0.08, 0, 0, 0.513, 0.008, m.edge).rotation.y = PI / 2;
   for (let i = 0; i < 6; i++) {
@@ -329,7 +340,7 @@ export function createSR71Model() {
   for (const s of sides) {
     wing(body, m, s);
     updates.push(engine(body, root, m, s), landingGear(root, m, s));
-    const door = plate(root, 4.9, 1.071, s * 0.125, 0.79, 0.022, 0.251, m.panel);
+    const door = plate(root, 4.9, 1.073, s * 0.125, 0.79, 0.022, 0.249, m.panel);
     updates.push(({ port = 0 }) => {
       door.position.z = s * (0.125 + 0.242 * port);
     });

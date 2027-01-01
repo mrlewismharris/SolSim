@@ -1,6 +1,6 @@
 # SolSim roadmap
 
-[Back to SolSim](README.md) · [Flight catalogue](https://mrlewismharris.github.io/SolSim/catalogue.html) · [Mission ideas](https://mrlewismharris.github.io/SolSim/catalogue.html#ideas)
+[Back to SolSim](README.md) · [Flight catalogue](https://mrlewismharris.github.io/SolSim/catalogue.html) · [Mission roadmap](https://mrlewismharris.github.io/SolSim/catalogue.html#roadmap) · [Mission ideas](https://mrlewismharris.github.io/SolSim/catalogue.html#ideas)
 
 ## Features
 
@@ -11,7 +11,7 @@
 
 ## [Missions](docs/roadmap/missions.md)
 
-The main list includes the Wright Flyer and Soyuz 5. See [Test flights](docs/roadmap/test-flights.md) for the Spirit of St. Louis crossing and the SR-71 speed record.
+The main list includes [Artemis I](docs/artemis.md) and [Artemis II](docs/artemis2.md). See [Test flights](docs/roadmap/test-flights.md) for the Spirit of St. Louis crossing and the SR-71 speed record. The [camera and surface checks](docs/mission-depth.md#checks-across-the-catalogue) cover all twelve playable missions.
 
 - [Future missions and concepts](docs/roadmap/missions.md#future-missions-and-concepts)
 

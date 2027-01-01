@@ -156,7 +156,7 @@ export function thirdStageHardware(third, alloy) {
   }
   for (const s of [-1, 1]) {
     plate(hardware, 0, 74.49, s * 3.78, 1.02, 2.38, 0.87, paint, 0.2);
-    plate(hardware, 0, 74.06, s * 3.79, 1.04, 0.085, 0.89, alloy);
+    plate(hardware, 0, 74.06, s * 3.78, 1.04, 0.085, 0.89, alloy);
     for (const d of [-1, 1])
       rod(
         hardware,

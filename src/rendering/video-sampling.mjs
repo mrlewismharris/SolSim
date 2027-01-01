@@ -1,3 +1,5 @@
+import { cutAt } from "../camera/cinematic-time.mjs";
+
 // A rotated grid keeps every row and column of the pixel represented.
 // Use the same pattern on every frame to avoid shimmer in static shots.
 const rows = {
@@ -27,8 +29,20 @@ export function exposureTimes(index, options, limit = Infinity) {
   const centre = index * 1000 / options.fps;
   if (count === 1) return [centre];
   const half = (options.shutterAngle ?? 180) / 720 * 1000 / options.fps;
-  const open = Math.max(0, centre - half);
-  const close = Math.min(limit, centre + half);
+  let open = Math.max(0, centre - half);
+  let close = Math.min(limit, centre + half);
+  const cut = cutAt(options.cuts, centre / 1000);
+  if (cut) {
+    // A jump can put adjacent shots days apart. Keep the entire exposure
+    // in the selected shot, even at a pause or a change of direction.
+    open = Math.max(open, cut.start * 1000);
+    close = Math.min(close, (cut.start + cut.shot.duration) * 1000);
+    if (cut.rate && options.bounds) {
+      const boundary = cut.rate > 0 ? options.bounds.end : options.bounds.start;
+      close = Math.min(close, cut.start * 1000 + (boundary - cut.startTime) / cut.rate);
+    }
+    if (close <= open) return [centre];
+  }
   return Array.from({ length: count }, (_, i) => open + (i + .5) * (close - open) / count);
 }
 

@@ -186,6 +186,13 @@ export function sr71Frame(f, view, room, focus = 0) {
   const tangent = Math.min(2.6, Math.max(width / room.width, height / room.height) /
     distance / lerp(view.zoom, 1, focus));
   const clearance = Math.max(.1, f.agl + position.y) / Math.hypot(1, tangent);
-  const near = missionNear(distance, mounted && !focus ? { position } : null, id, clearance);
+  // Banking with the aircraft does not put the lens inside it. In
+  // particular the overhead view is 62 m away. Only the free cockpit
+  // lens needs the onboard plane. Keep the dorsal fins in the foreground.
+  const mount = {
+    position, range: distance, onboard: id === "horizon" || id === "free",
+    nearLimit: id === "dorsal" ? .5 : undefined,
+  };
+  const near = missionNear(distance, mounted && !focus ? mount : null, id, clearance);
   return { position, target, up, near, far: 850000, fov: 2 * Math.atan(tangent) / rad };
 }

@@ -11,19 +11,19 @@ import { padRotation } from "./sputnik-broadcast.mjs";
 const v = (...xyz) => new Vector3(...xyz);
 const up = v(0, 1, 0);
 
-// Latitude, longitude, approximate half-width in metres. Town centres use
-// public/places.json. Coast views cover the outline on the regional maps.
+// Latitude, longitude, approximate elevation on the Spirit relief grid
+// and vertical half-span in metres. Town centres use public/places.json.
 const coasts = {
-  sound: ["Long Island Sound", 40.96, -73.38, 13500],
-  cape: ["Cape Cod", 42.04, -70.12, 14900],
-  nova: ["Nova Scotia", 44.19, -66.14, 9800],
-  breton: ["Cape Breton Island", 46.02, -59.94, 9600],
-  johns: ["St. John’s", 47.58499, -52.68101, 8500],
-  ireland: ["Valentia Island", 51.91, -10.36, 9500],
-  dingle: ["Dingle Bay", 52.04, -10.18, 13500],
-  england: ["Cornwall", 50.19, -5.61, 12000],
-  plymouth: ["Plymouth", 50.38539, -4.15999, 9600],
-  cherbourg: ["Cherbourg", 49.65039, -1.64999, 8300],
+  sound: ["Long Island Sound", 40.96, -73.38, 0, 580],
+  cape: ["Cape Cod", 42.036, -70.063, 28, 180],
+  nova: ["Nova Scotia", 44.218, -66.146, 2, 360],
+  breton: ["Cape Breton Island", 46.01, -59.96, 19, 540],
+  johns: ["St. John’s", 47.58499, -52.68101, 41, 670],
+  ireland: ["Valentia Island", 51.892, -10.415, 176, 890],
+  dingle: ["Dingle Bay", 52.055, -10.40, 0, 1540],
+  england: ["Cornwall", 50.18, -5.60, 106, 650],
+  plymouth: ["Plymouth", 50.38539, -4.15999, 41, 780],
+  cherbourg: ["Cherbourg", 49.65039, -1.64999, 17, 590],
 };
 
 // The same guide window drives playback, seeks and shutter samples.
@@ -47,41 +47,44 @@ export function missionLandmark(id, step, f) {
   }
   if (id === "spirit") {
     const h = f.altitude * 1000;
+    // Hold the lens above and behind the tail, level through a bank.
+    // For the two obstacles directly under the wheels, look across the
+    // port wing so the sightline clears it all the way through the pass.
+    function fromPlane(name, target, width, height, port = 0) {
+      const position = v(-10, 5.2, -port).applyAxisAngle(up, Math.PI/2 - f.heading - f.yaw);
+      return { name, target, position, up: up.clone(), width, height, pin: !!coasts[key],
+        elapsed: t - start, duration: end - start };
+    }
     if (coasts[key]) {
-      let [name, lat, lon, width] = coasts[key];
+      let [name, lat, lon, elevation, height] = coasts[key];
       if (key === "ireland") {
         const travel = MathUtils.smootherstep(t, e.ireland-3, e.ireland+3);
-        const [bay, north, east, span] = coasts.dingle;
+        const [bay, north, east, sea, span] = coasts.dingle;
         lat = MathUtils.lerp(lat, north, travel);
         lon = MathUtils.lerp(lon, east, travel);
-        width = MathUtils.lerp(width, span, travel);
+        elevation = MathUtils.lerp(elevation, sea, travel);
+        height = MathUtils.lerp(height, span, travel);
         if (travel >= .5) name = bay;
       }
       // Invert the terrain shader's east/south chart and curvature.
       const scale = metresPerRadian(f.latitude);
       const x = (lon * MathUtils.DEG2RAD - f.longitude) * scale.east;
       const z = (f.latitude - lat * MathUtils.DEG2RAD) * scale.north;
-      const target = v(x, -h - (x*x + z*z) / 12742000, z);
-      const sweep = .26 * ((t - start) / (end - start) - .5);
-      return frame(name, target, v(sweep, 1.34, .87).multiplyScalar(width),
-        width, width * .7, { pin: true });
+      const target = v(x, elevation - h - (x*x + z*z) / 12742000, z);
+      return fromPlane(name, target, 0, height);
     }
     if (key === "pad" && during(start, start + 7))
-      return frame("Roosevelt Field", v(-85-f.runwayX, 5-f.agl, -124), v(195, 97, 285), 224, 100);
+      return fromPlane("Roosevelt Field", v(-85-f.runwayX, 5-f.agl, -124), 24, 15);
     if (key === "lift" && during(e.tractor-4, e.tractor+2))
-      return frame("Tractor", v(f.runway.tractorX-f.runwayX, 2.8-f.agl, -f.runwayZ), v(8, 1, 22), 11, 7.4);
+      return fromPlane("Tractor", v(f.runway.tractorX-f.runwayX, 1-f.agl, -f.runwayZ), 3, 3, 12);
     if (key === "wires" && during(e.wires-3, e.wires+2))
-      return frame("Telephone line", v(f.runway.wiresX-f.runwayX, 9-f.agl, -f.runwayZ), v(12, 5, 36), 15, 11);
+      return fromPlane("Telephone line", v(f.runway.wiresX-f.runwayX, 8-f.agl, -f.runwayZ), 5, 4, 12);
     if (key === "boats")
-      return frame("Fishing boat", v(-f.boatX, 3.8-h, -f.boatZ), v(9, 6, -24), 10, 6);
-    if (key === "paris") {
-      // Follow the actual circuit but look across the lattice, well below
-      // the aircraft. A steep look down the axis foreshortens the tower.
-      const target = v(-f.towerX, tower.elevation+154-h, -f.towerZ);
-      return frame("Eiffel Tower", target, v(f.towerX*.58, 120, f.towerZ*.58), 142, 221);
-    }
+      return fromPlane("Fishing boat", v(-f.boatX, 3.8-h, -f.boatZ), 7, 6);
+    if (key === "paris")
+      return fromPlane("Eiffel Tower", v(-f.towerX, tower.elevation+154-h, -f.towerZ), 86, 175);
     if (key === "field" || (key === "turn" && during(start, e.turn)))
-      return frame("Le Bourget", v(f.runwayX+17, 6-f.agl, f.runwayZ+234), v(78, 37, -214), 159, 75);
+      return fromPlane("Le Bourget", v(f.runwayX+17, 6-f.agl, f.runwayZ+234), 37, 30);
   }
   if (id === "sr71") {
     const local = (x, y, z) => v(x-f.runwayX, y-f.agl, z-f.runwayZ)

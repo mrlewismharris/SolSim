@@ -31,6 +31,15 @@ const chambers = [[-1,-1], [-1,1], [1,-1], [1,1]];
 const strapOns = [[-19,-19], [19,-19], [19,19], [-19,19]].flatMap(([u, v]) =>
   chambers.map(([x, z]) => ({ u: u + x * 6, v: v + z * 6, r: 5 })));
 const layouts = {
+  rs25: ["RS-25", "Space Launch System · Core stage", face(chambers, 15, 12)],
+  srb: ["Boosters", "Space Launch System · Solid rocket boosters", [{ u: -19, v: 0, r: 15 }, { u: 19, v: 0, r: 15 }]],
+  icps: ["RL10", "Interim Cryogenic Propulsion Stage · RL10B-2", single],
+  oms: ["OMS-E", "European Service Module · Main engine", single],
+  aux: ["Aux", "European Service Module · Auxiliary engines", jets],
+  cmRcs: ["CM RCS", "Crew module · Raise burn", Array.from({ length: 12 }, (_, i) =>
+    ({ u: (i % 4 - 1.5) * 16, v: (Math.floor(i / 4) - 1) * 16, r: 5 }))],
+  orionRcs: ["ESM RCS", "Service module · Translation pulses only", Array.from({ length: 24 }, (_, i) =>
+    ({ u: (i % 6 - 2.5) * 11, v: (Math.floor(i / 6) - 1.5) * 13, r: 4.5 }))],
   j5: ["J-5C", "Wright Whirlwind · Estimated power and fuel", single],
   j58: ["J58", "Pratt & Whitney J58 · Estimated power and JP-7", [{ u: -19, v: 0, r: 15 }, { u: 19, v: 0, r: 15 }]],
   rd0110: ["RD-0110", "Block I engine · Main chambers", face(chambers, 15, 12)],
@@ -68,6 +77,14 @@ const layouts = {
 };
 
 function stages({ engines, t, e }) {
+  if (engines.rs25) {
+    if (t < e.boosters) return "srb rs25";
+    if (t < e.split) return "rs25 icps";
+    if (t < e.detach) return "icps oms";
+    if (engines.cmRcs && t >= e.disposal - 25 && t < e.disposal + 60) return "icps oms";
+    if (t < e.sm) return "oms aux orionRcs";
+    return engines.cmRcs && t < e.entry ? "cmRcs" : "";
+  }
   if (engines.j5) return "j5";
   if (engines.j58) return "j58";
   if (engines.rd0110) {

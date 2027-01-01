@@ -1,0 +1,40 @@
+/* The clock can cover a bottom corner in a short or portrait viewer. */
+#cinematicMode:has([data-overlay]:focus) #cinematicClock { visibility: hidden; }
+.shotOverlay { min-width: 0; }
+#cinematicMode .shotOverlay:not([open]) summary { padding-bottom: 0; }
+.shotOverlay :is(summary, textarea) { scroll-margin-top: 96px; }
+.shotOverlay summary span { color: var(--cyan); font-size: 12px; margin-left: 5px; }
+.shotOverlay textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.8em;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.4;
+  background: var(--ui-field);
+  color: inherit;
+  padding: 7px;
+  border-radius: var(--ui-radius);
+  border: 1px solid var(--ui-outline);
+}
+.shotOverlay textarea:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.shotOverlay :is(textarea, input)::placeholder { color: var(--ui-muted); opacity: 1; }
+.shotOverlay fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+}
+.shotOverlay fieldset:disabled label { color: var(--ui-muted); }
+.shotOverlay .overlayCorner { grid-column: span 2; }
+.shotOverlay input[type=color] { padding: 2px 6px; }
+.shotOverlay input::-webkit-color-swatch { border-radius: 3px; border: 0; }
+@container (min-width: 490px) {
+  .shotOverlay fieldset { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container (max-width: 405px) {
+  .shotOverlay :is(summary, textarea) { scroll-margin-top: 132px; }
+}

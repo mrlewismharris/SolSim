@@ -162,7 +162,13 @@ function descentModule(parent, m) {
     const cap = part(hatch, new T.SphereGeometry(radius, 72, 12, 0, 2 * pi, 0, Math.asin(.489 / radius)), skin);
     cap.rotation.x = pi / 2;
     rod(hatch, v(0, 0, lip - .026), v(0, 0, lip + .004), .486, m.graphite, .486, 64);
-    for (let j = 0; j < 4; j++) plate(hatch, 0, 0, lip - .037, .864, .025, .023, m.alloy).rotation.z = j * pi / 4;
+    // Eight spokes terminate at one boss on the inside of each hatch.
+    rod(hatch, v(0, 0, lip - .051), v(0, 0, lip - .026), .045, m.alloy);
+    for (let j = 0; j < 8; j++) {
+      const rib = group(hatch);
+      rib.rotation.z = j * pi / 4;
+      plate(rib, .236, 0, lip - .037, .392, .025, .023, m.alloy);
+    }
     if (i !== 1) port(hatch, 1.166, i ? .134 : .112);
     if (i === 2) {
       const vzor = group(hatch);

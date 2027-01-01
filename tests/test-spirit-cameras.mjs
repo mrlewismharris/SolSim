@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
-import { Box3, PerspectiveCamera, Quaternion, Vector3 } from "three";
+import { Box3, PerspectiveCamera, Quaternion, Ray, Vector3 } from "three";
 import { events as e } from "../src/spacecraft/spirit-events.mjs";
 import { spiritFlight } from "../src/spacecraft/spirit-flight.js";
+import { spiritChapters } from "../src/spacecraft/spirit-guide.mjs";
 import { tower } from "../src/spacecraft/spirit-site.mjs";
-import { spiritRotation, spiritAvailable, spiritCamera, spiritCameras, spiritCuts, spiritFrame } from "../src/camera/spirit-broadcast.mjs";
+import { missionLandmark } from "../src/camera/mission-landmarks.mjs";
+import { spiritRotation, spiritAvailable, spiritCamera, spiritCameras, spiritCuts, spiritFocusFrame, spiritFrame } from "../src/camera/spirit-broadcast.mjs";
 
 // Bound the high wing, propeller sweep and fuselage independently. The
 // strut lens can be closer to the axle than a camera off the wingtip.
@@ -91,4 +93,43 @@ for (const [t, landmark] of [
   const p = new Vector3(...landmark(f)).project(camera);
   assert(Math.abs(p.x)<.98 && Math.abs(p.y)<.98 && Math.abs(p.z)<1, "Cropped landmark at "+t);
 }
-console.log(frames,"Spirit camera frames, body axes, ice inspection, availability and landmarks checked");
+
+// Guided Focus should only turn and zoom. Check the sightline against
+// the airframe even while the tractor and wires pass under the wheels.
+const focused = new Set();
+for (const step of spiritChapters) {
+  let previous;
+  for (let t = step.start; t < step.end; t += .05) {
+    const f = spiritFlight(t);
+    const cue = missionLandmark("spirit", step, f);
+    if (!cue) continue;
+    focused.add(cue.name);
+    const body = spiritRotation(f);
+    const shot = spiritFocusFrame(cue, rooms[0], 1);
+    const eye = shot.position.clone().applyAxisAngle(shot.up, -body.y);
+    assert(eye.x < -6.53 && eye.y > 2.74 && eye.length() < 18, cue.name);
+    const sight = shot.target.clone().sub(shot.position).normalize();
+    assert(sight.distanceTo(cue.target.clone().sub(shot.position).normalize()) < 1e-8, cue.name);
+    const local = new Quaternion().setFromEuler(body).invert();
+    const ray = new Ray(shot.position.clone().applyQuaternion(local), sight.clone().applyQuaternion(local));
+    for (const box of envelopes) assert(!ray.intersectsBox(box), "Obstructed " + cue.name + " at " + t);
+    if (previous) assert(sight.angleTo(previous) < .2, "Jump at " + t);
+    previous = sight;
+    if (cue.elapsed < .05) for (const room of rooms) {
+      const open = spiritFocusFrame(cue, room, 0);
+      const overWing = new Vector3(0, 3.4, 0).sub(open.position);
+      const direction = open.target.clone().sub(open.position);
+      assert(direction.angleTo(overWing) < 1e-6, "Opening view at " + cue.name);
+      let last = open.fov;
+      for (let i = 1; i <= 20; ++i) {
+        const frame = spiritFocusFrame(cue, room, i/20);
+        assert(frame.position.equals(open.position));
+        assert(frame.fov > 0 && frame.fov <= last, "Pullback at " + cue.name);
+        last = frame.fov;
+      }
+      assert(last < open.fov, cue.name);
+    }
+  }
+}
+assert.equal(focused.size, 16);
+console.log(frames,"Spirit camera frames, body axes, ice inspection, availability and",focused.size,"guided landmarks checked");

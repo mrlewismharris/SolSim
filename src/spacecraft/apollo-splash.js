@@ -5,7 +5,7 @@ const smooth = T.MathUtils.smoothstep;
 
 // A fixed distribution of jets around the heat shield keeps the splash
 // identical on replay, even when stepping backwards through contact.
-export function createSplashdown(world) {
+export function createSpray(world) {
   const geometry = new T.InstancedBufferGeometry().copy(
     new T.PlaneGeometry(2, 2),
   );
@@ -81,9 +81,17 @@ export function createSplashdown(world) {
   spray.position.y = contact - 1;
   world.add(spray);
 
-  return function update(dt, vehicle, chutes, deployed, collar, bags) {
+  return function sprayAt(dt) {
     spray.visible = dt > 0 && dt < 3;
     material.uniforms.seconds.value = dt;
+  };
+}
+
+export function createSplashdown(world) {
+  const spray = createSpray(world);
+  const contact = surfaceHeight(0, 0, 0);
+  return function update(dt, vehicle, chutes, deployed, collar, bags) {
+    spray(dt);
     const elapsed = T.MathUtils.clamp(dt, 0, 6);
     const heave = dt >= 0 ? surfaceHeight(0, 0, dt) : 0;
     // The shield is 1.46 m below the origin and mean sea level is -1 m.

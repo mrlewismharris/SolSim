@@ -25,10 +25,10 @@ export default [
     "Select *User Guide* to open this wiki in a new tab.",
     "Press `Esc` or click outside to close."
   ], {"Browse the flight catalogue": [
-    "Select *Catalogue* at the top of this guide. Search *Missions* by vehicle or site and select a milestone count to open that flight’s timeline.",
-    "In *Milestones*, compare UTC with time since liftoff. The list uses the default replay, including the Historical return for [soyuz].",
-    "In *Satellites*, try a name or NORAD ID. Filter by parent body, model or launch replay.",
-    "Open *Mission ideas* to explore proposals and past projects. Filter by destination or status and select a name to read the source. Status describes the real project."
+    "Select *Catalogue* at the top of this guide. Search playable *Missions* by vehicle or site.",
+    "In *Satellites*, try a name or NORAD ID. Filter by parent body, model or launch replay. Select a launch replay to find it in Missions.",
+    "Open *Mission roadmap* to see which missions are playable. Choose *Test flights & events* to browse aviation records, test flights, failures, scrubs and cancellations.",
+    "Choose *Mission ideas* for future missions and shelved concepts. Filter by destination or real-world project status and select a name to read the source."
   ]}],
   ["learn", "menu", "Learn", "Try a guided experiment in the simulation.", "learn", [
     "Open *☰ → Learn*. Choose a topic, read the outline and select *Start Lesson*.",

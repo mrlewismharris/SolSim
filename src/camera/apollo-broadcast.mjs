@@ -1,7 +1,7 @@
 import { MathUtils, Vector3 } from "three";
 import { evaPose, sites } from "../spacecraft/apollo-eva.js";
 import { events } from "../spacecraft/apollo-events.mjs";
-import { bells, pad39A, trenchDepth } from "../spacecraft/apollo-launch.mjs";
+import { bells, pad39A, padDeparture, trenchDepth } from "../spacecraft/apollo-launch.mjs";
 
 const { smoothstep, lerp, degToRad } = MathUtils;
 const [lat, lon] = pad39A;
@@ -167,5 +167,11 @@ export function broadcastFrame(id, flight, aspect) {
   const range = position.distanceTo(target);
   // Limit wide-angle distortion when the stack passes directly overhead.
   const tangent = Math.min(1.1, span / (2 * range * Math.min(1, aspect / 0.8)));
-  return { position, target, range, tangent, eye: station.eye, up: station.up, ground: true };
+  // When held through the pan, the tower mounts look past the edges
+  // of the service decks. Keep the near plane inside the lens's lateral
+  // clearance, then let it advance as the field narrows up the stack.
+  const clearance = id === "deck" ? 8 : 0.8;
+  const close = id === "deck" || id === "tower" || id === "overhead";
+  const nearLimit = close && t < padDeparture ? clearance / (tangent * Math.max(1, aspect)) : undefined;
+  return { position, target, range, tangent, eye: station.eye, up: station.up, ground: true, nearLimit };
 }

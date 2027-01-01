@@ -169,7 +169,7 @@ export function wrightFrame(flight, view, room) {
   // two detail mounts clear the forward stays by at least 45 cm. Reserve
   // extra space for the lower edge of the frustum at wide angles.
   const detailMount = id === "motor" || id === "controls";
-  const exterior = !id || detailMount || ["dunes", "profile", "spectator", "chase", "bird", "front"].includes(id);
+  const exterior = !id || detailMount || ["dunes", "profile", "spectator", "chase", "bird", "front", "negative"].includes(id);
   // missionNear uses half the clearance. Keep the lower edge within
   // two thirds of the camera height even at maximum portrait field of view.
   const edge = Math.hypot(1,tangent);

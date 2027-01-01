@@ -1,3 +1,4 @@
+import { griffinRotation } from "./griffin-orbit.js";
 import { falconPower, griffinMounts } from "./falcon-flight.js";
 import { missionLighting } from "../rendering/mission-lighting.js";
 import { hardwareDetail } from "./hardware-detail.js";
@@ -78,7 +79,7 @@ function create(renderer, camera) {
   // Prefilter the reflection probe before drawing the shadowed scene.
   // Otherwise its first use can inherit the sky pass's texture units.
   renderer.compile(lander.getObjectByProperty("material", materials.alloy), camera, scene);
-  return (renderer, camera, state, orientation, sun, profile) => {
+  return (renderer, camera, state, orientation, sun, profile, subject) => {
     const { e, t, altitude, pitch, surface, local, stack } = state;
     const power = state.engines ?? falconPower(state);
     heavy.setTime(t, altitude);
@@ -144,15 +145,7 @@ function create(renderer, camera) {
       if (!attached) {
         // Start at the mount while the spent stage recedes. Roll towards
         // the Sun after acquisition, then turn retrograde for capture.
-        const turn = smooth(t, e.acquire, e.acquire + 90);
-        const localSun = sun.clone().applyQuaternion(orientation.clone().invert());
-        const solarRoll = Math.atan2(localSun.x, localSun.z);
-        const brake = smooth(t, e.loi - 150, e.loi - 10);
-        lander.rotation.set(
-          0, solarRoll * turn * (1 - brake),
-          root.rotation.z * (1 - turn) + (pi / 2) * (brake - smooth(t, e.pdi, e.vertical)),
-          "ZYX",
-        );
+        lander.quaternion.copy(griffinRotation(state, orientation, sun));
         lander.position
           .set(-surface.focus.x, stack.feet, -surface.focus.z)
           .applyQuaternion(lander.quaternion);
@@ -165,6 +158,7 @@ function create(renderer, camera) {
     profile?.phase("Griffin-1", true);
     renderer.render(scene, camera);
     state.top = new T.Vector3(0, 1, 0).transformDirection(tracked.matrixWorld);
+    if (subject) subject.model = attached ? root : lander;
     return scene;
   };
 }

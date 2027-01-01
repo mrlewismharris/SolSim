@@ -1,3 +1,15 @@
+// Only for paint that follows its supporting surface. A single depth
+// unit breaks ties with the substrate without pulling a sloped decal
+// through nearby fittings. The substrate already casts its shadow.
+export function paintedDecal(material) {
+  material.depthTest = true;
+  material.polygonOffset = true;
+  material.polygonOffsetFactor = 0;
+  material.polygonOffsetUnits = -1;
+  material.userData.paintedDecal = true;
+  return material;
+}
+
 // Griffin and Starlink share some Falcon materials across scene builds.
 const treated = new WeakSet();
 
@@ -6,7 +18,7 @@ const treated = new WeakSet();
 export function hardwareDetail(noise) {
   return ({ material, isInstancedMesh }) => {
     if (!material?.isMeshStandardMaterial || isInstancedMesh || treated.has(material)
-        || material.alphaTest || material.emissiveMap) return;
+        || material.userData.paintedDecal || material.alphaTest || material.emissiveMap) return;
     treated.add(material);
 
     // Preserve the Saturn stage clipping and ice shaders. The depth and

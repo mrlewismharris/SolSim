@@ -94,10 +94,11 @@ export function spiritWeather(scene) {
       .lerp(rim.setRGB(.55,.248,.167),twilight)
       .lerp(blue.setRGB(.67,.778,.89),day)
       .lerp(blue.setRGB(.065,.103,.154),storm);
-    // A high survey lens looks through a much shorter column of dense
-    // air than a low, grazing view of the same stretch of coastline.
+    // A high survey lens looks through less dense air. At flight height,
+    // recover some contrast as the guided lens picks out a distant shore.
     const survey = smoothstep(camera.position.y, 500, 10000);
-    haze.density = 1.75/(36500-17500*cover)*(1-.78*survey)+mist*.012;
+    const coast = f.landmark?.pin ? 1-smoothstep(camera.fov, 5, 24) : 0;
+    haze.density = 1.75/(36500-17500*cover)*(1-Math.max(.78*survey, .46*coast))+mist*.012;
     // The ambient night exposure keeps the airframe readable over water.
     // At the airfield the warm spill comes from the hangar side.
     key.position.copy(sun).lerp(flood,landing).normalize().multiplyScalar(26);

@@ -69,3 +69,20 @@ export function falconPose(f) {
     pad: new Vector3(-km * 1000, -50 - altitude * 1000, 0),
   };
 }
+
+export function placePayload(g, i, state) {
+  const release = Math.max(state.t - state.e.deploy, 0);
+  const settle = smoothstep(release, 10, 68);
+  const [along, radial, cross] = separation(i, release);
+  g.position.set(-radial, 18.4 + release * 1.2 + along, cross);
+  const offset = state.offsets?.get(i);
+  if (offset) {
+    const [x, y, z] = separation(state.payload.index, release);
+    g.position.lerp(new Vector3(-y - offset.y, 18.4 + release * 1.2 + x + offset.x,
+      z + offset.z), smoothstep(release, 5, 65));
+  }
+  // The launcher lies along +X at deployment. Settle into the same
+  // attitude as the orbit model before the camera hands over.
+  const tumble = Math.sin(release * 0.06) * (1 - settle);
+  g.rotation.set(Math.sin(i * 7) * tumble * .28, Math.cos(i) * tumble * .19, settle * Math.PI / 2);
+}

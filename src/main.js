@@ -1,4 +1,5 @@
-import { distance, distanceParts, speedPerSecondParts, surfaceSpeedParts, useSurfaceSpeed } from "./ui/units.mjs";
+import { distance } from "./ui/units.mjs";
+import { telemetryValues } from "./ui/telemetry-values.mjs";
 import { setupKeybindings, shortcutTitle } from "./ui/keybindings.js";
 import { record } from "./ui/history.js";
 import { setupEquinox, writeTime } from "./ui/equinox.js";
@@ -16,6 +17,11 @@ import { cameraMotion, response } from "./camera/smoothing.js";
 import { previousGlobe, startGlobe, moveGlobe } from "./ui/planet-view.js";
 import { setupLearn } from "./ui/learn.js";
 import { setupCinematicMode } from "./ui/cinematic-mode.js";
+import { clearInstruments, displayInstruments } from "./ui/cinematic-instruments.js";
+import { hasInstruments } from "./camera/cinematic-instruments.mjs";
+import { cameraPose } from "./camera/cinematic.mjs";
+import { cutAt } from "./camera/cinematic-time.mjs";
+import { clearOverlay, displayOverlay, overlayCompositor, prepareOverlays } from "./rendering/cinematic-overlay.js";
 import { createVideoAccumulator } from "./rendering/video-accumulator.js";
 import { exposureShots, pixelOffsets, sampleCount, SampleDate } from "./rendering/video-sampling.mjs";
 import { exportVideo } from "./rendering/video-export.js";
@@ -33,6 +39,13 @@ import { replayBounds } from "./ui/replay-timeline.mjs";
 import { manualCamera, broadcastControls, replayControls } from "./ui/replay.js";
 import { sites, defaultSite } from "./rendering/surface.js";
 import { findPlaces, setupSubjects, currentPayload, showSubject, satelliteById, satelliteCatalogue } from "./ui/subjects.js";
+import { artemis2 } from "./spacecraft/artemis2-events.mjs";
+import { artemis2Orbit } from "./spacecraft/artemis2-orbit.js";
+import { artemis2Power } from "./spacecraft/artemis2-power.mjs";
+import { artemis1 } from "./spacecraft/artemis-events.mjs";
+import { artemisOrbit, artemisSpeedLabel } from "./spacecraft/artemis-orbit.js";
+import { artemisStage } from "./spacecraft/artemis-pose.mjs";
+import { artemisPower } from "./spacecraft/artemis-power.mjs";
 import { apollo11 } from "./spacecraft/apollo-events.mjs";
 import { griffin1 } from "./spacecraft/griffin-events.mjs";
 import { spirit } from "./spacecraft/spirit-events.mjs";
@@ -65,6 +78,7 @@ import { lunarReadout } from "./ui/lunar-telemetry.mjs";
 import { apolloOrbit } from "./spacecraft/apollo-orbit.js";
 import { moonPosition, stationReady } from "./rendering/scene.js";
 import { orbiterState } from "./rendering/solar.js";
+import { createArtemisTrack } from "./ui/artemis-track.js";
 import { createApolloGlobe } from "./ui/apollo-globe.js";
 import { createTrackGlobe } from "./ui/track-globe.js";
 import { drawRelay } from "./ui/relay.mjs";
@@ -106,7 +120,7 @@ import {
   Navigation,
   Mic, Volume2, VolumeX, X,
 } from "lucide";
-import { setPlanetLabels } from "./ui/panels.js";
+import { cinematicQuality, setPlanetLabels } from "./ui/panels.js";
 import {
   targetSnapshot,
   surfaceTargets,
@@ -117,6 +131,7 @@ import {
   focusApollo,
   isTracking,
   stopTracking,
+  suspendTracking,
   cancelFlight,
 } from "./camera/targets.js";
 import { missionLandmark } from "./camera/mission-landmarks.mjs";
@@ -872,8 +887,6 @@ function selectOrbit(item) {
     item.mission === wrightFlyer ? "Flight profile" :
     item.mission === apollo11 ? "Mission track" :
       item.parent ? item.parent + " ground track" : "Ground track";
-  $("trackGlobe").setAttribute("aria-label",
-    (item.parent || "Earth") + " and orbital ground track centred on the satellite");
   view.returnEarth = false;
   view.returnOrbiter = null;
   const payload = payloadFor(item);
@@ -884,7 +897,10 @@ function selectOrbit(item) {
       new Option(p.name + (p.replayOnly ? " · replay only" : ""), p.id)));
     payloadPicker.value = payload.id;
   }
-  document.body.classList.toggle("lunarMission", item.mission === apollo11 || item.mission === griffin1);
+  const artemis = item.mission === artemis1 || item.mission === artemis2;
+  document.body.classList.toggle("lunarMission", item.mission === apollo11 || item.mission === griffin1 || artemis);
+  document.body.classList.toggle("artemis", artemis);
+  $("artemisTrack").hidden = true;
   document.body.classList.toggle("sputnik", item.mission === sputnik1);
   document.body.classList.toggle("vostok", item.mission === vostok1);
   document.body.classList.toggle("soyuz", isSoyuz(mission));
@@ -913,8 +929,11 @@ function selectOrbit(item) {
   } else if (!item.replayOnly) load(item.tle || issData);
   document.body.classList.toggle("solar", !!view.body && !item.parent);
   document.body.classList.toggle("satellite", !!view.satellite);
-  $("followLabel").lastChild.textContent = mission === vostok1 || isSoyuz(mission) ? "Centre selected object"
-    : view.satellite ? "Centre satellite" : "Centre ISS";
+  // A replay can switch between vehicles, stages and payloads without a new selection.
+  const target = mission ? "selected object" : view.satellite || "ISS";
+  $("followLabel").lastChild.textContent = "Centre " + target;
+  $("trackGlobe").setAttribute("aria-label",
+    (item.parent || "Earth") + " and ground track centred on " + (mission ? "the " : "") + target);
   lastUpdate = -Infinity;
 }
 function chooseSubject(item, teleport) {
@@ -1016,7 +1035,7 @@ function demonstrate(example) {
 const learn = setupLearn(demonstrate, replayCalendarMission, chooseSubject);
 setupTooltips();
 const openPhoto = setupPhotoMode(view, freezeForCapture);
-const openCinematic = setupCinematicMode(view, freezeForCapture, renderVideo);
+const openCinematic = setupCinematicMode(view, freezeForCapture, renderVideo, previewTimeline, editTimeline);
 const refreshMissions = setupMainMenu(launchMission, visitSkyEvent, replayCalendarMission, learn.open, openPhoto, openCinematic);
 const refreshSearch = setupGlobalSearch(view, chooseSubject, launchMission, () => {
   if (view.system) toggleSystem();
@@ -1280,6 +1299,7 @@ function freezeForCapture() {
   drag = null;
   const speed = rate, wasLive = live;
   const bounds = missionBounds();
+  const mission = view.system ? null : payloadMission(payloadFor(view.subject)) ?? view.subject?.mission;
   base = current();
   const frozenAt = performance.now();
   anchor = frozenAt;
@@ -1287,8 +1307,12 @@ function freezeForCapture() {
   live = false;
   updateTimeStatus(base);
   playback();
+  // The cinematic editor owns the render loop even in Simple mode.
+  // Pause guide audio once at the live time before sampling the scene.
+  if (mission) guide.frame(new Date(base), mission, false);
   return {
     date: new Date(base),
+    mission: mission && !outsideTimeline(mission, base) ? mission : null,
     get frameDate() { return new Date(current()); },
     rate: speed || resumeSpeed,
     bounds: bounds && base >= bounds.start && base <= bounds.end ? bounds : playbackBounds,
@@ -1375,6 +1399,7 @@ function stepClock(delta) {
 $("back").onclick = () => stepClock(-600000);
 $("ahead").onclick = () => stepClock(600000);
 function togglePlayback() {
+  if (view.cinematic) return;
   setTime(current(), rate ? 0 : resumeSpeed);
 }
 $("quickPlayback").onclick = $("pause").onclick = togglePlayback;
@@ -1460,6 +1485,7 @@ const coast = new Path2D();
 const continents = feature(land, land.objects.land).features[0];
 const drawGlobe = createTrackGlobe($("trackGlobe"), continents);
 const updateTrackDetails = setupTrackDetails(ctx.canvas, $("trackGlobe"), $("relay"));
+const drawArtemisTrack = createArtemisTrack($("artemisTrack"), drawGlobe.earth);
 const drawApolloGlobe = createApolloGlobe($("apolloTrack"), drawGlobe.earth);
 for (const button of $("apolloTrack").querySelectorAll("button"))
   button.onclick = () => {
@@ -1525,7 +1551,7 @@ function trackSamples(date, currentGeo, period, capsule) {
           ? vostokGeo((time - vostok1.start) / 1000, capsule)
           : isSoyuz(view.subject?.mission)
             ? soyuzGeo((time - view.subject.mission.start) / 1000, view.subject.mission)
-            : orbit(new Date(time)).geo);
+            : orbit(new Date(time), viewerElements, view.subject, true).geo);
       points.set(time, point);
       samples.push(point);
     }
@@ -1557,6 +1583,12 @@ function orbit(date, elements = viewerElements, item = view.subject, exactMoon =
   if (isSoyuz(item?.mission)) return soyuzOrbit(date, item.mission);
   if (item?.id === vostok1.id) return followVostok(vostokOrbit(date), updateBroadcast.vostokSubject());
   if (item?.id === sputnik1.id) return sputnikOrbit(date);
+  if (item?.id === artemis1.id || item?.id === artemis2.id) {
+    const state = item.id === artemis2.id ? artemis2Orbit(date) : artemisOrbit(date);
+    const { flight } = state.pos;
+    flight.stage = artemisStage(flight.t, flight.e);
+    return state;
+  }
   if (item?.id === griffin1.id) return griffinOrbit(date, moonPosition(date, exactMoon));
   if (item?.id === apollo11.id) return apolloOrbit(date, moonPosition(date, exactMoon), item === view.subject && followColumbia);
   const payload = payloadFor(item);
@@ -1777,7 +1809,7 @@ function sceneState(date, payloadFlight, profile) {
     $("followBooster").checked = subjects.booster;
     followShip.checked = subjects.ship;
   }
-  updateBroadcast.follow(payloadFlight ?? view.subject?.mission, date);
+  if (!view.cinematic?.advanced) updateBroadcast.follow(payloadFlight ?? view.subject?.mission, date);
   profile?.phase("Orbit & mission");
   const state = orbit(date);
   const vehicle = state.pos.flight;
@@ -1807,6 +1839,7 @@ function sceneState(date, payloadFlight, profile) {
       : state.pos.spirit ? { j5: [vehicle.throttle] }
       : state.pos.soyuz ? soyuzPower(vehicle.t, vehicle.e)
       : state.pos.vostok ? vostokPower(vehicle.t) : state.pos.sputnik ? sputnikPower(vehicle.t) : vehicle.starship ? raptorState(vehicle.t, vehicle.e)
+      : vehicle.artemis2 ? artemis2Power(vehicle.t) : state.pos.artemis ? artemisPower(vehicle.t)
       : state.pos.mission === apollo11 ? apolloPower(vehicle.t) : falconPower(vehicle);
   }
   if (!view.cinematic) updateEngineDisplay(state.pos.absent ? null : vehicle);
@@ -1816,13 +1849,15 @@ function sceneState(date, payloadFlight, profile) {
 }
 
 // Mission cameras may switch vehicles mid-shot and tracking can move the
-// camera itself. Keep these changes local to the export, even on cancellation.
-function saveCaptureView() {
+// camera itself. Keep these changes local to the capture, even on cancellation.
+function saveCaptureView(autoCamera) {
   const restoreBroadcast = updateBroadcast.snapshot();
   const booster = $("followBooster").checked, ship = followShip.checked, columbia = followColumbia;
   const clear = $("clearEarth").checked, zoom = targetZoom;
+  const shot = $("broadcastCamera").value, auto = $("autoBroadcast").checked;
   const camera = {
-    broadcast: view.broadcast, zoom: view.zoom, yaw: view.yaw, pitch: view.pitch,
+    mode: view.mode, broadcast: view.broadcast, zoom: view.zoom, yaw: view.yaw, pitch: view.pitch,
+    turn: view.turn, lock: view.lock, skyEvent: view.skyEvent,
     thirdRotation: view.thirdRotation, pair: view.pair, departure: view.departure,
     orbitRange: view.orbitRange, orbitSite: view.orbitSite, orbitPivot: view.orbitPivot,
     earthLat: view.earthLat, earthLon: view.earthLon, lessonShot: view.lessonShot,
@@ -1832,10 +1867,24 @@ function saveCaptureView() {
   for (const key of ["pair", "departure", "lessonShot", "system", "orbitPivot"]) {
     if (view[key]) view[key] = { ...view[key] };
   }
+  if (view.pair?.orbit) view.pair.orbit = { ...view.pair.orbit };
+  if (view.pair?.tangent) view.pair.tangent = view.pair.tangent.clone();
+  // Use the same third-person framing as the live Auto switch without
+  // changing the live camera buttons, guide, tracking controls or undo stack.
+  if (autoCamera) {
+    view.mode = "third";
+    view.pair = view.skyEvent = null;
+    view.lock = false;
+    reset();
+    targetZoom = view.zoom;
+    view.broadcast = "auto";
+  }
   return () => {
     Object.assign(view, camera);
     targetZoom = zoom;
     $("clearEarth").checked = clear;
+    $("broadcastCamera").value = shot;
+    $("autoBroadcast").checked = auto;
     $("followBooster").checked = booster;
     followShip.checked = ship;
     followColumbia = columbia;
@@ -1844,27 +1893,162 @@ function saveCaptureView() {
   };
 }
 
+// Use the sampled vehicle and date rather than reading numbers or canvases
+// from the paused simulator. Expensive orbit samples are only requested by
+// the map and gimbal when those instruments are visible.
+function instrumentFrame({ date, state }) {
+  const subject = view.subject;
+  const sky = pickFrame().sky;
+  const lunar = state?.pos.flight?.lunarGeo;
+  return {
+    date, state, subject, mission: payloadMission(payloadFor(subject)) ?? subject?.mission,
+    sample: time => orbit(time, viewerElements, subject, true),
+    track: () => trackSamples(date, state.geo, state.period, state.pos.flight?.followCapsule),
+    baseMap, aralCoast, followColumbia,
+    bodyImage: lunar ? sky.moonMap.value?.image : sky.bodies?.[subject?.parent]?.image,
+  };
+}
+
+// The editor, realtime preview and encoder share a private presentation
+// clock. Never seek the simulator to inspect a shot or render a sample.
+function captureTimeline(cameraMode, editing = false) {
+  if (view.cinematic) throw new Error("A cinematic capture is already in progress.");
+  const clock = rate ? freezeForCapture() : null;
+  const payload = payloadMission(payloadFor(view.subject));
+  const advanced = cameraMode === "advanced", autoCamera = cameraMode === "auto";
+  const restoreTracking = autoCamera ? suspendTracking() : null;
+  let restore = saveCaptureView(autoCamera);
+  const origin = performance.now();
+  const video = view.cinematic = { advanced, cameraMode };
+  let previousTime = 0;
+  if (advanced) {
+    // Keep the current broadcast framing as a starting point, without
+    // switching vehicles underneath a placed camera on later cuts.
+    if (view.broadcast === "auto" || view.broadcast === "staging") view.broadcast = $("broadcastCamera").value;
+    if (view.mode !== "ground" || [wrightFlyer, sr71, spirit].includes(view.subject?.mission)) view.mode = "third";
+  }
+
+  function prepare(options, elapsed, motionBlur = false) {
+    const { cuts, bounds } = options;
+    const cut = cutAt(cuts, elapsed / 1000);
+    const rate = options.editRate ?? cut?.rate ?? options.rate;
+    const delta = elapsed * rate;
+    let utc = options.editTime ?? cut?.utc ?? (options.startTime + (motionBlur ? delta : Math.round(delta)));
+    // A seek can land at the very end of a shot, beyond its last frame.
+    if (bounds && (cuts || editing)) utc = Math.max(bounds.start, Math.min(bounds.end, utc));
+    const date = motionBlur ? new SampleDate(utc) : new Date(Math.round(utc));
+    const state = view.system ? null : sceneState(date, payload);
+    const flight = state?.pos.flight;
+    const shot = cut?.index ?? (flight && [flight.cameraId, flight.landmark?.name, flight.booster,
+      flight.ship, flight.followCapsule, followColumbia].join("/"));
+    return { date, state, shot, cut, rate };
+  }
+
+  // Advance animation once per shutter instant, never per pixel sample.
+  function stage(options, elapsed, { date, state, cut, rate }, director) {
+    Object.assign(video, options);
+    video.rate = rate;
+    video.director = director ?? (cut && (frame => cameraPose(cut.shot, cut.time, frame)));
+    video.now = origin + elapsed;
+    video.dt = editing ? 0 : elapsed - previousTime;
+    previousTime = elapsed;
+    if (!advanced) animateZoom(video.now, video.dt, smoothness());
+    const flight = state?.pos.flight;
+    if (!view.system && view.pair?.apollo && (!flight?.columbia || flight.t >= flight.e.redock)) view.pair = null;
+    const remote = !view.system && targetOrbit(date);
+    return (jitterX = 0, jitterY = 0) => {
+      video.jitterX = jitterX;
+      video.jitterY = jitterY;
+      if (view.system) renderSystem(date, view.system, $("systemLines").checked);
+      else render(date, state.pos, state.geo, rate, remote);
+      video.dt = 0;
+    };
+  }
+
+  return {
+    hasCuts: advanced || (!view.system && !!(payload || view.subject?.mission)),
+    prepare, stage,
+    draw(options, seconds, director, seeking = false) {
+      const elapsed = seconds * 1000;
+      if (seeking) {
+        // Seeking must restore the starting camera and vehicle choices
+        // before evaluating the broadcast at the requested instant.
+        previousTime = elapsed;
+        if (!advanced) {
+          restore();
+          restore = saveCaptureView(autoCamera);
+        }
+      }
+      const sample = prepare(options, elapsed);
+      stage(options, elapsed, sample, director)();
+      if (editing) {
+        if (!options.hideInstruments && hasInstruments(options.instruments))
+          displayInstruments(instrumentFrame(sample), options, true);
+        else clearInstruments();
+      }
+      return sample;
+    },
+    close() {
+      if (view.cinematic !== video) return;
+      view.cinematic = null;
+      clearOverlay();
+      clearInstruments();
+      restore();
+      restoreTracking?.();
+      clock?.resume();
+      lastFrame = performance.now();
+      lastUpdate = -Infinity;
+    },
+  };
+}
+
+function editTimeline(cameraMode) {
+  return captureTimeline(cameraMode, true);
+}
+
+function timelineLimit({ cuts, startTime, rate, bounds }) {
+  // Advanced shots have individual UTC ranges and may jump or reverse.
+  if (cuts || !rate) return Infinity;
+  return ((rate > 0 ? bounds.end : bounds.start) - startTime) / rate;
+}
+
+async function previewTimeline(options, play) {
+  const scale = Math.min(1, 480 / Math.max(options.width, options.height));
+  const width = Math.max(1, Math.round(options.width * scale));
+  const height = Math.max(1, Math.round(options.height * scale));
+  const playback = { ...options, width, height, bloom: 0 };
+  const limit = timelineLimit(options) / 1000;
+  const capture = captureTimeline(options.cameraMode);
+  let surface, restoreQuality;
+  try {
+    await prepareOverlays(options);
+    restoreQuality = cinematicQuality(true);
+    surface = beginVideoRender(width, height);
+    await play((seconds, seeking) => {
+      const sample = capture.draw(playback, Math.min(seconds, limit), undefined, seeking);
+      displayOverlay(sample.cut, options);
+      if (hasInstruments(options.instruments)) displayInstruments(instrumentFrame(sample), options, false);
+      return sample;
+    });
+  } finally {
+    restoreQuality?.();
+    surface?.restore();
+    capture.close();
+  }
+}
+
 async function renderVideo(options, signal, onProgress) {
-  const { width, height, rate, format, bounds } = options;
-  const start = options.startTime;
-  const filename = "SolSim-" + new Date(start).toISOString().replaceAll(":", "-") + "." + format;
-  const limit = ((rate > 0 ? bounds.end : bounds.start) - start) / rate;
+  const { width, height, format } = options;
+  const filename = "SolSim-" + new Date(options.startTime).toISOString().replaceAll(":", "-") + "." + format;
+  const limit = timelineLimit(options);
   const offsets = pixelOffsets(options.spatialSamples);
   const samples = sampleCount(options);
   const motionBlur = samples > offsets.length;
-  const payload = payloadMission(payloadFor(view.subject));
-  const hasCuts = !view.system && !!(payload || view.subject?.mission);
-  let surface, accumulator, restoreView, origin, previousTime = 0, queued = 0;
-
-  function prepare(elapsed) {
-    const date = motionBlur ? new SampleDate(start + elapsed * rate)
-      : new Date(start + Math.round(elapsed * rate));
-    if (view.system) return { date };
-    const state = sceneState(date, payload);
-    const flight = state.pos.flight;
-    const shot = flight && [flight.cameraId, flight.landmark?.name, flight.booster, flight.ship, flight.followCapsule, followColumbia].join("/");
-    return { date, state, shot };
-  }
+  const composite = overlayCompositor();
+  const withInstruments = hasInstruments(options.instruments);
+  const capture = captureTimeline(options.cameraMode);
+  let surface, accumulator, queued = 0;
+  const prepare = elapsed => capture.prepare(options, elapsed, motionBlur);
 
   try {
     return await exportVideo({
@@ -1872,31 +2056,22 @@ async function renderVideo(options, signal, onProgress) {
       async renderFrame(index) {
         // Wait until the file and encoder are ready before taking over WebGL.
         if (!surface) {
-          restoreView = saveCaptureView();
-          origin = performance.now();
-          view.cinematic = { ...options };
+          await prepareOverlays(options);
+          signal.throwIfAborted();
           surface = beginVideoRender(width, height);
           if (samples > 1) accumulator = createVideoAccumulator(surface.renderer, samples);
         }
-        const video = view.cinematic;
-        let done = 0;
-        for (const { elapsed, sample, reset } of exposureShots(index, options, limit, prepare, hasCuts)) {
-          const { date, state } = sample;
-          // Advance animation once per shutter instant, never per pixel sample.
-          video.now = origin + elapsed;
-          video.dt = elapsed - previousTime;
-          previousTime = elapsed;
-          animateZoom(video.now, video.dt, smoothness());
-          const flight = state?.pos.flight;
-          if (!view.system && view.pair?.apollo && (!flight?.columbia || flight.t >= flight.e.redock)) view.pair = null;
-          const remote = !view.system && targetOrbit(date);
+        const centre = index * 1000 / options.fps;
+        let done = 0, nearest, closestDelta = Infinity;
+        for (const { elapsed, sample, reset } of exposureShots(index, options, limit, prepare, capture.hasCuts)) {
+          if (withInstruments && (reset || Math.abs(elapsed - centre) < closestDelta)) {
+            closestDelta = Math.abs(elapsed - centre);
+            nearest = sample;
+          }
+          const draw = capture.stage(options, elapsed, sample);
           for (const [i, [jitterX, jitterY]] of offsets.entries()) {
-            video.jitterX = jitterX;
-            video.jitterY = jitterY;
-            if (view.system) renderSystem(date, view.system, $("systemLines").checked);
-            else render(date, state.pos, state.geo, rate, remote);
+            draw(jitterX, jitterY);
             accumulator?.add(reset && i === 0);
-            video.dt = 0;
             done++;
             if (accumulator && ++queued >= accumulator.batchSize) {
               await accumulator.waitForGpu(signal);
@@ -1906,16 +2081,27 @@ async function renderVideo(options, signal, onProgress) {
           }
         }
         accumulator?.resolve();
-        return surface.canvas;
+        let instruments;
+        if (withInstruments) {
+          // A shutter can straddle a second or stage boundary. Read clocks
+          // and telemetry at the frame timestamp. Some vehicle models only
+          // expose their up axis when drawn, so retain it from the closest
+          // rendered sample of this same shot.
+          const timed = closestDelta ? capture.prepare(options, centre) : nearest;
+          const pos = timed.state?.pos;
+          if (closestDelta && pos && nearest.state) {
+            if (pos.flight) pos.flight.top ??= nearest.state.pos.flight?.top;
+            else pos.top ??= nearest.state.pos.top;
+          }
+          instruments = instrumentFrame(timed);
+        }
+        return composite(surface.canvas, cutAt(options.cuts, index / options.fps), options.instruments, instruments);
       },
     });
   } finally {
-    view.cinematic = null;
     accumulator?.dispose();
     surface?.restore();
-    restoreView?.();
-    lastFrame = performance.now();
-    lastUpdate = -Infinity;
+    capture.close();
   }
 }
 
@@ -1975,6 +2161,13 @@ function frame(now) {
   }
   if (state.pos.soyuz) updateRecorder(state.pos.absent ? null : vehicle);
   profile?.phase("Mission UI");
+  if (state.pos.artemis) {
+    const { t, e } = vehicle;
+    const transfer = t >= e.tli && t < e.entry;
+    $("map").classList.toggle("outsideArtemis", state.pos.absent);
+    $("artemisTrack").hidden = !transfer;
+    updateText(document.querySelector("#map h1 span"), transfer ? "Earth–Moon track" : "Ground track");
+  }
   if (state.pos.mission === apollo11) {
     const flight = state.pos.flight;
     if (!flight.eagle) followColumbia = false;
@@ -2001,7 +2194,6 @@ function frame(now) {
       ? (+date >= replayLimit ? "Replay ended · select a mission event" : "Replay only · estimated orbit")
       : view.subject?.parent ? "Illustrative orbit" : "Extrapolated orbit");
     if ($("warning").hidden !== hideWarning) $("warning").hidden = hideWarning;
-    const v = state.pos.velocity;
     const lunar = lunarReadout(state.pos.flight);
     const hideLunar = !lunar;
     if (lunarStats.hidden !== hideLunar) {
@@ -2019,21 +2211,10 @@ function frame(now) {
     if (!lunar) {
       updateText(stats[0].el.firstChild, state.pos.wright ? "Height" : "Altitude");
       updateText(stats[1].el.firstChild, state.pos.wright || state.pos.sr71 || state.pos.spirit ? "Ground speed"
+        : state.pos.artemis ? artemisSpeedLabel(vehicle)
         : state.pos.sputnik || state.pos.vostok || state.pos.soyuz ? "Earth-fixed speed" : "Velocity");
     }
-    const precision = state.pos.wright || state.pos.spirit ? 5 : 2;
-    const values = [
-      state.pos.wright ? [(vehicle.wright.height/.3048).toFixed(1), "ft", "(" + vehicle.wright.height.toFixed(2) + " m)"]
-        : state.pos.spirit ? [Math.round(vehicle.altitude/.0003048).toLocaleString("en-US"), "ft", "(" + Math.round(vehicle.altitude*1000) + " m)"]
-        : distanceParts(lunar ? geo.height : state.pos.flight?.altitude ?? geo.height, 1),
-      state.pos.sr71 || state.pos.spirit ? [(vehicle.speed / .00044704).toFixed(1), "mph", "(" + (vehicle.speed * 3600).toFixed(1) + " km/h)"]
-        : state.pos.wright ? [(vehicle.wright.speed/.44704).toFixed(1), "mph", "(" + vehicle.wright.speed.toFixed(2) + " m/s)"]
-        : useSurfaceSpeed(vehicle)
-        ? surfaceSpeedParts(vehicle.speed)
-        : speedPerSecondParts(vehicle?.speed ?? Math.hypot(v.x, v.y, v.z)),
-      [Math.abs(geo.latitude * deg).toFixed(precision) + "°", geo.latitude >= 0 ? "N" : "S"],
-      [Math.abs(geo.longitude * deg).toFixed(precision) + "°", geo.longitude >= 0 ? "E" : "W"],
-    ];
+    const values = telemetryValues(state, lunar);
     stats.forEach(({ value, unit, metric }, i) => {
       const [amount, symbol, conversion] = values[i];
       updateText(value, amount);
@@ -2058,6 +2239,10 @@ function frame(now) {
     const panel = $("wrightTrack");
     if (panel.hidden !== state.pos.absent) panel.hidden = state.pos.absent;
     if (!state.pos.absent && trackVisible) updateWrightTrack(vehicle.wright);
+  } else if (state.pos.artemis && !state.pos.absent && trackVisible) {
+    profile?.phase("Mission track");
+    if ($("artemisTrack").hidden) map(date, state);
+    else drawArtemisTrack(vehicle);
   } else if (state.pos.mission === apollo11 && !state.pos.absent && trackVisible) {
     profile?.phase("Mission track");
     drawApolloGlobe(state.pos.flight, now);

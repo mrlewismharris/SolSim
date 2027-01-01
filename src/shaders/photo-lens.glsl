@@ -2,6 +2,7 @@ varying vec2 st;
 uniform sampler2D source;
 uniform highp sampler2D depthMap;
 uniform vec2 focus, clip;
+uniform float focusPower;
 uniform bool orthographic;
 uniform mat4 rayMatrix;
 uniform vec4 earth;
@@ -27,7 +28,7 @@ float diopters(vec2 uv) {
 float defocus() {
   // Encode signed defocus with colour. Scale relative to the nearer plane
   // to give the same controls useful travel for a close-up or a whole planet.
-  float d = diopters(st), f = diopters(focus);
+  float d = diopters(st), f = focusPower >= 0. ? focusPower : diopters(focus);
   return clamp(2.0 * (d - f) / max(max(d, f), 1.e-12), -1., 1.);
 }
 

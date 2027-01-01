@@ -146,10 +146,11 @@ try {
   await press("Shift+k");
   assert.match(await title(), /Play at/);
   await press("/");
+  await p.keyboard.type("Apollo");
   await press("Space");
-  assert.match(await title(), /Pause/);
-  assert.equal(await p.inputValue("#globalSearch"), "");
-  await press("Space");
+  await p.keyboard.type("11");
+  assert.equal(await p.inputValue("#globalSearch"), "Apollo 11");
+  assert.match(await title(), /Play at/);
   await press("Shift+k");
   assert.match(await title(), /Play at/);
   await press("Escape");
@@ -159,7 +160,10 @@ try {
   assert.ok(await editor.isVisible());
   assert.match(await title(), /Pause/);
   await press("Space");
-  await filter.fill("solar system view");
+  await filter.pressSequentially("solar system");
+  assert.equal(await filter.inputValue(), "solar system");
+  assert.match(await title(), /Play at/);
+  await filter.pressSequentially(" view");
   await p.click('[data-action="systemButton"]');
   await press("y");
   await p.click("#closeKeys");

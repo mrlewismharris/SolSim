@@ -31,18 +31,19 @@ export function umbilicalTower(frame, finishes) {
       for (const t of [-1, 1]) {
         // Each post starts at the top of its foot, above the edge beams.
         const x = s * 4.8, z = t * 4.8;
-        plate(tower, x, y + (h + 1.1) / 2, z, 0.64, h - 1.1, 0.64, red);
+        const top = Math.min(y + h, roof - 0.8);
+        plate(tower, x, (y + 1.1 + top) / 2, z, 0.64, top - y - 1.1, 0.64, red);
         plate(tower, x, y + 0.64, z, 0.84, 0.92, 0.84, oxide);
       }
       // Split K bracing on the broad faces, alternating diagonals at the ends.
       const a = level % 40 ? 4.8 : -4.8;
-      girder(tower, v(s * 4.8, y, a), v(s * 4.8, y + h, -a), 0.32, red);
+      girder(tower, v(s * 4.8, y + 0.3, a), v(s * 4.8, y + h - 0.06, -a), 0.32, red);
       for (const t of [-1, 1])
         girder(
           tower,
           v(t * 4.8, y + 0.3, s * 4.8),
           v(0, y + h, s * 4.8),
-          0.32,
+          t < 0 ? 0.32 : 0.3,
           red,
         );
       plate(tower, 0, y + 0.28, s * 5.12, 10.6, 0.56, 0.36, red);
@@ -92,7 +93,7 @@ export function umbilicalTower(frame, finishes) {
     for (let i = 0; i < 16; i++) {
       const x = 10 - (i * (10 + reach)) / 16,
         y = (i % 2) * 2.65;
-      girder(jib, v(x, y, z), v(x - (10 + reach) / 16, 2.65 - y, z), 0.22, red);
+      girder(jib, v(x, y, z), v(x - (10 + reach) / 16, 2.65 - y, z), i % 2 ? 0.2 : 0.22, red);
       if (z > 0 && !(i % 2)) plate(jib, x, 2.65, 0, 0.18, 0.18, 2.6, oxide);
     }
     rod(jib, v(-22, 0, z * 0.4), v(-22, -3, z * 0.4), 0.042, dark);
@@ -129,9 +130,14 @@ export function serviceArms(mobile, frame, { red, oxide, ivory, steel, dark }) {
       crew = i === 8;
     // Keep the hinge bracket fixed to the tower, even between landings.
     plate(frame, -10.75, y + 0.6, -0.85, 2.9, 2.1, 2.24, oxide);
+    // Neighbouring hinge brackets share uprights at the close stations.
+    const low = y + 0.65 - Math.min(3.2, (y - (stations[i - 1]?.[0] ?? 0)) / 2);
+    const high = y + 0.65 + Math.min(3.2, ((stations[i + 1]?.[0] ?? roof) - y) / 2);
     for (const z of [-2.14, 0.44])
-      plate(frame, -10.8, y + 0.65, z, 0.48, 6.4, 0.38, red);
-    rod(arm, v(0, -0.8, 0), v(0, 2.15, 0), 0.36, steel);
+      plate(frame, -10.8, (low + high) / 2, z, 0.48, high - low, 0.38, red);
+    // Arms 8 and 9 swing on the same axis just 2.736 m apart.
+    const pinTop = Math.min(2.15, (stations[i + 1]?.[0] ?? roof) - y - 0.8);
+    rod(arm, v(0, -0.8, 0), v(0, pinTop, 0), 0.36, steel);
     // Terminate the deck and handrails inside the end fitting.
     const span = length - 0.12;
     plate(arm, span / 2, 0, 0, span, 0.25, 2.08, red);
@@ -143,7 +149,7 @@ export function serviceArms(mobile, frame, { red, oxide, ivory, steel, dark }) {
           arm,
           v((j * length) / 4, h, z),
           v(((j + 1) * length) / 4, 1.78 - h, z),
-          0.14,
+          j % 2 ? 0.13 : 0.14,
           red,
         );
       }
@@ -291,7 +297,7 @@ function tailServiceMast(base, carrier, socketRadius, { steel, ivory, dark }) {
 
   // The short counterweight and connector rotate together about the trunnions.
   plate(carrier, 0.23, 0, 0, 2.14, 0.32, 1.02, steel);
-  plate(carrier, 1.29, -0.23, 0, 0.66, 0.78, 1.07, ivory, 0.06);
+  plate(carrier, 1.29, -0.22, 0, 0.66, 0.8, 1.07, ivory, 0.06);
   plate(carrier, 1.29, -0.4, 0, 0.68, 0.43, 1.09, steel, 0.025);
   for (const z of [-0.38, 0.38]) {
     girder(carrier, v(0, 0.28, z), v(1.54, 0, z), 0.087, ivory);

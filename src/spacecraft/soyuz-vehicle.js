@@ -148,7 +148,7 @@ function instrumentBay(upper, body, m) {
   // Leave four of the barrel's 80 angular spans open behind the frame.
   rod(body, v(0, 32.41), v(0, y - .325), 1.33, m.enamel, 1.33, 80);
   part(body, new T.CylinderGeometry(1.33, 1.33, .65, 76, 1, true, pi / 20, 1.9 * pi), m.enamel, 0, y);
-  rod(body, v(0, y + .325), v(0, tankTop), 1.33, m.enamel, 1.33, 80);
+  part(body, new T.CylinderGeometry(1.33, 1.33, tankTop - y - .325, 80, 1, true), m.enamel, 0, (tankTop + y + .325) / 2);
   const rim = group(body, 0, y);
   const lid = group(upper, -.207, y, 1.366);
   lid.name = "Block I · Access cover";
@@ -157,13 +157,13 @@ function instrumentBay(upper, body, m) {
     plate(rim, .203 * s, 0, 1.277, .044, .715, .15, m.alloy, .005);
     plate(rim, 0, .326 * s, 1.277, .363, .063, .15, m.alloy, .005);
     plate(rim, .178 * s, 0, 1.344, .013, .604, .013, m.graphite);
-    plate(rim, 0, .294 * s, 1.344, .35, .015, .013, m.graphite);
+    plate(rim, 0, .294 * s, 1.344, .343, .015, .013, m.graphite);
     for (const dy of [-.275, -.091, .091, .275]) {
       const x = .207 + s * .172;
       rod(lid, v(x, dy, .01), v(x, dy, .027), .014, m.steel, .014, 6);
     }
     rod(rim, v(-.207, .2 * s - .05, 1.366), v(-.207, .2 * s + .05, 1.366), .021, m.steel);
-    plate(rim, -.207, .2 * s, 1.35, .036, .09, .038, m.graphite);
+    plate(rim, -.207, .2 * s, 1.35, .032, .09, .038, m.graphite);
   }
   bake(lid);
 
@@ -245,7 +245,7 @@ function blockI(upper, m, jet) {
     rod(p, v(0, tankTop, 1.33), v(0, 35.85, 1.49), .018, m.steel, .018, 6);
     rod(p, v(0, 35.942, 1.486), v(0, 35.942, 1.508), .016, m.graphite, .016, 6);
     if (i % 4 === 0) {
-      plate(p, 0, 36.035, 1.2, .14, .128, .154, m.steel, .008);
+      plate(p, 0, 36.032, 1.2, .14, .122, .154, m.steel, .008);
       rod(p, v(0, tankTop + .01, 1.157), v(0, 35.994, 1.194), .044, m.graphite);
     }
     if (i && i % 8 === 0) {
@@ -255,12 +255,12 @@ function blockI(upper, m, jet) {
         for (const y of [32.67, 32.854, 33.036, 33.22]) rod(p, v(x, y, 1.375), v(x, y, 1.393), .014, m.steel, .014, 6);
     }
     if (i % 16 === 0) {
-      plate(p, 0, 29.964, 1.355, .216, .08, .165, m.alloy, .009);
-      rod(p, v(0, 29.924, 1.383), v(0, 30.203, 1.383), .047, m.steel);
+      plate(p, 0, 29.974, 1.355, .216, .08, .165, m.alloy, .009);
+      rod(p, v(0, 29.944, 1.383), v(0, 30.203, 1.383), .047, m.steel);
       for (const s of sides) {
         const lock = group(p);
         lock.rotation.y = s * .768;
-        plate(lock, 0, 29.982, 1.36, .171, .116, .153, m.alloy, .01);
+        plate(lock, 0, 29.992, 1.36, .171, .116, .153, m.alloy, .01);
         rod(lock, v(0, 29.978, 1.394), v(0, 29.978, 1.458), .031, m.copper, .031, 12);
       }
     }
@@ -337,12 +337,13 @@ function gridFin(body, m, angle) {
   const w = .78, h = 1.66;
   for (const side of sides) {
     plate(frame, side * w / 2, 0, 0, .035, h + .043, .13, m.steel);
-    plate(frame, 0, side * h / 2, 0, w, .043, .123, m.alloy);
+    plate(frame, 0, side * h / 2, 0, w - .035, .043, .123, m.alloy);
     plate(frame, side * .263, -.768, -.056, .13, .19, .117, m.alloy, .014);
     rod(frame, v(side * .173, -.774), v(side * .349, -.774), .061, m.copper);
   }
-  for (let i = 1; i < 7; i++) plate(frame, i * w / 7 - w / 2, 0, 0, .011, h, .1, m.alloy);
-  for (let i = 1; i < 15; i++) plate(frame, 0, i * h / 15 - h / 2, 0, w, .011, .1, m.alloy);
+  // Recess the transverse web behind the vertical blades at each crossing.
+  for (let i = 1; i < 7; i++) plate(frame, i * w / 7 - w / 2, 0, 0, .011, h - .043, .1, m.alloy);
+  for (let i = 1; i < 15; i++) plate(frame, 0, i * h / 15 - h / 2, 0, w - .035, .011, .084, m.alloy);
 }
 
 function shroud(stack, m, front) {
@@ -364,7 +365,7 @@ function shroud(stack, m, front) {
     p.rotation.y = i * .2585;
     rod(p, v(0, payload + .01, 1.474), v(0, 42.22, 1.474), .016, m.steel);
     rod(p, v(0, 42.216, 1.474), v(0, 42.464, 1.39), .014, m.steel);
-    rod(p, v(0, 42.464, 1.39), v(0, 43.78, .58), .014, m.steel);
+    rod(p, v(0, 42.464, 1.39), v(0, 43.78, .58), .013, m.steel);
     if (Math.abs(i) === 6) {
       plate(p, 0, 39.16, 1.507, .044, 6.117, .031, m.alloy);
       for (let y = 36.18; y < 42.21; y += .223)

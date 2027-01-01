@@ -88,27 +88,53 @@ function skin(height, shield) {
   });
 }
 
-function hull(root, profile, shield) {
-  const height = profile.at(-1)[1];
+// Weld bands replace strips of steel. Run their edges and the exposed
+// hull on the same 128 meridians, including on the tapered shoulders.
+function courses(root, outline, bands, slot = false) {
+  const radius = y => {
+    const i = outline.findIndex(p => p[1] >= y);
+    const [r0, lo] = outline[i - 1], [r1, hi] = outline[i];
+    return r0 + (r1 - r0) * (y - lo) / (hi - lo);
+  };
+  let profile = [...outline];
+  const skip = new Set();
+  for (const [y, h, r, material] of bands) {
+    const lo = y - h / 2, hi = y + h / 2;
+    const a = [radius(lo), lo], b = [radius(hi), hi];
+    profile = profile.filter(([, level]) => level < lo || level > hi);
+    profile.push(a, b);
+    skip.add(lo);
+    const path = [a, [r, lo + .012], [r, hi - .012], b];
+    mesh(root, new T.LatheGeometry(path.map(p => new T.Vector2(...p)), 128), material);
+  }
+  profile.sort((a, b) => a[1] - b[1]);
   const geo = new T.LatheGeometry(
     profile.map((p) => new T.Vector2(...p)),
     128,
   );
   // The payload door spans 44 of the 128 radial segments, facing +Z.
-  if (shield) {
-    const indices = [];
-    for (let i = 0; i < geo.index.count; i += 6) {
-      const a = geo.index.getX(i);
-      const column = Math.floor(a / profile.length);
-      if (profile[a % profile.length][1] === 35.8 && (column < 22 || column >= 106)) continue;
-      indices.push(...geo.index.array.subarray(i, i + 6));
-    }
-    geo.setIndex(indices);
+  const indices = [];
+  for (let i = 0; i < geo.index.count; i += 6) {
+    const a = geo.index.getX(i);
+    const column = Math.floor(a / profile.length), y = profile[a % profile.length][1];
+    if (skip.has(y) || (slot && y === 35.8 && (column < 22 || column >= 106))) continue;
+    indices.push(...geo.index.array.subarray(i, i + 6));
   }
+  geo.setIndex(indices);
+  return geo;
+}
+
+function hull(root, profile, shield) {
+  const height = profile.at(-1)[1];
+  const bands = shield
+    ? [2.7, 3.3, 14, 28, 35.5].map(y => [y, .11, 4.51, iron])
+    : [2, 3.4, 5, 58, 62, 66.9].map(y => [y, y > 66 ? .48 : .13, 4.54, y > 66 ? iron : frame]);
+  const geo = courses(root, profile, bands, shield);
   const { uv, position } = geo.attributes;
   for (let i = 0; i < uv.count; i++) uv.setY(i, position.getY(i) / height);
   const surface = mesh(root, geo, skin(height, shield));
-  tube(root, charcoal, 0, profile[0][1], 0, 4.48, 0.12);
+  const [radius, base] = profile[0];
+  mesh(root, new T.CircleGeometry(radius, 128), charcoal, 0, base, 0).rotation.x = Math.PI / 2;
   return surface.material;
 }
 
@@ -227,15 +253,8 @@ export function buildStack(root) {
   );
   engines(b, boosterBells);
   // End the upper band at the 71 m joint, clear of the ship's skirt band.
-  for (const y of [2, 3.4, 5, 58, 62, 66.9, 70.23, 70.76])
-    mesh(
-      b,
-      new T.CylinderGeometry(4.54, 4.54, y > 66 ? 0.48 : 0.13, 96, 1, true),
-      y > 66 ? iron : frame,
-      0,
-      y,
-      0,
-    );
+  for (const y of [70.23, 70.76])
+    mesh(b, new T.CylinderGeometry(4.54, 4.54, .48, 96, 1, true), iron, 0, y, 0);
   // Interior flanges on the open hot-stage adapter.
   for (const y of [67.1, 70.23, 70.76]) {
     mesh(b, new T.CylinderGeometry(4.26, 4.26, 0.48, 96, 1, true, 0, -tau), frame, 0, y, 0);
@@ -284,17 +303,16 @@ export function buildStack(root) {
     true,
   );
   // Open skirt surrounding the upper stage engines seats on the adapter.
-  mesh(s, new T.CylinderGeometry(4.5, 4.5, 2.62, 96, 1, true), steel, 0, 1.31, 0);
-  mesh(s, new T.CylinderGeometry(4.43, 4.43, 2.62, 96, 1, true, 0, -tau), iron, 0, 1.31, 0);
-  for (const y of [0.09, 1.76])
-    mesh(s, new T.CylinderGeometry(4.54, 4.54, 0.13, 96, 1, true), frame, 0, y, 0);
+  const skirt = courses(s, [[4.5, 0], [4.5, 2.5], [4.47, 2.6]],
+    [[.09, .13, 4.54, frame], [1.76, .13, 4.54, frame]]);
+  mesh(s, skirt, steel);
+  mesh(s, new T.CylinderGeometry(4.43, 4.43, 2.6, 96, 1, true, 0, -tau), iron, 0, 1.3, 0);
   engines(s, shipBells);
   for (const side of [-1, 1]) {
     box(b, iron, 0, 60, side * 4.7, 1.1, 1.3, 1.1);
     box(s, iron, 0, 34.8, side * 4.67, 0.86, 0.83, 0.96);
     tube(s, steel, side * 3, 19.25, 3.38, 0.11, 32.5, 0.11, 12);
   }
-  for (const y of [2.7, 3.3, 14, 28, 35.5]) tube(s, iron, 0, y, 0, 4.51, 0.11, 4.51, 96);
   for (let i = 0; i < 4; i++) {
     const panel = group(s);
     panel.rotation.y = -0.84 + i * 0.56;

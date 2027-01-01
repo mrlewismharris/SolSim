@@ -6,6 +6,9 @@ import {
   broadcastCamera,
   broadcastStations,
 } from "../camera/apollo-broadcast.mjs";
+import { artemisSpeedLabel } from "../spacecraft/artemis-orbit.js";
+import { artemis2Available, artemis2Camera, artemis2Cameras } from "../camera/artemis2-broadcast.mjs";
+import { artemisAvailable, artemisCamera, artemisCameras } from "../camera/artemis-broadcast.mjs";
 import { griffinAvailable, griffinCamera, griffinCameras } from "../camera/griffin-broadcast.mjs";
 import { falconAvailable, falconCamera, falconCameras } from "../camera/falcon-broadcast.mjs";
 import { flight16Available, flight16Camera, flight16Cameras } from "../camera/starship-broadcast.mjs";
@@ -33,6 +36,8 @@ const broadcasts = {
   sputnik1: { camera: sputnikCamera, available: sputnikAvailable, options: sputnikCameras },
   "56287": { camera: falconCamera, available: falconAvailable, options: falconCameras },
   starlink313: { camera: flight16Camera, available: flight16Available, options: flight16Cameras },
+  artemis2: { camera: artemis2Camera, available: artemis2Available, options: artemis2Cameras },
+  artemis1: { camera: artemisCamera, available: artemisAvailable, options: artemisCameras },
   griffin1: { camera: griffinCamera, available: griffinAvailable },
   apollo11: { camera: broadcastCamera, available: broadcastAvailable },
 };
@@ -44,6 +49,7 @@ function cameraOptions(mission) {
   const label = $("broadcastLabel");
   if (options) {
     label.parentElement.title = mission.id === "sputnik1" ? "Follow virtual views from Baikonur through satellite release and orbital decay" :
+      mission.id === "artemis1" || mission.id === "artemis2" ? "Follow SLS and Orion from Kennedy to the Moon and back" :
       mission.id === "spirit" ? "Follow the Ryan NYP from Roosevelt Field to Le Bourget" :
       mission.id === "sr71" ? "Follow the Blackbird from Beale through both passes and back" :
       mission.id === "wrightFlyer" ? "Follow all four trials from the launch rail to the sand" :
@@ -102,6 +108,12 @@ export function broadcastControls(view, choose, apollo) {
     // tracking Columbia in orbit.
     const state = options ? flight : flight?.eagle ? undefined : flight?.t;
     const id = camera(view.broadcast, state);
+    // The private broadcast uses the live cut rules, but must not change
+    // which manual controls or event shortcuts the paused replay offers.
+    if (view.cinematic?.cameraMode === "auto") {
+      if (select.value !== id) select.value = id;
+      return id;
+    }
     let disabled = true;
     for (const option of select.options) {
       if (!option.value) continue;
@@ -125,6 +137,7 @@ export function broadcastControls(view, choose, apollo) {
 export function replayControls(m, exit, current, setTime, rate, inspectIssue) {
   const list = $("events");
   const e = times(m);
+  const artemis = m.id === "artemis1" || m.id === "artemis2";
   const apollo = m.id === "apollo11";
   const griffin = m.id === "griffin1";
   const sputnik = m.id === "sputnik1";
@@ -150,6 +163,8 @@ export function replayControls(m, exit, current, setTime, rate, inspectIssue) {
     : spirit ? "Reconstructed route, weather and fuel · Times between takeoff and landing estimated"
     : wright ? "Reconstructed flight · Estimated intervals and control movements" : sputnik || vostok || soyuz
     ? m.motion + " path · Virtual cameras · Modern imagery"
+    : m.id === "artemis2" ? "NASA tracking in space · Reconstructed ascent, proximity operations and descent"
+    : artemis ? "NASA postflight vectors in space · Estimated ascent, entry and attitude"
     : griffin
     ? "Scenario only · 6 Jan 2027 UTC · Near Mons Mouton · Times, site and rover paths estimated"
     : apollo
@@ -311,10 +326,10 @@ export function replayControls(m, exit, current, setTime, rate, inspectIssue) {
     if (!state || t < e.pad || (finite && t > e.end)) {
       $("flightStage").textContent =
         t < e.pad
-          ? aircraft ? "Before the flight" : wright ? "Before the trials" : sputnik || vostok || soyuz ? "Before launch preparations" : "Before rollout"
+          ? aircraft ? "Before the flight" : wright ? "Before the trials" : artemis || sputnik || vostok || soyuz ? "Before launch preparations" : "Before rollout"
           : griffin
             ? "Scenario complete"
-            : apollo || vostok || soyuz
+            : artemis ? "Afloat" : apollo || vostok || soyuz
               ? "Recovered"
               : aircraft ? "Flight ended" : wright ? "Trials ended" : sputnik ? "Re-entered" : "In orbit";
       $("flightHeight").textContent = $("flightSpeed").textContent = "";
@@ -356,6 +371,7 @@ export function replayControls(m, exit, current, setTime, rate, inspectIssue) {
         ? Math.hypot(rover.x, rover.z).toFixed(2) + " m from lander"
         : (state.altitude * 1000).toFixed(1) + " m";
     } else setText($("flightHeight"), distance(state.altitude, 2));
+    if (artemis) $("flightSpeed").title = artemisSpeedLabel(state);
     setText($("flightSpeed"), useSurfaceSpeed(state)
       ? surfaceSpeedParts(state.speed).join(" ")
       : speedPerHour(state.speed * 3600));

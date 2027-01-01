@@ -1,7 +1,8 @@
-import { Euler, MathUtils, Quaternion, Vector3 } from "three";
+import { Euler, MathUtils, Quaternion, Spherical, Vector3 } from "three";
 import { events as e } from "../spacecraft/spirit-events.mjs";
 import { tower } from "../spacecraft/spirit-site.mjs";
 import { missionNear } from "./mission-depth.js";
+import { logZoom } from "./guide-focus.mjs";
 import { spectatorScale } from "./spectator.mjs";
 
 export const spiritCameras = {
@@ -95,6 +96,22 @@ function inspectIce(eye, target, up, k) {
   eye.copy(a).applyQuaternion(new Quaternion().slerp(turn,smoothstep(k,0,.75))).multiplyScalar(r);
   target.lerp(v(.33,2.24,3.1),k);
   up.lerp(v(0,1,0),k).normalize();
+}
+
+// Establish the view over the wing, pan with a level horizon, then
+// tighten the lens. Neither the eye nor the pan depends on broadcast cuts.
+export function spiritFocusFrame(landmark, room, progress) {
+  const { position, up, target, width, height } = landmark;
+  const start = new Spherical().setFromVector3(v(0, 3.4, 0).sub(position));
+  const end = new Spherical().setFromVector3(target.clone().sub(position));
+  const delta = end.theta - start.theta;
+  const turn = smoothstep(progress, .15, .8);
+  const aim = v().setFromSphericalCoords(end.radius, lerp(start.phi, end.phi, turn),
+    start.theta + Math.atan2(Math.sin(delta), Math.cos(delta)) * turn).add(position);
+  const wide = Math.max(.55, .35 / room.height);
+  const fit = Math.max(width / room.width, height / room.height) / end.radius;
+  const tangent = logZoom(wide, Math.min(wide, fit), smoothstep(progress, .44, 1));
+  return { position, target: aim, up, near: 1, far: 180000, fov: 2*Math.atan(tangent)/rad };
 }
 
 export function spiritFrame(f, view, room, focus = 0) {
@@ -210,6 +227,9 @@ export function spiritFrame(f, view, room, focus = 0) {
   const scale = id === "spectator" ? spectatorScale(f.t - (e.tail+9)) : 1;
   const tangent = Math.min(2.6,lerp(scale*framing/view.zoom,half(1.02,.57),focus));
   const clearance = (position.y+f.agl)/Math.hypot(1,tangent);
-  const near = missionNear(range,detail ? {position} : null,id,clearance);
+  // The detail cameras sit outside the airframe. Keep the near plane
+  // inside their smallest gap to the wing or rudder during the ice pan.
+  const mount = {position,range,nearLimit:.2,onboard:id==="horizon" || id==="free"};
+  const near = missionNear(range,detail ? mount : null,id,clearance);
   return {position,target,up,near,far: 180000,fov: 2*Math.atan(tangent)/rad};
 }

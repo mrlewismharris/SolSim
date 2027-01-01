@@ -162,6 +162,18 @@ let flight = null,
 export function isTracking() {
   return focused || !!activeView?.pair?.apollo;
 }
+// Mission broadcasts need their own aim while the live view stays intact.
+// A normal stop/start cycle would dispatch UI actions and restart the flight.
+export function suspendTracking() {
+  const wasFocused = focused, pending = flight, orientation = lastOrientation.clone();
+  focused = false;
+  flight = null;
+  return () => {
+    focused = wasFocused;
+    flight = pending;
+    lastOrientation.copy(orientation);
+  };
+}
 export function focusApollo(name) {
   const view = activeView;
   previousHint = $("hint").textContent;

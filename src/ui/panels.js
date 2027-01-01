@@ -352,12 +352,13 @@ const qualityControls = [
   resolution, stretch, fxaa, $("bloomAmount"), ...atmosphere,
   ...menu.querySelectorAll("#cloudLevels input"),
 ];
-// Apply the same individual settings as switching Low quality off,
-// without writing preferences or adding a history entry.
-export function cinematicQuality() {
-  if (!lowQuality.checked) return;
-  loadQuality(false);
-  return () => loadQuality();
+// The editor and export use full quality. Playback temporarily overrides
+// that choice without writing preferences or adding a history entry.
+export function cinematicQuality(low = false) {
+  const previous = lowQuality.checked;
+  if (previous === low) return;
+  loadQuality(low);
+  return () => loadQuality(previous);
 }
 function loadQuality(low = saved.lowQuality ?? automaticLow) {
   lowQuality.checked = low;

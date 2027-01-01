@@ -1,3 +1,4 @@
+import { directAircraft } from "../rendering/cinematic-frame.js";
 import { aimAircraft } from "../camera/guide-focus.mjs";
 import * as T from "three";
 import { frameCapture } from "../camera/photo.js";
@@ -115,10 +116,11 @@ export function drawWright(renderer, camera, flight, view, layout, daylight) {
   };
   const shot = wrightFrame(flight, view, room);
   const framing = aimAircraft(camera, shot, view, room, layout.landmark);
-  sky.position.copy(camera.position);
   const shift = (left-right)/(2*innerHeight);
   const lift = bottom/(2*innerHeight);
   camera.setViewOffset(camera.aspect,1,-view.offset.x*framing/2-shift,view.offset.y*framing/2+lift,camera.aspect,1);
+  directAircraft(camera, view, plane.root, flight, 6);
+  sky.position.copy(camera.position);
   frameCapture(camera, view);
   camera.updateMatrixWorld();
   renderer.clear();

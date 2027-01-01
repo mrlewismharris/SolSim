@@ -255,7 +255,7 @@ function fuselage(body,m) {
   // Instrument bezels, side rails and shoulder straps in the cabin.
   for (const z of [-.24,-.08,.08,.24]) for (const y of [1.69,1.86]) {
     rod(body,v(-1.119,y,z),v(-1.137,y,z),.067,m.steel,.067,24);
-    rod(body,v(-1.137,y,z),v(-1.14,y,z),.057,m.dark,.057,24);
+    rod(body,v(-1.135,y,z),v(-1.14,y,z),.057,m.dark,.057,24);
     plate(body,-1.14,y+.017,z,.004,.045,.004,m.aluminium).rotation.x=z*2;
   }
   for (const s of sides) {
@@ -297,7 +297,9 @@ function gear(body,root,m) {
     part(wheel,new T.TorusGeometry(.316,.065,20,80),m.rubber).scale.z=.06985/.065;
     for (const side of sides) {
       ring(wheel,0,0,.028*side,.259,.006,m.steel);
-      rod(wheel,v(0,0,0),v(0,0,side*.054),.268,m.cloth,.046,64);
+      // The cloth covers meet at the rim. Leave the interior hollow.
+      part(wheel,new T.CylinderGeometry(.046,.268,.054,64,1,true),
+        m.cloth,0,0,side*.027).rotation.x = side*PI/2;
       rod(wheel,v(0,0,side*.05),v(0,0,side*.083),.047,m.steel,.04,24);
       rod(wheel,v(0,0,side*.082),v(0,0,side*.09),.024,m.bronze,.024,6);
       ring(wheel,0,0,side*.061,.306,.002,m.dark);
@@ -340,7 +342,10 @@ function engine(root,m) {
     const piston = group(radial);
     piston.rotation.x=i*2*PI/9;
     rod(piston,v(0,.165,0),v(0,.357,0),.076,m.dark,.086,20);
-    rod(piston,v(0,.356,0),v(0,.493,0),.099,m.steel,.106,20);
+    // The outermost fin closes the head at .493 m. A second steel
+    // disc here flashed through the aluminium in the radial camera.
+    part(piston,new T.CylinderGeometry(.106,.099,.131,20,1,true),
+      m.steel,0,.356+.131/2,0);
     for (let j=0;j<20;j++) {
       const h = .202+j*.015;
       rod(piston,v(0,h,0),v(0,h+.006,0),j<10?.092:.116,j<10?m.steel:m.aluminium,

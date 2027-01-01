@@ -91,7 +91,7 @@ function blockE(upper, m, jet) {
     if (i % 12) continue;
     wire(p, [[0, 28.84, 1.19], [0, 28.96, 1.33], [0, 29.46, 1.34],
       [0, 30.29, 1.33], [0, 30.38, 1.22]], .042, m.steel);
-    plate(p, 0, 31.717, 1.22, .17, .026, .126, m.steel);
+    plate(p, 0, 31.707, 1.22, .17, .026, .126, m.steel);
     const thruster = group(upper);
     thruster.rotation.y = p.rotation.y + pi / 12;
     thruster.name = "Block E · Steering nozzle";
@@ -165,7 +165,7 @@ function fairing(stack, m, front) {
     rod(p, v(0, 31.78, 1.332), v(0, top, 1.332), .014, m.alloy);
     rod(p, v(0, 35.3, 1.325), v(0, 38.24, .21), .013, m.alloy);
     if (!i) continue;
-    plate(p, 0, 32.08, 1.349, .115, .22, .04, m.graphite, .012);
+    plate(p, 0, 32.08, 1.349, Math.abs(i) === 5 ? .038 : .115, .22, .04, m.graphite, .012);
     if (Math.abs(i) === 3) {
       for (const y of [32.56, 33.92, 34.48]) {
         plate(p, 0, y, 1.347, .354, .395, .033, m.alloy, .015);

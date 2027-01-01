@@ -20,6 +20,7 @@ try {
     console.log(e);
   });
   await p.goto(process.env.ORBIT_URL || "http://127.0.0.1:8080");
+  assert.equal(await p.textContent("#followLabel"), "Centre ISS");
   const search = async (q) => {
     await p.keyboard.press("/");
     assert.ok(
@@ -62,8 +63,12 @@ try {
   const categories = p.locator("#searchFilters");
   const all = categories.getByLabel("All", { exact: true });
   assert.equal(await categories.locator("input:checked").count(), 9);
+  const playback = await p.getAttribute("#live", "data-status");
   for (const [query, title] of [["Starlink 62", "Starlink 6-2"], ["Starlink 313", "Starlink Group 31-3"]]) {
-    await p.fill("#globalSearch", query);
+    await p.fill("#globalSearch", "");
+    await p.locator("#globalSearch").pressSequentially(query);
+    assert.equal(await p.inputValue("#globalSearch"), query);
+    assert.equal(await p.getAttribute("#live", "data-status"), playback);
     assert.equal(await p.locator("#searchMatches strong").first().innerText(), title);
   }
   await p.fill("#globalSearch", "");
@@ -84,7 +89,7 @@ try {
     ["Lindbergh", "Spirit of St. Louis"], ["NX211", "Spirit of St. Louis"],
     ["Blackbird", "SR-71 Blackbird"], ["SR71", "SR-71 Blackbird"], ["Joersz", "SR-71 Blackbird"],
     ["Volynov", "Soyuz 5"], ["Gagarin", "Vostok 1"], ["8K72K", "Vostok 1"], ["Sputnik-1", "Sputnik 1"], ["8K71PS", "Sputnik 1"],
-    ["Armstrong", "Apollo 11"], ["Griffin1", "Griffin-1"],
+    ["Artemis 2", "Artemis II"], ["Integrity", "Artemis II"], ["Armstrong", "Apollo 11"], ["Griffin1", "Griffin-1"],
     ["Starlink6-2", "Starlink 6-2"], ["Starlink 31‑3", "Starlink Group 31-3"],
     ["flight16", "Starlink Group 31-3"], ["NASA Apollo 11", "Apollo 11"],
     ["lunar landing", "Apollo 11"], ["SpaceX", "Starlink 6-2"]]) {
@@ -113,6 +118,8 @@ try {
   assert.ok(await p.isVisible("#globalResults h3"));
   await action("Go to Juno");
   assert.equal(await p.inputValue("#subject"), "Juno");
+  assert.equal(await p.textContent("#followLabel"), "Centre Juno");
+  assert.equal(await p.getAttribute("#trackGlobe", "aria-label"), "Jupiter and ground track centred on Juno");
   await p.waitForTimeout(2400);
   await snap("juno");
   await search("Cassini");

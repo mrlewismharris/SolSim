@@ -11,8 +11,16 @@
 .lists a{padding:16px 3px 14px;font-weight:620;color:var(--soft);border-bottom:3px solid transparent}
 .lists a:hover,.lists a[aria-current]{text-decoration:none;color:var(--accent)}
 .lists a[aria-current]{border-color:var(--accent)}
-.lists span{font-size:12px;font-variant-numeric:tabular-nums;border-radius:6px;padding:1px 7px;background:var(--mist)}
+.lists span,.sections span{font-size:12px;font-variant-numeric:tabular-nums;border-radius:6px;padding:1px 7px;background:var(--mist)}
 .lists [aria-current] span{background:#def5f5}
+.sections:not([hidden]){display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
+.sections a{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:14px;font-weight:580;border:1px solid var(--line);border-radius:8px}
+.sections a:hover{border-color:var(--accent);text-decoration:none}
+.sections a[aria-current]{background:var(--accent);color:white;border-color:var(--accent)}
+.sections span{color:var(--ink)}
+.roadmap-note{color:var(--soft);font-size:14px}
+.filters{flex-wrap:wrap;max-width:100%}
+.filters select{max-width:min(240px,100%)}
 .tools{margin:20px 0 16px;flex-wrap:wrap}
 .lookup,select{border:1px solid #cbd7e0;background:white;border-radius:9px;height:42px;font-size:14px}
 .lookup{padding-inline:12px;color:var(--soft);flex:1;min-width:230px}
@@ -46,8 +54,10 @@ td.timing{white-space:nowrap;font-size:13px}
 .recorded:before{background:#13856b}
 .predicted:before{background:#d48410}
 .sheet a{font-weight:620;gap:6px;width:fit-content}
-table[aria-label=missions] td:last-child a{margin:auto}
-table[aria-label=milestones] td:nth-child(4){white-space:nowrap}
+table[aria-label=roadmap] td:first-child:not([colspan]){width:41%}
+table[aria-label=tests] td:last-child:not([colspan]){min-width:28ch;width:32%}
+table:is([aria-label=roadmap],[aria-label=tests]) td:nth-child(3){white-space:nowrap}
+table:is([aria-label=roadmap],[aria-label=tests]) td:nth-child(4){min-width:128px}
 table[aria-label=ideas] td:first-child:not([colspan]){width:23%}
 table[aria-label=ideas] td:nth-child(2){width:13%}
 table[aria-label=ideas] td:nth-child(3){white-space:nowrap}
@@ -82,8 +92,7 @@ td[colspan]{text-align:center;padding:36px}
  .lists{gap:18px}
  .lists a{font-size:14px;gap:6px}
  .lookup{flex:1;order:0}
- .filters{order:2;flex-basis:100%}
- .filters{flex-wrap:wrap;gap:8px;max-width:100%}
+ .filters{order:2;flex-basis:100%;gap:8px}
  select{font-size:13px;max-width:100%}
 }
 @media(max-width:570px){
@@ -94,7 +103,11 @@ td[colspan]{text-align:center;padding:36px}
  .catalogue .hero:after{background:linear-gradient(#030b17 38%,transparent 67%)}
  .lists{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
  .lists a{padding:10px 0;gap:4px;font-size:13px;justify-content:space-between}
- .lists span{font-size:11px;padding:1px 4px}
+ .lists a:last-child{grid-column:1/-1}
+ .sections:not([hidden]){gap:5px;margin-top:12px}
+ .sections a{font-size:12px;padding:5px 7px;gap:5px}
+ .roadmap-note{font-size:13px}
+ .lists span,.sections span{font-size:11px;padding:1px 4px}
  .tools{margin:14px 0 12px;gap:8px}
  .lookup input{font-size:16px}
  .lookup input::placeholder{font-size:13px}
@@ -104,10 +117,9 @@ td[colspan]{text-align:center;padding:36px}
  td img{width:44px;height:36px}
  td:first-child:not([colspan]){min-width:125px;max-width:38vw}
  table[aria-label=missions] td:first-child:not([colspan]){min-width:143px}
- table[aria-label=milestones] td:nth-child(2){min-width:104px}
- table[aria-label=ideas] td:nth-child(4){min-width:min(28ch,calc(90vw - 128px))}
+ table[aria-label=tests] td:last-child:not([colspan]),table[aria-label=ideas] td:nth-child(4){min-width:min(28ch,calc(90vw - 128px))}
  .filters{display:grid;grid-template-columns:1fr 1fr;flex:1 1 100%}
- .filters select{min-width:0;height:38px}
+ .filters select{min-width:0;max-width:100%;height:38px}
  .filters select:nth-child(3){grid-column:1/-1}
  .results{justify-content:center}
 }

@@ -1,3 +1,4 @@
+import { cinematicCapture, directCamera, focusPlane, target } from "./cinematic-frame.js";
 import * as T from "three";
 import { frameCapture } from "../camera/photo.js";
 import { renderStars, updateStarFrame } from "./stars.js";
@@ -30,7 +31,8 @@ function halo() {
 export function createSystemView(dayMap) {
   const scene = new T.Scene();
   const sky = new T.PerspectiveCamera(systemFov,1,.1,100);
-  const camera = new T.OrthographicCamera(-1,1,1,-1,.01,20);
+  const overview = new T.OrthographicCamera(-1,1,1,-1,.01,20);
+  const perspective = new T.PerspectiveCamera(systemFov,1,.0001,100);
   const sphere = new T.SphereGeometry(1,64,40);
   const light = new T.PointLight(0xfff8ee,3.1,0,0);
   const glow = halo();
@@ -79,21 +81,28 @@ export function createSystemView(dayMap) {
     const portrait = height > available * 1.15;
     const unit = (portrait ? Math.min((available-65)*.63, height*.30) :
       Math.min((available - Math.min(160,available*.25))/2.42, height*.61)) * state.zoom;
-    camera.left = -w/2/unit;
-    camera.right = -camera.left;
-    camera.top = h/2/unit;
-    camera.bottom = -camera.top;
+    const capture = cinematicCapture(view);
+    if (capture) capture.focusPower = undefined;
+    const camera = capture?.director ? perspective : overview;
     camera.position.setFromSphericalCoords(5, Math.PI/2-state.pitch, state.yaw);
     camera.lookAt(0,0,0);
     if (portrait) camera.rotateZ(Math.PI/2);
-    camera.zoom = 1;
-    camera.setViewOffset(w,h,-state.x - shift + (portrait ? 25 : 0),-state.y + lift,w,h);
-    frameCapture(camera, view);
-    camera.updateMatrixWorld();
+    const dx = -state.x - shift + (portrait ? 25 : 0), dy = -state.y + lift;
+    if (camera === overview) {
+      camera.left = -w/2/unit;
+      camera.right = -camera.left;
+      camera.top = h/2/unit;
+      camera.bottom = -camera.top;
+      camera.zoom = 1;
+      camera.setViewOffset(w,h,dx,dy,w,h);
+    }
     paths.visible = showLines;
     const magnification = Math.min(2.5, Math.sqrt(state.zoom)) * Math.min(1, Math.max(.5, w/920));
     const occupied = [];
     const time = MakeTime(date);
+    // The schematic overview enlarges its discs as you zoom. Use stable
+    // radii for placed cameras, independent of the editor window size.
+    const scale = camera === perspective ? 1/400 : magnification/unit;
     for (const item of items) {
       const {mesh,label,size,period,line} = item;
       const focus = state.focus === item.name;
@@ -107,14 +116,38 @@ export function createSystemView(dayMap) {
       }
       systemPosition(item, time, mesh.position);
       systemOrientation(item.name, time, mesh.quaternion);
-      const r = size*magnification;
-      mesh.scale.setScalar(r/unit);
+      mesh.scale.setScalar(size * scale);
       if (showLines && period && (!item.epoch || Math.abs(+date-item.epoch) > period*day/10)) {
         item.epoch = +date;
         line.geometry.setFromPoints(Array.from({length:240},(_,i) =>
           systemPosition(item,new Date(+date + (i/240-.5)*period*day))));
         line.geometry.computeBoundingSphere();
       }
+    }
+    if (camera === perspective) {
+      // Match the orthographic composition at the Sun's depth, then allow
+      // the viewer to fly through the scaled system with full parallax.
+      camera.fov = 2 * Math.atan(h / (10 * unit)) * T.MathUtils.RAD2DEG;
+      camera.translateX(dx / unit);
+      camera.translateY(-dy / unit);
+      const targets = new Map(items.map(({ name, mesh }) => [
+        name, target(mesh.position.clone().multiplyScalar(1000), mesh.quaternion.clone(), mesh.scale.x * 1000),
+      ]));
+      const pose = directCamera(capture, camera, {
+        position: camera.position.clone().multiplyScalar(1000), rotation: camera.quaternion.clone(),
+        fov: camera.fov, modelOrigin: new T.Vector3(), targets,
+      });
+      if (pose) camera.position.copy(pose.position).multiplyScalar(.001);
+      camera.far = Math.max(100, camera.position.length() + 3);
+      camera.setViewOffset(w,h,0,0,w,h);
+    }
+    frameCapture(camera, view);
+    camera.updateMatrixWorld();
+    for (const item of items) {
+      const { mesh, size, name } = item;
+      if (capture?.focusTarget === name)
+        capture.focusPower = focusPlane(camera, mesh.position.clone().sub(camera.position), mesh.scale.x);
+      const r = size*magnification;
       const p = mesh.position.clone().project(camera);
       const x = (p.x+1)*w/2, y = (1-p.y)*h/2;
       item.screen = {x,y,r};
@@ -133,8 +166,8 @@ export function createSystemView(dayMap) {
       occupied.push({x:x+u,y:y+v,w:half,h:9});
       label.style.transform = "translate("+(x+u)+"px,"+(y+v)+"px) translate(-50%,-50%)";
     }
-    glow.scale.setScalar(180*magnification/unit);
-    sky.fov = systemFov;
+    glow.scale.setScalar(180 * scale);
+    sky.fov = camera === perspective ? camera.fov : systemFov;
     sky.quaternion.copy(camera.quaternion);
     sky.setViewOffset(w,h,0,0,w,h);
     frameCapture(sky, view);

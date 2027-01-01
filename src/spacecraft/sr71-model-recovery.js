@@ -19,13 +19,13 @@ export function landingGear(root, m, side = 0) {
   const axle = group(hinge, 0, -2.02 + radius);
   axle.name = "Axle";
   rod(strut, v(), v(0, -1.09, 0), 0.096, m.strut, 0.075, 16);
-  rod(strut, v(0, -1.09, 0), v(0, -1.57, 0), 0.059, m.platinum);
-  rod(strut, v(0, -1.4, 0), v(0, axle.position.y, 0), 0.078, m.strut);
+  rod(strut, v(0, -1.08, 0), v(0, -1.57, 0), 0.059, m.platinum);
+  rod(strut, v(0, -1.4, 0), v(0, axle.position.y, 0), 0.073, m.strut);
   rod(strut, v(0, -1.02, 0), v(0, -1.12, 0), 0.095, m.seam);
+  const d = main ? 0.265 : 0.15;
+  rod(strut, v(0, axle.position.y, -d), v(0, axle.position.y, d), 0.078, m.alloy);
   for (const s of sides) {
-    const d = main ? 0.265 : 0.15;
-    rod(strut, v(0, -1.42, 0), v(0, axle.position.y, d * s), 0.037, m.strut);
-    rod(strut, v(0, axle.position.y, 0), v(0, axle.position.y, d * s), 0.078, m.alloy);
+    rod(strut, v(0, -1.42, 0), v(0, axle.position.y, d * s), 0.037, m.strut, 0.033);
     const elbow = v(-0.16, -1.245, s * 0.044);
     rod(strut, v(0, -1.08, s * 0.052), elbow, 0.021, m.strut);
     rod(strut, elbow, v(0, -1.42, s * 0.052), 0.021, m.strut);
@@ -132,17 +132,20 @@ export function dragChute(root) {
   for (let i = 0; i < count; i++) {
     const a = (i * 2 * PI) / count;
     const edge = v(0, radius * cos(a), radius * sin(a));
-    rod(lines, v(), edge.clone().setX(-length), 0.013, seam, 0.013, 5);
-    let prev = edge;
+    const anchor = v(0, .054 * cos(a), .054 * sin(a));
+    rod(lines, anchor, edge.clone().setX(-length), 0.013, seam, 0.013, 5);
+    // One continuous seam follows each gore. Separate capped rods
+    // exposed coincident patches wherever two segments met.
+    const gore = [edge];
     for (let j = 1; j <= 12; j++) {
       const b = (j * 1.405) / 12;
       const next = edge
         .clone()
         .multiplyScalar(cos(b))
         .setX(-radius * sin(b));
-      rod(canopy, prev, next, 0.017, seam, 0.017, 5);
-      prev = next;
+      gore.push(next);
     }
+    part(canopy, new T.TubeGeometry(new T.CatmullRomCurve3(gore), 12, 0.017, 5), seam);
   }
   rod(risers, v(), v(-bridle, 0, 0), 0.063, seam);
   bake(risers);

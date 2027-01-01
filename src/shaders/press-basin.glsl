@@ -64,5 +64,12 @@ void main(){
  // Premultiplied coverage puts the irregular shoreline in front of the
  // launcher, the tank farm and the plume, leaving the sky visible above.
  vec3 bankColor=color*mix(vec3(.05,.07,.11),vec3(1.),day);
+ // Broken reflection below the launch axis in the night lagoon shot.
+ if(day<1. && t>0.){
+   float offset=x+fine*2.7+lane*1.3;
+   float shine=exp(-abs(offset)*.22)*smoothstep(.0,.9,-height);
+   float ignition=smoothstep(.0,2.,t)*(1.-smoothstep(11.,19.,t));
+   bankColor+=vec3(1.,.57,.32)*shine*ignition*(1.-day)*(.39+.36*sin(fine*7.+chop*5.));
+ }
  gl_FragColor=mix(vec4(bankColor,1.),haze,smoothstep(ridge-edge,ridge+edge,y));
 }

@@ -1,7 +1,7 @@
 // Screenshot positions are percentages so the numbered key scales with the picture.
 export const diagrams = {
   start: [[4,12,"menu"],[15,12,"search"],[49,12,"sky"],[69,12,"time"],[93,12,"settings"],[92,48,"zoom"],[49,81,"camera"],[18,70,"track"]],
-  missions: [[85,8,"browser","Filter flights"],[27,66,"apollo","Select a flight"],[36,73,"standard"],[95,73,"guided"]],
+  missions: [[79,6,"browser","Choose a view"],[54,13,"browser","Filter flights"],[21,37,"apollo","Select a flight"],[37,94,"standard"],[95,94,"guided"]],
   phase: [[50,8,"dock","Panel position"],[9,44,"playback","Timer and playback"],[83,62,"timeline","Seek"],[83,75,"phases","Phase"],[77,92,"auto","Camera"]],
   guided: [[84,39,"chapters","Event note"],[46,61,"highlights","Skip gaps"],[74,80,"chapters","Event list"]],
   controls: [[78,60,"manual","Camera"],[84,70,"payload","Satellite"],[89,80,"staging","Stage split"],[89,86,"release","Release"],[86,94,"ship","Follow a stage"]],

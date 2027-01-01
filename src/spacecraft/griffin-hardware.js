@@ -34,7 +34,8 @@ export function bake(root) {
   root.clear();
   for (const [material, parts] of batches) {
     const mesh = new T.Mesh(mergeGeometries(parts), material);
-    mesh.castShadow = mesh.receiveShadow = !material.isMeshBasicMaterial;
+    mesh.receiveShadow = !material.isMeshBasicMaterial;
+    mesh.castShadow = mesh.receiveShadow && !material.userData.paintedDecal;
     root.add(mesh);
   }
   return root;

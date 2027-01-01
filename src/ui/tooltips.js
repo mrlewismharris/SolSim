@@ -15,6 +15,7 @@ export function setupTooltips() {
     clearTimeout(timer);
     changes.disconnect();
     if (tip.matches(":popover-open")) tip.hidePopover();
+    if (tip.parentElement !== document.body) document.body.append(tip);
     // A control can change its own title during playback or a key rebind.
     if (original && !owner.hasAttribute("title")) owner.title = original;
     if (description && owner.getAttribute("aria-describedby") === tip.id) owner.removeAttribute("aria-describedby");
@@ -22,9 +23,14 @@ export function setupTooltips() {
   }
 
   function show(keyboard) {
-    if (!owner?.title || !owner.getClientRects().length || owner.ariaExpanded === "true") return hide();
+    const modal = owner?.closest("#cinematicMode[open]");
+    if (!owner?.title || !owner.getClientRects().length || (!modal && owner.ariaExpanded === "true")) return hide();
     original = owner.title;
-    tip.textContent = original;
+    // Keep the description inside the active modal's accessibility tree.
+    // Native select menus do not consistently show individual option hints.
+    if (modal) modal.append(tip);
+    const choice = modal && owner.selectedOptions?.[0]?.title;
+    tip.textContent = choice ? original + " " + choice : original;
     // Suppress the browser's second tooltip only during the visible hint.
     if (!keyboard) owner.removeAttribute("title");
     if (!owner.hasAttribute("aria-describedby") && owner.ariaLabel !== original) {
@@ -47,7 +53,7 @@ export function setupTooltips() {
     if (event.pointerType === "touch" || owner?.contains(event.target)) return;
     hide();
     if (event.type === "focusin" && !event.target.matches(":focus-visible")) return;
-    const el = event.target.closest("button[title], label[title], select[title], [title].windowTitle, summary[title]");
+    const el = event.target.closest("button[title], label[title], input[title], textarea[title], select[title], [title].windowTitle, summary[title], #cinematicMode [title]");
     if (!el?.title || el.closest("#events, #engineStatus, #reset, #previousEvent, #nextEvent, #eventForward, #eventBack, #guideNext, #guidePrev")) return;
     owner = el;
     const keyboard = event.type === "focusin";
@@ -60,7 +66,9 @@ export function setupTooltips() {
   document.addEventListener("focusin", enter);
   document.addEventListener("pointerout", leave);
   document.addEventListener("focusout", leave);
-  for (const type of ["pointerdown", "click", "keydown", "close", "wheel"])
+  // Capture before modal shortcuts stop propagation at the window.
+  window.addEventListener("keydown", hide, true);
+  for (const type of ["pointerdown", "click", "close", "wheel"])
     document.addEventListener(type, hide, { capture: true, passive: true });
   window.addEventListener("blur", hide);
   window.addEventListener("resize", hide);

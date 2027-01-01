@@ -1,4 +1,5 @@
 import { MathUtils, Quaternion, Vector3 } from "three";
+import { stackCentre } from "./apollo-launch.mjs";
 import { events as e } from "./apollo-events.mjs";
 import { sample } from "./missions.js";
 
@@ -24,6 +25,22 @@ export function columbiaPitch(t) {
 export const serviceClear = e.sm + 30;
 const shield = new Vector3(0, -1, 0);
 const separation = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), -Math.PI / 2);
+
+// The Saturn model is rebased around each remaining stage and later
+// around the two docking vehicles. Camera mounts share that translation.
+export function apolloCentre(t) {
+  const smooth = MathUtils.smoothstep;
+  const raised =
+    smooth(t, e.split, e.split + 15) * 42.5 +
+    smooth(t, e.split2, e.split2 + 20) * 30.8;
+  return t < e.detach
+    ? stackCentre + raised * 0.47
+    : 3.5 *
+      (smooth(t, e.rcs, e.dock) -
+        smooth(t, e.undock, e.undock + 30) +
+        smooth(t, e.redock - 180, e.redock) -
+        smooth(t, e.jettison, e.jettison + 40));
+}
 
 export function setApolloAttitude(vehicle, { t, entryDirection }) {
   const smooth = MathUtils.smoothstep;

@@ -238,7 +238,7 @@ function buildings(root, m) {
   panel(camp,half-wall/2,height/2,0,2*w,height,wall,18).rotation.y = Math.PI/2;
   const door = group(camp,-half,height-.058,0);
   door.rotation.z = .058;
-  panel(door,-1.32,0,0,2.64,2*w,.05,16,true).rotation.x = -Math.PI/2;
+  panel(door,-1.32,0,0,2.64,2*w-.025,.05,16,true).rotation.x = -Math.PI/2;
   for (const s of ends) {
     plate(door,-1.32,-.065,s*1.75,2.65,.095,.063,m.aged);
     plate(camp,-half-2.55,1.245,s*1.75,.084,2.49,.086,m.ash);
@@ -259,7 +259,7 @@ function buildings(root, m) {
   for (const s of ends) {
     panel(cabin,0,eaves/2,s*(w-.04),2*c,eaves,.08,51,true).rotation.y = s<0 ? Math.PI : 0;
     panel(cabin,s*(c-.04),eaves/2,0,2*w-.16,eaves,.08,21,true).rotation.y = s*Math.PI/2;
-    plate(cabin,-c-.072,1.01,-.51+s*.427,.144,2.02,.087,m.ash);
+    plate(cabin,-c-.072,1.01,-.51+s*.44,.144,2.02,.087,m.ash);
     plate(cabin,-c-.092,2.39,s*.126,.11,.49,.217,m.steel);
     for (let i=-1; i<=1; i++) plate(cabin,-c-.16,2.39+i*.223,s*.126,.032,.027,.24,m.ash);
   }

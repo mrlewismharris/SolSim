@@ -1,3 +1,4 @@
+import { directAircraft } from "../rendering/cinematic-frame.js";
 import { aimAircraft } from "../camera/guide-focus.mjs";
 import * as T from "three";
 import { cameraTime, frameCapture } from "../camera/photo.js";
@@ -109,6 +110,7 @@ export function drawSR71(renderer, camera, f, view, layout, daylight) {
   const lift = (bottom + (layout.left ? 62*extra : 0))/(2*innerHeight);
   camera.setViewOffset(camera.aspect, 1, -view.offset.x*framing/2-shift,
     view.offset.y*framing/2+lift, camera.aspect, 1);
+  directAircraft(camera, view, plane.group, f, 17);
   frameCapture(camera, view);
   camera.updateMatrixWorld();
   terrain.update(f, camera);

@@ -1,5 +1,5 @@
 import * as T from "three";
-import { bake, group, part, plate, rod, v } from "./griffin-hardware.js";
+import { bake, group, part, plate, rod, v, wire } from "./griffin-hardware.js";
 
 // An illustrative Il-18D in an early civil scheme. No particular airframe,
 // registration or flight is implied. +X nose, +Y up, +Z starboard.
@@ -142,8 +142,9 @@ function cabin(body, shell, kit) {
           shell.strip(last, col, black);
           for (const q of [0, 6]) rod(body, v(...last[q]), v(...col[q]), .022, kit.grey, .022, 5);
         }
-        if (k === 6 || j === 1 && !k) for (let q = 1; q < 7; ++q)
-          rod(body, v(...col[q - 1]), v(...col[q]), .024, kit.grey, .024, 5);
+        // The two windscreen halves share a single centre mullion.
+        if (j === 1 && !k || k === 6 && (j < corners.length - 1 || s > 0))
+          wire(body, col, .024, kit.grey);
         last = col;
       }
     }
@@ -161,10 +162,8 @@ function cabin(body, shell, kit) {
       const bottom = x === 1.45 ? -.25 : -.68;
       for (const side of signs) {
         const a = x + .395 * side;
-        for (let i = 0; i < 9; i++) {
-          const h = (.961 - bottom) / 9;
-          seam(a, bottom + h * i, a, bottom + h * (i + 1));
-        }
+        const edge = Array.from({ length: 10 }, (_, i) => skin(a, T.MathUtils.lerp(bottom, .961, i / 9), .023));
+        wire(body, edge, .014, kit.dark);
       }
       for (const h of [bottom, .961]) seam(x - .395, h, x + .395, h);
       seam(x - .16, .005, x + .073, .005, .028, kit.grey);

@@ -1,17 +1,10 @@
 const views = {
   missions: {
-    columns: ["Mission", "Program", "Launch date", "Vehicle & site", "Replay", "Milestones"],
+    columns: ["Mission", "Program", "Launch date", "Vehicle & site", "Replay"],
     sort: 2,
     filters: [[1, "All programs"], [4, "All replay types"]],
     search: "Search missions, vehicles or sites",
-    scope: "Select a milestone count to see the flight timeline. Griffin-1 uses an estimated launch date.",
-  },
-  milestones: {
-    columns: ["Milestone", "Mission", "Date & time (UTC)", "Mission time", "Timing"],
-    sort: 2,
-    filters: [[1, "All missions"], [4, "All timings"]],
-    search: "Search milestones or missions",
-    scope: "Times follow each mission’s default replay. Mission time counts from liftoff or the first takeoff.",
+    scope: "Griffin-1 uses an estimated launch date.",
   },
   satellites: {
     columns: ["Satellite", "Catalogue ID", "Orbits", "Launch year", "Model", "Launch replay"],
@@ -19,6 +12,20 @@ const views = {
     filters: [[2, "All bodies"], [4, "All models"], [5, "All launches"]],
     search: "Search satellites by name or ID",
     scope: "This list includes bundled orbits and replay payloads. Live tracking can differ. IDs are NORAD numbers unless marked SupGP (temporary). A launch example represents an unidentified object from the same launch.",
+  },
+  roadmap: {
+    columns: ["Mission", "Program", "Launch date", "Replay"],
+    sort: 2,
+    filters: [[1, "All programs"], [3, "All replays"]],
+    search: "Search main missions",
+    scope: "Replay shows what you can fly in SolSim. Dates refer to real launches or estimates, not release dates.",
+  },
+  tests: {
+    columns: ["Mission", "Program", "Event date", "Replay", "Type", "Outcome"],
+    sort: 2,
+    filters: [[1, "All programs"], [4, "All event types"], [3, "All replays"]],
+    search: "Search flights and outcomes",
+    scope: "Explore aviation records, tests, failures, scrubs and cancellations. Dates show the event, scheduled attempt or cancellation.",
   },
   ideas: {
     columns: ["Mission", "Destination", "Status", "Mission profile"],
@@ -42,7 +49,7 @@ const pageSize = 50;
 const count = n => n.toLocaleString("en-US");
 const normalize = text => text.normalize("NFD").toLowerCase().replace(/\p{M}/gu, "")
   .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-let key, view, filters, rows, matches, sort, descending, page;
+let key, view, isRoadmap, filters, rows, matches, sort, descending, page;
 
 function element(tag, text) {
   const el = document.createElement(tag);
@@ -51,9 +58,12 @@ function element(tag, text) {
 }
 
 function searchText(row) {
-  if (key === "ideas") return normalize(row.slice(0, view.columns.length).join(" "));
+  if (isRoadmap) {
+    const { note, features } = row.at(-1);
+    return normalize([...row.slice(0, -1), note, features].join(" "));
+  }
   if (key === "missions") {
-    const { site, aliases } = row[6];
+    const { site, aliases } = row.at(-1);
     const compact = normalize(row[0]).replaceAll(" ", "");
     return normalize([...row.slice(0, 5), site, aliases, compact].join(" "));
   }
@@ -72,14 +82,18 @@ function showList() {
   const params = new URLSearchParams(query);
   key = Object.hasOwn(views, name) ? name : "missions";
   view = views[key];
-  for (const link of document.querySelectorAll(".lists a")) {
-    if (link.hash === "#" + key) link.setAttribute("aria-current", "page");
+  isRoadmap = Boolean($(`.sections a[href="#${key}"]`));
+  $(".sections").hidden = !isRoadmap;
+  for (const link of document.querySelectorAll(".lists a, .sections a")) {
+    const active = isRoadmap && link.closest(".lists") ? "roadmap" : key;
+    if (link.hash === "#" + active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   sheet.hidden = $(".tools").hidden = false;
   sheet.scrollLeft = 0;
   $("table").setAttribute("aria-label", key);
-  $(".scope").textContent = view.scope;
+  $(".roadmap-note").textContent = isRoadmap ? view.scope : "";
+  $(".scope").textContent = isRoadmap ? "" : view.scope;
   input.placeholder = view.search;
   input.setAttribute("aria-label", view.search);
   input.value = params.get("q") || "";
@@ -125,7 +139,6 @@ function update() {
   if (sort !== view.sort) params.set("sort", view.columns[sort]);
   if (descending) params.set("desc", "1");
   reset.hidden = !params.size;
-  // Preserve the current filters when returning from a mission’s timeline.
   history.replaceState(null, "", "#" + key + (params.size ? "?" + params : ""));
   for (const th of header.cells) {
     if (th.cellIndex === sort) th.setAttribute("aria-sort", descending ? "descending" : "ascending");
@@ -138,10 +151,8 @@ function update() {
     criteria.every(([column, value]) => filterValues(row, column).includes(value))
     && terms.every(term => terms.length > 1 && /^\d+$/.test(term)
       ? search.split(" ").includes(term) : search.includes(term)));
-  // Compare elapsed seconds numerically, including preflight events and fractional seconds.
-  const field = key === "milestones" && sort === 3 ? 5 : sort;
   matches.sort(({ row: a }, { row: b }) => {
-    const left = a[field], right = b[field];
+    const left = a[sort], right = b[sort];
     if (left === "" || right === "") return (left === "") - (right === "");
     return (descending ? -1 : 1) * (typeof left === "number" ? left - right : collator.compare(left, right));
   });
@@ -151,31 +162,33 @@ function update() {
 function cell(row, i) {
   const value = row[i];
   const td = element("td", value || "—");
-  if (key === "ideas") {
-    if (i === 0) {
+  if (isRoadmap && i === 0) {
+    const { source, note } = row.at(-1);
+    if (source) {
       const link = element("a", value);
-      link.href = row[4];
+      link.href = source;
       td.replaceChildren(link);
     }
+    if (note) td.append(element("small", note));
   } else if (key === "missions" && i === 0) {
     const img = new Image();
-    img.src = row[6].photo;
-    img.alt = row[6].alt;
+    img.src = row.at(-1).photo;
+    img.alt = row.at(-1).alt;
     const title = element("div", value);
     title.prepend(img);
     td.replaceChildren(title);
   } else if (key === "missions" && i === 3) {
-    td.append(element("small", row[6].site));
-  } else if (key !== "satellites" && i === 2) {
+    td.append(element("small", row.at(-1).site));
+  } else if (i === 2 && (key === "missions" || key === "roadmap" || key === "tests")) {
     td.textContent = date.format(new Date(value));
-    if (key === "milestones") td.append(element("small", value.slice(11, -1).replace(/\.000$/, "")));
-  } else if (key !== "satellites" && i === 4) {
+  } else if (isRoadmap && i === 3 && row.at(-1).features) {
+    td.append(element("small", row.at(-1).features));
+  } else if (key === "missions" && i === 4) {
     td.className = "timing " + value.toLowerCase();
-  } else if (i === 5 && value) {
-    const mission = key === "missions" ? row[0] : value;
+  } else if (key === "satellites" && i === 5 && value) {
     const link = element("a", value);
-    link.href = "#milestones?" + new URLSearchParams({ mission });
-    link.setAttribute("aria-label", key === "missions" ? value + " milestones for " + mission : mission + " milestones");
+    link.href = "#missions?" + new URLSearchParams({ q: value });
+    link.setAttribute("aria-label", "View mission " + value);
     link.append($("#arrow").content.cloneNode(true));
     td.replaceChildren(link);
   }

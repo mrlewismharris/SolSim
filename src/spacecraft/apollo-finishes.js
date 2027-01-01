@@ -1,4 +1,5 @@
 import * as T from "three";
+import { paintedDecal } from "./hardware-detail.js";
 import { ConvexGeometry } from "three/addons/geometries/ConvexGeometry.js";
 import { upperStageFinish } from "./apollo-sivb.js";
 import {
@@ -142,6 +143,26 @@ function engineBlanket(mesh) {
   mesh.geometry = hull;
 }
 
+// The two finishes on the aft cabin wall have separate GLB vertices.
+// Join the matching seam points (up to 0.2 mm apart in the model).
+function joinCabinSeam(model) {
+  const cabin = model.getObjectByName("polySurfac002")?.geometry.attributes.position;
+  const trim = model.getObjectByName("polySurfac002_1")?.geometry.attributes.position;
+  if (!cabin || !trim) return;
+  const rear = new T.Box3().setFromBufferAttribute(cabin).min.z;
+  const edge = [];
+  for (let i = 0; i < cabin.count; i++) {
+    if (cabin.getZ(i) === rear) edge.push(new T.Vector3().fromBufferAttribute(cabin, i));
+  }
+  const point = new T.Vector3();
+  for (let i = 0; i < trim.count; i++) {
+    if (trim.getZ(i) !== rear) continue;
+    point.fromBufferAttribute(trim, i);
+    const match = edge.find(p => point.distanceTo(p) < 0.0002);
+    if (match) trim.setXYZ(i, match.x, match.y, match.z);
+  }
+}
+
 // Project onto the dominant plane of each face, including the ascent
 // cabin panels that have no UV attribute in the lunar module asset.
 function project(mesh) {
@@ -280,8 +301,7 @@ export function apolloFinishes() {
           o.material.alphaTest = 0.5;
           // The insignia sit only 2–4 mm above the foil. Break depth
           // ties without lifting their edges away from the body.
-          o.material.polygonOffset = true;
-          o.material.polygonOffsetUnits = -1;
+          paintedDecal(o.material);
           return;
         }
         const m = byName[name];
@@ -290,6 +310,7 @@ export function apolloFinishes() {
         if (m.map || m.normalMap) project(o);
         o.material = m;
       });
+      joinCabinSeam(model);
     },
     columbia(part) {
       const { name, map } = part.material;
