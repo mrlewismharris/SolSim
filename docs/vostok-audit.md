@@ -64,8 +64,8 @@ Manual availability includes both endpoints. An automatic interval ends when the
 | Fairing · broadside | 145.64 to 167.55 | 149.64 to 165.55 | 155, 156.3, 157. Switched sides to avoid solar glare. Both halves and the exposed shell are visible on retest. |
 | Block E · hot staging | 293.2 to 327.5 | 301.2 to 324.5 | 313.2, 314.8, 315.6. Block E and the receding lattice remain in view. |
 | Spacecraft separation | 667.08 to 705.1 | 673.08 to 696.1 | 687.1, 689. Retested after the shell shader fix. Both objects visible. |
-| Vostok · Earth limb | 687.1 to 5509.5 | 696.1 to 1076.3, 1092.3 to 2636.3, 2890.3 to 4076.3, 4756.5 to 5330.3 | 810, 2550, 3724, 3840. Reoriented the camera before dawn and saw the Sun emerge beside the shell on retest. |
-| Instrument module | 696.1 to 4738.5 | 1076.3 to 1092.3, 2636.3 to 2890.3, 4076.3 to 4679.5 | 1080. Corrected duplicate GLSL variable names that made the sphere disappear. Shell and reflections visible on retest. |
+| Vostok · Earth limb | 687.1 to 5509.5 | 696.1 to 1076.3, 1102.3 to 2636.3, 2890.3 to 4076.3, 4756.5 to 5330.3 | 810, 2550, 3724, 3840. Reoriented the camera before dawn and saw the Sun emerge beside the shell on retest. |
+| Cabin and instruments | 696.1 to 4738.5 | 1076.3 to 1102.3, 2636.3 to 2890.3, 4076.3 to 4679.5 | 1080. Corrected duplicate GLSL variable names that made the sphere disappear. Shell and reflections visible on retest. The [cabin TV excerpt](baikonur-tv.md#vostok-1) now holds an exterior hatch view for 26 s. Numerical checks confirm alignment at both ends and at the radio call. |
 | TDU · retrofire | 4080.3 to 4738.5 | 4679.5 to 4728.5 | 4710. Firing indicator and engine visible. Rechecked the thrust direction numerically. |
 | Module separation | 4728.5 to 5352.3 | 4728.5 to 4756.5, 5330.3 to 5351.3 | 4738.5, 5343. Combined stack and thermal separation inspected. |
 | Ballistic entry | 5350.3 to 5858.5 | 5351.3 to 5852.5 | 5510, 5700, 5730. Scorch pattern visible through a velocity-aligned wake. |

@@ -330,3 +330,23 @@ body[data-mission-dock="bottom"] #guide {
   margin-top: var(--ui-tight);
   font-size: 11px;
 }
+
+#guide #guideNextTV {
+  color: var(--cyan);
+  margin-top: var(--mission-gap);
+  width: 100%;
+}
+#flight16Replay .guideRow { flex-wrap: wrap; }
+#flight16Link {
+  flex: 1 1 120px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+#guideFilmSource {
+  color: var(--cyan);
+  font-size: 11px;
+}
+#guideStory:has(#guideFilmSource:not([hidden])) #guideCredit,
+#guideStory.showingTV :is(#guideCredit, #guidePhoto, #guideFilm, #guideRetryMedia) {
+  display: none;
+}

@@ -12,10 +12,22 @@ export const eagleYaw = degToRad(103.3);
 export const sites = {
   flag: { x: 8.26, z: 6.72, yaw: degToRad(156) },
   foil: { x: 3.98, z: 7.64, yaw: -PI / 2 },
-  tv: { x: 16.7, z: 18.35, yaw: atan2(-16.7, -18.35) },
+  // The lander is left of centre, with the flag to its right.
+  tv: { x: 16.7, z: 18.35, yaw: atan2(-16.7, -18.35) - degToRad(4.6) },
   seismic: { x: 0, z: -27, yaw: PI / 2 },
   laser: { x: 1.2, z: -21.5, yaw: PI / 2 },
 };
+
+// ALSJ 109:59:28–110:02:53. The optical view and the actual tripod
+// follow the same holds from NNE to south and Houston's final corrections.
+export function tvPan(t, yaw = sites.tv.yaw) {
+  const dt = t - e.pan;
+  const bearing = -22.5 - 38 * smoothstep(dt, 30, 37) - 40 * smoothstep(dt, 44, 51)
+    - 40 * smoothstep(dt, 88, 95) - 39.5 * smoothstep(dt, 115, 124);
+  const adjust = smoothstep(t - e.tripod, -27, -22) - .5 * smoothstep(t - e.tripod, -19, -14);
+  return lerp(degToRad(bearing), yaw - degToRad(2.5), smoothstep(dt, 153, 170)) +
+    degToRad(5 * adjust);
+}
 
 const inward = eagleYaw - PI;
 // Heights and offsets at the tread surface of the nine rungs of the GLB.
@@ -158,7 +170,8 @@ function traverse(pilot) {
     waitUntil(e.read + 65);
     walk(4.4, 1.05); turn(-1.61);
     waitUntil(e.pan - 64);
-    walk(10.4, 5.5); walk(17.13, 17.87); turn(bearing(current, sites.tv));
+    // Operate from the west side, outside the sweep of the TV lens.
+    walk(10.4, 5.5); walk(17.37, 18.35); turn(bearing(current, sites.tv));
     waitUntil(e.tripod + 4);
     walk(12, 6); walk(4.68, 1.08); turn(-1.61);
     waitUntil(e.flag - 144);

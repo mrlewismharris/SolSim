@@ -1,10 +1,11 @@
+const broadcast = "Guide Includes Broadcast";
 const views = {
   missions: {
-    columns: ["Mission", "Program", "Launch date", "Vehicle & site", "Replay"],
+    columns: ["Mission", "Program", "Launch date", "Vehicle & site", "Replay", broadcast],
     sort: 2,
-    filters: [[1, "All programs"], [4, "All replay types"]],
+    filters: [[1, "All programs"], [4, "All replay types"], [5, "All guides"]],
     search: "Search missions, vehicles or sites",
-    scope: "Griffin-1 uses an estimated launch date.",
+    scope: "Broadcasts include short TV excerpts. Soyuz 5 has TV in Historical only. Griffin-1 uses an estimated launch date.",
   },
   satellites: {
     columns: ["Satellite", "Catalogue ID", "Orbits", "Launch year", "Model", "Launch replay"],
@@ -14,18 +15,18 @@ const views = {
     scope: "This list includes bundled orbits and replay payloads. Live tracking can differ. IDs are NORAD numbers unless marked SupGP (temporary). A launch example represents an unidentified object from the same launch.",
   },
   roadmap: {
-    columns: ["Mission", "Program", "Launch date", "Replay"],
+    columns: ["Mission", "Program", "Launch date", "Replay", broadcast],
     sort: 2,
-    filters: [[1, "All programs"], [3, "All replays"]],
+    filters: [[1, "All programs"], [3, "All replays"], [4, "All guides"]],
     search: "Search main missions",
-    scope: "Replay shows what you can fly in SolSim. Dates refer to real launches or estimates, not release dates.",
+    scope: "Dates refer to launches or estimates. Broadcasts include short TV excerpts. Soyuz 5 has TV in Historical only. A dash means there’s no guide yet.",
   },
   tests: {
-    columns: ["Mission", "Program", "Event date", "Replay", "Type", "Outcome"],
+    columns: ["Mission", "Program", "Event date", "Replay", "Type", broadcast, "Outcome"],
     sort: 2,
-    filters: [[1, "All programs"], [4, "All event types"], [3, "All replays"]],
+    filters: [[1, "All programs"], [4, "All event types"], [3, "All replays"], [5, "All guides"]],
     search: "Search flights and outcomes",
-    scope: "Explore aviation records, tests, failures, scrubs and cancellations. Dates show the event, scheduled attempt or cancellation.",
+    scope: "Dates show the event, scheduled attempt or cancellation. A dash in the broadcast column means there’s no guide yet.",
   },
   ideas: {
     columns: ["Mission", "Destination", "Status", "Mission profile"],
@@ -106,7 +107,11 @@ function showList() {
     select.setAttribute("aria-label", view.columns[column]);
     select.add(new Option(label, ""));
     const values = new Set(data.flatMap(row => filterValues(row, column)).filter(Boolean));
-    for (const value of [...values].sort(collator.compare)) select.add(new Option(value));
+    for (const value of [...values].sort(collator.compare)) {
+      const text = view.columns[column] === broadcast
+        ? (value === "Yes" ? "With broadcast" : "Without broadcast") : value;
+      select.add(new Option(text, value));
+    }
     if (values.has(params.get(field))) select.value = params.get(field);
     select.onchange = update;
     return { select, column };
@@ -118,6 +123,7 @@ function showList() {
   header.replaceChildren(...view.columns.map((label, i) => {
     const th = element("th");
     th.scope = "col";
+    if (label === broadcast) th.className = "broadcast";
     const button = element("button", label);
     button.append($("#sort").content.cloneNode(true));
     button.onclick = () => {
@@ -162,7 +168,9 @@ function update() {
 function cell(row, i) {
   const value = row[i];
   const td = element("td", value || "—");
-  if (isRoadmap && i === 0) {
+  if (view.columns[i] === broadcast) {
+    td.className = value === "Yes" ? "broadcast included" : "broadcast";
+  } else if (isRoadmap && i === 0) {
     const { source, note } = row.at(-1);
     if (source) {
       const link = element("a", value);

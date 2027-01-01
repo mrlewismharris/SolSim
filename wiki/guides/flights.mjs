@@ -32,6 +32,7 @@ export default [
   ]}],
   ["vostok", "missions", "Vostok 1", "Follow Yuri Gagarin around Earth and track two separate landings.", "vostok1", [
     "Search [browser] for *Gagarin* and choose *Launch Guided Mission*. The 29 chapters begin with preparations at Site 1.",
+    "Select *Jump to recording*, *Watch TV excerpt* and *Play*. Compare Gagarin’s cabin TV with the exterior view of the crew hatch. Timing is approximate.",
     "Try the *Korolev cross* camera as the four boosters separate. At *T+01:18:06.7*, look for the braking burn. The instrument compartment stays attached for about ten more minutes.",
     "Use [phases] to select *Seat ejection*. Watch *Ground track* change to *Two descents*."
   ], {"Follow either descent": [
@@ -40,6 +41,7 @@ export default [
   ]}],
   ["soyuz", "missions", "Soyuz 5", "Watch two spacewalks and compare the emergency return with a simulated soft landing.", "soyuz5", [
     "Choose *☰ → Explore Missions → Soyuz 5*. Select *Historical* and *Launch Guided Mission*.",
+    "Use *Jump to recording* and *Watch TV excerpt* to see Yeliseyev. Play at *1×*. The TV feed is on the right and an animation on the left.",
     "Watch Khrunov and Yeliseyev cross to Soyuz 4. The guide pauses at seven equipment problems, including a snagged suit cable and twisted parachute lines. Inspect the close-up and select *Continue*.",
     "For the rescue, choose *Jump to phase → Passenger plane overhead*. After the airliner passes, a separate team of four parachutes in to reach Volynov."
   ], {"Compare the descents": [
@@ -70,6 +72,7 @@ export default [
   ["archive", "apollo", "Apollo guided mission", "Watch the recorded countdown, archive film and stills beside the simulation.", "archive", [
     "Choose *Apollo 11 → Launch Guided Mission*. The countdown starts at *T−30*. During a replay, *Guided mission* keeps your current time.",
     "Leave [highlights] on to move through 30 chapters at *1×*.",
+    "Use *Jump to recording* and *Play* to see TV from Columbia and the lunar surface. [auto] follows the recorded views. Cabin shots use an exterior view in the simulation.",
     "Choose a chapter at the bottom. Read the caption under the picture.",
     "Use the speaker for [audio|radio and commentary]. Try [subtitles|CC] if available.",
     "During the countdown you can add the [interview|spectator interview]."
@@ -160,7 +163,7 @@ export default [
     "Choose *Jump to phase → Lunar liftoff*.",
     "At *Terminal approach burn*, use [pair-focus|Focus] to watch the gap close.",
     "Choose *Dock with Columbia*, then *Trans-Earth injection*.",
-    "Select *Main chutes* and play at *1×*, or jump to *Pacific splashdown*.",
+    "Select *Main chutes* and play at *1×*. Watch for the CBS News excerpt in [guided] during the descent.",
     "Choose *Aboard USS Hornet* to finish recovery."
   ]],
 
@@ -189,7 +192,8 @@ export default [
   ]}],
   ["falcon", "missions", "Starlink 6-2", "Follow a Falcon 9 launch, a drone ship landing and 21 satellites.", "falcon", [
     "Open *☰ → Explore Missions → Starlink 6-2*. Choose *Launch Guided Mission*.",
-    "Leave [auto] on for the launch. Select *Stage separation* on the timeline.",
+    "Choose *Watch webcast* to load SpaceX’s YouTube replay. Use *1×* and [auto] through the drone ship landing. The source link opens the matching time.",
+    "Select *Stage separation* on the timeline.",
     "Follow [booster|the booster] to the [recovery|drone ship] or watch the [upper|upper stage].",
     "Select *Payload release*. [payload|Choose a satellite] and watch the [train|group spread out]."
   ], {"Start with a satellite": [
@@ -252,7 +256,7 @@ export default [
     "Open *Starlink Group 31-3 → Guided mission*.",
     "Select *Watch webcast* in the guide. This loads YouTube.",
     "Use *1×* for playback. Jump to *Landing flip* to switch to return coverage.",
-    "If the player is unavailable, select *Space Affairs ↗* to open the matching time.",
+    "If the player is unavailable, select the *Space Affairs* link to open the matching time.",
     "Use the same button to close the player."
   ]],
   ["staging", "starship", "Watch hot staging", "Look through the booster ring as Ship 43 lights its engines.", "ring", [

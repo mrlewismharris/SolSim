@@ -26,6 +26,22 @@ If the UTC clock falls outside Wright Flyer, Spirit of St. Louis, Sputnik 1, Vos
 
 Click or tap a model part to read its description beside the selected point. The card opens on the other side when space is tight. Drag the title to move it or press **Esc** to dismiss it.
 
+## Mission recordings
+
+Start **Launch Guided Mission**, leave **Auto-Switch Cameras** on and play at **1×**. **Jump to recording** pauses at the start of the next available section. Choose **Play** to watch. Turn off **Highlights** for uninterrupted viewing between chapters. You can pause, rewind or change cameras at any time. **Resume auto** rejoins the current shot.
+
+| Mission | What the guide shows |
+| --- | --- |
+| [Vostok 1](baikonur-tv.md) | Restored cabin TV during the Kamchatka pass. The automatic camera holds on the crew hatch outside the capsule. |
+| [Soyuz 5](baikonur-tv.md) | Two excerpts of Yeliseyev’s transfer in Historical. Auto follows the TV image on the right. The left panel is an animation. |
+| [Apollo 11](apollo-tv.md) | Kennedy launch film, TV from the spacecraft, the restored moonwalk broadcast and a CBS recovery excerpt. The guide keeps the radio and captions on their own clock. |
+| [Artemis I](artemis-tv.md) and [Artemis II](artemis2-tv.md) | NASA launch, flight and recovery coverage. |
+| [Starlink 6-2 and Group 31-3](starlink-tv.md) | The Falcon 9 webcast and two Flight 16 replays covering launch and return. |
+
+NASA video starts muted. For YouTube, select **Watch webcast** or **Watch TV excerpt** to load the player. The source link opens the recording even if embedding fails. External video needs a connection. Camera cuts work offline and follow the replay clock even while an embedded player buffers. The Soviet excerpts lack an on-screen mission clock, so their timing is approximate.
+
+The [source notes](sources.md#mission-recordings) explain which flights have no synchronised video. The guide keeps the simulation running through gaps in coverage.
+
 ## Flight instruments
 
 The gimbal opens in the lower-right corner of spacecraft views. Drag its title to move it. Toggle it with **B**, **Gimbal** on the bottom ribbon or **Settings → Panels & overlays → Gimbal**. SolSim remembers your visibility choice. The reading stays with the craft as you rotate the camera.
@@ -184,6 +200,8 @@ To watch just the rescue, choose **Historical → Jump to phase → Passenger pl
 
 16 July 1969, 13:32 UTC. **Jump to phase** for rollout, launch, lunar landing, EVA, ascent, docking and splashdown. Camera follows Eagle after undocking.
 
+Choose **Jump to recording** during the countdown to see the first spacecraft transmission. **Columbia TV · Earth & Moon** follows the view through the windows. Where the crew films inside the cabin, the simulation shows the spacecraft from outside. **Hide video** reveals the chapter’s original photograph or film where available.
+
 For the [moonwalk](apollo-guide.md#lunar-eva), follow **Eagle**, enable **Auto-Switch Cameras** and jump to **Foot of ladder** or **Lunar mobility tests**.
 
 Between undocking and redocking, select **Eagle** or **Columbia** in Mission track to follow that spacecraft. Choose **Focus** beside the other craft to frame both. A dashed marker shows its direction when the Moon blocks the view. Click the active **Focus** again, drag or zoom to release.
@@ -250,9 +268,9 @@ The [flight reconstruction](artemis-orbit.md) uses postflight Orion positions an
 
 ## Starlink 6-2
 
-[19 April 2023](https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/), 14:31 UTC. Falcon 9 carries [21 satellites](https://planet4589.org/space/con/star/sg82/). Search for a payload and choose **Replay launch**, or switch satellites in **Mission control** without restarting. Select **Auto-follow booster recovery** for landing.
+[19 April 2023](https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/), 14:31:10 UTC. Falcon 9 carries [21 satellites](https://planet4589.org/space/con/star/sg82/). Search for a payload and choose **Replay launch**, or switch satellites in **Mission control** without restarting. Select **Auto-follow booster recovery** for landing.
 
-**Guided mission** enables **Auto-Switch Cameras**. The [SpaceX webcast](https://www.youtube.com/watch?v=kpoMcjTvylk&t=541s) guides the estimated pad, tracker, interstage, Merlin Vacuum, grid fin and drone ship shots. The replay alternates views during split screens. Later orbit and payload views are illustrative.
+**Guided mission** starts at T−60 seconds with **Auto-Switch Cameras** on. Choose **Watch webcast** to follow the [SpaceX recording](https://www.youtube.com/watch?v=kpoMcjTvylk&t=541s) from the pad through the drone ship landing and upper-stage cutoff. The replay alternates views during split screens. Later orbit and payload views are illustrative.
 
 The [published mission schedule](https://spacex.com.pl/files/2023-04/starlink-group-6-2-press-kit.pdf#page=2) guides release timing. Gold dots on the ground track mark the other payloads. Jump to 30 minutes, 6 hours or 24 hours after release to see the group spread out.
 

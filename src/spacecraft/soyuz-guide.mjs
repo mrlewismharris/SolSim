@@ -97,9 +97,10 @@ function tour(e, planned) {
     "Khrunov steadies himself halfway inside and looks back at Yeliseyev in the other hatch. He will connect his power lead to Soyuz 4 so it can supply the second suit.");
   add("yeliseyev", 5, 35, "Yeliseyev follows", "Soyuz 5", planned
     ? "The second spacewalker follows the route across the docking joint. In this scenario the crew keep their film camera and complete the transfer without trouble."
-    : "A film camera slips away from the spacecraft. Fortunately the ships are now in range of Soviet receivers, so television pictures of Yeliseyev’s crossing reach the ground.");
+    : "A film camera slips away. The ships are now in range of Soviet TV receivers. The recording shows Yeliseyev on the right and an animation on the left. Timing is approximate.");
   add("yeliseyev", -101, 27, "Between spacecraft", "Free float",
-    "Yeliseyev briefly lets go. The lines keep him attached as he drifts away from the handrails. Watch the gloves open and reach back for the rail.");
+    "Yeliseyev briefly lets go. The lines keep him attached as he drifts away from the handrails. " +
+    (planned ? "Watch the gloves open and reach back for the rail." : "The TV close-up on the right shows this crossing. Its exact time is unknown."));
   add("yeliseyev", -144, 20, "Mail from Earth", "Soyuz 4",
     "Shatalov is about to receive letters and newspapers printed after he took off. The men have brought them along on the first transfer between crewed spacecraft.");
   add("floatIn", 4, 50, "Gliding inside", "Soyuz 4",

@@ -943,7 +943,7 @@
           </div>
         <p id="eventExplanation" hidden></p>
         <div id="artemisBroadcast" hidden>
-          <video id="artemisFilm" aria-label="NASA Artemis broadcast" muted playsinline preload="metadata" hidden></video>
+          <video id="artemisFilm" aria-label="NASA recording" muted playsinline preload="metadata" hidden></video>
           <div class="guideRow">
             <a id="artemisSource" target="_blank" rel="noopener"></a>
             <button id="artemisSound" aria-controls="artemisFilm">Unmute</button>
@@ -953,19 +953,20 @@
         </div>
         <div id="flight16Replay" hidden>
           <div class="guideRow">
-            <button id="flight16Watch" aria-expanded="false" aria-controls="flight16Player">Watch webcast</button>
-            <a id="flight16Link" target="_blank" rel="noopener">Space Affairs ↗</a>
+            <button id="flight16Watch" title="Load or close the YouTube player" aria-expanded="false" aria-controls="flight16Player">Watch webcast</button>
+            <a id="flight16Link" title="Open the recording at this time on YouTube" target="_blank" rel="noopener"></a>
           </div>
-          <div id="flight16Player" hidden></div>
+          <div id="flight16Player" role="group" hidden></div>
           <span id="flight16Status" role="status"></span>
         </div>
+        <button id="guideNextTV" hidden></button>
         <div id="apolloGuide">
         <div id="guideStory" hidden>
           <video id="guideFilm" muted playsinline hidden></video>
           <img id="guidePhoto" hidden alt=""/>
           <button id="guideRetryMedia" hidden></button>
           <div id="guideInterview" hidden></div>
-          <div class="guideRow"><strong id="guideTitle"></strong><small id="guideCredit"></small></div>
+          <div class="guideRow"><strong id="guideTitle"></strong><small id="guideCredit"></small><a id="guideFilmSource" target="_blank" rel="noopener" hidden></a></div>
           <p id="guideCaption"></p>
           <div id="sputnikBeacon" hidden>
             <canvas width="550" height="72" role="img" aria-label="Amplitude of Sputnik’s radio pulses"></canvas>

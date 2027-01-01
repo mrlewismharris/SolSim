@@ -59,6 +59,10 @@ Whenever a mission broadcast or livestream is available, **always include it in 
 
 Distinguish live coverage from later footage. When the broadcast leaves the flight, loses signal or shows a view the simulator cannot reproduce, keep the relevant action visible and document the substitution. Provide playback controls, a source link and a fallback when video cannot play. The simulation must still work offline.
 
+Register the recording windows and next available start in [the guide](../src/ui/mission-guide.js). Use the [shared players](../src/ui/guide-broadcast.js) and add timing, gap, rewind and camera tests to `npm run test:broadcasts`. Check actual playback alongside the simulation as well as the offline fallback.
+
+Mark **Guide Includes Broadcast** in the relevant roadmap table when the guide includes a TV or webcast recording, even a short excerpt. Leave it blank for audio or photos alone. The catalogue reads this column from the roadmap.
+
 Run the built replay in a browser. Make a checklist of **every automatic and manually selectable camera against every phase in which it is available**. Record the time range, viewport, findings and retest result. Watch each view in motion, including its first and last usable moments, cuts and changes of subject. Sample long coast intervals throughout the mission and inspect every transition at normal speed.
 
 | View | Required inspection |

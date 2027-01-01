@@ -1,5 +1,6 @@
 import * as T from "three";
 import { events as e } from "./apollo-events.mjs";
+import { tvPan } from "./apollo-eva.js";
 import { apolloPart } from "./apollo-inspection.js";
 import { bake, group, part, plate, rod, texture, v, wire } from "./griffin-hardware.js";
 
@@ -316,20 +317,10 @@ function camera(base) {
   rod(head, v(0, 0, 0.17), v(0, 0, 0.179), 0.032, finish(0x22364c, 0.46, 0.24));
   bake(head);
   return (t) => {
-    // ALSJ 109:59:28–110:02:53: hold each panorama view for Houston,
-    // sweep from NNE to south, then correct the final aim left and back.
     const dt = t - e.pan;
     base.visible = dt >= -15;
     tripod.position.y = 0.15 * (1 - smooth(dt, -15, 0));
-    const bearing =
-      -22.5 -
-      38 * smooth(dt, 30, 37) -
-      40 * smooth(dt, 44, 51) -
-      40 * smooth(dt, 88, 95) -
-      39.5 * smooth(dt, 115, 124);
-    const adjust = smooth(t - e.tripod, -27, -22) - 0.5 * smooth(t - e.tripod, -19, -14);
-    head.rotation.y =
-      (rad(bearing + 2.5) - base.rotation.y) * (1 - smooth(dt, 153, 170)) + rad(5 * adjust - 2.5);
+    head.rotation.y = tvPan(t, base.rotation.y) - base.rotation.y;
   };
 }
 

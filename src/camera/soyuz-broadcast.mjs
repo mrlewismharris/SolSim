@@ -5,6 +5,7 @@ import { evaPose, fanSwitch } from "../spacecraft/soyuz-eva.mjs";
 import { egressView } from "./soyuz-egress.mjs";
 import { fieldFrame } from "../spacecraft/soyuz-field.js";
 import { events, plannedEvents } from "../spacecraft/soyuz-events.mjs";
+import { transferTV } from "../spacecraft/baikonur-archive.mjs";
 import { soyuzOrbit } from "../spacecraft/soyuz-orbit.js";
 import { integratedRamp as ramp, windingDegrees } from "../spacecraft/soyuz-recovery.js";
 import { padRotation } from "./sputnik-broadcast.mjs";
@@ -177,6 +178,14 @@ const stations = {
   tracker: [7600, 92, 4500],
 };
 
+// Approximate the views down the docking axis in the television panel.
+// Lens and aim in metres from the Soyuz 5 cabin, then vertical span.
+const evaCameras = {
+  exit: [[-.24, 5.84, 2.29], [0, 2.2, 1.55], 1.95],
+  wide: [[.46, 6.54, 2.21], [0, 2.2, 1.82], 3.42],
+  suit: [[.37, 6.23, 2.12], [.1, 3.73, 1.34], 1.72],
+};
+
 // Endpoints of the guided pauses. Target the affected hardware itself so
 // the camera aim and the explanation marker share one point. Both the aim
 // and the camera displacement below are in the vehicle's local metres.
@@ -244,6 +253,7 @@ export function soyuzFrame(id, f, aspect, zoom = 1) {
   const detail = smooth(zoom, 1.08, 3.1);
   const { t, e, up, forward, right, altitude, pose, dockingRange } = f;
   const { centre, axis, rotation, offset, focus, pad } = pose;
+  const tv = id === "transfer" && evaCameras[transferTV(f.mission, t)];
   let ground = !!stations[id];
   const local = (x, y, z) => new V(x, y - focus, z).applyQuaternion(rotation).add(offset);
   const sa = local(0, cabin, 0);
@@ -302,6 +312,16 @@ export function soyuzFrame(id, f, aspect, zoom = 1) {
     position = exterior(.65 - .31 * close, .12, 1, 6.8 + dockingRange);
     vertical = X.clone().applyQuaternion(rotation);
     span = 3.4 - 1.65 * close + dockingRange;
+  } else if (tv) {
+    const [[x, y, z], [a, b, c], height] = tv;
+    target = local(a, cabin + b, c);
+    if (detail) {
+      const { chest } = evaPose(t, e, false);
+      target.lerp(local(chest.x, cabin + chest.y, chest.z), detail);
+    }
+    position = local(x, cabin + y, z);
+    vertical = Z.clone().applyQuaternion(rotation);
+    span = height;
   } else if (id === "transfer") {
     const first = t < e.yeliseyev - 10;
     const rig = evaPose(t, e, first);

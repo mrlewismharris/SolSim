@@ -2,17 +2,38 @@ import { MathUtils, Vector3 } from "three";
 import { dispenserOffset, starshipPose, v3Rotation } from "../spacecraft/starship-flight.js";
 
 const { smoothstep, degToRad } = MathUtils;
-// Space Affairs' Flight 16 replays. Read the in-picture flight clock at
-// 00:51:49 in part one and 11:24:00 (T+22:30:35) in part two.
-// Skip the T-1:00 hold. The overlay resets briefly after the booster
-// catch and resumes with a two-second change in its clock offset.
+// Space Affairs' two replays of the SpaceX feed. Use the mission clock
+// at 00:51:49 in part one and 11:24:00 (T+22:30:36) in part two.
+const countdown = -600;
+const lost = -359;
+const restored = -343;
+const returnStart = 39996;
+// Video seconds minus the on-screen flight clock. The preview graphic
+// and the interruption that follows it both change the offset. Skip
+// the 203-second T-1:00 hold and the brief reset after the booster catch.
+const launchOffsets = [
+  [countdown, 2892],
+  [-414, 2902],
+  [restored, 2906],
+  [-60, 3109],
+  [430, 3111],
+];
 export function flight16Video(t) {
-  const arrival = t >= 39995;
+  const arrival = t >= returnStart;
+  const offset = launchOffsets.findLast(([start]) => t >= start)?.[1] ?? 0;
+  const seconds = arrival ? t - returnStart : t + offset;
   return {
     id: arrival ? "gF_CCoCEYy8" : "sZ1Q-9AcoAs",
-    seconds: Math.max(0, Math.floor(arrival ? t - 39995 : t + (t < -60 ? 3030 : t < 430 ? 3109 : 3111))),
-    available: t >= -600 && (t < 39688 || (arrival && t < 81800)),
+    source: "Space Affairs",
+    title: arrival ? "Flight 16 · return" : "Flight 16 · launch",
+    seconds: Math.max(0, seconds),
+    available: t >= countdown && (t < lost || t >= restored) && seconds < (arrival ? 41805 : 42798),
   };
+}
+export function nextFlight16Video(t) {
+  if (t < countdown) return countdown;
+  if (t < restored) return restored;
+  if (t < returnStart) return returnStart;
 }
 
 // Flight-clock cuts sampled from the Space Affairs launch and return
@@ -21,13 +42,13 @@ export function flight16Video(t) {
 const boosterFeed = 165;
 const resumeShip = 473;
 const cuts = [
-  [-600, "aerial"],
-  [-405, "pad"],
-  [-371, "aerial"],
+  [countdown, "aerial"],
+  [-414, "pad"],
+  [restored, "aerial"],
   [-271, "coast"],
-  [-196, "flyby"],
-  [-185, "coast"],
-  [-84, "tower"],
+  [-196, "aerial"],
+  [-139, "coast"],
+  [-72, "flyby"],
   [-60, "coast"],
   [-47, "pad"],
   [1.8, "flyby"],
@@ -49,7 +70,7 @@ const cuts = [
   [494, "port"],
   [534, "aft"],
   [1445, "port"],
-  [1545, "deck"],
+  [1547, "deck"],
   [1571, "port"],
   [2080, "slot"],
   [4600, "orbit"],
@@ -65,8 +86,8 @@ const cuts = [
   [80900, "track"],
   [80934, "flap"],
   [81012, "track"],
-  [81052, "approach"],
-  [81074, "padCatch"],
+  [81056, "approach"],
+  [81075, "padCatch"],
   [81085, "catch"],
 ];
 // The viewer chooses the specific payload to follow during deployment.
@@ -238,7 +259,7 @@ export function starshipFrame(id, f, aspect, point, orientation) {
       target.set(-9, 96, 0).add(pad);
       break;
     case "pad":
-      fixed(257, 6.2, -92, 198 + 54 * smoothstep(t, 0, 6));
+      fixed(257, 6.2, -92, 163 + 89 * smoothstep(t, 0, 6));
       target.y = -6;
       break;
     case "flyby":
@@ -254,7 +275,7 @@ export function starshipFrame(id, f, aspect, point, orientation) {
       if (t < 30) {
         // The fast zoom-out at T+20 reveals a long, foreshortened plume.
         const pull = smoothstep(t, 17, 24);
-        fixed(-26, 12, -480, 185 + 86 * pull);
+        fixed(-26, 12, -480, 130 + 141 * pull);
         target.y = -18 - 81 * pull;
         roll(ship, 2 + 11 * pull);
       } else if (t < f.e.split) {
@@ -262,10 +283,14 @@ export function starshipFrame(id, f, aspect, point, orientation) {
         target.y = -25;
         roll(ship, 117 + 27 * smoothstep(t, 53, 75));
       } else if (booster) {
-        fixed(-1200, 9, 4300, 620 - 330 * smoothstep(t, 209, 265));
+        // The first cut to the booster is nearly end-on. Pull back
+        // as it turns broadside on the way back to the pad.
+        fixed(-1200, 9, 4300, 140 + 290 * smoothstep(t, 165, 209) - 140 * smoothstep(t, 234, 265));
       } else if (f.returning) {
-        fixed(1420, 10, -5450, t < 81010 ? 115 : 67 - 31 * smoothstep(t, 81012, 81038));
-        roll(ship, 18 - 107 * smoothstep(t, 81021, 81042));
+        // The return tracker rotates the ship almost horizontally
+        // and pushes in until both ends cross the frame edges.
+        fixed(1420, 10, -5450, t < 81010 ? 115 : 67 - 42 * smoothstep(t, 81012, 81038));
+        roll(ship, 18 - 107 * smoothstep(t, 81014, 81042));
       } else {
         fixed(-1200, 9, 4300, 115);
       }
@@ -279,19 +304,21 @@ export function starshipFrame(id, f, aspect, point, orientation) {
       break;
     }
     case "approach":
-      if (booster) fixed(210, 25, -268, 155 + 215 * smoothstep(altitude, 0.05, 0.54));
-      else fixed(31, 32, -690, 286 + 789 * smoothstep(altitude, 0.42, 1.9));
+      if (booster) {
+        fixed(210, 25, -268, 155 + 100 * smoothstep(altitude, 0.05, 0.54));
+        target.y = -39 * smoothstep(altitude, 0.05, 0.4);
+      } else fixed(31, 32, -690, 286 + 789 * smoothstep(altitude, 0.42, 1.9));
       break;
     case "padCatch":
       fixed(77, 8, -171, 213);
-      target.set(-8, 101, 0).add(pad);
+      target.set(-8, 72, 0).add(pad);
       break;
     case "crown":
       fixed(24, 129, -17, 19);
       target.set(0, 100, 0).add(pad);
       break;
     case "catch":
-      fixed(193, 137, -181, 219);
+      fixed(193, 137, -181, 219 - 69 * smoothstep(t, 81095, 81106));
       target.set(-9, 87, 0).add(pad);
       break;
     case "deck":

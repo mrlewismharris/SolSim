@@ -68,6 +68,8 @@ The [launch feed](docs/sources.md) supplies schedules and status updates. Live v
 
 Open **☰ → Explore Missions**. Choose **Standard Launch** to control the replay or **Launch Guided Mission** for timed chapters. Select an event on the timeline to jump straight to it.
 
+In Guided, use **1×** and **Auto-Switch Cameras** to follow [mission recordings](docs/missions.md#mission-recordings). Choose **Jump to recording** to find a short TV excerpt during a long flight.
+
 | Mission | What to watch |
 |---|---|
 | [Wright Flyer](docs/missions.md#wright-flyer) · [Preview](docs/media/wright-crew.mp4) | Watch all four flights over the sand on 17 December 1903. Follow the wingtip attendant, look across the controls and compare the first takeoff with the original photograph. |
@@ -75,12 +77,12 @@ Open **☰ → Explore Missions**. Choose **Standard Launch** to control the rep
 | [Sputnik 1](docs/missions.md#sputnik-1) | Watch the R-7 lift off at night, hear the first satellite’s radio signal and follow its orbit to re-entry. |
 | [Vostok 1](docs/missions.md#vostok-1) | Follow Yuri Gagarin into orbit, watch the delayed separation and switch between two parachute descents. |
 | [Soyuz 5](docs/missions.md#soyuz-5) · [Compare the returns](docs/media/soyuz-returns.mp4) | Follow the [spacewalks, capsule exit and parachute rescue](docs/media/soyuz-spacewalk-recovery.mp4). Compare the emergency return with a simulated soft landing. |
-| Apollo 11 | Follow Eagle to the lunar surface, then rejoin Columbia for the flight home. |
+| [Apollo 11](docs/missions.md#apollo-11) | Follow Eagle to the lunar surface, then rejoin Columbia for the flight home. |
 | [SR-71 Blackbird](docs/missions.md#sr-71-blackbird) · [Preview](docs/media/sr71.mp4) | Cross the 25 km speed course both ways with Eldon Joersz and George Morgan. Watch an inlet unstart interrupt the second pass. |
 | [Artemis I](docs/missions.md#artemis-i) | Launch at night from Kennedy, watch the Moon cross Earth from Orion and return through a skip entry. |
-| Starlink 6-2 | Switch between the Falcon 9 booster landing and the deployment of 21 satellites. |
+| [Starlink 6-2](docs/missions.md#starlink-6-2) | Switch between the Falcon 9 booster landing and the deployment of 21 satellites. |
 | [Artemis II](docs/missions.md#artemis-ii) | Fly with the crew of Integrity, watch Earth set behind the Moon and follow NASA’s cameras to splashdown. |
-| Starlink Group 31-3 | Watch Starship deploy 24 V3 satellites and see the tower catch each stage at Starbase. |
+| [Starlink Group 31-3](docs/missions.md#starlink-group-31-3) | Watch Starship deploy 24 V3 satellites and see the tower catch each stage at Starbase. |
 | Griffin-1 | Follow a simulated lunar landing and the deployment of two rovers. |
 
 Griffin-1 and the Planned scenario for Soyuz 5 use predicted flight paths. The other replays reconstruct historical flights. See the [mission guide](docs/missions.md) for camera controls, timing and sources.

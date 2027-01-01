@@ -4,7 +4,22 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2027-01-01 · Artemis I and II, cinematic timelines and mission replay fixes
+## 2027-01-01 · Mission recordings and automatic cameras
+
+### Major changes
+
+- **Added** [Apollo 11 spacecraft, lunar and recovery TV](docs/apollo-tv.md) to the guide, with automatic views from Columbia, the ladder camera, the surface tripod and a ship at sea.
+- **Added** [Vostok 1 cabin TV and Soyuz 5 spacewalk excerpts](docs/baikonur-tv.md), the [Starlink 6-2 webcast](docs/starlink-tv.md) and **Jump to recording** for gaps in coverage.
+- **Modified** the automatic cameras for all five flights with new coverage or timing checks, including Flight 16’s launch and return. Recorded shots take priority over the guide’s landmark close-ups and launch zooms.
+
+### Minor changes
+
+- **Added** playback, camera and offline checks in `npm run test:broadcasts` and a [coverage list](docs/missions.md#mission-recordings).
+- **Added** **Guide Includes Broadcast** to the mission and test-flight roadmaps, with sorting and filtering in the [flight catalogue](https://mrlewismharris.github.io/SolSim/catalogue.html).
+- **Modified** Starlink 6-2’s launch time to 14:31:10 UTC and its Guided countdown to start at T−60 seconds.
+- **Modified** Flight 16’s video offsets for countdown holds, a clock reset and the return feed. The guide now retains fractional seconds on seeks.
+
+## 2027-01-01 · Artemis I and II, cinematic timelines and mission replay fixes · [`af1588e`](https://github.com/mrlewismharris/SolSim/commit/af1588e7deb431a10f2fd73e1cd208388ad52190)
 
 ### Major changes
 

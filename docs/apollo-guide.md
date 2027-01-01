@@ -63,6 +63,8 @@ The cut times below approximate the launch coverage in [Kennedy Space Center fil
 | T+63 s | Long-range tracking from Patrick Air Force Base |
 | T+167.3 s | Return to third person, five seconds after first-stage separation |
 
+See the [TV schedule and matching cameras](apollo-tv.md) for the transmissions from Columbia and the surface. During the EVA, **Auto-Switch Cameras** uses the ladder camera and then the tripod. Selecting **Lunar EVA · follow crew** manually keeps the astronauts in view independently of the TV sequence.
+
 ## Film and sound
 
 These are excerpts of NASA records. The guide uses edited cuts, crops and compression for the small player. The launch-day crowd and Houston shots illustrate the people watching and supporting the mission. They are not timed to individual reactions. The flight model behind the guide is SolSim’s reconstruction.

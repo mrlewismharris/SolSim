@@ -2,7 +2,7 @@ import { Vector3, Matrix4, Quaternion, MathUtils } from "three";
 import { gstime } from "satellite.js";
 import { starlink313, flight16Orbit } from "./starship-flight.js";
 import { payloads, separation } from "./starlink.js";
-// Seconds from liftoff. The launch clock is published to the minute.
+// Seconds from liftoff. UTC from the Spaceflight Now launch report.
 // https://spaceflightnow.com/2023/04/19/falcon-9-starlink-6-2-coverage/
 // https://spacex.com.pl/files/2023-04/starlink-group-6-2-press-kit.pdf
 export const starlink62 = {
@@ -12,7 +12,7 @@ export const starlink62 = {
   title: "Starlink 6-2",
   vehicle: "Falcon 9",
   site: "Cape Canaveral · SLC-40",
-  start: Date.parse("2023-04-19T14:31:00Z"),
+  start: Date.parse("2023-04-19T14:31:10Z"),
   lat: 28.5619,
   lon: -80.5774,
   heading: 124,
@@ -140,9 +140,11 @@ function distance(keys, t) {
 }
 export function flight(m, t, followBooster = false) {
   const e = times(m),
-    // Automatic shots can visit the booster immediately after separation.
-    // The manual recovery toggle retains its entry-to-landing window.
-    booster = !!followBooster && t >= (followBooster === "broadcast" ? e.split : e.entry - 5) && t < e.touch + 5;
+    // The webcast visits the booster from separation to the last deck
+    // shot. Keep the manual recovery toggle on its original window.
+    booster = followBooster === "broadcast"
+      ? t >= e.split && t < e.touch + 55
+      : !!followBooster && t >= e.entry - 5 && t < e.touch + 5;
   const keys = booster ? m.recovery : m.ascent;
   const altitude = sample(keys, t, 1),
     pitch = sample(keys, t, 3);

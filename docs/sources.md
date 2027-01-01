@@ -2,6 +2,20 @@
 
 [Back to SolSim](../README.md) · [Mission sources](missions.md) · [Learn photographs](learn-photos.md)
 
+## Mission recordings
+
+The [guide](missions.md#mission-recordings) uses source-specific offsets and camera notes for [Vostok 1 and Soyuz 5](baikonur-tv.md), [Apollo 11](apollo-tv.md), [Artemis I](artemis-tv.md), [Artemis II](artemis2-tv.md) and [both Starlink launches](starlink-tv.md). Timing on edited film is an estimate. There is no historical TV for the alternate Soyuz 5 return.
+
+For the other five missions the review found no usable, time-correlated flight broadcast.
+
+| Flight | Available evidence |
+| --- | --- |
+| Wright Flyer | The [Library of Congress first-flight photograph](https://www.loc.gov/pictures/item/00652085/) is already in Guided. |
+| Spirit of St. Louis | [Newsreel footage](https://www.youtube.com/watch?v=NUkh1DyrNXs) is edited. [WNYC’s reception recording](https://www.wnyc.org/story/110652-the-earliest-identifiable-wnyc-recording/) concerns the later homecoming. |
+| Sputnik 1 | The guide plays the [satellite’s radio signal](baikonur-tv.md). No timed public launch television was identified. |
+| SR-71 | The [Air Force retrospective](https://www.af.mil/News/Article-Display/Article/909026/sr-71-pilots-crew-relive-absolute-speed-record/) describes the record run. No verified TV sequence was found for the two measured passes. |
+| Griffin-1 | The simulated mission is a prediction. [Astrobotic’s lander presentation](https://www.astrobotic.com/griffin-1-lunar-lander-unveiled-ahead-of-environmental-testing/) covers preparations. Recheck at flight. |
+
 ## Data and accuracy
 
 - **Orbits** — SGP4 estimates degrade away from the orbital epoch. `/api/satellites` serves the catalogue, `/api/tle` the ISS.

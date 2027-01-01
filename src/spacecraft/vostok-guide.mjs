@@ -1,4 +1,5 @@
 import { events as e } from "./vostok-events.mjs";
+import { cabinTV } from "./baikonur-archive.mjs";
 
 // Time windows are editorial. Each key points to a separately graded event.
 // See docs/vostok-history.md for the radio transcript and engineering reports.
@@ -31,8 +32,8 @@ export const vostokChapters = [
     "The radio guidance system has failed. An onboard instrument starts the staging sequence. The next engine can fire through the open truss before the core drops away. The records disagree on ignition time."],
   ["deploy", e.thirdCut - 4, 25, "Ten seconds of coasting", "Range log",
     "Block E cuts off late. Ten seconds later the spacecraft springs clear. The first human in orbit can watch Earth move beneath him, but the ground team still has to tell him what orbit he is in."],
-  ["kamchatka", e.kamchatka - 4, 16, "Out over the Pacific", "Zarya 3",
-    "As Vostok leaves the Soviet tracking network, Gagarin calls Kamchatka. The spherical cabin sits above a ring of gas bottles and a separate compartment containing the only braking engine."],
+  ["kamchatka", cabinTV.start, cabinTV.stop - cabinTV.start, "Out over the Pacific", "Zarya 3",
+    "Gagarin calls Kamchatka. Ground stations could see him on cabin TV. The restored pictures have no clock, so their timing here is approximate. The outside view faces his hatch."],
   ["night", e.night - 4, 15, "Night in orbit", "Kedr",
     "Gagarin reports darkness outside. The dim blue light in this view keeps the spacecraft visible in shadow. Radio signals fade in and out as the vehicle turns."],
   ["orient", e.orient - 4, 18, "Finding the Sun", "Attitude",

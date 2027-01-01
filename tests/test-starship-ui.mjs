@@ -1,3 +1,4 @@
+import { installYouTubeDouble } from "./guide-youtube.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
@@ -108,42 +109,7 @@ try {
   await click("#rocketLinks");
   await page.waitForSelector("#starlinkWeb", { state: "hidden" });
   // Keep CI offline. Verify the guide owns the clock and unloads the embed.
-  await page.evaluate(() => {
-    window.YT = {
-      Player: class {
-        constructor(node, { videoId, playerVars, events }) {
-          this.frame = document.createElement("iframe");
-          node.replaceWith(this.frame);
-          this.cueVideoById(videoId, playerVars.start);
-          queueMicrotask(() => events.onReady({ target: this }));
-        }
-        cueVideoById(id, t) {
-          this.frame.dataset.video = id;
-          this.seekTo(t);
-        }
-        getCurrentTime() {
-          return this.time;
-        }
-        seekTo(t) {
-          this.time = t;
-          this.frame.dataset.seconds = t;
-        }
-        mute() {
-          this.frame.dataset.muted = "yes";
-        }
-        pauseVideo() {
-          this.frame.dataset.playing = "no";
-        }
-        playVideo() {
-          this.frame.dataset.playing = "yes";
-        }
-        destroy() {
-          this.frame.remove();
-          window.playerDestroyed = true;
-        }
-      },
-    };
-  });
+  await page.evaluate(installYouTubeDouble);
   await page.click("#guideStart");
   await page.click("#flight16Watch");
   const player = page.locator("#flight16Player iframe");

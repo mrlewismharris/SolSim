@@ -5,7 +5,7 @@ import { createServer } from "vite";
 import { checkFaces, probeMissionShot } from "./mission-depth-probes.mjs";
 import { apolloOrbit } from "../src/spacecraft/apollo-orbit.js";
 import { apollo11, events as e } from "../src/spacecraft/apollo-events.mjs";
-import { broadcastStations, broadcastFrame } from "../src/camera/apollo-broadcast.mjs";
+import { broadcastStations, broadcastFrame, broadcastCamera } from "../src/camera/apollo-broadcast.mjs";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { apolloFinishes } from "../src/spacecraft/apollo-finishes.js";
 import { thirdStageHardware } from "../src/spacecraft/apollo-sivb.js";
@@ -159,20 +159,29 @@ try {
 }
 
 let shots = 0, samples = 0;
+function probe(id, t, aspect, auto = false) {
+  const state = at(t);
+  const shot = broadcastFrame(id, state, aspect, auto);
+  camera.position.copy(shot.position);
+  camera.updateMatrixWorld();
+  const { scene } = draw(state);
+  const label = `Apollo ${id} at ${t}, aspect ${aspect}`;
+  samples += probeMissionShot(scene, shot, id, label, undefined, aspect);
+  shots++;
+}
 for (const id of [...Object.keys(broadcastStations), "eva"]) {
   const close = ["overhead", "tower", "deck"].includes(id);
   const times = id === "eva" ? [e.porch + 2, e.flag, e.laser, e.inside2 - 1] :
     close ? [-5, 6, 12, 15, 19, 44] : [-5, 6, 44];
-  for (const aspect of close ? [.55, 1.6, 2.45] : [1.6]) for (const t of times) {
-    const state = at(t);
-    const shot = broadcastFrame(id, state, aspect);
-    camera.position.copy(shot.position);
-    camera.updateMatrixWorld();
-    const { scene } = draw(state);
-    const label = `Apollo ${id} at ${t}, aspect ${aspect}`;
-    samples += probeMissionShot(scene, shot, id, label, undefined, aspect);
-    shots++;
-  }
+  for (const aspect of close ? [.55, 1.6, 2.45] : [1.6])
+    for (const t of times) probe(id, t, aspect);
+}
+// The broadcast has a different lens and foreground from the manual
+// astronaut close-ups. Check the MESA wide lens, long lens and tripod.
+for (const t of [18, 76, e.tv + 91, e.inspect + 510, e.tv5 + 321,
+  e.step, e.secondStep, e.read, e.pan, e.pan + 123, e.tripod, e.tripod + 6, e.flag, e.laser,
+  e.splash - 310, e.splash - 1, e.splash + .5, e.splash + 5, e.splash + 12]) {
+  for (const aspect of [.65, 1.6]) probe(broadcastCamera("auto", t), t, aspect, true);
 }
 assert(samples > shots);
 console.log(`Apollo 11, ${shots} shots and ${samples} foreground samples passed`);

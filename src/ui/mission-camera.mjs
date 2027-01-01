@@ -68,12 +68,12 @@ function matches(subject, flight, camera) {
 export function createMissionCamera(view, choose, { isColumbia, setColumbia }, $) {
   const booster = $("followBooster"), ship = $("followShip");
   const show = $("showEventSubject"), resume = $("resumeCamera"), status = $("cameraSubject");
-  let mission, events, subject, manual, requested, resumeUntil, earlyBooster, capsule;
+  let mission, events, subject, manual, requested, resumeUntil, broadcastBooster, capsule;
   const automatic = () => view.broadcast === "auto" || view.broadcast === "staging";
 
   function apply(target) {
     if (target === "booster") booster.checked = true;
-    if (target === "upper") earlyBooster = false;
+    if (target === "upper") broadcastBooster = false;
     if (target === "ship" || target === "payload" || target === "first") ship.checked = target === "ship";
     if (target === "eagle" || target === "eva" || target === "columbia")
       setColumbia(target === "columbia");
@@ -112,18 +112,18 @@ export function createMissionCamera(view, choose, { isColumbia, setColumbia }, $
 
   return {
     override, enableAuto,
-    // An early Falcon booster shot precedes the usual recovery window.
-    // Dragging out of the shot must retain the vehicle, not just the pose.
-    recoveryFeed: () => !!view.broadcast || earlyBooster,
+    // Falcon's grid-fin and deck shots extend beyond the manual recovery
+    // window. Keep the same vehicle when the user drags out of a shot.
+    recoveryFeed: () => !!view.broadcast || broadcastBooster,
     // The capsule may already be on the ground when the harness is
     // kilometres above it. Dragging the view must keep the same subject.
     vostokSubject: () => view.broadcast || (manual && capsule ? "capsule" : ""),
     snapshot() {
-      const savedManual = manual, savedTarget = requested, savedBooster = earlyBooster, savedCapsule = capsule;
+      const savedManual = manual, savedTarget = requested, savedBooster = broadcastBooster, savedCapsule = capsule;
       return () => {
         manual = savedManual;
         requested = savedTarget;
-        earlyBooster = savedBooster;
+        broadcastBooster = savedBooster;
         capsule = savedCapsule;
       };
     },
@@ -131,7 +131,7 @@ export function createMissionCamera(view, choose, { isColumbia, setColumbia }, $
       mission = m;
       events = e;
       manual = false;
-      earlyBooster = capsule = false;
+      broadcastBooster = capsule = false;
       requested = subject = undefined;
       resumeUntil = 0;
     },
@@ -182,7 +182,8 @@ export function createMissionCamera(view, choose, { isColumbia, setColumbia }, $
     update(m, flight, camera, date) {
       if (m !== mission) return;
       capsule = !!flight?.followCapsule;
-      earlyBooster = m.id === "56287" && !!flight?.booster && flight.t < events.entry - 5;
+      broadcastBooster = m.id === "56287" && !!flight?.booster &&
+        (flight.t < events.entry - 5 || flight.t >= events.touch + 5);
       subject = subjectAt(m.id, (+date - m.start) / 1000, events);
       const mode = automatic() ? "Auto" : manual ? "Manual" : "Viewing";
       const active = flight?.landmark ? "Focus · " + flight.landmark.name

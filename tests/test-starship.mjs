@@ -282,8 +282,12 @@ assert.equal(flight16Camera("auto", undefined), "");
 assert.equal(flight16Camera("pad", flight(62).pos.flight), "");
 assert.equal(flight16Camera("auto", flight(e.deploy + 25).pos.flight), "");
 assert.equal(flight16Camera("auto", flight(e.lastDeploy, false, true).pos.flight), "slot");
-assert.deepEqual(flight16Video(0), { id: "sZ1Q-9AcoAs", seconds: 3109, available: true });
-assert.deepEqual(flight16Video(81035), { id: "gF_CCoCEYy8", seconds: 41040, available: true });
+assert.deepEqual(flight16Video(0), {
+  id: "sZ1Q-9AcoAs", source: "Space Affairs", title: "Flight 16 · launch", seconds: 3109, available: true,
+});
+assert.deepEqual(flight16Video(81036), {
+  id: "gF_CCoCEYy8", source: "Space Affairs", title: "Flight 16 · return", seconds: 41040, available: true,
+});
 assert.equal(flight16Video(e.catalogue).available, false);
 assert.equal(flight16Video(39800).available, false);
 console.log(

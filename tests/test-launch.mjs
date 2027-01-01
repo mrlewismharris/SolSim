@@ -59,7 +59,7 @@ try {
     await p.waitForFunction(
       (t) =>
         document.querySelector("#clock").textContent ===
-        new Date(Date.parse("2023-04-19T14:31:00Z") + 1000 * t)
+        new Date(Date.parse("2023-04-19T14:31:10Z") + 1000 * t)
           .toISOString()
           .slice(11, 19),
       t,
@@ -107,10 +107,10 @@ try {
   await p.click("#exitReplay");
   assert.ok(await p.isVisible("#skyBtn"));
   assert.equal(await p.inputValue("#subject"), "56287");
-  assert.equal(await p.innerText("#clock"), "14:33:28");
+  assert.equal(await p.innerText("#clock"), "14:33:38");
   await p.waitForSelector("#launchSelected");
   await p.click("#dateBtn");
-  await p.fill("#when", "2023-04-19T14:37:20");
+  await p.fill("#when", "2023-04-19T14:37:30");
   await p.click("#timeForm button");
   await p.focus("#launchSelected");
   await p.keyboard.press("Space");

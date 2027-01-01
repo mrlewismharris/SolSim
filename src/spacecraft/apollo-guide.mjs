@@ -15,7 +15,7 @@ export const chapters = [
     21,
     "spectators.mp4",
     "Apollo 11 spectators",
-    "The view from the Kennedy press site on launch day. Former NASA employee Jay Foster later recalled watching the launch.",
+    "Spectators at Kennedy watch Saturn V climb. Former NASA employee Jay Foster later recalled seeing the launch.",
   ],
   [
     41,
@@ -57,14 +57,14 @@ export const chapters = [
     28,
     "AS11-36-5368",
     "Earth on television",
-    "During the second day’s broadcast the crew show viewers their shrinking home. This still comes from the crew’s Hasselblad.",
+    "This Hasselblad photograph shows the crew’s shrinking home. For a TV view of Earth, jump to T+30:58:00.",
   ],
   [
     e.inspect + 510,
     24,
     "AS11-36-5385",
     "Through the tunnel",
-    "Neil Armstrong floats in the narrow passage between the two spacecraft. The crew are inspecting Eagle on the way out.",
+    "The crew open the hatch to inspect Eagle. Listen as Buzz Aldrin reports that he’s halfway through the tunnel.",
   ],
   [
     e.loi - 8,
@@ -136,14 +136,14 @@ export const chapters = [
     22,
     "AS11-40-5903",
     "In the visor",
-    "Look closely at Aldrin’s gold visor. Its curved reflection captures Armstrong taking this photograph and the lunar module behind him.",
+    "In Armstrong’s photograph, Aldrin’s visor reflects the photographer and Eagle behind him. Hide the video to see the photo.",
   ],
   [
     e.laser - 8,
     29,
     "AS11-40-5948",
     "Science at Tranquility Base",
-    "Aldrin stands by the seismometer. The reflector in the background returns laser pulses to Earth so scientists can measure the Moon’s distance.",
+    "Beyond the TV camera’s view, the crew set up a seismometer and a reflector. Pulses of laser light reflected back to Earth let scientists measure the Moon’s distance.",
     "laser",
   ],
   [

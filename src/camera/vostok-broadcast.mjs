@@ -1,5 +1,6 @@
 import { MathUtils, Matrix4, Quaternion, Vector3 as V } from "three";
 import { events as e, vostok1 } from "../spacecraft/vostok-events.mjs";
+import { cabinTV } from "../spacecraft/baikonur-archive.mjs";
 import { retroAxis, vostokOrbit } from "../spacecraft/vostok-orbit.js";
 import { grade } from "../spacecraft/sputnik-events.mjs";
 import { padRotation } from "./sputnik-broadcast.mjs";
@@ -107,7 +108,7 @@ export const vostokCameras = {
   lattice: "Block E · hot staging",
   release: "Spacecraft separation",
   horizon: "Vostok · Earth limb",
-  detail: "Instrument module",
+  detail: "Cabin and instruments",
   brake: "TDU · retrofire",
   tumble: "Module separation",
   wake: "Ballistic entry",
@@ -132,8 +133,8 @@ export const cuts = [
   [31, "tracker"], [49, ""], [e.maxq - 5, "climb"], [e.maxq + 8, ""],
   [e.throttle - 3, "cross"], [e.free + 11, ""], [e.fairingCommand - 5, "shroud"],
   [e.fairing + 10, ""], [e.backup - 4, "lattice"], [e.core + 11, ""],
-  [e.thirdCut - 4, "release"], [e.deploy + 9, "horizon"], [e.kamchatka - 4, "detail"],
-  [e.kamchatka + 12, "horizon"], [e.orient - 4, "detail"], [e.stable, "horizon"],
+  [e.thirdCut - 4, "release"], [e.deploy + 9, "horizon"], [cabinTV.start, "detail"],
+  [cabinTV.stop, "horizon"], [e.orient - 4, "detail"], [e.stable, "horizon"],
   [e.prepare - 4, "detail"], [e.pressurise - 5, "brake"], [e.retroCut, "tumble"],
   [e.delay + 18, "horizon"], [e.separate - 10, "tumble"], [e.separate + 11, "wake"],
   [e.hatch - 6, "seat"], [e.eject + 2.6, "canopy"], [e.capsuleDrogue - 2, "capsule"],
@@ -228,12 +229,16 @@ export function vostokFrame(id, f, aspect) {
     span = (lattice ? 9 : shroud ? 12 : 9) + (lattice ? 33 : 14) * (part - wide);
   } else if (id === "detail" || id === "brake") {
     const engine = id === "brake";
-    target = localPoint(0, engine ? 30.75 : 32.54, 0);
-    const az = -.6 + .48 * Math.sin((t - e.deploy) / 18);
-    position = new V(Math.sin(az), engine ? -.58 : -.15, Math.cos(az))
+    // The TV camera looked into the cabin. Use the exterior of the
+    // crew hatch as a substitute and hold the same angle for the shot.
+    const cabin = smooth(t, cabinTV.start - 6, cabinTV.start)
+      - smooth(t, cabinTV.stop, cabinTV.stop + 6);
+    target = localPoint(0, engine ? 30.75 : lerp(32.54, capsuleY, cabin), 0);
+    const az = lerp(-.6 + .48 * Math.sin((t - e.deploy) / 18), -Math.PI / 4, cabin);
+    position = new V(Math.sin(az), engine ? -.58 : lerp(-.15, .33, cabin), Math.cos(az))
       .normalize().multiplyScalar(engine ? 8 : 6.3).applyQuaternion(rotation).add(target);
     vertical = axis;
-    span = engine ? 7.8 : 4.7;
+    span = engine ? 7.8 : lerp(4.7, 3.15, cabin);
   } else if (id === "horizon" || id === "wake" || id === "tumble") {
     const entry = id === "wake", tumble = id === "tumble";
     const part = tumble ? smooth(t, e.separate - 1, e.separate + 6) : 0;

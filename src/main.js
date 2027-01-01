@@ -569,7 +569,7 @@ function launchMission(mission, guided = false, payload = payloadFor(mission) ??
   if (!$("guide").hidden) $("guideClose").click();
   followShip.checked = $("followBooster").checked = false;
   chooseSubject(item);
-  const start = guided && mission === starlink313 ? -60 : times(mission).countdown;
+  const start = guided && (mission === starlink313 || mission === starlink62) ? -60 : times(mission).countdown;
   setTime(mission.start + start * 1000, 1);
   toggleMission(true);
   if (guided) {

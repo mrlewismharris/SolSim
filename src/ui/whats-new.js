@@ -4,12 +4,16 @@ import "../styles/whats-new.css";
 // Keep one entry per UTC day, newest first. Bump published for same-day additions too.
 const updates = [
   {
-    published: "2027-01-01T15:28:18Z",
+    published: "2027-01-01T16:14:50Z",
     Features: [
+      "Choose With broadcast in the Catalogue to find mission guides with TV or webcast footage.",
       "Open Mission roadmap in the User Guide’s Catalogue to find playable missions, test flights, failures, cancellations and shelved concepts.",
       "Explore Missions remembers your sort order. Choose Recently Added to see the latest additions to SolSim first.",
     ],
     Missions: [
+      "Watch Apollo 11 TV from Columbia and the lunar surface. Auto-Switch Cameras follows the view as the astronauts move the camera from Eagle to the tripod.",
+      "Use Jump to recording in Guided to find Vostok 1 cabin footage and the Soyuz 5 spacewalk. Both excerpts have approximate timing.",
+      "Watch the Starlink 6-2 webcast from countdown to booster landing. Both Starlink replays follow the broadcast cameras more closely.",
       "Fly Artemis II from Kennedy to splashdown. Approach the upper stage, watch Earth set behind the Moon and see a solar eclipse from Orion.",
       "Watch NASA’s Artemis II coverage in Guided at 1×. Follow the broadcast with Auto-Switch Cameras or choose from 44 views.",
     ],

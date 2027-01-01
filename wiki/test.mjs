@@ -96,6 +96,22 @@ try {
   assert.equal(await tab.locator('.lists a[href="#roadmap"] span').textContent(),
     (counts.roadmap + counts.tests + counts.ideas).toLocaleString("en-US"));
   assert.equal(await first(), "Wright Flyer");
+  const broadcast = "Guide Includes Broadcast";
+  const guides = tab.getByRole("combobox", { name: broadcast });
+  const recorded = ["Vostok 1", "Soyuz 5", "Apollo 11", "Artemis I", "Starlink 6-2", "Artemis II", "Starlink Group 31-3"];
+  const titles = () => rows.locator("td:first-child").evaluateAll(cells =>
+    cells.map(cell => cell.innerText.split("\n")[0]));
+  await guides.selectOption("Yes");
+  assert.deepEqual(await titles(), recorded);
+  await tab.reload();
+  assert.equal(await guides.inputValue(), "Yes");
+  assert.deepEqual(await rows.locator("td.broadcast").allTextContents(), recorded.map(() => "Yes"));
+  await column("Reset").click();
+  await column(broadcast).click();
+  assert.equal(await rows.first().locator("td.broadcast").innerText(), "No");
+  await column(broadcast).click();
+  assert.equal(await rows.first().locator("td.broadcast").innerText(), "Yes");
+  await column("Reset").click();
   await column("Launch date").click();
   assert.equal(await tab.locator("[aria-sort]").getAttribute("aria-sort"), "descending");
   await search.fill("Falcon 9");
@@ -103,6 +119,9 @@ try {
   assert.equal(await first(), "Starlink 6-2");
   await list("roadmap");
   assert.equal(await rows.count(), 50);
+  await guides.selectOption("Yes");
+  assert.deepEqual(await titles(), recorded);
+  await column("Reset").click();
   await tab.selectOption('select[name="program"]', "Apollo");
   await tab.selectOption('select[name="replay"]', "Playable");
   assert.equal(await first(), "Apollo 11");
@@ -110,8 +129,13 @@ try {
   await tab.selectOption('select[name="replay"]', "Not available");
   await search.fill("emergency return");
   assert.equal(await rows.locator("a").innerText(), "Apollo 13");
+  assert.equal(await rows.locator("td.broadcast").innerText(), "—");
   await list("tests");
   assert.equal(await tab.locator('.lists [aria-current]').getAttribute("href"), "#roadmap");
+  await guides.selectOption("No");
+  assert.deepEqual(await titles(), ["Spirit of St. Louis", "SR-71 Blackbird · speed record"]);
+  assert.match(await rows.first().locator("td").last().innerText(), /First solo nonstop Atlantic flight/);
+  await column("Reset").click();
   for (const type of ["Flight test", "Launch failure", "Scrub", "Cancelled mission"]) {
     await tab.selectOption('select[name="type"]', type);
     assert.equal(await rows.first().locator("td").nth(4).innerText(), type);
@@ -122,6 +146,7 @@ try {
   assert.equal(await tab.locator('select[name="type"]').inputValue(), "Cancelled mission");
   assert.equal(await first(), "Apollo 18 and 19");
   await list("satellites");
+  assert.equal(await column(broadcast).count(), 0);
   assert.equal(await rows.count(), 50);
   await column("Next page").click();
   assert.match(await tab.locator(".pager span").innerText(), /^Page 2 of /);
@@ -143,6 +168,7 @@ try {
   assert.equal(await rows.count(), 24);
   await go("catalogue.html#ideas");
   await tab.waitForSelector('table[aria-label="ideas"]');
+  assert.equal(await column(broadcast).count(), 0);
   assert.equal(await rows.count(), counts.ideas);
   assert.equal(await rows.locator('td:first-child a[href^="https://"]').count(), counts.ideas);
   await tab.selectOption('select[name="destination"]', "Europa");

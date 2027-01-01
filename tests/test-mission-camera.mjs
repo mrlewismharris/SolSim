@@ -69,6 +69,18 @@ assert.equal(ui.showEventSubject.textContent, "Show upper stage");
 ui.showEventSubject.onclick();
 assert.equal(controls.recoveryFeed(), false);
 
+// The final deck feed is still on the landed booster after SECO.
+for (const t of [falcon.seco, 549]) {
+  controls.enableAuto();
+  const deck = flight(starlink62, t, "broadcast");
+  assert.ok(deck.booster);
+  controls.update(starlink62, deck, "deck", starlink62.start + t * 1000);
+  controls.override("drag");
+  view.broadcast = "";
+  assert.ok(controls.recoveryFeed());
+  assert.deepEqual(flight(starlink62, t, "broadcast"), deck);
+}
+
 // Both Flight 16 preferences may remain enabled. Only the active vehicle
 // should appear in the indicator, including during reverse navigation.
 view.broadcast = "";

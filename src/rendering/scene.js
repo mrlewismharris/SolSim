@@ -755,7 +755,8 @@ export function render(date, pos, geo, rate, remote, profile) {
       : flight.starship ? starshipFrame(flight.cameraId, flight, camera.aspect, point, group.quaternion)
       : flight.payload ? falconFrame(flight.cameraId, flight, camera.aspect, point, group.quaternion, view.broadcast === "auto")
       : pos.artemis ? artemisFrame(flight.cameraId, flight, camera.aspect, view.zoom, dock, separateGuide)
-      : (flight.surface ? griffinFrame : broadcastFrame)(flight.cameraId, flight, camera.aspect)
+      : flight.surface ? griffinFrame(flight.cameraId, flight, camera.aspect)
+      : broadcastFrame(flight.cameraId, flight, camera.aspect, view.broadcast === "auto", separateGuide)
     : null;
   if (shot?.ground && view.broadcast === "auto")
     shot.tangent *= launchScale(pos.mission, flight);

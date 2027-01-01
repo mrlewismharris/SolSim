@@ -1,7 +1,9 @@
 import { MathUtils, Vector3 } from "three";
 import { evaPose, sites } from "../spacecraft/apollo-eva.js";
 import { events } from "../spacecraft/apollo-events.mjs";
+import { apolloTransmission, hornetTV } from "../spacecraft/apollo-archive.mjs";
 import { bells, pad39A, padDeparture, trenchDepth } from "../spacecraft/apollo-launch.mjs";
+import { columbiaTV, lunarTV, recoveryTV } from "./apollo-tv.mjs";
 
 const { smoothstep, lerp, degToRad } = MathUtils;
 const [lat, lon] = pad39A;
@@ -50,12 +52,16 @@ const cuts = [
   [63, "patrick"],
 ];
 export function broadcastAvailable(t, id) {
+  if (t >= hornetTV.start && t < hornetTV.stop) return !id || id === "hornet";
   if (t >= events.porch && t < events.inside2) return !id || id === "eva";
-  return t >= events.arrive && t < events.split + 5 && id !== "eva";
+  if (t >= events.arrive && t < events.split + 5) return !id || Object.hasOwn(broadcastStations, id);
+  return (!id || id === "apolloTV") && !!apolloTransmission(t);
 }
 export function broadcastCamera(mode, t) {
   if (!mode || !broadcastAvailable(t, mode === "auto" ? "" : mode)) return "";
-  if (t >= events.porch) return "eva";
+  if (t >= hornetTV.start) return "hornet";
+  if (t >= events.porch && t < events.inside2) return "eva";
+  if (t >= events.split + 5) return "apolloTV";
   return mode === "auto" ? cuts.findLast(([start]) => t >= start)[1] : mode;
 }
 
@@ -115,8 +121,13 @@ function evaFrame({ t, point, forward, up, right, landingSite }, aspect) {
   };
 }
 
-export function broadcastFrame(id, flight, aspect) {
-  if (id === "eva") return evaFrame(flight, aspect);
+export function broadcastFrame(id, flight, aspect, auto = false, besideFilm = false) {
+  if (id === "hornet") return recoveryTV(flight, aspect, besideFilm);
+  if (id === "apolloTV") return columbiaTV(flight, aspect, besideFilm);
+  if (id === "eva") {
+    const tv = auto && lunarTV(flight, aspect, besideFilm);
+    return tv || evaFrame(flight, aspect);
+  }
   const { t, point, up } = flight;
   const station = broadcastStations[id];
   // Earth and sky use geocentric km. Launch hardware uses metres with
@@ -134,9 +145,15 @@ export function broadcastFrame(id, flight, aspect) {
     // Pick up the stack above the smoke, then widen for the growing plume.
     const pickup = smoothstep(t, 5, 10) * (1 - smoothstep(t, 17, 24));
     target.addScaledVector(up, lerp(-23, 15, smoothstep(t, 11, 17)) * pickup);
-    span = lerp(265, 345, smoothstep(t, 20, 60)) + 98 * pickup;
+    // In B-1372 the launch escape tower reappears at +17, then the
+    // operator zooms in on the clearing stack through about +27.
+    span = auto ? 410 + 95 * smoothstep(t, 10, 17) - 255 * smoothstep(t, 17, 27)
+      + 84 * smoothstep(t, 34, 57) : lerp(265, 345, smoothstep(t, 20, 60)) + 98 * pickup;
   } else if (id === "patrick") {
-    span = 249 + 65 * smoothstep(t, 104, 145);
+    // The black-and-white tracker tightens, then pulls back from the
+    // plume. Keep the vehicle visible through the feed's tracking slip.
+    span = auto ? 252 - 93 * smoothstep(t, 64, 76) + 42 * smoothstep(t, 76, 118)
+      + 149 * smoothstep(t, 118, 154) : 249 + 65 * smoothstep(t, 104, 145);
   } else {
     // The two tower shots and the deck shot have fixed sight lines.
     // When held manually, pan up after the flyby to keep the stack in view.

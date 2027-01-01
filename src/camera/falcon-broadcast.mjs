@@ -17,21 +17,37 @@ export const falconCameras = {
   orbit: "Orbital tracking",
 };
 
-// SpaceX Starlink 6-2 replay, T+0 near 09:01.
-// https://www.youtube.com/watch?v=kpoMcjTvylk
+// SpaceX Starlink Mission, 19 April 2023. The 18:55 recording ends
+// after first-stage recovery and the initial upper-stage cutoff.
+const liftoff = 541;
+export const falconWebcastEnd = 1135 - liftoff;
+export function falconVideo(t) {
+  const seconds = t + liftoff;
+  return {
+    id: "kpoMcjTvylk",
+    source: "SpaceX",
+    title: "Starlink 6-2",
+    seconds: Math.max(0, seconds),
+    available: seconds >= 0 && t < falconWebcastEnd,
+  };
+}
+export function nextFalconVideo(t) {
+  if (t < -liftoff) return -liftoff;
+}
+
 // Alternate feeds during split screens. The late burn and release shots
 // illustrate the mission timeline beyond launch and recovery coverage.
 const cuts = [
   [-3600, "pad"],
-  [-23, "tower"],
+  [-141, "tower"],
   [7, "pad"],
   [11, "wide"],
-  [17, "track"],
+  [16, "track"],
   [118, "aft"],
   [137, "ring"],
   [152, "vacuum"],
   [165, "fins"],
-  [182, "forward"],
+  [181, "forward"],
   [197, "vacuum"],
   [211, "fins"],
   [245, "vacuum"],
@@ -42,9 +58,10 @@ const cuts = [
   [428, "fins"],
   [470, "vacuum"],
   [483, "fins"],
-  [500, "deck"],
-  [511, "vacuum"],
+  [503.5, "deck"],
   [526, "orbit"],
+  [543, "deck"],
+  [561, "orbit"],
   [3259, "vacuum"],
   [3271, "orbit"],
   [3907, "forward"],
@@ -88,6 +105,9 @@ export function falconAvailable(f, id) {
 }
 export function falconCamera(mode, f) {
   const id = mode === "auto" && f ? feed(f.t) : mode;
+  // A guided landing jump selects the booster four seconds early,
+  // while the scheduled split-screen panel still shows the upper stage.
+  if (mode === "auto" && f?.booster && id === "vacuum") return "fins";
   return falconAvailable(f, id) ? id : "";
 }
 
@@ -124,28 +144,40 @@ export function falconFrame(id, f, aspect, point, orientation, auto = false) {
     fov = degrees;
   }
   switch (id) {
-    case "tower":
-      fixed(39, 75, 57, 118);
-      target.set(0, 49, 0).add(pad).sub(focus);
+    case "tower": {
+      // At 08:34 the tower feed briefly fills the frame with the
+      // fairing. The same elevated view then holds through liftoff.
+      const nose = auto && t >= -34 && t < -23;
+      fixed(39, 75, 57, auto ? (nose ? 22 : 79) : 118);
+      target.set(0, nose ? 70 : auto ? 45 : 49, 0).add(pad).sub(focus);
       break;
+    }
     case "pad":
       // Keep the same range with a clear sight line past the hangar.
-      fixed(116, 3, 70, 119 + 98 * smoothstep(t, 0, 10));
-      target.y = -12 * smoothstep(t, 0, 8);
+      if (auto && t >= 7) {
+        fixed(116, 3, 70, 151);
+        target.set(0, 64 + 55 * smoothstep(t, 8, 11), 0).add(pad).sub(focus);
+      } else {
+        fixed(116, 3, 70, 119 + 98 * smoothstep(t, 0, 10));
+        target.y = -12 * smoothstep(t, 0, 8);
+      }
       break;
     case "wide":
-      fixed(-440, 10, 980, auto ? 164 : 490);
-      target.y = auto ? -14 : -120;
+      // The launch webcast holds the shoreline and plume in place as
+      // the vehicle climbs to the top of the frame. The manual lens tracks.
+      fixed(-440, 10, 980, auto ? 650 : 490);
+      if (auto) target.set(0, 141, 0).add(pad).sub(focus);
+      else target.y = -120;
       break;
     case "track": {
       const pull = smoothstep(t, 37, 78);
-      fixed(-650, 7, 23300, 151 + 75 * pull);
+      fixed(-650, 7, 23300, auto ? 132 + 94 * pull : 151 + 75 * pull);
       target.y = -8;
       const back = position.clone().sub(target).normalize();
       up.applyAxisAngle(axis, angle)
         .projectOnPlane(back)
         .normalize()
-        .applyAxisAngle(back, degToRad(4 + 113 * smoothstep(t, 23, 105)));
+        .applyAxisAngle(back, degToRad(4 + (auto ? 137 : 113) * smoothstep(t, 23, 105)));
       break;
     }
     case "aft":
@@ -164,11 +196,13 @@ export function falconFrame(id, f, aspect, point, orientation, auto = false) {
       break;
     case "deck": {
       onboard = true;
-      // A low deck-edge lens tilts down with the final approach.
       const height = altitude * 1000;
       position.set(26 + Math.max(0, e.touch - t) ** 2 * 0.36, -42 - height, 5).sub(focus);
-      target.y = -6;
-      fov = 89;
+      // The deck feed looks just above the horizon. The booster drops
+      // into this fixed view. Keep the manual view trained on the stage.
+      if (auto) target.copy(position).add(new Vector3(-26, 7, -5));
+      else target.y = -6;
+      fov = auto ? 54 : 89;
       break;
     }
     case "orbit":

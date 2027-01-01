@@ -188,6 +188,18 @@ body:not(.mission-open) #ui[data-compact-mission] #guide { display: none; }
 #ui[data-shared-guide] #guide #guideSubtitles { min-height: 2.1em; max-height: 5em; font-size: 12px; }
 #ui[data-shared-guide] #guideStory { margin-top: 5px; }
 #ui[data-shared-guide] #guideBody { scrollbar-gutter: stable; flex: 1; }
+/* Leave room for a full player above the chapter controls. Keep any
+   equipment alert ahead of the recording when the guide pauses. */
+body[data-mission-dock="bottom"] #ui[data-shared-guide]:has(#guide:not(.folded) #flight16Player:not([hidden])) {
+  --guide-slot: clamp(300px, 48cqh, 388px);
+}
+#ui[data-shared-guide] #guide:not(.folded) #guideBody:has(#flight16Player:not([hidden]), #artemisBroadcast:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  > * { flex-shrink: 0; }
+  #guideIssue { order: -2; }
+  #flight16Replay, #artemisBroadcast { order: -1; margin-top: 0; }
+}
 @container (max-width: 735px) or (max-height: 610px) {
   #ui[data-shared-guide] #guide :is(video,img) {
     float: left;

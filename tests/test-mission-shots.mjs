@@ -51,20 +51,27 @@ for (const [start, state, auto, frame, origin] of [
 
 // Keep the automatic launch zoom aligned with each mission's actual cut.
 for (const [id, start, camera] of [
-  ["apollo11", 10, t => broadcastCamera("auto", t)],
   ["griffin1", 7, t => griffinCamera("auto", t)],
   ["sputnik1", 3, t => sputnikCamera("auto", { t })],
   ["vostok1", 5, t => vostokCamera("auto", { t })],
   ["soyuz5", 4.5, t => soyuzCamera("auto", { t })],
   ["soyuz5-planned", 4.5, t => soyuzCamera("auto", { t, planned: true })],
-  [starlink62.id, 11, t => falconCamera("auto", { t, e: times(starlink62) })],
-  [starlink313.id, 17, t => flight16Camera("auto", { t, e: times(starlink313) })],
 ]) {
   for (const dt of [0, .8, 1.05, 1.3]) {
     const t = start + dt;
     assert.ok(Math.abs(launchScale({ id }, { t, cameraId: camera(t) }) - spectatorScale(dt)) < 1e-10, id);
   }
   assert.equal(launchScale({ id }, { t: start, cameraId: "" }), 1);
+}
+
+// Recorded launches own their field of view through tower clearance.
+for (const [id, start, camera] of [
+  ["apollo11", 10, t => broadcastCamera("auto", t)],
+  [starlink62.id, 11, t => falconCamera("auto", { t, e: times(starlink62) })],
+  [starlink313.id, 17, t => flight16Camera("auto", { t, e: times(starlink313) })],
+]) {
+  for (const t of [start, start + .8, start + 1.05])
+    assert.equal(launchScale({ id }, { t, cameraId: camera(t) }), 1, id);
 }
 
 // Both catches use the same tower, moving in the local frame of the

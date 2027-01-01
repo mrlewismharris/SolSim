@@ -18,13 +18,13 @@ function table(lines, file, prefix, width) {
   return rows;
 }
 
-function roadmap(file, tests = false) {
+function roadmap(file, broadcasts, tests = false) {
   const path = new URL("../docs/roadmap/" + file, import.meta.url);
   const lines = readFileSync(path, "utf8").split(/\r?\n/);
-  const flights = table(lines, file, "| Program | Mission |", tests ? 9 : 7).map(fields => {
+  const flights = table(lines, file, "| Program | Mission |", tests ? 10 : 8).map(fields => {
     const [program, mission, ...rest] = fields;
     const type = tests ? rest.shift() : "";
-    const [date, implemented, full, models, guided, outcome] = rest;
+    const [date, implemented, full, models, guided, broadcast, outcome] = rest;
     const text = mission.replaceAll("**", "");
     const link = text.match(/^\[(.+?)\]\((\S+)\)(?: · (.*))?$/);
     const title = link ? link[1] : text;
@@ -33,7 +33,12 @@ function roadmap(file, tests = false) {
     const source = link?.[2].startsWith("https://") ? link[2] : "";
     const features = [full && "Full mission", models && "HQ models", guided && "Guided"].filter(Boolean);
     const replay = implemented === "✓" ? "Playable" : "Not available";
-    return [title, program, date, replay, ...(tests ? [type, outcome] : []),
+    if (broadcast && (broadcast !== "✓" || !guided || !implemented))
+      throw Error("Invalid guide broadcast status for " + title);
+    const coverage = guided ? (broadcast ? "Yes" : "No") : "";
+    // Some roadmap titles include an event subtitle, e.g. the SR-71 speed record.
+    if (implemented) broadcasts.set(date + " " + title.split(" · ")[0], coverage);
+    return [title, program, date, replay, ...(tests ? [type, coverage, outcome] : [coverage]),
       { source, note, features: features.join(" · ") }];
   });
   const ideas = table(lines, file, "| Mission | Destination |", 4).map(([mission, destination, status, profile]) => {
@@ -45,19 +50,23 @@ function roadmap(file, tests = false) {
 }
 
 export function buildCatalogue({ layout, icon, image, copy, write }) {
+  const broadcasts = new Map();
+  const main = roadmap("missions.md", broadcasts);
+  const tests = roadmap("test-flights.md", broadcasts, true);
   const flights = [];
   for (const mission of missions) {
     const { id, title, start, vehicle, site, motion } = mission;
     const details = missionDetails[id];
     const photo = "images/flight-" + id + ".jpg";
     copy("../public" + details.image, photo);
-    flights.push([title, details.program, new Date(start).toISOString().slice(0, 10),
-      id === "wrightFlyer" ? "1903 Flyer" : vehicle, motion,
+    const date = new Date(start).toISOString().slice(0, 10);
+    const coverage = broadcasts.get(date + " " + title);
+    if (coverage === undefined) throw Error("Missing playable roadmap entry for " + title);
+    flights.push([title, details.program, date,
+      id === "wrightFlyer" ? "1903 Flyer" : vehicle, motion, coverage,
       { site, photo, alt: details.alt, aliases: details.aliases }]);
   }
 
-  const main = roadmap("missions.md");
-  const tests = roadmap("test-flights.md", true);
   const data = { missions: flights, satellites: satellites(), roadmap: main.flights,
     tests: tests.flights, ideas: [...main.ideas, ...tests.ideas] };
   write("catalogue-data.js", "window.catalogue = " + JSON.stringify(data) + ";");

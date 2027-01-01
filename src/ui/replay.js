@@ -66,14 +66,16 @@ function cameraOptions(mission) {
   }
   label.parentElement.title = griffin
     ? "Follow estimated ground and onboard shots through Griffin separation"
-    : "Follow the Apollo 11 launch and lunar EVA";
+    : "Follow the Apollo 11 launch, spacecraft TV, lunar EVA and recovery";
   select.title = griffin
     ? "Select an estimated camera. Available angles change with the flight phase."
-    : "Choose a launch camera or follow the astronauts during the moonwalk";
+    : "Choose a launch camera, Columbia TV, lunar EVA or recovery view";
   if (!griffin) {
     for (const [id, station] of Object.entries(broadcastStations))
       select.add(new Option(station.label, id));
+    select.add(new Option("Columbia TV · Earth & Moon", "apolloTV"));
     select.add(new Option("Lunar EVA · follow crew", "eva"));
+    select.add(new Option("USS Hornet · recovery", "hornet"));
     return;
   }
   const ground = document.createElement("optgroup"), onboard = document.createElement("optgroup");

@@ -57,10 +57,10 @@ export default [
     "[spirit] pauses at wing icing and [blackbird] at an inlet unstart.",
     "[soyuz] pauses seven times in Historical mode. Planned runs without those stops.",
     "[sputnik|Sputnik 1] includes a radio recording and an aerial photograph of the launch site.",
-    "[archive|Apollo 11] adds archive clips, pictures and [audio|radio calls].",
+    "[vostok] and Historical [soyuz] have short TV excerpts. Use *Jump to recording*, then *Watch TV excerpt* and *Play*.",
+    "[archive|Apollo 11] adds spacecraft TV, the moonwalk broadcast and [audio|radio calls].",
     "[artemis] and [artemis-ii] stream selected NASA footage at 1× with matching automatic camera views.",
-    "[webcast|Starlink Group 31-3] has an optional webcast.",
-    "Starlink 6-2 and Griffin-1 show short notes with each guided event."
+    "[falcon] and [webcast|Starlink Group 31-3] have optional webcasts. Griffin-1 has written highlights."
   ]}],
   ["highlights", "guided", "Highlights", "Skip long gaps or watch every second.", "guided", [
     "Start a [guided|guided mission]. Find *Highlights* above the chapter or event list.",
@@ -170,7 +170,7 @@ export default [
     "Rewind to watch the same cut again. Between scheduled shots the view can return to third person.",
     "To take over, select a camera or drag the view. Choose *Resume auto* to rejoin the sequence."
   ], {"Try a sequence": [
-    "[apollo] — launch cameras and, where available, [eva|the moonwalk].",
+    "[apollo] — launch film, Earth and lunar views from Columbia and [eva|the moonwalk].",
     "[artemis] — engine deck, solar wing, lunar horizon, heat shield and waterline.",
     "[artemis-ii] — docking camera, Earthset, solar eclipse and recovery from the air.",
     "[falcon] — upper stage, booster and drone ship.",
