@@ -1,5 +1,5 @@
 import { Box3, Matrix4, Quaternion, Vector3 } from "three";
-import { cameraPose, framing, newShot, placement, validShot } from "../camera/cinematic.mjs";
+import { cameraPose, framing, minFov, newShot, placement, validShot, validZoom } from "../camera/cinematic.mjs";
 import { pickFrame } from "../rendering/scene.js";
 import { systemBodies } from "../rendering/system-view.js";
 import { displayOverlay } from "../rendering/cinematic-overlay.js";
@@ -9,6 +9,8 @@ import { createCard, editTime, enableDrag, expand, seconds, setupInsertion, upda
 import { formatUtc, setupCinematicClock } from "./cinematic-clock.js";
 import { editOverlay } from "./cinematic-overlay.js";
 import { setupPresets } from "./cinematic-presets.js";
+import { motionTargets } from "../camera/cinematic-motion.mjs";
+import { setupStudio } from "./cinematic-studio.js";
 
 const $ = id => document.getElementById(id);
 function overview(poses, frame) {
@@ -45,7 +47,8 @@ function retimingWarning(before, after, focus, risk) {
     if (old.rate !== rate) change += " · " + old.rate + "× → " + rate + "×";
     changes.push(change);
     effects.add({ fixed: "mounted positions", orbit: "orbits", static: "framing" }[shot.type]);
-    if (shot.aim !== "static") effects.add({ focused: "focus", pan: "pans", track: "tracking" }[shot.aim]);
+    if (shot.tracks) effects.add("keyframed motion");
+    if (shot.aim !== "static") effects.add({ focused: "focus", pan: "pans", track: "tracking", zoom: "zooms" }[shot.aim]);
   }
   if (!changes.length) return;
   if (focus) effects.add("lens focus");
@@ -74,6 +77,21 @@ export function setupTimeline(view, editTimeline, options, changed, report, inst
     if (!playing || drawingError) notify();
   });
 
+  const studio = setupStudio({
+    read() {
+      const index = cameraIndex();
+      return { shot: shots[index], number: index + 1, shots, targets, frame: lastFrame, map: !!view.system,
+        time: index < 0 ? 0 : Math.max(0, Math.min(shots[index].duration, time - plan.cuts[index].start)) };
+    },
+    seek(local) {
+      time = plan.cuts[cameraIndex()].start + local;
+      updateTime();
+      if (drawingError) notify();
+    },
+    select: index => { transport.pause(); select(actions.indexOf(shots[index])); },
+    pause: () => transport.pause(), place, notify, report,
+  });
+
   function setTargets(keys) {
     targets = new Map([...keys].map(id => [id, id === "subject" ? view.subject?.name || "ISS" : id]));
     const previous = focus.value;
@@ -86,7 +104,16 @@ export function setupTimeline(view, editTimeline, options, changed, report, inst
   // instant. Never apply a pending jump to the outgoing camera.
   function draw(now, natural = false, state) {
     const settings = options();
-    const cut = advanced() && cutAt(plan.cuts, time);
+    let cut = advanced() && cutAt(plan.cuts, time);
+    // A key at the far right belongs to this shot even though the next
+    // shot owns the exact cut in a full timeline preview or render.
+    const selectedCut = advanced() && plan.cuts[cameraIndex()];
+    if (cut && selectedCut && cut.shot !== selectedCut.shot && !natural &&
+        Math.abs(time - selectedCut.start - selectedCut.shot.duration) < 1e-8) {
+      cut = { ...selectedCut, index: cameraIndex(), time: selectedCut.shot.duration };
+      settings.editTime = cut.startTime + cut.time * 1000 * cut.rate;
+      settings.editRate = cut.rate;
+    }
     if (advanced() && !state && actions[selected]?.type === "time" && time === plan.states.at(-1).start) {
       state = plan.states.at(-1);
       natural = true;
@@ -104,21 +131,23 @@ export function setupTimeline(view, editTimeline, options, changed, report, inst
       seeking = false;
       return;
     }
-    settings.hideInstruments = natural || showAll || place.active;
+    const allCameras = showAll && !cut?.shot.tracks;
+    settings.hideInstruments = natural || showAll || place.active || studio.pending;
     let frame, pose, poses;
     editor.draw(settings, state?.start ?? time, sample => {
       frame = sample;
       if (natural || !cut) return;
-      if (showAll || place.active)
+      if (allCameras || place.active)
         poses = shots.map((shot, i) => cameraPose(shot,
           i === cut.index ? cut.time : i < cut.index ? shot.duration : 0, frame));
       pose = place.active ? place.update(frame, now)
-        : showAll ? overview(poses, frame) : cameraPose(cut.shot, cut.time, frame);
+        : allCameras ? overview(poses, frame) : studio.pose(cut.shot, cut.time, frame);
       return pose;
     });
-    displayOverlay(natural || showAll || place.active ? null : cut, settings, true);
+    displayOverlay(natural || showAll || place.active || studio.pending ? null : cut, settings, true);
     if (!frame) throw new Error("This view has no 3D camera.");
     lastFrame = frame;
+    if (pose && !place.active) studio.draw(frame, pose, cut);
     if (poses) place.draw({ ...frame, ...pose }, poses, cut.index);
     else place.clear();
     return frame;
@@ -166,7 +195,8 @@ export function setupTimeline(view, editTimeline, options, changed, report, inst
   function toggleOverview(value) {
     showAll = value;
     overviewButton.setAttribute("aria-pressed", value);
-    overviewButton.textContent = value ? "Shot view" : "Show cameras";
+    overviewButton.textContent = value ? "Shot view" : "Overview";
+    studio.toggle(value);
     if (!value) place.clear();
   }
   overviewButton.onclick = () => {
@@ -208,6 +238,7 @@ export function setupTimeline(view, editTimeline, options, changed, report, inst
     scrub.hidden = overviewButton.disabled = $("saveScene").disabled = !shots.length;
     $("saveCamera").disabled = cameraIndex() < 0;
     updateTime();
+    studio.sync();
     if (announce) notify();
   }
   function refresh(index, initial = false) {
@@ -232,7 +263,11 @@ export function setupTimeline(view, editTimeline, options, changed, report, inst
     time = scrub.valueAsNumber;
     const index = actions.indexOf(cutAt(plan.cuts, time).shot);
     if (selected !== index) select(index, false);
-    else updateTime();
+    else {
+      updateTime();
+      studio.sync();
+      if (drawingError) notify();
+    }
   };
 
   function checkCut(before, after) {
@@ -303,7 +338,7 @@ export function setupTimeline(view, editTimeline, options, changed, report, inst
     const frame = draw(performance.now(), true);
     if (shot.type !== "static" && !frame.targets.has(shot.target))
       return report("Choose an object available at the start of this shot.", true);
-    const pose = cameraPose({ ...shot, aim: "static" }, 0, frame);
+    const pose = cameraPose({ ...shot, tracks: undefined, aim: "static" }, 0, frame);
     place.begin(pose, mounted ? shot.target : null, pick, (result, anchor, manual) => {
       if (result) {
         const object = lastFrame.targets.get(shot.target);
@@ -313,6 +348,7 @@ export function setupTimeline(view, editTimeline, options, changed, report, inst
         }
         Object.assign(shot, placement(shot.type, result, object, anchor));
         updateCameraFields(list.children[selected], shot);
+        studio.sync();
         notify();
       }
       place.clear();
@@ -368,7 +404,7 @@ export function setupTimeline(view, editTimeline, options, changed, report, inst
         return report("This object isn’t available at the start of this shot.", true);
       }
       const pose = shot.type === "static" || frame.targets.has(shot.target)
-        ? cameraPose({ ...shot, aim: "static" }, 0, frame) : frame;
+        ? cameraPose({ ...shot, tracks: undefined, aim: "static" }, 0, frame) : frame;
       shot[key] = input.value;
       const anchor = shot.type === "fixed" ? closestAnchor(frame, pose.position, shot.target) : null;
       Object.assign(shot, placement(shot.type, pose, frame.targets.get(shot.target), anchor));
@@ -378,17 +414,27 @@ export function setupTimeline(view, editTimeline, options, changed, report, inst
       }
       updateCameraFields(card, shot);
     } else if (key && input.validity.valid) {
+      if (key === "duration" && shot.tracks) {
+        const scale = input.valueAsNumber / shot.duration;
+        for (const keys of Object.values(shot.tracks))
+          for (const k of keys) k.time = Math.min(input.valueAsNumber, k.time * scale);
+      }
       shot[key] = input.type === "number" ? input.value ? input.valueAsNumber : null : input.value;
-      if (key === "aim") updateCameraFields(card, shot);
+      if (key === "aim") {
+        if (shot.aim === "zoom") shot.endFov ??= Math.max(minFov, shot.fov / 2);
+        updateCameraFields(card, shot);
+      }
       if (key === "duration") time = plan.states[i].start;
     }
     updatePlan();
+    if (key) studio.sync();
     notify();
   };
 
   function validate(onlyIndex) {
     if (drawingError) return drawingError;
     if (!advanced()) return;
+    if (studio.pending) return "Finish or cancel the new mount before previewing or saving.";
     if (!shots.length) return "Add a camera movement to start the timeline.";
     if (onlyIndex == null && actions.at(-1)?.type === "time")
       return "Add a camera after the last time action to use it.";
@@ -403,8 +449,11 @@ export function setupTimeline(view, editTimeline, options, changed, report, inst
       }
       number++;
       if (onlyIndex != null && number !== onlyIndex + 1) continue;
+      if (action.aim === "zoom" && !action.tracks?.zoom && !validZoom(action))
+        return action.fov <= minFov ? "Increase the starting field of view to zoom in on shot " + number + "."
+          : "Set the end field of view below the starting angle for shot " + number + ".";
       if (!validShot(action) || invalid) return "Check the settings for shot " + number + ".";
-      if (["pan", "track"].includes(action.aim) && action.moveDuration > action.duration)
+      if (!action.tracks?.[action.aim] && ["pan", "track", "zoom"].includes(action.aim) && action.moveDuration > action.duration)
         return "Move time exceeds the duration of shot " + number + ".";
     }
   }
@@ -421,9 +470,13 @@ export function setupTimeline(view, editTimeline, options, changed, report, inst
   }, entry => {
     transport.pause();
     const loaded = entry.kind === "scene" ? entry.shots : [entry.shot];
-    const missing = key => !lastFrame.targets.has(key);
+    // A scene can reopen at touchdown while the live clock is at launch.
+    // Its vehicles are resolved at each cut in the restored timeline.
+    const missing = key => !lastFrame.targets.has(key) &&
+      !(entry.kind === "scene" && clock.mission?.id === "apollo11" && ["Eagle", "Columbia"].includes(key));
     if (loaded.some(s => s.type === "time" ? s.operation === "mission" && !clock.mission
-        : s.type !== "static" && missing(s.target) || s.aim === "focused" && missing(s.focus))
+        : s.type !== "static" && missing(s.target) || s.aim === "focused" && missing(s.focus)
+          || [...motionTargets(s)].some(missing))
         || entry.focusTarget && missing(entry.focusTarget))
       return report("This preset needs a mission or object that isn’t available in this view.", true);
     if (entry.kind === "camera") {
@@ -451,6 +504,8 @@ export function setupTimeline(view, editTimeline, options, changed, report, inst
   function switchMode() {
     suspend();
     const active = advanced();
+    toggleOverview(false);
+    studio.enable(active);
     panel.hidden = overviewButton.hidden = !active;
     $("simpleDuration").hidden = $("cinematicDuration").disabled = active;
     plan = compile(actions);
@@ -469,6 +524,7 @@ export function setupTimeline(view, editTimeline, options, changed, report, inst
       selected = -1;
       time = 0;
       drawingError = lastFrame = null;
+      studio.enable(false);
       toggleOverview(false);
       mode.value = "simple";
       panel.hidden = overviewButton.hidden = true;
@@ -497,6 +553,7 @@ export function setupTimeline(view, editTimeline, options, changed, report, inst
     get selectedIndex() { return cameraIndex(); },
     get startTime() { return startTime; },
     get placing() { return place.active; },
+    updateOutput: studio.updateOutput,
     cancelPlacement: place.cancel,
     toggleClock: transport.toggle,
     pauseClock: transport.pause,

@@ -3,7 +3,7 @@
 const hints = {
   cinematicBehavior: "Choose how the camera moves during the video.",
   cinematicDuration: "Set the length of the finished video in seconds.",
-  cameraOverview: "Switch between the shot view and a view of all numbered cameras and their mount points.",
+  cameraOverview: "View the animated path and aim in 3D, or inspect the numbered cameras of an unkeyframed shot.",
   shotScrub: "Drag to inspect any moment of the timeline without playing the video.",
   shotReadout: "Elapsed and total video time. Time actions change simulation time without adding to the video length.",
   timeValue: "Enter the time or speed to apply at the next shot.",
@@ -11,6 +11,7 @@ const hints = {
   duration: "Set how many seconds this shot lasts in the video.",
   target: "Choose the object to attach the camera to or orbit around.",
   fov: "Set the vertical field of view. A smaller angle zooms in.",
+  endFov: "Set a smaller field of view for the end of the zoom. The starting angle is halved by default.",
   placeCamera: "Pause at the start of this shot. Move with WASD and look around by dragging or using the arrow keys.",
   pickAnchor: "Click a point on the object to attach the camera there. Drag to orbit and scroll to zoom.",
   axis: "Choose the plane of the camera’s orbit.",
@@ -82,6 +83,7 @@ const choices = {
     focused: "Focused turns the camera to follow an object.",
     pan: "Pan turns the camera through a set angle.",
     track: "Track slides the camera sideways or vertically without turning it.",
+    zoom: "Zoom in narrows the field of view around the centre of the frame.",
   },
   direction: {
     horizontal: "Horizontal moves left or right.",

@@ -4,8 +4,11 @@ import "../styles/whats-new.css";
 // Keep one entry per UTC day, newest first. Bump published for same-day additions too.
 const updates = [
   {
-    published: "2027-01-01T16:14:50Z",
+    published: "2027-01-01T20:02:12Z",
     Features: [
+      "In Advanced cinematic mode, animate where the camera moves and what it looks at on separate tracks. Keep looking at Earth as you travel to Eagle or turn towards the lander.",
+      "Add keyframes for orbit, zoom, pan, tilt and tracking. Drag the timing curves and adjust the camera path in Overview.",
+      "Save a resolution and frame rate together for any scene. Open Cameras & scenes to reuse a shot or a whole timeline.",
       "Choose With broadcast in the Catalogue to find mission guides with TV or webcast footage.",
       "Open Mission roadmap in the User Guide’s Catalogue to find playable missions, test flights, failures, cancellations and shelved concepts.",
       "Explore Missions remembers your sort order. Choose Recently Added to see the latest additions to SolSim first.",

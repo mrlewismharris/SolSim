@@ -1,3 +1,4 @@
+import { properties } from "./cinematic-keys.js";
 import { ArrowDown, ArrowUp, Camera, ChevronDown, Clock3, Copy, Crosshair, GripVertical, Plus, Trash2, createElement } from "lucide";
 import { elapsedClock, parseElapsed } from "./replay-timeline.mjs";
 import { formatUtc, parseUtc } from "./cinematic-clock.js";
@@ -128,6 +129,28 @@ export function updateCameraFields(card, shot) {
   }
 }
 
+// Keep quick movements for unkeyed properties. A track becomes the
+// single source of truth until the user removes it from the shot.
+export function reflectMotion(card, shot, number) {
+  if (!card) return;
+  const { tracks = {}, aim } = shot;
+  card.classList.toggle("hasMount", !!tracks.mount);
+  card.classList.toggle("hasAim", !!tracks[aim] || !!tracks.aim && ["static", "focused"].includes(aim));
+  card.classList.toggle("hasOrbit", !!tracks.orbit);
+  const label = number + " · " + (shot.tracks ? "Animated" : types[shot.type]);
+  const title = card.querySelector(".segmentTitle span");
+  if (title.textContent !== label) title.textContent = label;
+  let summary = card.querySelector(".motionSummary");
+  if (shot.tracks) {
+    if (!summary) {
+      summary = document.createElement("div");
+      summary.className = "wide motionSummary";
+      card.querySelector(".segmentFields").prepend(summary);
+    }
+    summary.textContent = Object.keys(tracks).map(k => properties[k]).join("  ·  ");
+  } else summary?.remove();
+}
+
 export function createCard(action, mission, targets, map) {
   const time = action.type === "time";
   const card = document.createElement("div");
@@ -162,6 +185,7 @@ export function createCard(action, mission, targets, map) {
     if (map) for (const unit of fields.querySelectorAll(".distanceUnit")) unit.textContent = "units";
     updateCameraFields(card, action);
     setupOverlayFields(card, action);
+    if (action.tracks) reflectMotion(card, action, 1);
   }
   return card;
 }
@@ -170,7 +194,7 @@ export function updateHeader(card, action, state, number, mission) {
   const time = action.type === "time";
   const title = card.querySelector(".segmentTitle");
   title.querySelector("span").textContent = time
-    ? role(card, "timeOperation").selectedOptions[0].text : number + " · " + types[action.type];
+    ? role(card, "timeOperation").selectedOptions[0].text : number + " · " + (action.tracks ? "Animated" : types[action.type]);
   title.querySelector("small").textContent = time ? "At " + seconds(state.start) : seconds(action.duration);
   const stamp = card.querySelector(".segmentStamp");
   const date = Number.isFinite(+new Date(state.startTime)) ? formatUtc(Math.round(state.startTime)) : null;

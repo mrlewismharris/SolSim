@@ -454,7 +454,7 @@ function create(renderer, camera) {
     // Columbia turns independently of Eagle during docking and rendezvous.
     const tracked = t >= e.detach && (t < e.undock || state.eagle || t >= e.redock) ? csm : vehicle;
     state.top = new T.Vector3(0, 1, 0).transformDirection(tracked.matrixWorld);
-    return { vehicle, world, scene };
+    return { vehicle, world, scene, lm, csm };
   };
 }
 const tau = 2 * pi;

@@ -1302,6 +1302,12 @@ export function render(date, pos, geo, rate, remote, profile) {
       ? uniforms.lunarEye.value.length() - 1737.4 : eye.length() - 6371;
     camera.near = Math.max(.04, Math.min((distance - 130) * .1, height * 250), distance - 16000);
     camera.far = Math.max(camera.far, distance + 16000);
+    // The cinematic camera can leave the primary Apollo vehicle and
+    // approach its companion, kilometres in front of the old near plane.
+    if (flight?.columbia) {
+      const other = sample.targets.get(flight.eagle ? "Eagle" : "Columbia");
+      if (other) camera.near = Math.min(camera.near, Math.max(.04, pose.position.distanceTo(other.position) - 130));
+    }
   }
   // Shift the frustum, keeping the station, sky and Earth on the same
   // projection without rotating the camera out of its selected mode.
@@ -1362,6 +1368,8 @@ export function render(date, pos, geo, rate, remote, profile) {
   if (capture?.focusTarget) {
     const key = capture.focusTarget;
     if (lens) capture.focusPower = focusPlane(camera, lens.offset, lens.radius);
+    else if (pose && sample.targets.get(key)?.vehicle)
+      capture.focusPower = focusPlane(camera, sample.targets.get(key).position.clone().sub(pose.position));
     else if (key === "subject" && subjectTarget)
       capture.focusPower = focusPlane(camera, group.position.clone().sub(camera.position));
     else if (key === "Earth" && (!solar || view.body === "Earth"))
@@ -1554,6 +1562,10 @@ export function render(date, pos, geo, rate, remote, profile) {
       orbitModel = apollo.vehicle;
       if (subjectTarget) subjectTarget.model = orbitModel;
       inspectionRoot = apollo.world;
+      if (sample?.targets.has("Eagle")) {
+        sample.targets.get("Eagle").model = apollo.lm;
+        sample.targets.get("Columbia").model = apollo.csm;
+      }
     }
     if (uniforms.pressForeground.value) {
       basin.material.uniforms.pressRight.value = shot.shoreRight || pressRight;

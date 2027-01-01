@@ -1,0 +1,240 @@
+/* The two libraries share a toolbar disclosure and a common visual hierarchy. */
+#cinematicMode .presetPicker {
+  position: relative;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+#cinematicMode .presetPicker summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: max(34px, var(--ui-control));
+  padding: 0 10px;
+  background: #06101b;
+  color: #f0f7ff;
+  border: 1px solid #567589;
+  border-radius: 6px;
+  font: 500 13px/1 var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#cinematicMode .presetPicker summary::-webkit-details-marker { display: none; }
+#cinematicMode .presetPicker summary:hover { background: var(--ui-hover); }
+#cinematicMode .presetPicker[open] summary {
+  border-color: #34e6ef;
+  box-shadow: 0 0 0 1px #34e6ef;
+}
+#cinematicMode .presetPicker[open] summary svg:last-child { transform: rotate(180deg); }
+#cinematicMode :is(.presetPicker, #outputEditor) svg { width: 17px; height: 17px; flex: none; }
+#cinematicMode :is(.presetMenu, #outputEditor) {
+  --bright: #28e4ee;
+  --edge: #45637a;
+  --subtle: #a5bbce;
+  color: #f4f8fc;
+  font: 13px/1.4 var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  border: 1px solid #7299b2;
+  border-radius: 11px;
+  background: linear-gradient(140deg, #061623, #030d17 72%);
+  box-shadow: 0 12px 42px #0009;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  text-align: left;
+  white-space: normal;
+}
+#cinematicMode .presetMenu {
+  position: absolute;
+  inset: calc(100% + 7px) 0 auto auto;
+  z-index: 8;
+  width: min(386px, 100vw - 16px);
+  margin: 0;
+  padding: 14px;
+  max-height: calc(100dvh - 80px);
+}
+#cinematicMode .presetMenu[popover] { position: fixed; }
+#cinematicMode .presetMenu button, #cinematicMode #outputEditor button {
+  padding: 5px 10px;
+  gap: 6px;
+  min-height: max(32px, var(--ui-small));
+  height: auto;
+  width: auto;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: 550 13px var(--ui-font);
+}
+#cinematicMode .presetMenu button:enabled:hover, #cinematicMode #outputEditor button:enabled:hover { background-color: #174056; }
+#cinematicMode :is(#loadPreset, #saveOutputPreset, #outputLock[aria-pressed=true], .presetTabs button[aria-pressed=true]) {
+  color: #031d27;
+  border-color: var(--bright);
+  background-color: var(--bright);
+}
+#cinematicMode :is(#loadPreset, #saveOutputPreset, #outputLock[aria-pressed=true], .presetTabs button[aria-pressed=true]):enabled:hover {
+  background-color: #8ff8ff;
+}
+#cinematicMode :is(.presetHeading, .presetActions, .presetHeading strong, .presetHeading small) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+#cinematicMode .presetHeading { margin-bottom: 12px; }
+#cinematicMode .presetHeading strong { font-size: 17px; font-weight: 620; letter-spacing: -.02em; }
+#cinematicMode .presetHeading small { font-size: 12px; color: var(--subtle); }
+#cinematicMode .presetHeading button, #cinematicMode #manageOutputs, #cinematicMode #closeOutputEditor { border-color: transparent; padding-inline: 5px; }
+#cinematicMode .presetMenu p { color: var(--subtle); margin: 10px 0 0; }
+#cinematicMode .presetActions { border-top: 1px solid var(--edge); padding-top: 10px; }
+
+#cinematicMode #cinematicPresets .cinematicFields { grid-template-columns: 1fr 1fr; gap: 9px; }
+#cinematicMode #cinematicPresets .wide, .presetTabs { grid-column: 1 / -1; }
+#cinematicMode #cinematicPresets :is(#saveCamera, #saveScene) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  text-align: left;
+  gap: 3px 12px;
+  padding: 6px;
+  border-color: transparent;
+}
+#cinematicMode #cinematicPresets :is(#saveCamera, #saveScene) svg { grid-row: 1 / 3; width: 22px; height: 22px; }
+#cinematicMode #cinematicPresets button small { font-size: 12px; font-weight: 450; color: var(--subtle); }
+#cinematicMode .presetTabs { display: grid; grid-template-columns: 1fr 1fr; margin-top: 7px; }
+#cinematicMode .presetTabs button:first-child { border-radius: 6px 0 0 6px; }
+#cinematicMode .presetTabs button:last-child { border-radius: 0 6px 6px 0; }
+#cinematicMode #presetList {
+  appearance: none;
+  width: 100%;
+  height: 150px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  scrollbar-width: thin;
+}
+#cinematicMode #presetList:has(option:nth-child(2):last-child) { height: 100px; }
+#cinematicMode #presetList:has(option:only-child) { height: 50px; }
+#cinematicMode #presetList:disabled, #cinematicMode #presetList:disabled option { height: 32px; }
+#cinematicMode #presetList option {
+  display: grid;
+  padding: 6px 8px;
+  height: 50px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 6px;
+  background: transparent 6px center / 65px 36px no-repeat;
+  color: #f2faff;
+  font-weight: 600;
+}
+#cinematicMode #presetList option[style] { padding-left: 80px; }
+#cinematicMode #presetList option::after {
+  content: attr(data-caption);
+  font-weight: 450;
+  font-size: 12px;
+  color: var(--subtle);
+}
+#cinematicMode #presetList:enabled option:hover { background-color: #153047; }
+#cinematicMode #presetList:enabled option:checked {
+  background-color: #09394a;
+  color: white;
+  box-shadow: inset 0 0 0 1px var(--bright);
+}
+#cinematicMode #deletePreset { color: #ffbaae; }
+#cinematicMode #deletePreset:enabled:hover { background-color: #4c2730; }
+
+#cinematicMode #outputPresets .presetMenu { width: min(416px, 100vw - 16px); }
+#cinematicMode .presetMenu > strong { font-weight: 600; display: block; margin-bottom: 6px; }
+#savedOutputs, #defaultOutputs { margin-bottom: 12px; }
+#savedOutputs:empty::before { content: "Save a size and frame rate to reuse them here."; color: var(--subtle); font-size: 12px; }
+#cinematicMode .outputRow { display: flex; align-items: center; gap: 4px; }
+#cinematicMode .outputRow button {
+  border-color: transparent;
+  padding: 6px;
+}
+#cinematicMode .outputRow button:first-child {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  text-align: left;
+  min-width: 0;
+  flex: 1;
+}
+#cinematicMode .outputRow button:first-child span:first-of-type {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#cinematicMode .outputRow button:first-child span:last-child {
+  color: #c3d7e6;
+  font-size: 12px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+#cinematicMode .outputRow button[aria-pressed=true] { border-color: var(--bright); background: #083847; }
+#cinematicMode .outputRow button[aria-pressed=true] svg { color: var(--bright); }
+#cinematicMode .outputRow button[aria-pressed=false] svg { visibility: hidden; }
+#cinematicMode #outputEditor { width: min(530px, 100vw - 16px); padding: clamp(14px, 4vw, 26px); max-height: calc(100dvh - 16px); }
+#outputEditor::backdrop { background: #0008136b; }
+#cinematicMode #outputTitle { font-size: 20px; }
+#cinematicMode #outputTitle svg { width: 22px; height: 22px; }
+#outputEditor form { margin: 0; }
+#outputEditor label { display: grid; gap: 6px; font-weight: 560; min-width: 0; }
+#cinematicMode :is(#outputEditor input, #presetName) {
+  background-color: #030b13;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  height: max(36px, var(--ui-control));
+  width: 100%;
+  min-width: 0;
+  padding-inline: 10px;
+  font-weight: 500;
+}
+#cinematicMode #outputEditor input:focus { border-color: var(--bright); }
+#cinematicMode #outputEditor input:user-invalid { border-color: #ffb383; }
+#outputEditor .outputDimensions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  margin: 16px 0;
+}
+#cinematicMode #outputLock { align-self: end; height: max(36px, var(--ui-control)); }
+#outputEditor .outputFrame {
+  grid-column: 3;
+  display: grid;
+  place-items: center;
+  color: var(--subtle);
+  gap: 4px;
+}
+#outputPreview {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 88px;
+  outline: 1px solid #a5bbce;
+  border-radius: 2px;
+}
+#cinematicMode #outputNotice { color: #eefaff; min-height: 17px; margin: 10px 0 14px; }
+#cinematicMode #outputEditor .presetActions { justify-content: end; gap: 12px; padding-top: 16px; }
+#cinematicMode #outputEditor .presetActions button { padding-inline: 16px; min-height: 36px; }
+
+@media (max-width: 900px) {
+  #cinematicMode .presetPicker summary { gap: 5px; padding-inline: 7px; font-size: 12px; }
+  #cinematicMode .presetPicker summary svg:last-child { display: none; }
+}
+@media (max-width: 760px) {
+  #cinematicMode .presetPicker summary span { display: none; }
+  #cinematicMode .presetPicker summary { width: 34px; }
+}
+@media (max-width: 420px) {
+  #cinematicMode .presetMenu { padding: 10px; }
+  #cinematicMode .presetHeading strong { font-size: 15px; }
+  #cinematicMode #outputTitle { font-size: 17px; }
+  #cinematicMode .outputRow button:first-child { grid-template-columns: auto minmax(0, 1fr); gap: 2px 6px; }
+  #cinematicMode .outputRow button:first-child svg { grid-row: 1 / 3; }
+  #cinematicMode .outputRow button:first-child span:last-child { grid-column: 2; }
+  #outputEditor .outputDimensions { gap: 8px; }
+}

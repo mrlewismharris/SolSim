@@ -1,0 +1,79 @@
+.routeMap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: radial-gradient(ellipse at 50% 90%, #071622, #00050a 75%);
+  color: #f7fbff;
+  user-select: none;
+  pointer-events: auto;
+}
+.routeMap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.routeMap canvas:active { cursor: grabbing; }
+.routeMap canvas:focus-visible { outline-offset: -2px; }
+.routeTitle {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  pointer-events: none;
+  font-size: 17px;
+  font-weight: 650;
+  text-shadow: 0 1px 4px #000;
+}
+.routeTitle small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: #bdd5e9; }
+.routeLegend, .routeZoom {
+  position: absolute;
+  bottom: 10px;
+  background: #020c16e6;
+  border: 1px solid #729ab577;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+}
+.routeLegend {
+  pointer-events: none;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 20px;
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 6px 12px;
+}
+.routeLegend span { display: flex; align-items: center; gap: 8px; }
+.routeLegend span::before { content: ""; width: 30px; border-top: 2px solid #ffcf36; }
+.routeLegend span + span::before { border-top: 2px dashed #1ce9f5; }
+.routeZoom { right: 10px; }
+#cinematicMode .routeZoom button { padding: 0; width: 30px; height: 28px; min-height: 0; border: none; }
+.routeControls { display: grid; gap: 10px; min-width: 0; font-size: 13px; color: #f7fbff; }
+.routeControls strong { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 620; }
+.routeControls strong svg { color: #1ce9f5; width: 19px; height: 19px; }
+.routeControls canvas {
+  width: 100%;
+  height: clamp(64px, 18dvh, 240px);
+  object-fit: contain;
+  border: 1px solid #638ca8;
+  border-radius: 6px;
+  background: #000;
+}
+.routeControls label { display: flex; align-items: center; gap: 10px; }
+.routeControls label :is(select,input[type=range]) { flex: 1; min-width: 0; }
+.routeControls label select { background: #05101d; padding: 5px; border: 1px solid #638ca8; }
+.routeControls input[type=checkbox] { width: 17px; height: 17px; margin: 0; }
+.routeControls input { accent-color: #1ce9f5; }
+.routeControls input[type=range] { accent-color: #ffcf36; }
+.routeControls output { min-width: 4em; text-align: right; color: #ffcf36; font-variant-numeric: tabular-nums; }
+.routeControls button { min-height: 34px; border: 1px solid #638ca8; }
+@container (max-width: 480px) or (max-height: 235px) {
+  .routeLegend, .routeTitle small { display: none; }
+  .routeTitle { font-size: 13px; left: 10px; top: 10px; }
+}
+@media (max-height: 760px) {
+  .routeControls { gap: 7px; }
+  .routeControls canvas { height: 14dvh; }
+}

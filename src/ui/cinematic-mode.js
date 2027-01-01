@@ -114,6 +114,7 @@ export function setupCinematicMode(view, freeze, run, previewTimeline, editTimel
   }
 
   async function configure(initial = false) {
+    timeline.updateOutput();
     for (const input of [$("cinematicWidth"), $("cinematicHeight"), $("cinematicBitrate")]) {
       const select = input === $("cinematicBitrate") ? $("cinematicQuality") : $("cinematicSize");
       input.disabled = input.parentElement.hidden = select.value !== "custom";
@@ -300,12 +301,14 @@ export function setupCinematicMode(view, freeze, run, previewTimeline, editTimel
   // Cancelling disables the focused button and can send shortcuts to the page.
   const stopShortcut = event => {
     if (event.key.startsWith("Arrow") && event.target.closest("#cinematicInstrumentsLayer")) return;
+    if (event.target.closest(".curveHandle, .routeMap, #motionInspector")) return;
     event.stopPropagation();
   };
+  dialog.addEventListener("keydown", event => event.stopPropagation());
   // Cinematic playback and the start-time clock never seek the live simulator.
   function editorKeys(event) {
     if (!dialog.open) return;
-    if (event.key === " " && event.target.closest("#cinematicInstruments")) {
+    if (event.key === " " && event.target.closest("#cinematicInstruments, #outputEditor, #outputPresets, #cinematicPresets, .aimPrompt, .studioChrome, #motionInspector")) {
       // Keep native keyboard activation for checkboxes and the disclosure.
       event.stopImmediatePropagation();
       return;

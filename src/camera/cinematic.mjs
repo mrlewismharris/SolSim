@@ -1,27 +1,16 @@
 import { MathUtils, Matrix4, Quaternion, Vector3 } from "three";
 import { validOverlay } from "./cinematic-overlay.mjs";
+import {
+  aimAt, applyOrbit, applyZoom, ease, minFov, quaternion, sampleKeys, sampleMount, target, validMotion, vector,
+} from "./cinematic-motion.mjs";
 
+export { ease, minFov };
 const right = new Vector3(1, 0, 0), up = new Vector3(0, 1, 0);
-const vector = values => new Vector3().fromArray(values);
-const quaternion = values => new Quaternion().fromArray(values).normalize();
 
 export function duration(shots, end = shots.length) {
   let seconds = 0;
   for (let i = 0; i < end; i++) seconds += shots[i].duration;
   return seconds;
-}
-
-export function ease(curve, t) {
-  if (curve === "ease-in") return t * t;
-  if (curve === "ease-out") return t * (2 - t);
-  if (curve === "ease-in-out") return t * t * (3 - 2 * t);
-  return t;
-}
-
-function target(frame, key) {
-  const object = frame.targets.get(key);
-  if (!object) throw new Error("The selected object is unavailable at this time. Check the shot’s targets.");
-  return object;
 }
 
 export function newShot(frame, subject) {
@@ -53,15 +42,18 @@ export function placement(type, pose, object, anchor) {
 }
 
 export function cameraPose(shot, time, frame) {
-  const position = vector(shot.position), rotation = quaternion(shot.rotation);
-  const pose = { position, rotation, fov: shot.fov };
+  const tracks = shot.tracks ?? {};
+  const pose = tracks.mount ? sampleMount(tracks.mount, time, frame)
+    : { position: vector(shot.position), rotation: quaternion(shot.rotation) };
+  const { position, rotation } = pose;
+  pose.fov = shot.fov;
   let orbit;
-  if (shot.type === "fixed") {
+  if (!tracks.mount && shot.type === "fixed") {
     const object = target(frame, shot.target);
     pose.anchor = vector(shot.anchor).applyQuaternion(object.rotation).add(object.mountOrigin ?? object.position);
     position.applyQuaternion(object.rotation).add(pose.anchor);
     rotation.premultiply(object.rotation);
-  } else if (shot.type === "orbit") {
+  } else if (!tracks.mount && shot.type === "orbit") {
     const object = target(frame, shot.target);
     // The orbit plane is fixed at placement. Project onto the tangent
     // plane so even an off-axis starting view describes a full circle.
@@ -69,25 +61,43 @@ export function cameraPose(shot, time, frame) {
       .projectOnPlane(position);
     if (axis.lengthSq() < 1e-12)
       axis.crossVectors(position, Math.abs(position.y) < .9 ? up : right);
-    orbit = new Quaternion().setFromAxisAngle(axis.normalize(), MathUtils.degToRad(shot.speed * time));
+    orbit = new Quaternion().setFromAxisAngle(axis.normalize(), tracks.orbit ? 0 : MathUtils.degToRad(shot.speed * time));
     position.multiplyScalar(shot.distance).applyQuaternion(orbit).add(object.position);
   }
   const vertical = shot.direction === "vertical";
   const span = shot.moveDuration ?? shot.duration;
   const progress = ease(shot.curve, Math.min(1, time / span));
-  if (shot.aim === "focused") {
+  // Each animated property supersedes only its own simple equivalent.
+  // Finish positioning before aiming. Pan and tilt are framing offsets.
+  if (tracks.orbit) applyOrbit(pose, tracks.orbit, time, frame);
+  if (tracks.track) {
+    const { x, y } = sampleKeys(tracks.track, time);
+    position.add(new Vector3(x, y, 0).applyQuaternion(rotation));
+  } else if (shot.aim === "track") {
+    position.addScaledVector((vertical ? up : right).clone().applyQuaternion(rotation),
+      shot.trackSpeed * span * progress);
+  }
+  if (tracks.aim) {
+    if (orbit) rotation.premultiply(orbit);
+    aimAt(pose, tracks.aim, time, frame, tracks.mount);
+  } else if (shot.aim === "focused") {
     const look = target(frame, shot.focus).position;
     const top = up.clone().applyQuaternion(rotation);
     // Transport up through the poles of a vertical orbit without a roll flip.
     if (orbit && shot.focus === shot.target) top.applyQuaternion(orbit);
     if (position.distanceToSquared(look) > 1e-12)
       rotation.setFromRotationMatrix(new Matrix4().lookAt(position, look, top));
+  }
+  if (tracks.zoom) applyZoom(pose, tracks.zoom, time, frame);
+  else if (shot.aim === "zoom" && validZoom(shot))
+    pose.fov = MathUtils.lerp(shot.fov, shot.endFov, progress);
+  if (tracks.pan) {
+    const { x, y } = sampleKeys(tracks.pan, time);
+    rotation.multiply(new Quaternion().setFromAxisAngle(up, -MathUtils.degToRad(x)));
+    rotation.multiply(new Quaternion().setFromAxisAngle(right, MathUtils.degToRad(y)));
   } else if (shot.aim === "pan") {
     const angle = MathUtils.degToRad(shot.angle * progress * (vertical ? 1 : -1));
     rotation.multiply(new Quaternion().setFromAxisAngle(vertical ? right : up, angle));
-  } else if (shot.aim === "track") {
-    position.addScaledVector((vertical ? up : right).clone().applyQuaternion(rotation),
-      shot.trackSpeed * span * progress);
   }
   return pose;
 }
@@ -106,10 +116,15 @@ export function framing(shot, frame, key, aspect) {
   };
 }
 
+export function validZoom({ fov, endFov }) {
+  return Number.isFinite(endFov) && endFov >= minFov && endFov < fov;
+}
+
 const tuple = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite);
 export function validShot(s) {
   return !!s && ["static", "fixed", "orbit"].includes(s.type) && validOverlay(s.overlay)
-    && ["static", "focused", "pan", "track"].includes(s.aim)
+    && ["static", "focused", "pan", "track", "zoom"].includes(s.aim)
+    && (s.aim !== "zoom" || !!s.tracks?.zoom || validZoom(s))
     && ["linear", "ease-in", "ease-out", "ease-in-out"].includes(s.curve)
     && [s.axis, s.direction].every(axis => ["horizontal", "vertical"].includes(axis))
     && [s.target, s.focus].every(id => typeof id === "string" && id)
@@ -117,5 +132,5 @@ export function validShot(s) {
     && s.duration > 0 && s.distance > 0 && s.fov > 0 && s.fov < 180
     && (s.moveDuration == null || (Number.isFinite(s.moveDuration) && s.moveDuration > 0))
     && tuple(s.position, 3) && tuple(s.rotation, 4) && Math.hypot(...s.rotation) > 0
-    && (s.type !== "fixed" || tuple(s.anchor, 3));
+    && (s.type !== "fixed" || tuple(s.anchor, 3)) && validMotion(s);
 }

@@ -82,7 +82,7 @@ function viewport() {
   return { width, height, x: rect.x + (rect.width - width) / 2, y: rect.y + (rect.height - height) / 2 };
 }
 
-function pickSurface(frame, target, x, y) {
+export function pickSurface(frame, target, x, y) {
   const box = viewport();
   x -= box.x + box.width / 2;
   y -= box.y + box.height / 2;

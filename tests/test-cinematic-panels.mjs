@@ -119,17 +119,26 @@ try {
   await page.fill("#cinematicWidth", "640");
   await page.selectOption("#cinematicBehavior", "advanced");
   await page.click("#addShot");
+  // A different monitor rectangle scales the panels while the editor is open.
+  await tick();
+  const advanced = await clock.boundingBox();
+  const preview = await layer.boundingBox();
+  assert.ok(Math.abs((advanced.x - preview.x) / preview.width - (moved.x - box.x) / box.width) < .001);
+  assert.ok(Math.abs(advanced.y + advanced.height - preview.y - preview.height) < 1);
   await page.click("#cinematicPresets summary");
   await page.fill("#presetName", "With instruments");
   await page.click("#saveScene");
+  await page.locator("#presetInfo").filter({ hasText: "Saved" }).waitFor();
+  await page.keyboard.press("Escape");
   await page.click("#resetInstruments");
   await page.uncheck('input[data-instrument="map"]');
   await tick();
-  assert.notDeepEqual(await clock.boundingBox(), moved);
+  assert.notDeepEqual(await clock.boundingBox(), advanced);
+  await page.click("#cinematicPresets summary");
   page.once("dialog", dialog => dialog.accept());
   await page.click("#loadPreset");
   await tick();
-  assert.deepEqual(await clock.boundingBox(), moved);
+  assert.deepEqual(await clock.boundingBox(), advanced);
   assert.ok(await page.isChecked('input[data-instrument="map"]'));
   await page.click("#placeCamera");
   await layer.waitFor({ state: "hidden" });

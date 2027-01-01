@@ -73,11 +73,22 @@ try {
 
   await open();
   const start = await page.textContent("#cinematicStart");
-  assert.equal((await page.locator("#cinematicDrawer").boundingBox()).width, 640);
-  assert.equal((await page.locator("#space").boundingBox()).width, 640);
+  const viewport = page.viewportSize();
+  const inspector = await page.locator("#cinematicDrawer").boundingBox();
+  const monitor = await page.locator("#studioMonitor").boundingBox();
+  const timeline = await page.locator(".studioDeck").boundingBox();
+  assert.deepEqual(await page.locator("#space").boundingBox(), monitor);
+  assert.equal(monitor.width, inspector.x);
+  assert.ok(monitor.width > inspector.width);
+  assert.equal(inspector.x + inspector.width, viewport.width);
+  assert.equal(timeline.width, viewport.width);
+  assert.ok(Math.abs(timeline.y - inspector.y - inspector.height) < 1);
+  await page.click("#studioClock");
+  assert.ok(await page.isVisible("#cinematicClock"));
   await page.click("#toggleCinematic");
   assert.ok(await page.isHidden("#cinematicClock"));
   await page.click("#toggleCinematic");
+  if (await page.isVisible("#cinematicClock")) await page.click("#studioClock");
   await page.click("#addShot");
   await checkStepping("#shotDuration");
   await checkStepping('[data-field="fov"]', 0.000001);
@@ -101,7 +112,8 @@ try {
   await page.click("#cinematicPresets summary");
   await page.locator("#presetName").pressSequentially("Opening pan");
   await page.click("#saveCamera");
-  assert.match(await page.textContent("#presetInfo"), /Opening pan/);
+  await page.locator("#presetInfo").filter({ hasText: /Saved .*Opening pan/ }).waitFor();
+  await page.keyboard.press("Escape");
 
   await page.click("#addShot");
   await page.fill("#shotDuration", "4.5");
@@ -165,9 +177,33 @@ try {
   await reorder(true);
   assert.deepEqual(await order(), ["1 · Fixed", "2 · Static"]);
   assert.deepEqual(await times(), ["4.5 s", "3 s"]);
+
+  // Keep the saved camera as a pan but use a zoom in the scene and its previews.
+  await shots.last().click();
+  const endFov = page.locator('.segment.selected [data-field="endFov"]');
+  assert.ok(await endFov.isHidden());
+  await page.fill('.segment.selected [data-field="fov"]', "50");
+  await page.selectOption("#shotAim", { label: "Zoom in" });
+  assert.equal(await endFov.inputValue(), "25");
+  assert.ok(await page.isHidden('.segment.selected [data-field="direction"]'));
+  await checkStepping('.segment.selected [data-field="endFov"]', 0.000001);
+  await endFov.fill("50");
+  assert.ok(await page.isDisabled("#previewShot"), "a zoom must narrow the field of view");
+  await endFov.fill("20");
+  await page.fill('.segment.selected [data-field="fov"]', "0.000001");
+  assert.match(await page.textContent("#cinematicStatus"), /Increase the starting field of view/);
+  await page.fill('.segment.selected [data-field="fov"]', "50");
+  assert.ok(await page.isEnabled("#previewCinematic"));
+  await page.fill('.segment.selected [data-field="moveDuration"]', "4");
+  assert.ok(await page.isDisabled("#previewCinematic"), "zoom cannot outlast its shot");
+  await page.fill('.segment.selected [data-field="moveDuration"]', "2");
+  await page.selectOption('.segment.selected [data-field="curve"]', "ease-out");
+  assert.ok(await page.isEnabled("#previewShot"));
+  await page.click("#cinematicPresets summary");
   await page.fill("#presetName", "Station sequence");
   await page.click("#saveScene");
-  assert.match(await page.textContent("#presetInfo"), /Station sequence/);
+  await page.locator("#presetInfo").filter({ hasText: /Saved .*Station sequence/ }).waitFor();
+  await page.keyboard.press("Escape");
 
   const segments = page.locator("#shotTimeline > .segment");
   const command = (index, name) => segments.nth(index).locator('[data-command="' + name + '"]');
@@ -223,6 +259,7 @@ try {
   await page.reload();
   await open();
   await page.click("#cinematicPresets summary");
+  await page.click("#presetScenes");
   await page.selectOption("#presetList", { label: "Scene · Station sequence" });
   await page.click("#loadPreset");
   assert.deepEqual(await order(), ["1 · Fixed", "2 · Static"]);
@@ -231,6 +268,13 @@ try {
   assert.equal(await page.inputValue("#cinematicDof"), "40");
   assert.equal(await page.inputValue("#cinematicFocus"), "subject");
   assert.equal(await page.textContent("#cinematicStart"), start);
+  await shots.last().click();
+  assert.equal(await page.inputValue("#shotAim"), "zoom");
+  assert.equal(await endFov.inputValue(), "20");
+  assert.equal(await page.inputValue('.segment.selected [data-field="curve"]'), "ease-out");
+  assert.equal(await page.inputValue('.segment.selected [data-field="moveDuration"]'), "2");
+  await page.click("#cinematicPresets summary");
+  await page.click("#presetCameras");
   await page.selectOption("#presetList", { label: "Camera · Opening pan" });
   await page.click("#loadPreset");
   assert.deepEqual(await times(), ["4.5 s", "3 s", "3 s"]);
@@ -307,7 +351,7 @@ try {
   assert.deepEqual(await watermark.evaluate(el => {
     const style = getComputedStyle(el), rect = el.getBoundingClientRect();
     return [style.fontSize, style.color, Math.round(rect.x + rect.width / 2), Math.round(rect.y + rect.height / 2)];
-  }), ["32px", "rgb(255, 0, 0)", 320, 360]);
+  }), ["32px", "rgb(255, 0, 0)", viewport.width / 2, viewport.height / 2]);
   assert.ok(await page.isHidden("#cinematicHelpers"));
   assert.ok(await page.isChecked("#lowQuality"));
   assert.ok(Math.max(...await dimensions()) <= 480);
@@ -367,8 +411,10 @@ try {
   assert.equal(await page.inputValue("#shotTarget"), "Earth");
   assert.match(await page.textContent("#cinematicStatus"), /WebCodecs/);
   // A name can be shared across scenes. Delete only the selected copy.
+  await page.click("#cinematicPresets summary");
   await page.fill("#presetName", "Opening pan");
   await page.click("#saveCamera");
+  await page.locator("#presetInfo").filter({ hasText: /Saved .*Opening pan/ }).waitFor();
   await page.selectOption("#presetList", { label: "Camera · Opening pan (ISS)" });
   assert.ok(await page.isDisabled("#loadPreset"));
   page.once("dialog", dialog => dialog.accept());

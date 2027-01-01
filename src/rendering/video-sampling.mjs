@@ -37,6 +37,16 @@ export function exposureTimes(index, options, limit = Infinity) {
     // in the selected shot, even at a pause or a change of direction.
     open = Math.max(open, cut.start * 1000);
     close = Math.min(close, (cut.start + cut.shot.duration) * 1000);
+    // An individual camera property can also cut within this shot. Don't
+    // blend either side of that jump into the other with temporal samples.
+    for (const keys of Object.values(cut.shot.tracks ?? {})) {
+      for (let i = 1; i < keys.length; i++) {
+        if (keys[i].ease !== "cut") continue;
+        const boundary = (cut.start + keys[i].time) * 1000;
+        if (keys[i].time <= cut.time + 1e-10) open = Math.max(open, boundary);
+        else close = Math.min(close, boundary);
+      }
+    }
     if (cut.rate && options.bounds) {
       const boundary = cut.rate > 0 ? options.bounds.end : options.bounds.start;
       close = Math.min(close, cut.start * 1000 + (boundary - cut.startTime) / cut.rate);

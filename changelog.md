@@ -4,7 +4,22 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2027-01-01 · Mission recordings and automatic cameras
+## 2027-01-01 · Advanced cinematic editor and output presets
+
+### Major changes
+
+- **Added** a full-width [shot timeline](README.md#animate-a-camera) with independently timed mount, aim, orbit, zoom, pan, tilt and tracking keyframes. Edit cuts, curves and camera paths in the inspector and 3D overview.
+- **Added** globe coordinates, vehicle offsets and an aim choice when changing mounts. Pick objects in the viewer or use the list, including Eagle and Columbia during Apollo 11’s separate flight.
+- **Added** named resolution and frame rate presets with aspect locking, framing previews and management across scenes.
+- **Added** **Zoom in** to the [Advanced camera timeline](README.md#cinematic-render-mode). Choose the end field of view, move time and easing curve, then hold the final framing for the rest of the shot.
+
+### Minor changes
+
+- **Added** camera and scene thumbnails, plus tests for interpolation, target selection, preset persistence, preview and export.
+- **Added** a [roadmap follow-up](docs/roadmap/missions-and-cameras.md) to clarify how camera types and animated mounts work together.
+- **Modified** motion blur sampling to stop at property cuts. Updated the user guide and cinematic controls.
+
+## 2027-01-01 · Mission recordings and automatic cameras · [`77f42b8`](https://github.com/mrlewismharris/SolSim/commit/77f42b8daf5a58a1979998093ec66d8315780058)
 
 ### Major changes
 

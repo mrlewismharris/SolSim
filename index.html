@@ -203,6 +203,7 @@
                       <option value="focused">Focused</option>
                       <option value="pan">Pan</option>
                       <option value="track">Track</option>
+                      <option value="zoom">Zoom in</option>
                     </select>
                   </label>
                   <label data-aims="focused">Focus on<select data-role="shotFocus" data-field="focus"></select></label>
@@ -211,8 +212,9 @@
                   </label>
                   <label data-aims="pan">Pan angle (°)<input data-field="angle" type="number" step="any" required /></label>
                   <label data-aims="track"><span>Track speed (<span class="distanceUnit">m</span>/s)</span><input data-field="trackSpeed" type="number" step="any" required /></label>
-                  <label data-aims="pan track">Move time (s)<input type="number" min="0" data-minimum="0.001" step="any" data-field="moveDuration" placeholder="Full shot" /></label>
-                  <label data-aims="pan track">Animation curve
+                  <label data-aims="zoom">End field of view (°)<input data-field="endFov" type="number" step="any" min="0" data-minimum="0.000001" required /></label>
+                  <label data-aims="pan track zoom">Move time (s)<input type="number" min="0" data-minimum="0.001" step="any" data-field="moveDuration" placeholder="Full shot" /></label>
+                  <label data-aims="pan track zoom">Animation curve
                     <select data-field="curve">
                       <option value="linear">Linear</option><option value="ease-in">Ease in</option>
                       <option value="ease-out">Ease out</option><option value="ease-in-out">Ease in-out</option>
@@ -268,7 +270,7 @@
               <label>Frame rate (fps)
                 <input id="cinematicFps" type="number" min="1" max="240" value="60" list="cinematicRates" required />
                 <datalist id="cinematicRates">
-                  <option value="24"></option><option value="25"></option><option value="30"></option>
+                  <option value="24"></option><option value="25"></option><option value="30"></option><option value="48"></option>
                   <option value="50"></option><option value="60"></option><option value="120"></option>
                 </datalist>
               </label>

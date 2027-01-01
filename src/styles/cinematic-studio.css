@@ -1,0 +1,517 @@
+/* The simulator canvas stays outside the modal. Give it and the editor's
+   transparent monitor the same rectangle, including in portrait layouts. */
+body:has(#cinematicMode.studio[open]) {
+  --studio-top: 54px;
+  --studio-bottom: clamp(232px, 38dvh, 380px);
+  --studio-side: clamp(344px, 30vw, 515px);
+  --monitor-w: calc(100vw - var(--studio-side));
+  --monitor-h: calc(100dvh - var(--studio-top) - var(--studio-bottom) - 44px);
+}
+body:has(#cinematicMode.studio[open]:not(.cinematicBusy,.placingCamera,.controlsHidden)) :is(#space,#cinematicOverlay),
+#cinematicMode.studio #studioMonitor {
+  position: fixed;
+  inset: var(--studio-top) auto auto 0;
+  width: var(--monitor-w);
+  height: var(--monitor-h);
+}
+#cinematicMode.studio {
+  --cyan: #2de6f1;
+  --amber: #ffce40;
+  --ink: #030c14;
+  --line: #2c4558;
+  --ui-outline: #395569;
+  --ui-field: #06111d;
+  --ui-selected: #103742;
+  --ui-hover: #163044;
+  --ui-muted: #adc2d3;
+  --cinematic-view-width: var(--monitor-w);
+  --cinematic-view-height: var(--monitor-h);
+}
+#cinematicMode.studio [hidden] { display: none !important; }
+#cinematicMode.studio #cinematicDrawer:has(#cinematicForm:not([hidden])) {
+  container-type: normal;
+  backdrop-filter: none;
+  background: var(--ink);
+  top: var(--studio-top);
+  bottom: var(--studio-bottom);
+  width: var(--studio-side);
+  padding: 0 14px;
+  border-color: var(--line);
+  box-shadow: none;
+  --gutter: 14px;
+}
+#cinematicMode.studio:not(.controlsHidden) .cinematicHeading {
+  position: fixed;
+  width: 82px;
+  inset: 0 0 auto auto;
+  height: var(--studio-top);
+  background: var(--ink);
+  z-index: 4;
+  padding: 0 5px;
+}
+#cinematicMode.studio #cinematicTitle,
+#cinematicMode.studio:not(.cinematicBusy) .cinematicActions,
+#cinematicMode.studio .timelineTools,
+#cinematicMode.studio #movementTitle,
+#cinematicMode.studio #cameraMovement > .cinematicFields > label:first-child,
+#cinematicMode.studio .cinematicShot,
+#cinematicMode.studio #cinematicAutoHint,
+#cinematicMode.studio:not(.clockOpen) #cinematicClock { display: none; }
+#cinematicMode.studio #cinematicClock {
+  inset: auto auto calc(var(--studio-bottom) + 49px) 10px;
+  z-index: 4;
+}
+#cinematicMode.studio #cinematicSettings { container-type: inline-size; }
+#cinematicMode.studio #cameraMovement { display: flex; flex-direction: column; gap: 9px; padding-bottom: 10px; }
+#cinematicMode.studio #cameraMovement > .cinematicFields { order: 2; display: block; }
+#cinematicMode.studio #cameraMovement > .cinematicFields label:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#cinematicMode.studio #cinematicRate { max-width: 48%; height: 30px; }
+#cinematicMode.studio #shotTimeline { padding: 0; }
+#cinematicMode.studio .segmentFields { gap: 8px; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 9px; }
+#cinematicMode.studio .segmentFields :is(button,input:not([type=range]),select) { min-height: 31px; height: 31px; }
+#cinematicMode.studio .segmentFields :is(.wide,.shotOverlay) { grid-column: 1/-1; }
+#cinematicMode.studio .segmentHead { padding: 3px 6px; }
+#cinematicMode.studio #cameraMovement .segmentHead button { min-height: 24px; }
+#cinematicMode.studio .segment { background: #071624; }
+#cinematicMode.studio .segment.selected .segmentHead { background: #0c2436; }
+#cinematicMode.studio #cinematicStatus:not(:empty) {
+  padding: 6px 0;
+  font-size: 12px;
+  max-height: 68px;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+}
+#cinematicMode.studio #cinematicSettings.editingMotion > :not(.motionInspector,.overviewInspector) { display: none; }
+#cinematicMode.studio #cinematicSettings.editingMotion { padding-bottom: 0; }
+#studioMonitor { pointer-events: none; }
+#monitorTitle {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #f4fbff;
+  text-shadow: 0 1px 5px #000, 0 0 10px #000;
+}
+#routeView { pointer-events: auto; position: absolute; inset: 0; }
+#studioMonitor #cameraOverview {
+  z-index: 1;
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  pointer-events: auto;
+  height: 30px;
+  border: 1px solid #577992;
+  color: #e6f5ff;
+  background: #04111edd;
+  padding: 0 12px;
+}
+#studioMonitor #cameraOverview:hover { color: var(--cyan); }
+#studioMonitor #viewerPick {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: auto;
+  cursor: crosshair;
+  border: 2px solid var(--cyan);
+  background: linear-gradient(transparent 80%, #01111fcc);
+  color: var(--cyan);
+  align-items: end;
+  padding-bottom: 12px;
+  font-size: 14px;
+  text-shadow: 0 1px 4px #000;
+}
+.studioBar, #studioTransport, #sequenceTools, .studioHeading, .keyNav, .keyLine, .keyToggle, .sequenceClips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studioBar, .studioDeck, #studioTransport {
+  position: fixed;
+  background: var(--ink);
+  color: #edf7ff;
+  left: 0;
+  right: 0;
+}
+.studioBar {
+  z-index: 3;
+  top: 0;
+  height: var(--studio-top);
+  padding: 0 90px 0 16px;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.studioBar > strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+  letter-spacing: -.04em;
+}
+.studioBar > strong svg { color: var(--cyan); width: 25px; height: 25px; }
+.studioBar > span { border-left: 1px solid #587384; padding-left: 14px; font-size: 15px; font-weight: 540; }
+#studioMode { margin-right: auto; min-width: 0; }
+#studioMode select { font-weight: 600; padding: 5px 3px; width: 100px; max-width: 100%; }
+.studioBar #startCinematic { width: auto; min-height: max(34px,var(--ui-control)); padding-inline: 15px; }
+#studioTransport {
+  bottom: var(--studio-bottom);
+  width: var(--monitor-w);
+  height: 44px;
+  border-top: 1px solid var(--line);
+  padding: 0 12px;
+}
+#studioTransport :is(#previewShot,#previewCinematic), #studioTransport button, #sequenceTools button,
+.studioHeading button, .motionInspector button, .aimPrompt button {
+  font-size: 13px;
+  min-height: 30px;
+  width: auto;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-outline);
+  font-weight: 500;
+  white-space: nowrap;
+  border-radius: 5px;
+}
+#studioTransport button:has(svg:only-child):not(#studioClock,#previewShot) { padding: 0 4px; border: 0; }
+#studioTransport #previewCinematic { color: var(--cyan); }
+#studioTransport #shotScrub { min-width: 36px; flex: 1; margin: 0; }
+#studioTransport #shotReadout { font-size: 11px; white-space: nowrap; }
+.studioHeading {
+  min-height: 45px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 6px 0;
+}
+.studioHeading .inspectShot { border: 0; margin-right: auto; font-size: 16px; font-weight: 650; padding: 2px; }
+.studioHeading .inspectShot svg { color: var(--cyan); }
+.studioDeck {
+  bottom: 0;
+  height: var(--studio-bottom);
+  border-top: 1px solid #577083;
+  display: flex;
+  flex-direction: column;
+  --label-width: clamp(198px,18vw,300px);
+}
+#sequenceTools { padding: 5px 14px; border-bottom: 1px solid var(--line); }
+#sequenceTools button { font-size: 12px; min-height: 28px; }
+#sequenceTools #addShot { color: var(--cyan); }
+.sequenceClips { flex: 1; overflow: auto; scrollbar-width: thin; }
+#sequenceTools .sequenceClips button { font: 12px var(--mono); border-color: transparent; }
+.studio :is(#sequenceTools,#studioTransport,.motionInspector) button[aria-pressed=true] {
+  background: var(--ui-selected);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+#trackScroll { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
+#cameraTracks { position: relative; padding: 0 25px 0 15px; --track: var(--cyan); }
+.studio .mount { --track: var(--amber); }
+.trackRow {
+  display: grid;
+  grid-template-columns: var(--label-width) minmax(0,1fr);
+  min-height: clamp(37px, calc((var(--studio-bottom) - 42px) / 5), 54px);
+  align-items: center;
+  border-bottom: 1px solid #24394a;
+  font-size: 14px;
+}
+.trackRow.chosen { background: color-mix(in srgb, var(--track) 7%, transparent); }
+.trackControls, .objectBadge, .graphTitle { display: flex; align-items: center; min-width: 0; gap: 8px; }
+.trackControls { padding-right: 12px; justify-content: space-between; }
+.trackLabel, .addMotionKey { gap: 9px; justify-content: start; padding: 0 6px; min-height: 30px; text-align: left; }
+.trackLabel { min-width: 0; }
+.trackLabel small { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; color: var(--cyan); font: 11px var(--mono); }
+.trackControls svg, .graphTitle svg { width: 17px; height: 17px; flex-shrink: 0; }
+.trackControls svg, .trackRow.chosen .trackLabel, .graphTitle, .trackRow.chosen .addMotionKey { color: var(--track); }
+.addMotionKey.filled svg { fill: var(--track); }
+.cameraClip, .trackLane {
+  position: relative;
+  height: clamp(29px, 4dvh, 42px);
+  border-radius: 5px;
+  border: 1px solid var(--ui-outline);
+  background: #091a28;
+}
+.cameraClip {
+  white-space: pre;
+  gap: 12px;
+  padding: 0 14px;
+  justify-content: start;
+  font-weight: 600;
+  overflow: hidden;
+}
+.cameraClip small { margin-left: auto; font: 12px var(--mono); color: var(--ui-muted); }
+.trackLane { background: repeating-linear-gradient(90deg,#35506688 0 1px,transparent 1px 5%); border: 0; touch-action: none; }
+:is(.mount,.aimTrack) .trackLane {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--track) 60%, transparent);
+  background: color-mix(in srgb, var(--track) 10%, #02101a);
+}
+.objectBadge { overflow: hidden; white-space: nowrap; text-align: left; }
+.objectBadge > span { text-overflow: ellipsis; overflow: hidden; }
+.objectBadge > :first-child { width: 19px; height: 19px; flex: none; border-radius: 50%; color: var(--track); }
+.studioEarth { background: url(/learn/earth/marble.webp) center / cover; }
+.studioMoon { background: url(/learn/moon/full.webp) center / cover; }
+.trackLane .objectBadge { position: absolute; inset: 0 auto 0 0; padding: 0 14px; max-width: 100%; pointer-events: none; }
+.trackLane .keyInterval {
+  container: interval / inline-size;
+  position: absolute;
+  inset-block: 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--track) 20%, #06111b);
+  box-shadow: inset 0 0 0 1px var(--track);
+  white-space: nowrap;
+  font-weight: 600;
+  gap: 9px;
+  overflow: hidden;
+  padding: 0;
+  z-index: 1;
+}
+.keyInterval svg { color: var(--track); }
+.intervalTime { max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; }
+@container interval (width < 136px) { .keyInterval svg { display: none; } }
+@container interval (width < 104px) { .intervalAction { display: none; } }
+@container interval (width < 38px) { .intervalTime { display: none; } }
+.trackLane .keyInterval:is(.selected,:hover) { background: color-mix(in srgb, var(--track) 36%, #06111b); }
+.trackRow:not(.mount,.aimTrack) .keyInterval { top: 25%; bottom: 25%; background: transparent; box-shadow: none; }
+.trackRow:not(.mount,.aimTrack) .keyInterval::before { content:""; position: absolute; inset: calc(50% - 1px) 0; background: var(--track); }
+.motionKey, .curveHandle {
+  width: 24px;
+  height: 26px;
+  border: 0;
+  padding: 0;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  z-index: 2;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.motionKey::before, .curveHandle::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--track);
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 1.5px #02111b;
+  border-radius: 2px;
+}
+.motionKey:is([aria-pressed=true],:hover)::before { box-shadow: 0 0 0 2px white, 0 0 0 4px #04131f; }
+.trackLane .motionKey:hover, .motionGraph .curveHandle:hover { background: transparent; }
+.railGuide {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 25px 0 calc(15px + var(--label-width));
+  z-index: 2;
+}
+.railPlayhead { position: absolute; inset-block: 27px 0; width: 1px; background: #fff; }
+.railPlayhead::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: -6px;
+  width: 0;
+  height: 0;
+  border-top: 9px solid white;
+  border-inline: 6px solid transparent;
+}
+.shotRuler {
+  position: relative;
+  height: 100%;
+  padding-top: 6px;
+  cursor: ew-resize;
+  touch-action: none;
+  background: repeating-linear-gradient(90deg,#718fa6 0 1px,transparent 1px 2.5%) bottom left/100% 7px no-repeat;
+  font: 12px var(--mono);
+  color: #d3e5f4;
+}
+.shotRuler span { position: absolute; transform: translateX(-50%); }
+.shotRuler .lastTick { right: 0; transform: none; }
+.graphRow { min-height: 110px; }
+.graphGrid {
+  position: relative;
+  height: 80px;
+  background: repeating-linear-gradient(90deg,#19303e 0 1px,transparent 1px 18px),
+    repeating-linear-gradient(#19303e 0 1px,transparent 1px 10px);
+}
+.motionGraph { position: absolute; inset-block: 0; }
+.motionGraph svg { width: 100%; height: 100%; overflow: visible; }
+.motionGraph path { fill: none; stroke: var(--track); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.motionGraph .curveGuides { stroke: white; stroke-width: 1; stroke-dasharray: 3; }
+.curveHandle { cursor: move; }
+.curveHandle::before { transform: none; background: white; width: 9px; height: 9px; border-radius: 50%; }
+.emptyRail { height: calc(var(--studio-bottom) - 42px); display: grid; justify-items: center; align-content: center; gap: 12px; }
+.emptyRail svg { color: var(--cyan); width: 25px; height: 25px; }
+#cinematicMode.studio .solid { color: #03111c; background: var(--track,var(--cyan)); font-weight: 650; padding: 6px 14px; }
+#cinematicMode.studio .solid:hover { filter: brightness(1.1); }
+#cinematicMode.studio .solid svg { color: inherit; width: 16px; height: 16px; }
+.motionInspector {
+  --track: var(--cyan);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 10px 0 16px;
+  font-size: 14px;
+}
+.keyNav { min-height: 30px; }
+.keyNav strong { color: var(--track); margin-right: auto; font-size: 16px; }
+.keyNav button { padding-inline: 7px; }
+.keyNav #editMotionKey { color: var(--track); }
+.keyLine { align-items: end; justify-content: space-between; }
+.keyLine > .keyField, .keyLine > .keyLine, .keyLine > input { flex: 1; min-width: 0; }
+.keyLine:has(.objectBadge) { align-items: center; }
+.keyField { display: grid; gap: 5px; font-size: 12px; color: #c3d5e4; }
+.keyCaption { font-size: 13px; color: #c3d5e4; margin-bottom: -8px; }
+.keyField :is(input,select), .motionInspector input[type=search], .aimPrompt select {
+  min-width: 0;
+  width: 100%;
+  font-size: 14px;
+  color: white;
+  height: 32px;
+  padding: 0 8px;
+  background: var(--ui-field);
+  border: 1px solid #496478;
+  border-radius: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.motionInspector :is(input,select):hover { border-color: var(--track); }
+.motionInspector input:invalid { border-color: #ff836c; }
+.motionInspector input[type=range] { margin: 7px 0; }
+.motionInspector input { accent-color: var(--track); }
+.motionInspector .keyLine > button { min-height: 32px; }
+.keyCheck { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.keyCheck input { width: 17px; height: 17px; margin: 0; }
+.motionInspector .keyToggle button { flex: 1; }
+.motionInspector.mount button[aria-pressed=true] { color: var(--amber); border-color: var(--amber); background: #423615; }
+.motionInspector .animateMount { color: var(--track); border-color: var(--track); height: 34px; }
+.motionInspector .resetTrack { font-size: 12px; color: var(--ui-muted); align-self: start; border-color: transparent; }
+.mountResults { display: grid; gap: 4px; }
+.mountResults button { justify-content: space-between; padding-block: 9px; }
+.mountResults button:hover { border-color: var(--amber); }
+.mountResults small { color: var(--ui-muted); }
+.aimPrompt {
+  width: min(570px, 100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: clamp(16px, 3vw, 24px);
+  color: #f8fcff;
+  font: 15px/1.4 var(--ui-font);
+  background: linear-gradient(140deg,#081926,#020a11);
+  border: 1px solid #8db7d4;
+  border-radius: 12px;
+  --track: var(--cyan);
+}
+.aimPrompt::backdrop { background: #01071188; }
+.aimPrompt h2 { margin: 0 0 16px; font-size: clamp(18px,3vw,23px); display: flex; align-items: center; justify-content: space-between; }
+.aimPrompt h2 button { border: none; padding: 6px; }
+.aimInfo { display: flex; align-items: center; gap: 12px; color: var(--cyan); margin: 10px 0; font-weight: 580; }
+.aimInfo:first-of-type { color: var(--amber); --track: var(--amber); }
+.aimInfo .objectBadge { margin-left: auto; color: white; }
+.aimInfo > svg { width: 20px; height: 20px; }
+.aimPrompt .aimChoice {
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #48667e;
+  margin: 12px 0;
+  justify-content: start;
+  gap: 14px;
+  white-space: normal;
+}
+.aimChoice strong { font-size: 16px; }
+.aimChoice small { display: block; color: #bed2df; font: 13px/1.5 var(--ui-font); margin-top: 3px; }
+.aimChoice i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid #bfd5e2; flex-shrink: 0; }
+.aimPrompt button[aria-pressed=true] { border-color: var(--cyan); box-shadow: inset 0 0 0 1px var(--cyan); background: #06303c; }
+.aimChoice[aria-pressed=true] i { background: var(--cyan); border-color: var(--cyan); box-shadow: inset 0 0 0 3px #06303c; }
+.aimPrompt .keyLine { margin-top: 16px; justify-content: end; }
+.aimPrompt .keyLine button { min-height: 36px; padding-inline: 18px; font-size: 14px; }
+#cinematicMode.studio.cinematicBusy :is(.studioChrome,.studioHeading) { display: none; }
+#cinematicMode.studio.previewing #cinematicDrawer { display: none; }
+#cinematicMode.studio.previewing #cinematicPlayback { width: 100%; }
+#cinematicMode.studio.cinematicBusy:not(.previewing) #cinematicDrawer:has(#cinematicForm:not([hidden])) {
+  inset: auto 12px 12px auto;
+  width: min(420px, 100vw - 24px);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+@media (max-width: 1080px) {
+  #studioTransport { gap: 4px; padding: 0 5px; }
+  #studioTransport #previewCinematic span, .studioBar > span { display: none; }
+  #studioTransport #studioClock { font-size: 0; padding: 0 5px; gap: 0; }
+  .studioBar { gap: 6px; padding-left: 9px; }
+  .studioBar > strong { font-size: 15px; }
+  .studioBar > strong svg { width: 18px; }
+}
+@media (max-width: 880px) {
+  .studioBar > strong { display: none; }
+  #studioTransport #previewShot { font-size: 0; padding: 4px; gap: 0; }
+  #studioTransport #shotReadout { max-width: 76px; overflow: hidden; }
+  .studioDeck { --label-width: 178px; }
+}
+@media (max-width: 740px), (max-height: 480px) {
+  .studioBar #startCinematic { font-size: 0; padding: 0 7px; gap: 0; }
+  #cinematicMode .studioBar .presetPicker summary span { display: none; }
+  #cinematicMode .studioBar .presetPicker summary { padding: 0 7px; gap: 2px; }
+}
+@media (max-width: 720px) and (orientation:portrait), (max-width: 600px) {
+  body:has(#cinematicMode.studio[open]) {
+    --studio-top: 46px;
+    --studio-bottom: clamp(170px, 29dvh, 265px);
+    --monitor-w: 100vw;
+    --monitor-h: min(29dvh, 56vw);
+    --studio-side: 100vw;
+  }
+  #cinematicMode.studio #cinematicDrawer:has(#cinematicForm:not([hidden])) {
+    top: calc(var(--studio-top) + var(--monitor-h) + 44px);
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  #studioTransport { top: calc(var(--monitor-h) + var(--studio-top)); bottom: auto; }
+  #cinematicMode.studio #cinematicClock { top: var(--studio-top); bottom: auto; }
+  #studioTransport #shotReadout { font-size: 10px; }
+  .studioBar { padding-left: 4px; gap: 4px; }
+  .studioHeading { min-height: 36px; padding-block: 2px; }
+  .studioHeading .inspectShot { font-size: 14px; }
+  #sequenceTools { padding: 3px 6px; gap: 5px; }
+  .studioDeck { --label-width: 131px; }
+  .trackRow { font-size: 12px; min-height: 36px; }
+  .trackControls { padding-right: 4px; gap: 1px; }
+  .trackControls button { gap: 4px; padding: 0 3px; }
+  .trackControls svg { width: 14px; height: 14px; }
+  .trackLabel small, .cameraClip small, .trackLane .objectBadge > :first-child, .trackLane .keyInterval svg { display: none; }
+  .keyInterval { font-size: 11px; }
+  #cameraTracks { padding: 0 14px 0 5px; }
+  .railGuide { inset-inline: calc(5px + var(--label-width)) 14px; }
+  .cameraClip { padding-inline: 6px; gap: 5px; }
+  .shotRuler { font-size: 10px; }
+  .trackLane .objectBadge { padding-inline: 9px; }
+  #moreCameraProperties { grid-column: 1/-1; }
+}
+@media (max-height: 600px) and (orientation:landscape) {
+  body:has(#cinematicMode.studio[open]) { --studio-bottom: 36dvh; --studio-top: 44px; --studio-side: 38vw; }
+  .trackRow { min-height: 34px; }
+  #sequenceTools { padding-block: 2px; }
+  #studioTransport #shotReadout { display: none; }
+}
+#cameraTracks:has(#moreCameraProperties[aria-expanded=true]) .trackRow:not(.graphRow) {
+  min-height: clamp(32px, calc((var(--studio-bottom) - 42px) / 9), 42px);
+}
+#cameraTracks:has(#moreCameraProperties[aria-expanded=true]) :is(.trackLane,.cameraClip) { height: 27px; }
+#cameraTracks .rulerRow { position: sticky; top: 0; z-index: 3; background: var(--ink); }
+#cameraTracks .rulerRow strong { font-size: 15px; }
+.shotRuler::after {
+  position: absolute;
+  content: "";
+  left: var(--head);
+  bottom: 2px;
+  border-top: 8px solid white;
+  border-inline: 6px solid transparent;
+  transform: translateX(-50%);
+}
+#cameraTracks .railPlayhead::before { display: none; }
+#cinematicMode.studio .cameraSegment.hasMount :is([data-types],label:has([data-field=type]),[data-role=placeCamera]),
+#cinematicMode.studio .cameraSegment.hasAim :is([data-aims],label:has([data-field=aim])),
+#cinematicMode.studio .cameraSegment.hasOrbit label:has([data-field=speed],[data-field=axis]) { display: none; }
+.motionSummary { color: var(--cyan); font-size: 12px; }

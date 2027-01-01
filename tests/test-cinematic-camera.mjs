@@ -46,6 +46,17 @@ close(cameraPose(track, 9, frame).position.y, -4);
 const pan = { ...still, aim: "pan", angle: 90, moveDuration: 2 };
 close(forward(cameraPose(pan, 2, frame)).x, 1);
 close(forward(cameraPose({ ...pan, direction: "vertical" }, 9, frame)).y, 1);
+const zoom = { ...still, aim: "zoom", endFov: 14, moveDuration: 2, curve: "ease-in" };
+assert.ok(validShot(JSON.parse(JSON.stringify(zoom))));
+for (const endFov of [undefined, "14", NaN, 0, -1, 1e-9, still.fov, still.fov + 1])
+  assert.ok(!validShot({ ...zoom, endFov }));
+for (const [t, fov] of [[0, 46], [1, 38], [2, 14], [9, 14]]) {
+  const pose = cameraPose(zoom, t, frame);
+  close(pose.fov, fov);
+  assert.deepEqual(pose.position, frame.position);
+  assert.deepEqual(pose.rotation, frame.rotation);
+}
+close(cameraPose({ ...zoom, moveDuration: null }, zoom.duration / 2, frame).fov, 38);
 for (const curve of ["linear", "ease-in", "ease-out", "ease-in-out"]) {
   close(ease(curve, 0), 0);
   close(ease(curve, 1), 1);

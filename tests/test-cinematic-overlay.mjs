@@ -100,8 +100,11 @@ try {
   await page.click("#cinematicPresets summary");
   await page.fill("#presetName", "Captions");
   await page.click("#saveScene");
+  await page.locator("#presetInfo").filter({ hasText: "Saved" }).waitFor();
+  await page.keyboard.press("Escape");
   await page.locator(".cameraSegment .segmentTitle").first().click();
   await field("text").fill("Changed");
+  await page.click("#cinematicPresets summary");
   page.once("dialog", dialog => dialog.accept());
   await page.click("#loadPreset");
   assert.equal(await field("text").inputValue(), "One shot\nTwo lines");

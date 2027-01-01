@@ -47,7 +47,7 @@
 }
 #cinematicProgress { overflow: auto; }
 #cinematicSettings[hidden] ~ .cinematicActions { margin-top: 12px; }
-body:has(#cinematicMode[open]:not(.placingCamera) #cinematicDrawer:not([hidden]) #cinematicForm:not([hidden])) :is(#space, #cinematicOverlay) {
+body:has(#cinematicMode[open]:not(.placingCamera,.studio) #cinematicDrawer:not([hidden]) #cinematicForm:not([hidden])) :is(#space, #cinematicOverlay) {
   width: 50vw;
 }
 #cinematicOverlay {
@@ -366,7 +366,7 @@ body:has(#cinematicMode[open]) > #uiTooltip { visibility: visible; }
     width: 100%;
     border-width: 1px 0 0;
   }
-  body:has(#cinematicMode[open]:not(.placingCamera) #cinematicDrawer:not([hidden]) #cinematicForm:not([hidden])) :is(#space, #cinematicOverlay) {
+  body:has(#cinematicMode[open]:not(.placingCamera,.studio) #cinematicDrawer:not([hidden]) #cinematicForm:not([hidden])) :is(#space, #cinematicOverlay) {
     width: 100%;
     height: 45dvh;
   }

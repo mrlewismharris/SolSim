@@ -6,7 +6,7 @@
     "test:learn": "node tests/test-ages.mjs && node tests/test-orbit-labs.mjs && node tests/test-equinox.mjs && node tests/test-learn.mjs",
     "test:video-export": "node tests/test-video-export.mjs",
     "test:sampling": "node tests/test-video-sampling.mjs && node tests/test-video-accumulator.mjs",
-    "test:cinematic": "node tests/test-cinematic-camera.mjs && node tests/test-cinematic-instruments.mjs && node tests/test-cinematic-frame.mjs && node tests/test-cinematic-mode.mjs && node tests/test-cinematic-advanced.mjs && node tests/test-cinematic-overlay.mjs && node tests/test-cinematic-panels.mjs",
+    "test:cinematic": "node tests/test-cinematic-camera.mjs && node tests/test-cinematic-instruments.mjs && node tests/test-cinematic-frame.mjs && node tests/test-cinematic-motion.mjs && node tests/test-cinematic-mode.mjs && node tests/test-cinematic-advanced.mjs && node tests/test-cinematic-overlay.mjs && node tests/test-cinematic-panels.mjs && node tests/test-cinematic-presets.mjs && node tests/test-cinematic-studio.mjs",
     "test:photo": "node tests/test-photo-mode.mjs",
     "test:whats-new": "node tests/test-whats-new.mjs",
     "test:calendar": "node tests/test-astronomical-events.mjs && node tests/test-calendar-data.mjs && node tests/test-calendar.mjs",

@@ -25,15 +25,24 @@ export default [
     "In a [timeline|mission replay], choose *Auto-switch cameras* to follow the same shots and subjects as [auto]. Set the duration and speed. Your live camera returns when you close the editor.",
     "Choose *MP4* (H.264) or *WebM* (VP9) and a quality preset or custom bitrate. Available formats depend on your browser and resolution."
   ], {"Build a sequence": [
-    "Choose *Advanced* and select *+ Camera* under *Timeline* to add a shot. Each box contains the controls for one segment. Each shot starts when the previous one ends. The solar-system overview uses perspective and scaled map units.",
+    "Choose *Advanced* and select *+ Camera* to add a shot. The slider scrubs the sequence and the ruler scrubs the selected shot. Click the shot name to return to its settings. Each shot starts when the previous one ends. The solar-system overview uses perspective and scaled map units.",
     "Use the *+* between segments or above the first one to insert a camera or time action there. Click the overlapping squares to make an independent copy just below the original.",
     "Choose *Static* and select *Place camera*. Move with WASD and rise or descend with E or Q. Drag or use the arrow keys to look around. Choose *Set camera* to keep the position.",
-    "Choose *Fixed to object* to ride along as a vehicle turns or a planet spins. Use *Pick anchor* to click a surface point. Select *Show cameras* to see the numbered cameras and attachments.",
+    "Choose *Fixed to object* to ride along as a vehicle turns or a planet spins. Use *Pick anchor* to click a surface point. Select *Overview* to see numbered cameras and their attachments before adding keyframes.",
     "Choose *Orbit* to circle an object at a set distance and speed. Use *Look at* to keep the original direction, follow a subject, pan or slide the camera with *Track*.",
+    "Choose *Look at → Zoom in* to tighten the view around the centre of the frame. Set *End field of view* below the starting angle. Leave *Move time* blank for a full-shot zoom or enter a shorter time to hold the final view.",
     "Choose *+ Time action* before the next shot to jump to UTC or mission time, change speed, pause the simulation or resume it. The camera keeps moving when the simulation is paused.",
     "For example, start at `T-00:00:10` with a 20-second shot at 1×. Add *Go to mission time* and enter `T+00:20:00`, then add a camera. The camera and time switch together at 20 seconds of video.",
     "Scrub to check your cuts. Drag a segment or use the arrows to move it. Check the new times before confirming.",
-    "Open *Camera & scene presets* to save a reusable shot or a timeline with its time actions, start time, speed, instrument layout and lens settings. Load it in the matching view in this browser."
+    "Open *Cameras & scenes* to save a reusable shot or a timeline with its time actions, start time, speed, instrument layout and lens settings. Load it in the matching view in this browser."
+  ], "Animate a shot": [
+    "Select *Mounted on* for the camera position and *Aim at* for its direction. Choose an object or use the crosshair to pick it. A globe offers coordinates and altitude. A vehicle offers an anchor and local offsets.",
+    "At the start of your move, choose *Animate mount*. Move the playhead to the arrival time, click the amber diamond and select a destination. Place the camera and choose whether to keep looking at the current target, turn towards the new mount or choose another target.",
+    "Try Apollo 11 at `T+110:03:00`. Make a 12-second shot above Earth looking at Earth. Animate the mount from 4 s to 8 s, arriving 15 m from Eagle. Turn towards Eagle from 6 s to 8 s.",
+    "Drag the diamonds to adjust timing. Select a move or turn to set its duration and easing, switch to a cut or edit the curve. Changing the shot duration scales the keyframe times.",
+    "Expand *More properties* for orbit angles, zoom, pan, tilt and tracking offsets. Click a diamond at two different times to animate a value. Zoom can use the current aim or a separate object. Lens focus controls sharpness.",
+    "Open *Overview* to orbit the path diagram, drag the amber ring and watch the shot preview. The diagram uses the current positions of moving objects.",
+    "Open the output menu beside *Render*. Save a resolution and frame rate as a named preset for use across scenes. Use *Custom* for one render or *Manage presets* to edit and delete saved formats."
   ], "Add instruments": [
     "Open *Instrument panels* in any camera mode. Choose *Telemetry*, *Ground track map* or *Gimbal* for a vehicle or satellite. *Mission time* shows the replay clock and stage. *UTC clock* shows the date and time in every view.",
     "Drag a panel in the viewer and resize it with its slider. For precise placement, select its *Move* button and use the arrow keys. Hold Shift to move 10 video pixels at once. *Reset positions* preserves the sizes.",

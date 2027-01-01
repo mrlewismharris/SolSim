@@ -206,6 +206,7 @@ try {
   // Set the opening frame without touching the underlying replay.
   const segments = page.locator("#shotTimeline .segment");
   for (let i = 0; i < 3; i++) await segments.last().locator('[data-command="remove"]').click();
+  await page.click("#studioClock");
   const setClock = async (selector, value) => {
     await page.fill(selector, value);
     await page.press(selector, "Enter");
@@ -257,7 +258,10 @@ try {
   await page.click("#cinematicPresets summary");
   await page.fill("#presetName", "Time cuts");
   await page.click("#saveScene");
+  await page.locator("#presetInfo").filter({ hasText: "Saved" }).waitFor();
+  await page.keyboard.press("Escape");
   await page.click("#cinematicForward");
+  await page.click("#cinematicPresets summary");
   page.once("dialog", dialog => dialog.accept());
   await page.click("#loadPreset");
   assert.equal(await utc(), "1969-07-16 13:31:50.000");
@@ -298,6 +302,7 @@ try {
   for (const duration of await segments.locator('[data-field="duration"]').all())
     await duration.fill("0.05");
   await exportClip(640, 360, 9);
+  await page.click("#studioClock");
   await setClock("#cinematicElapsed", "5");
   await page.selectOption("#cinematicBehavior", "simple");
   assert.equal(await page.inputValue("#missionScrub"), "5");

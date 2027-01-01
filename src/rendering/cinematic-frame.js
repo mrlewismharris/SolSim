@@ -107,8 +107,34 @@ export function terrestrialFrame(camera, view, date, sidereal, rotation, sky, po
     const flight = vehicle.flight;
     const radius = flight ? MathUtils.clamp((flight.range ?? flight.pose?.range ?? 156) / 3, 1, 65) : 54;
     const subject = target(modelOrigin.clone(), basis.clone(), radius);
+    subject.vehicle = true;
     if (flight) mountVehicle(subject, vehicle, basis, sky.sun.value);
     targets.set("subject", subject);
+    if (flight?.columbia && flight.t < flight.e.redock) {
+      // The active vehicle keeps the stable "subject" id used by saved
+      // cameras. Resolve the other vehicle in the same moving flight frame.
+      const other = flight.eagle ?? flight.columbia;
+      const id = flight.eagle ? "Eagle" : "Columbia";
+      const rotation = new Quaternion();
+      if (flight.eagle) {
+        const vehicle = new Object3D();
+        setApolloAttitude(vehicle, flight);
+        rotation.copy(vehicle.quaternion);
+      } else rotation.setFromAxisAngle(Z, columbiaPitch(flight.t));
+      const angle = flight.columbia.rotation * (flight.eagle ? -1 : 1);
+      rotation.premultiply(new Quaternion().setFromAxisAngle(Z, angle)).premultiply(basis);
+      const companion = target(other.offset.clone().applyQuaternion(basis).add(modelOrigin), rotation, 5);
+      companion.vehicle = true;
+      targets.set(id, companion);
+      subject.label = flight.eagle ? "Columbia" : "Eagle";
+      // Keyframes use the vehicle name. A scene reopened while following
+      // the other craft must still mount on the one the user chose.
+      targets.set(subject.label, subject);
+      const eagle = flight.eagle ? companion : subject;
+      eagle.eagle = flight.t < flight.e.ascent;
+      eagle.landed = eagle.eagle && flight.t >= flight.e.touch;
+      if (eagle.landed) eagle.radius = 5;
+    }
   }
   targets.set("Earth", target(new Vector3(), new Quaternion(), 6371000));
   for (const name of ["Moon", "Sun"]) {
@@ -138,6 +164,7 @@ export function directAircraft(camera, view, plane, flight, radius) {
   }
   const absolute = p => p.clone().applyQuaternion(modelRotation).add(modelOrigin);
   const subject = target(absolute(plane.position), modelRotation.clone().multiply(plane.quaternion), radius);
+  subject.vehicle = true;
   subject.model = plane;
   const frame = {
     targets: new Map([["subject", subject]]), modelOrigin, modelRotation,
