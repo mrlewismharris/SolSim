@@ -15,7 +15,7 @@ A check in **Guide Includes Broadcast** means the guide offers [recorded TV or w
 | Starlink | [Starlink 6-2](../missions.md#starlink-6-2) · [SpaceX webcast](../starlink-tv.md) · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 2023-04-19 | ✓ | ✓ | | ✓ | ✓ |
 | Artemis | [Artemis II](../missions.md#artemis-ii) · Integrity crewed flyby, proximity operations, solar eclipse, entry and Pacific splashdown · [NASA coverage](../artemis2-tv.md) · [surface retest](../mission-depth.md) · [historical comparison open](../artemis2.md) | 2026-04-01 | ✓ | | ✓ | ✓ | ✓ |
 | Starlink | [Starlink Group 31-3](https://www.spacex.com/launches/starship-flight-16/) · Starship Flight 16 · [launch and return webcasts](../starlink-tv.md) · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 2026-12-21 | ✓ | ✓ | ✓ | ✓ | ✓ |
-| CLPS | [Griffin-1](../missions.md#griffin-1) · predicted · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 2027-01-06 | ✓ | ✓ | ✓ | ✓ | |
+| CLPS | [Griffin-1](../missions.md#griffin-1) · predicted · lander stays tilted until horizontal braking ends · seven guided FLIP and CubeRover drives with animated wheels and tyre tracks · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 2027-01-06 | ✓ | ✓ | ✓ | ✓ | |
 | Apollo | **[Apollo 13](https://www.nasa.gov/mission/apollo-13/)** · lunar flyby and emergency return | 1970-04-11 | | | | | |
 | Space Shuttle | **[STS-1](https://www.nasa.gov/mission/sts-1/)** · first Space Shuttle flight | 1981-04-12 | | | | | |
 | Apollo | **[Apollo 8](https://www.nasa.gov/mission/apollo-8/)** · first crewed lunar orbit | 1968-12-21 | | | | | |

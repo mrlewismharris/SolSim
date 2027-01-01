@@ -315,6 +315,10 @@ Select one of the 24 Starlink V3 spacecraft and choose **Watch selected release*
 
 Search for Griffin-1 or CubeRover. **Jump to phase** takes you to the launch, lunar approach, powered descent, either rover deployment and individual surface activities. Use 1× for deployment and accelerated time for the cruise. The camera follows the active rover and shows its ground distance from Griffin and speed.
 
+Choose **Hazard detection** to see Griffin brake from the side. The gimbal’s **Top** row shows where the lander points. **Travel** shows its direction of motion. The simulated lander tilts against its horizontal motion until it reaches vertical descent 30 m above the site, 20 seconds before touchdown.
+
+Choose **FLIP mobility checkout** or **BEACON first drive** to watch the rovers turn. **Guided mission** shows both deployments and all seven drives, including the drawbar test. Rewind to see how the wheels laid down each track. Lunar coordinates follow the active rover.
+
 In **Mission control**, tick **Auto-Switch Cameras** beside **Jump to phase**. Choose a ground or onboard view from the camera menu to take manual control. Unavailable views are greyed out. The [camera schedule](#griffin-1-camera-schedule) follows mission time, including when you rewind.
 
 Open **Mission control → Guided mission** or choose **Launch Guided Mission** in Explore Missions. **Highlights** is above the event selector. Leave it checked to skip gaps at 1×, or uncheck it for continuous playback. Each guide remembers its own choice until you reload.
@@ -342,3 +346,5 @@ The simulated launch on 6 January 2027 at 11:30 UTC, 14-day flight, landing near
 The simulation joins an interpolated ascent, a 124 mi (200 km) parking orbit, a Keplerian transfer, a blended lunar approach, elliptical capture orbits, a 62 mi (100 km) polar orbit and a scripted descent from 9 mi (15 km). It uses Astronomy Engine for lunar position and rotation. Burn timings, manoeuvre profiles, vehicle dimensions, local terrain and rover routes are approximate. This is a visual scenario without flight telemetry or a validated navigation solution. Some operations appear only as timeline events.
 
 [Griffin hardware](https://www.astrobotic.com/lunar-delivery/landers/griffin-lander/) informed the propulsion and sensor layout. FLIP’s deck exit draws on an [Astrolab tether test](https://www.hou.usra.edu/meetings/leag2025/pdf/5034.pdf) and [its payload announcement](https://www.astrolab.space/2026/05/18/astrolab-announces-nasa-payloads-for-upcoming-mission-to-the-moon/). [Voyager’s CubeRover description](https://voyagertechnologies.com/insights/paving-the-way-to-lunar-mobility/) covers cable lowering, BEACON navigation and the drawbar pull test. Science events illustrate instrument activities without generating measurements.
+
+The descent model uses the changing speed and height along the simulated path to estimate the direction of thrust. FLIP’s steering angles are illustrative. CubeRover turns by driving its two sides at different speeds, following the [Astrobotic CubeRover payload guide](https://www.astrobotic.com/wp-content/uploads/2024/01/Astrobotic_CubeRover-PUG_V2-2.pdf#page=15).

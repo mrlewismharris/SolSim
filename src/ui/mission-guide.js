@@ -88,11 +88,17 @@ function eventTour(mission) {
     detach: "Griffin separates from the upper stage and begins flying independently.",
     ...mission.notes,
   };
+  function highlightEnd(key, t) {
+    // SpaceX returns to the deck once more after upper-stage cutoff.
+    if (mission.id === "56287" && key === "seco") return falconWebcastEnd;
+    // Hold long enough to see each deployment or drive finish and settle.
+    const duration = mission.motionDurations?.[key];
+    return t + (duration ? duration + 3 : 20);
+  }
   return mission.events.filter(([key]) => notes[key]).map(([key, t, title], i) => ({
     key, title, caption: notes[key],
     start: i ? t - 4 : mission.payloads ? -60 : t,
-    // SpaceX returns to the deck once more after upper-stage cutoff.
-    end: mission.id === "56287" && key === "seco" ? falconWebcastEnd : t + 20,
+    end: highlightEnd(key, t),
   }));
 }
 

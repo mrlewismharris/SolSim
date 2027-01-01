@@ -6,6 +6,16 @@ const day = 86400,
 const touch = 14 * day;
 const injection = 4870;
 const loi = injection + 4 * day;
+// Seconds on the move. The trajectories and guided replay share these times.
+export const driveDurations = {
+  drive: 90,
+  beacon: 90,
+  lidar: 180,
+  pull: 40,
+  metal: 90,
+  survey: 180,
+  dust: 120,
+};
 export const padHeight = 17; // Estimated nozzle elevation over local grade, metres.
 export const griffin1 = {
   id: "griffin1",
@@ -15,6 +25,7 @@ export const griffin1 = {
   site: "Kennedy · LC-39A",
   start: Date.UTC(2027, 0, 6, 11, 30),
   motion: "Predicted",
+  motionDurations: { hazard: 90, flip: 25, cube: 60, ...driveDurations },
   notes: {
     lift: "Three cores fire 27 Merlin engines. Stage timings are estimates.",
     fairing: "The fairing halves fall away. Griffin stays attached to the upper stage through parking orbit and the burn towards the Moon.",
@@ -26,19 +37,20 @@ export const griffin1 = {
     terrain:
       "Terrain-relative navigation compares camera images with orbital maps.",
     hazard:
-      "Doppler LiDAR and imagery guide the final approach to a clear landing area.",
+      "LiDAR and images help Griffin pick a clear site. It stays tilted to slow its sideways motion, then turns upright for the final descent.",
     touch: "Illustrative touchdown near Mons Mouton · 85.50° S, 32.00° W",
-    flip: "FLIP leaves the top deck under rear-wheel tether restraint.",
-    cube: "Braided Kevlar cables lower CubeRover to the surface.",
-    beacon: "BEACON tests terrain perception and rover navigation.",
+    flip: "Tethers hold FLIP’s rear wheels as it rolls off the deck. Watch the rover drive clear of Griffin.",
+    drive: "FLIP tests steering on the lunar surface. Follow the wheel tracks through the turn.",
+    cube: "Braided Kevlar cables lower CubeRover to the surface and release it for its first drive.",
+    beacon: "CubeRover makes its first turn as BEACON tests navigation on the lunar surface.",
     lidar:
-      "A hardened LiDAR scans the terrain to map obstacles in three dimensions.",
+      "FLIP sweeps its LiDAR from side to side as it drives, mapping obstacles in three dimensions.",
     pull: "Rear wheels slow against the front pair to test traction in regolith.",
     metal:
-      "A multicolour camera and radiometer survey the regolith for titanium.",
+      "FLIP moves across the site while the METAL camera and radiometer survey the soil for titanium.",
     survey:
-      "Onboard image processing identifies obstacles and suggests drive commands.",
-    dust: "LDES measures the thermal effects of dust accumulating on surfaces.",
+      "CubeRover follows a curved route as BEACON uses images to identify obstacles and suggest steering changes.",
+    dust: "FLIP makes its final drive as LDES measures how dust affects surface temperatures.",
     relay:
       "Griffin relays rover data to Earth during the simulated communications pass.",
     end: "Minimum five-day surface goal reached in this scenario. Actual duration may differ.",

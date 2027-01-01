@@ -12,6 +12,7 @@ import {
   archive,
 } from "../src/spacecraft/apollo-guide.mjs";
 import { events } from "../src/spacecraft/apollo-events.mjs";
+import { driveDurations, events as griffin, griffin1 } from "../src/spacecraft/griffin-events.mjs";
 
 const index = JSON.parse(readFileSync("public" + archive + "radio.json"));
 const subtitles = JSON.parse(readFileSync("public" + archive + "subtitles.json"));
@@ -620,7 +621,7 @@ try {
   await page.click("#playReplay");
   await seek(50000);
   await page.waitForSelector("#guideGap");
-  assert.equal(await page.textContent("#guideProgress"), "Previous highlight 8 of 25");
+  assert.equal(await page.textContent("#guideProgress"), "Previous highlight 8 of 26");
   assert(await page.isHidden("#eventExplanation"));
   assert.match(await page.textContent("#guideNextInfo"), /Lunar approach.*79:21:06.*65:27:46/);
   await page.click("#playReplay");
@@ -628,6 +629,26 @@ try {
   assert(await page.isVisible("#eventExplanation"));
   assert(await page.isVisible("#broadcastControls"));
   assert(await page.getByRole("checkbox", { name: "Auto-Switch Cameras" }).isVisible());
+  await page.click("#playReplay");
+  // Longer highlights must stay active through the vertical approach, both
+  // rover deployments and the end of each traverse, even on a direct seek.
+  for (const [key, time] of [
+    ["hazard", griffin.vertical],
+    ["touch", griffin.touch],
+    ["flip", griffin.wheels + 15],
+    ["cube", griffin.free],
+    ...Object.entries(driveDurations).map(([key, duration]) => [key, griffin[key] + duration]),
+  ]) {
+    await seek(time);
+    await page.waitForFunction(caption => {
+      const note = document.getElementById("eventExplanation");
+      return !note.hidden && note.textContent === caption;
+    }, griffin1.notes[key]);
+    assert(await page.isHidden("#guideGap"), key);
+  }
+  await seek(griffin.beacon + driveDurations.beacon + 10);
+  await page.waitForSelector("#guideGap");
+  assert.match(await page.textContent("#guideNextInfo"), /LiDAR mapping/);
 
   // Both Starlink missions can leave the recorded flight for live viewing.
   // A replay opens in place. LIVE needs an explicit return to the countdown.

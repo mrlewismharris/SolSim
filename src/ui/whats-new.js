@@ -4,7 +4,7 @@ import "../styles/whats-new.css";
 // Keep one entry per UTC day, newest first. Bump published for same-day additions too.
 const updates = [
   {
-    published: "2027-01-01T20:02:12Z",
+    published: "2027-01-01T22:40:47Z",
     Features: [
       "In Advanced cinematic mode, animate where the camera moves and what it looks at on separate tracks. Keep looking at Earth as you travel to Eagle or turn towards the lander.",
       "Add keyframes for orbit, zoom, pan, tilt and tracking. Drag the timing curves and adjust the camera path in Overview.",
@@ -14,6 +14,7 @@ const updates = [
       "Explore Missions remembers your sort order. Choose Recently Added to see the latest additions to SolSim first.",
     ],
     Missions: [
+      "Follow FLIP and CubeRover through seven lunar drives in Griffin-1. Watch the wheels turn and leave tracks, or rewind to replay a manoeuvre.",
       "Watch Apollo 11 TV from Columbia and the lunar surface. Auto-Switch Cameras follows the view as the astronauts move the camera from Eagle to the tripod.",
       "Use Jump to recording in Guided to find Vostok 1 cabin footage and the Soyuz 5 spacewalk. Both excerpts have approximate timing.",
       "Watch the Starlink 6-2 webcast from countdown to booster landing. Both Starlink replays follow the broadcast cameras more closely.",
@@ -21,6 +22,7 @@ const updates = [
       "Watch NASA’s Artemis II coverage in Guided at 1×. Follow the broadcast with Auto-Switch Cameras or choose from 44 views.",
     ],
     Fixes: [
+      "Griffin now stays tilted while braking. Watch it turn upright as horizontal motion stops 20 seconds before touchdown.",
       "Reduced flicker on aircraft, launch pads, spacecraft and rovers across all twelve missions.",
       "The Falcon 9 payload camera now sits inside the fairing. Apollo 11’s tower railings stay in view as the camera tilts up.",
       "Ground track names the object you’re following and shows Centre selected object during replays.",

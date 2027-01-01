@@ -17,12 +17,13 @@ const earth = 6371,
 const smooth = M.smoothstep;
 
 // The camera and Griffin model share the roll towards the Sun after release.
-export function griffinRotation({ t, e, pitch }, orientation, sun) {
+export function griffinRotation({ t, e, pitch, thrust }, orientation, sun) {
+  if (thrust) return new Quaternion().setFromUnitVectors(Y, thrust);
   const turn = smooth(t, e.acquire, e.acquire + 90);
   const localSun = sun.clone().applyQuaternion(orientation.clone().invert());
   const brake = smooth(t, e.loi - 150, e.loi - 10);
   const roll = Math.atan2(localSun.x, localSun.z) * turn * (1 - brake);
-  const angle = -pitch * rad * (1 - turn) + Math.PI / 2 * (brake - smooth(t, e.pdi, e.vertical));
+  const angle = -pitch * rad * (1 - turn) + Math.PI / 2 * brake;
   return new Quaternion().setFromAxisAngle(new V(0, 0, 1), angle).multiply(new Quaternion().setFromAxisAngle(Y, roll));
 }
 
@@ -101,26 +102,28 @@ function outbound(t, rotation) {
   return { point, up, forward, altitude };
 }
 
-// Seconds before contact, height and remaining track (km), cross-track
-// divert (km). Speed is differentiated from the same curve as the motion.
-const descent = [
-  [-781, 15, 591.68, 0],
-  [-780, 15, 590, 0],
-  [-600, 13.4, 332, 0],
-  [-420, 9.6, 148, 0],
-  [-300, 5.1, 62, 0],
-  [-180, 1.9, 14, 0],
-  [-90, 0.42, 1.1, 0],
-  [-55, 0.14, 0.21, 0.018],
-  [-20, 0.03, 0, 0.018],
-  [-5, 0.004, 0, 0.018],
-  [0, 0, 0, 0.018],
-];
 const orbitRadius = moonRadius + 100,
   lowRadius = moonRadius + 15;
 const omega = Math.sqrt(mu / orbitRadius ** 3);
-const approachAngle = 590 / lowRadius;
+const descentA = (orbitRadius + lowRadius) / 2;
 const descentRate = Math.PI / (e.pdi - e.doi);
+const ignitionSpeed = ellipse(0, descentRate, descentA, lowRadius).speed;
+// Integrate a constant angular braking rate backwards from the vertical
+// gate, easing the braking to zero over the final 192 s of horizontal
+// flight. This preserves the nominal 590 km approach and matches the
+// incoming orbit at ignition. The lander then holds its ground position.
+const taper = 192;
+const braking = ignitionSpeed / lowRadius / (e.vertical - e.pdi - taper / 3);
+function brakingArc(t) {
+  const s = Math.max(0, e.vertical - t);
+  const u = Math.max(0, 1 - s / taper);
+  return {
+    angle: braking * (s * s / 2 - s * taper / 3 + taper ** 2 * (1 - u ** 4) / 12),
+    rate: braking * (s - taper * (1 - u ** 3) / 3),
+    deceleration: braking * (1 - u ** 2),
+  };
+}
+const approachAngle = brakingArc(e.pdi).angle;
 const capturePeriod = (e.circ - e.capture) / 3;
 const captureA = Math.cbrt(mu * (capturePeriod / tau) ** 2);
 const captureAngle = approachAngle + Math.PI + (e.doi - e.circ) * omega;
@@ -138,7 +141,63 @@ function ellipse(time, rate, a, perilune) {
     Math.cos(E) - ecc,
   );
   const r = a * (1 - ecc * Math.cos(E));
-  return { angle, r, speed: Math.sqrt(mu * (2 / r - 1 / a)) };
+  // Differentiate the timed ellipse. The scheduled half orbit down to
+  // ignition runs slightly slower than an unmodified Kepler orbit.
+  return { angle, r, speed: rate * a * Math.sqrt(2 * a / r - 1) };
+}
+
+// A clamped cubic spline through the nominal heights (seconds to contact,
+// km) keeps acceleration continuous. A kink would cause an instant pitch
+// change. Both the perilune and landed vertical speeds are zero.
+const heights = [
+  [-780, 15], [-600, 13.4], [-420, 9.6], [-300, 5.1], [-180, 1.9],
+  [-90, .42], [-55, .14], [-20, .03], [-5, .004], [0, 0],
+];
+const acceleration = [];
+{
+  // Solve the tridiagonal equations for the second derivatives once.
+  const upper = [];
+  for (const [i, [t, h]] of heights.entries()) {
+    const left = i ? t - heights[i - 1][0] : 0;
+    const right = i + 1 < heights.length ? heights[i + 1][0] - t : 0;
+    const before = left ? (h - heights[i - 1][1]) / left : 0;
+    const after = right ? (heights[i + 1][1] - h) / right : 0;
+    const diagonal = 2 * (left + right) - left * (upper[i - 1] ?? 0);
+    upper.push(right / diagonal);
+    acceleration.push((6 * (after - before) - left * (acceleration[i - 1] ?? 0)) / diagonal);
+  }
+  for (let i = heights.length - 2; i >= 0; i--)
+    acceleration[i] -= upper[i] * acceleration[i + 1];
+}
+
+function poweredDescent(t) {
+  if (t >= e.touch)
+    return { angle: 0, r: moonRadius, across: 0, speed: 0, thrust: Y.clone() };
+  const time = t - e.touch;
+  const i = heights.findLastIndex(([s]) => s <= time);
+  const [a, h] = heights[i], [b, k] = heights[i + 1];
+  const dt = b - a, u = (time - a) / dt, v = 1 - u;
+  const A = acceleration[i], B = acceleration[i + 1];
+  const r = moonRadius + v * h + u * k + dt ** 2 / 6 * ((v ** 3 - v) * A + (u ** 3 - u) * B);
+  const climb = (k - h) / dt + dt / 6 * ((1 - 3 * v ** 2) * A + (3 * u ** 2 - 1) * B);
+  if (t >= e.vertical)
+    return { angle: 0, r, across: 0, speed: Math.abs(climb), thrust: Y.clone() };
+  const { angle, rate, deceleration } = brakingArc(t);
+
+  // Move the last 18 m across track between hazard detection and the
+  // divert gate, starting and ending with no lateral speed or thrust.
+  const span = e.divert - e.hazard;
+  const f = M.clamp((t - e.hazard) / span, 0, 1);
+  const across = .018 * (M.smootherstep(f, 0, 1) - 1);
+  const lateral = .018 * 30 * f ** 2 * (1 - f) ** 2 / span;
+  const side = .018 * 60 * f * (1 - f) * (1 - 2 * f) / span ** 2;
+
+  // Resolve required thrust in the local downrange, up and right axes.
+  // At ignition orbital curvature still supplies all vertical support.
+  const brake = r * deceleration - 2 * climb * rate;
+  const support = Math.max(0, mu / r ** 2 - r * rate ** 2 + v * A + u * B);
+  const thrust = new V(-brake, support, side).normalize();
+  return { angle, r, across, speed: Math.hypot(climb, r * rate, lateral), thrust };
 }
 
 function lunar(t, date, moon, sidereal) {
@@ -148,14 +207,15 @@ function lunar(t, date, moon, sidereal) {
   const meridian = face.clone().applyAxisAngle(pole, -32 * rad);
   const axis = meridian.clone().cross(pole);
   const landing = meridian.applyAxisAngle(axis, -85.5 * rad);
-  // Freeze the orbit plane relative to the stars until touchdown.
-  const spin = (Math.max(0, e.touch - t) * tau) / (27.32166 * 86400);
+  // Blend from the inertial orbit plane to the rotating landing meridian
+  // before powered descent. Otherwise the site drifts during vertical flight.
+  const spin = (e.touch - t) * tau / (27.32166 * 86400) * (1 - smooth(t, e.doi, e.pdi));
   axis.applyAxisAngle(pole, spin);
   landing.applyAxisAngle(pole, spin);
   let angle = captureAngle,
     r = orbitRadius,
     speed = Math.sqrt(mu / r),
-    across = 0;
+    across = 0, thrust;
   if (t < e.capture) {
     const dt = e.capture - t;
     // Patched approach with hyperbolic excess velocity of 0.9 km/s.
@@ -190,23 +250,14 @@ function lunar(t, date, moon, sidereal) {
     const orbit = ellipse(
       e.pdi - t,
       descentRate,
-      (orbitRadius + lowRadius) / 2,
+      descentA,
       lowRadius,
     );
     angle = approachAngle + orbit.angle;
     across = -0.018 * smooth(t, e.doi, e.pdi);
     ({ r, speed } = orbit);
   } else {
-    const time = t - e.touch;
-    const delta = (k) =>
-      (sample(descent, time + 0.01, k) - sample(descent, time - 0.01, k)) * 50;
-    r = moonRadius + sample(descent, time, 1);
-    angle = sample(descent, time, 2) / lowRadius;
-    across = sample(descent, time, 3) - 0.018;
-    speed =
-      time >= 0
-        ? 0
-        : Math.hypot(delta(1), (delta(2) * r) / lowRadius, delta(3));
+    ({ angle, r, across, speed, thrust } = poweredDescent(t));
   }
   let up = landing
     .applyAxisAngle(axis, angle)
@@ -235,6 +286,9 @@ function lunar(t, date, moon, sidereal) {
     up,
     forward,
     speed,
+    thrust,
+    // Metres along the landing tangent after the cross-track divert.
+    siteOffset: t >= e.divert ? moonRadius * 1000 * Math.sin(angle) : 0,
     altitude: r - moonRadius,
     lunarGeo,
     axes,
@@ -301,12 +355,23 @@ export function griffinOrbit(date, moon) {
   // Ground speed belongs to the subject the camera is following.
   if (stage === "FLIP" || stage === "CubeRover") {
     const key = stage === "FLIP" ? "flip" : "cube";
-    // Keep the direction too. The lander's own trajectory stops at touchdown.
-    const delta = surfaceState(t + 0.05)[key].sub(surfaceState(t - 0.05)[key]);
-    state.speed = delta.length() * .01;
-    surface.velocity = forward.clone().multiplyScalar(delta.x)
-      .addScaledVector(up, delta.y).addScaledVector(forward.clone().cross(up), delta.z)
-      .multiplyScalar(.01);
+    const { yaw, speed } = surface[key + "Drive"];
+    const deploying = t < (key === "flip" ? e.wheels : e.free);
+    const motion = deploying
+      ? surfaceState(t + .05)[key].sub(surfaceState(t - .05)[key]).multiplyScalar(10)
+      : new V(Math.sin(yaw) * speed, 0, Math.cos(yaw) * speed);
+    const right = forward.clone().cross(up);
+    surface.velocity = forward.clone().multiplyScalar(motion.x)
+      .addScaledVector(up, motion.y).addScaledVector(right, motion.z).multiplyScalar(.001);
+    state.speed = surface.velocity.length();
+    // The render origin stays at the landing site. Only the readout and
+    // ground track follow the subject's displacement across its tangent plane.
+    const rover = surface[key];
+    const radial = up.clone().multiplyScalar(moonRadius * 1000)
+      .addScaledVector(forward, rover.x).addScaledVector(right, rover.z).normalize();
+    const { pole, east, face } = state.axes;
+    state.lunarGeo = { latitude: Math.asin(M.clamp(radial.dot(pole), -1, 1)),
+      longitude: Math.atan2(radial.dot(east), radial.dot(face)) };
   }
   const flight = {
     ...state,
@@ -320,7 +385,7 @@ export function griffinOrbit(date, moon) {
     local,
     landingMotion: t >= e.pdi,
     right: forward.clone().cross(up).normalize(),
-    pitch: sample(ascent, t, 3),
+    pitch: state.thrust ? Math.acos(M.clamp(state.thrust.y, -1, 1)) / rad : sample(ascent, t, 3),
     chute: 0,
   };
   const geo = {

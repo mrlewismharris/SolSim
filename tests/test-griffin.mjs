@@ -10,7 +10,7 @@ import {
   SiderealTime,
 } from "astronomy-engine";
 import { griffin1, events as e } from "../src/spacecraft/griffin-events.mjs";
-import { griffinOrbit } from "../src/spacecraft/griffin-orbit.js";
+import { griffinOrbit, griffinRotation } from "../src/spacecraft/griffin-orbit.js";
 import { drawGriffin } from "../src/spacecraft/griffin-models.js";
 import { griffinAvailable, griffinCamera, griffinCameras, griffinFrame } from "../src/camera/griffin-broadcast.mjs";
 
@@ -58,8 +58,38 @@ for (const [i, [key, t]] of griffin1.events.entries()) {
   assert(Math.abs(state.right.length() - 1) < 1e-6, key);
   assert(at(t - 0.01).point.distanceTo(at(t + 0.01).point) < 1, key);
 }
-for (let t = e.pdi; t < e.touch; t += 1)
-  assert(at(t).altitude >= at(t + 1).altitude);
+// Check the animated thrust axis and speed against independent samples
+// of the flight path in the Moon's rotating frame.
+function lunarVector(flight, v) {
+  const { face, pole, east } = flight.axes;
+  return new Vector3(v.dot(face), v.dot(pole), -v.dot(east));
+}
+const lunarPosition = f => lunarVector(f, f.up).multiplyScalar(1737.4 + f.altitude);
+assert(Math.abs(at(e.pdi - .001).speed - at(e.pdi).speed) < 1e-6, "no speed jump at ignition");
+for (let t = e.pdi; t < e.touch; t++) {
+  const f = at(t), next = at(t + 1);
+  assert(f.altitude >= next.altitude);
+  assert(f.speed >= next.speed);
+  assert(f.pitch >= next.pitch && f.pitch - next.pitch < 1, "smooth pitch at " + t);
+  if (t === e.pdi) continue;
+  const a = lunarPosition(at(t - .1)), b = lunarPosition(at(t + .1));
+  assert(Math.abs(a.distanceTo(b) * 5 - f.speed) < 1e-6, "descent speed at " + t);
+  const rotation = griffinRotation(f, new Quaternion(), new Vector3(0, 1, 0));
+  const top = new Vector3(0, 1, 0).applyQuaternion(rotation);
+  if (t < e.vertical) assert(top.x < 0, "still braking at " + t);
+  else {
+    assert(Math.abs(f.lunarGeo.longitude + 32 * Math.PI / 180) < 1e-9);
+    assert(Math.abs(f.lunarGeo.latitude + 85.5 * Math.PI / 180) < 1e-9);
+    assert.equal(top.y, 1);
+  }
+  const r = lunarPosition(f);
+  const thrust = a.add(b).addScaledVector(r, -2).multiplyScalar(100)
+    .addScaledVector(r, 4902.8 / r.length() ** 3);
+  const direction = f.forward.clone().multiplyScalar(top.x).addScaledVector(f.up, top.y).addScaledVector(f.right, top.z);
+  if (thrust.dot(r) > 0)
+    assert(lunarVector(f, direction).angleTo(thrust) < .001, "thrust follows braking at " + t);
+}
+assert(at(e.hazard).pitch > 30 && at(e.divert).pitch > 15);
 assert.equal(at(e.touch).speed, 0);
 assert(at(e.drive + 45).speed > 0);
 assert(at(e.cube + 30).speed > 0);
@@ -311,6 +341,8 @@ try {
   for (const [name, time] of [
     ["fairing-open", e.fairing + 3],
     ["separated", e.detach + 5],
+    ["braking", e.hazard],
+    ["vertical", e.vertical + 5],
     ["egress", e.flip + 7],
     ["lowering", e.cube + 30],
     ["mapping", e.lidar + 70],
@@ -324,6 +356,14 @@ try {
     );
     if (name === "mapping" || name === "traction")
       assert.match(await page.innerText("#navTravel"), /\d{3}°/);
+    if (name === "braking") {
+      const elevation = parseInt(await page.innerText("#navTop td:last-child"));
+      assert(elevation > 35 && elevation < 65, "retrograde thrust during hazard detection");
+    }
+    if (name === "vertical") {
+      assert.equal(await page.innerText("#navTop td:last-child"), "+90°");
+      assert.equal(await page.innerText("#navTravel td:last-child"), "-90°");
+    }
     if (process.env.GRIFFIN_SHOTS) {
       await page.keyboard.press("h");
       await page.screenshot({ path: "screenshots/griffin-" + name + ".png" });

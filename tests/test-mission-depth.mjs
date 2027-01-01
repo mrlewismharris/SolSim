@@ -10,6 +10,7 @@ import { apollo11 } from "../src/spacecraft/apollo-events.mjs";
 import { apolloOrbit } from "../src/spacecraft/apollo-orbit.js";
 import { bake } from "../src/spacecraft/griffin-hardware.js";
 import { regolith } from "../src/spacecraft/lunar-regolith.js";
+import { roverClearance } from "../src/spacecraft/griffin-traverses.mjs";
 import { tranquilityFloor } from "../src/spacecraft/tranquility.js";
 
 // Project thin details into the same 24-bit depth buffer as the ground.
@@ -67,7 +68,7 @@ checkFaces(assembly); // Adjoining edges are allowed.
 
 for (const site of [
   { seed: 19690720, clearRadius: 6.4, floor: tranquilityFloor },
-  { seed: 417, clearRadius: 2.3, relief: 1, roverRoutes: true },
+  { seed: 417, clearRadius: 2.3, relief: 1, roverRoutes: roverClearance },
 ]) {
   const terrain = new Group();
   const rocks = regolith(terrain, site);

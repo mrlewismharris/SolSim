@@ -4,7 +4,19 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2027-01-01 · Advanced cinematic editor and output presets
+## 2027-01-01 · Griffin-1 lunar descent and rover drives
+
+### Major changes
+
+- **Added** turning routes for FLIP and CubeRover with individual wheel motion, curved tyre tracks and all seven drives in [Guided mission](docs/missions.md#griffin-1).
+- **Modified** Griffin’s descent to match its pitch to braking and vertical support. The lander turns upright when horizontal travel stops.
+
+### Minor changes
+
+- **Added** checks for descent attitude, gimbal readings, wheel motion, terrain alignment, rewind and guided playback.
+- **Modified** the default descent and rover views, the transition to the landing site and the active rover’s position and speed readouts.
+
+## 2027-01-01 · Advanced cinematic editor and output presets · [`8ab5f84`](https://github.com/mrlewismharris/SolSim/commit/8ab5f8412b6db7ae2236fc33e15dbaee5da177c4)
 
 ### Major changes
 

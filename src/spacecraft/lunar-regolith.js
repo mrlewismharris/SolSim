@@ -74,11 +74,11 @@ function soilMap(random) {
   return texture;
 }
 
-function dustMaterial(map, blend) {
+function dustMaterial(map, fade) {
   const material = new T.MeshLambertMaterial({
     vertexColors: true,
     normalMap: map,
-    transparent: blend,
+    transparent: !!fade,
   });
   // UV spacing in metres. Rotate layers and their gradients together.
   // Keeping the UVs on the terrain makes the grain stable while zooming.
@@ -109,12 +109,14 @@ function dustMaterial(map, blend) {
       normal = normalize(tbn * vec3(impactSlope + slope * mix(.245,.075,smoothstep(3.,22.,length(vViewPosition))),1.));
     `,
       );
-    if (blend) {
+    if (fade) {
       shader.uniforms.impactMap = { value: lunarRelief().texture };
       shader.uniforms.impactPeriod = { value: basePeriod };
+      shader.uniforms.siteFade = { value: fade };
       shader.fragmentShader = `
         uniform sampler2D impactMap;
         uniform float impactPeriod;
+        uniform vec2 siteFade;
       ` + shader.fragmentShader.replace(
         "#include <color_fragment>",
         `#include <color_fragment>
@@ -135,7 +137,7 @@ function dustMaterial(map, blend) {
         `
           // Keep the footprint inside the mesh boundary from every angle.
           float siteDistance = length((vNormalMapUv - .5) * 240.);
-          diffuseColor.a *= (1. - smoothstep(1550., 4050., siteDistance))
+          diffuseColor.a *= (1. - smoothstep(siteFade.x, siteFade.y, siteDistance))
                           * (1. - smoothstep(1050., 3800., length(vViewPosition)));
           if (diffuseColor.a < .001) discard;
           #include <opaque_fragment>
@@ -265,10 +267,7 @@ function scatter(parent, random, heightAt, map, site) {
         }
       }
       const path = site.roverRoutes
-        ? Math.min(
-            z >= 0 ? Math.abs(x) - 1.15 : Infinity,
-            x >= 0 ? Math.abs(z) - 0.29 : Infinity,
-          )
+        ? site.roverRoutes(x, z)
         : site.trail?.clearance(x, z) ?? Infinity;
       const clearance = Math.min(path, Math.hypot(x, z) - site.clearRadius);
       const radius = fine
@@ -313,9 +312,10 @@ export function regolith(parent, site) {
     : roverFloor(random, site);
   const points = floor.attributes.position;
   const map = soilMap(random);
-  const ground = new T.Mesh(floor, dustMaterial(map, !!site.floor));
+  const fade = site.floor ? new T.Vector2(1550, 4050) : new T.Vector2(500, 1150);
+  const ground = new T.Mesh(floor, dustMaterial(map, fade));
   // Draw the blended ground before contact shadows, dust and engine gas.
-  if (site.floor) ground.renderOrder = -2;
+  ground.renderOrder = -2;
   ground.receiveShadow = true;
   ground.userData.receiverOnly = true;
   ground.userData.pickSurface = true;
@@ -334,7 +334,7 @@ export function regolith(parent, site) {
       : y(stride + 1) * (a + b - 1) + y(1) * (1 - b) + y(stride) * (1 - a);
   }
   if (site.trail) ground.material.map = site.trail.map;
-  site.onTerrain?.(heightAt, floor);
+  site.onTerrain?.(heightAt, floor, ground);
   const rocks = new T.Group();
   parent.add(rocks);
   ground.material.aoMap = scatter(rocks, random, heightAt, map, site);
@@ -359,10 +359,10 @@ function roverFloor(random, site) {
     const x = points.getX(i),
       z = points.getZ(i),
       radius = Math.hypot(x, z);
-    const apron =
-      smoothstep(radius, 3, 12) *
-      smoothstep(Math.abs(x), 2, 5) *
-      smoothstep(Math.abs(z), 1.3, 4);
+    // Keep the landing pad and swept wheel paths level. Leave a cell
+    // diagonal around each path so its triangles stay under the treads.
+    const clearance = radius < 48 ? site.roverRoutes(x, z) : Infinity;
+    const apron = smoothstep(radius, 3, 12) * smoothstep(clearance, 1.4, 4);
     const ridge = smoothstep(radius, 48, 112);
     let h =
       0.25 * Math.sin(x * 0.33) + 0.38 * Math.cos(z * 0.21) + random() * 0.18;
@@ -384,7 +384,11 @@ function roverFloor(random, site) {
           random() * 0.29);
     // Stretch only the outer cells towards the horizon. The central grid
     // stays uniform for heightAt and the UVs retain their metre scale.
-    const edge = Math.max(0, Math.max(Math.abs(x), Math.abs(z)) - 96);
+    // Fade out metre-scale relief before stretching the outer cells.
+    // Otherwise a single crater rim becomes a long ridge from above.
+    const extent = Math.max(Math.abs(x), Math.abs(z));
+    h = lerp(h, 4 * site.relief, smoothstep(extent, 75, 96));
+    const edge = Math.max(0, extent - 96);
     const scale = 1 + 9 * (edge / 24) ** 3;
     if (edge > 0) {
       const distance = radius * scale;

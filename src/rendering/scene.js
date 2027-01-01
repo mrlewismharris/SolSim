@@ -882,7 +882,16 @@ export function render(date, pos, geo, rate, remote, profile) {
       const surface = flight.artemis ? 0 :
         T.MathUtils.smoothstep(t, e.touch - 180, e.touch - 90) -
         (flight.surface ? 0 : T.MathUtils.smoothstep(t, e.ascent, e.ascent + 40));
-      if (surface > 0 && !flight.eagle) look.applyAxisAngle(side, -surface * 13 * rad);
+      if (surface > 0 && !flight.eagle) {
+        look.applyAxisAngle(side, -surface * 13 * rad * (1 - (flight.surface?.driveView ?? 0)));
+      }
+      if (flight.surface && lessonPanel.hidden) {
+        // See Griffin's braking from the side instead of looking down
+        // its flight path. Keep the Moon lesson's own camera angle.
+        const broadside = T.MathUtils.smoothstep(t, e.pdi - 90, e.pdi) -
+          T.MathUtils.smoothstep(t, e.touch + 15, e.touch + 120);
+        look.applyAxisAngle(up, (116 * broadside - flight.surface.azimuth) * rad);
+      }
       const chute = flight.chute;
       if (chute > 0) look.applyAxisAngle(side, -chute * 12 * rad);
       const minHeight =
