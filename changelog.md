@@ -4,7 +4,14 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2027-01-02 · STS-31, catalogue filters and replay performance
+## 2027-01-02 · Focus ring alignment
+
+### Minor changes
+
+- **Added** replay checks for the focus ring on Earth and the Moon with Mission control in all three positions.
+- **Modified** the focus ring to use the camera’s final projection so it stays centred on the selected object.
+
+## 2027-01-02 · STS-31, catalogue filters and replay performance · [`7a2d61f`](https://github.com/mrlewismharris/SolSim/commit/7a2d61f5c0c09375739c44a8bc4e43a1fe124823)
 
 ### Major changes
 

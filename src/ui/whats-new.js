@@ -4,7 +4,7 @@ import "../styles/whats-new.css";
 // Keep one entry per UTC day, newest first. Bump published for same-day additions too.
 const updates = [
   {
-    published: "2027-01-02T01:06:17Z",
+    published: "2027-01-02T01:32:59Z",
     Features: [
       "Filter playable missions in the Catalogue by Main missions, Test flights & events or Concept Missions.",
       "Open Hubble’s entry in the satellite catalogue and follow its launch replay link to STS-31.",
@@ -13,6 +13,7 @@ const updates = [
       "Fly Discovery on STS-31. Watch Hubble’s solar array stall, see Canadarm release the telescope and glide back to Edwards. Guided includes NASA TV footage.",
     ],
     Fixes: [
+      "The blue focus ring stays centred on the selected object when you move Mission control.",
       "Mission clocks and instruments update more smoothly during liftoff.",
       "Artemis and STS-31 replays prepare booster flames during countdown to reduce the pause at ignition.",
       "Pausing over Earth reduces graphics load while the view stays still.",

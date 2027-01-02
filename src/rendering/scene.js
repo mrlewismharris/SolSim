@@ -57,7 +57,7 @@ import {
 } from "astronomy-engine";
 import { updatePlanets, renderPlanets } from "./planets.js";
 import { drawPatterns } from "./patterns.js";
-import { focusedReceiver, isTracking, pointCamera, frameApollo, markApollo, markLandmark, markConjunction, selectedRadiant } from "../camera/targets.js";
+import { focusedReceiver, isTracking, pointCamera, frameApollo, markApollo, markLandmark, markSkyTarget, markConjunction, selectedRadiant } from "../camera/targets.js";
 import { renderStars, updateStarFrame } from "./stars.js";
 import { renderMeteors } from "./meteors.js";
 import { drawLabels } from "../ui/labels.js";
@@ -1248,7 +1248,7 @@ export function render(date, pos, geo, rate, remote, profile) {
     solarFrame(date, equatorialRotation, sidereal, view, camera, uniforms);
   }
   if (!pose && approach) camera.quaternion.slerp(approach.rotation, approach.turn);
-  if (!pose) pointCamera(
+  const markerDirection = !pose && pointCamera(
     camera,
     view,
     vertical,
@@ -1416,6 +1416,7 @@ export function render(date, pos, geo, rate, remote, profile) {
     // Distant bodies in the sky pass have no depth writes.
     else if (key !== "subject") capture.focusPower = 0;
   }
+  if (markerDirection) markSkyTarget(camera, markerDirection);
   if (lunarLesson) markLunarView(camera, uniforms);
   markPlanetView(view, camera, uniforms);
   markLandmark(camera, !uiHidden && landmark);

@@ -81,7 +81,7 @@ try {
     document.querySelector("#when").value = "2026-12-17T13:04:00";
     document.querySelector("#timeForm").requestSubmit();
   });
-  async function action(q, label) {
+  async function action(q, label, mode = "third") {
     await p.keyboard.press("/");
     await p.fill("#globalSearch", q);
     await p.getByRole("button", { name: label, exact: true }).first().click();
@@ -89,7 +89,7 @@ try {
       () =>
         !sim.view.departure && (!sim.view.pair || sim.view.pair.progress === 1),
     );
-    assert.ok(await p.isVisible('[data-mode="third"].active'));
+    assert.ok(await p.isVisible('[data-mode="' + mode + '"].active'));
   }
   async function checkSun() {
     const angles = await p.evaluate(() => {
@@ -529,6 +529,39 @@ try {
     assert.ok(drift < 5, "Apollo pan to orbit jumped " + drift + " px");
     assert.ok(await p.evaluate(() => sim.pickFrame().orbitModel !== sim.pickFrame().group));
   }
+
+  // Mission control moves the optical centre. Compare the ring to the sky
+  // renderer's actual direction, including when the dock moves mid-focus.
+  await action("Artemis I", "Go to Artemis I");
+  await p.click("#playReplay");
+  await p.selectOption("#phaseJump", "far");
+  async function checkRing(name, dock) {
+    await p.selectOption("#missionDock", dock);
+    await p.waitForFunction(dock => {
+      const { replayShift, replayLift } = sim.pickFrame();
+      return dock === "bottom" ? replayLift > 0 : dock === "left" ? replayShift > 0 : replayShift < 0;
+    }, dock);
+    await p.waitForSelector("#aimPoint");
+    const error = await p.evaluate(name => {
+      const { camera, sky } = sim.pickFrame();
+      const ray = name === "Earth" ? sky.eye.value.clone().negate() : sky.moon.value.clone();
+      const centre = ray.normalize().add(camera.position).project(camera);
+      const ring = document.querySelector("#aimPoint").getBoundingClientRect();
+      return Math.hypot(
+        ring.left + ring.width / 2 - (1 + centre.x) * innerWidth / 2,
+        ring.top + ring.height / 2 - (1 - centre.y) * innerHeight / 2,
+      );
+    }, name);
+    assert.ok(error < 1, name + " ring missed by " + error + " px with the dock on the " + dock);
+  }
+  await action("Earth", "Focus Earth");
+  await checkRing("Earth", "left");
+  await checkRing("Earth", "bottom");
+  await action("Moon", "Focus Moon");
+  await checkRing("Moon", "left");
+  await p.click('[data-mode="free"]');
+  await action("Earth", "Focus Earth", "free");
+  await checkRing("Earth", "right");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | [Explore Missions views](../missions.md) | Choose a scrolling split view, a six-photo gallery or a horizontal timeline. Each flight has a type badge. Split view opens first with up to 50 missions per page. The browser remembers the view, sort order and last selected mission. | Complete |
 | Ground track centring | Name the tracked object on the map control and globe. During replays, use “Centre selected object” as the target changes. | Complete |
+| Focus ring alignment | Keep the blue ring centred on the selected object in Third person and Free look when Mission control moves to either side or the bottom of the screen. | Complete |
 | Guided landmark Focus | Frame landmarks as the guide describes them and label geographic targets. On the Spirit of St. Louis, pan and zoom from above the tail. Resume the automatic camera after each close-up. Manual camera choices take priority. | Complete |
 | Ground spectator views | Track takeoffs and launches from the ground. Use the broadcast framing when available. The Wright Flyer, Spirit of St. Louis and SR-71 also have a selectable Ground spectator camera. | Complete |
 | [Guide recordings and automatic cameras](../missions.md#mission-recordings) | Follow Apollo 11, both Starlink launches and both Artemis missions at 1×. Jump to short TV excerpts on Vostok 1 and Historical Soyuz 5. [Coverage limits and missing recordings](../sources.md#mission-recordings) include the predicted Griffin flight and the untimed Soviet edits. | Complete |

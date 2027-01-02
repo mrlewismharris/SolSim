@@ -443,20 +443,29 @@ export function markApollo(camera, pair) {
   marker.classList.toggle("satelliteTarget", !pair.blocked && pair.position.length() > 800);
   marker.dataset.craft = pair.apollo + (pair.blocked ? " · Behind Moon" : "");
 }
-// The primary stays centred. Mark the companion at its
-// projected position, including any manual shift of the camera frustum.
-const companionDirection = new T.Vector3();
-export function markConjunction(camera, name, sky) {
+
+// Sky directions already originate at the eye. Apply only the camera's
+// rotation, then the final projection including the mission and guide offsets.
+const screenDirection = new T.Vector3();
+export function markSkyTarget(camera, direction, obscured = false) {
   const marker = $("aimPoint");
-  const dir = planets[name].dir;
-  const screen = companionDirection.copy(dir).transformDirection(camera.matrixWorldInverse);
-  const behind = screen.z >= 0 || dir.distanceTo(sky.moon.value) < sky.moonRadius.value;
+  const screen = screenDirection.copy(direction).transformDirection(camera.matrixWorldInverse);
+  if (obscured || screen.z >= 0) {
+    marker.hidden = true;
+    return;
+  }
   screen.applyMatrix4(camera.projectionMatrix);
-  marker.hidden = behind || Math.abs(screen.x) > 1 || Math.abs(screen.y) > 1;
+  marker.hidden = Math.abs(screen.x) > 1 || Math.abs(screen.y) > 1;
   if (marker.hidden) return;
   marker.style.left = (50 + 50 * screen.x) + "%";
   marker.style.top = (50 - 50 * screen.y) + "%";
-  if (marker.dataset.craft !== name) marker.dataset.craft = name;
+}
+
+export function markConjunction(camera, name, sky) {
+  const marker = $("aimPoint");
+  const dir = planets[name].dir;
+  markSkyTarget(camera, dir, dir.distanceTo(sky.moon.value) < sky.moonRadius.value);
+  if (!marker.hidden && marker.dataset.craft !== name) marker.dataset.craft = name;
 }
 // Average unit directions so patterns crossing zero right ascension stay
 // together. Fit the outermost star regardless of how the sky is rotated.
@@ -655,6 +664,7 @@ export function pointCamera(
     $("visibility").textContent = status;
   if (focused && $("pickLock").textContent === "Unlock")
     $("pickStatus").textContent = flight ? "Flying to " + name : visibility;
+  let markerDirection;
   if (focused) {
     const size = pattern ? Math.sin(patternRadius) : remote
       ? 0.05 / remote.delta.length()
@@ -672,22 +682,20 @@ export function pointCamera(
       marker.classList.toggle("satelliteTarget", !!remote);
       marker.hidden = !!flight || (hidden && !sky.clearSky.value) ||
         (!remote && (size * innerHeight * view.zoom > 9 || (name === "Sun" && !view.body)));
-      if (!marker.hidden) {
-        const local = target.clone().applyQuaternion(camera.quaternion.clone().invert());
-        const scale = -50 * view.zoom / (local.z * Math.tan(23 * Math.PI / 180));
-        marker.style.left = 50 + local.x * scale / camera.aspect + "%";
-        marker.style.top = 50 - local.y * scale + "%";
-      }
-      return;
+      return marker.hidden ? null : target;
     }
-    if (!sky.lunarLesson.value && view.skyEvent?.type !== "conjunction") $("aimPoint").hidden =
-      !!flight ||
-      !!pattern ||
-      !!picked?.radiant ||
-      view.skyEvent?.type === "zodiac" ||
-      (isISS && !remote) ||
-      (hidden && !sky.clearSky.value) ||
-      size * innerHeight * view.zoom > 9;
+    if (!sky.lunarLesson.value && view.skyEvent?.type !== "conjunction") {
+      const marker = $("aimPoint");
+      marker.hidden =
+        !!flight ||
+        !!pattern ||
+        !!picked?.radiant ||
+        view.skyEvent?.type === "zodiac" ||
+        (isISS && !remote) ||
+        (hidden && !sky.clearSky.value) ||
+        size * innerHeight * view.zoom > 9;
+      if (!marker.hidden) markerDirection = target;
+    }
     const top = Math.abs(vertical.dot(target)) > 0.99999999 ? north : vertical;
     if (flight) {
       const t = flight.duration
@@ -710,4 +718,5 @@ export function pointCamera(
       Math.PI;
   }
   lastOrientation.copy(camera.quaternion);
+  return markerDirection;
 }
