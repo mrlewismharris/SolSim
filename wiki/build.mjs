@@ -183,6 +183,7 @@ const descriptions = {
   wrightFlyer: "First takeoff beside the original photograph and flight profile",
   vostok1: "Two orange parachutes above the harness, with both descent tracks on the map",
   soyuz5: "Twisted parachute lines, the Continue button and the two Soyuz descent curves",
+  sts31: "Guided view of Hubble’s stalled solar array beside NASA TV and the Continue button",
   "sr71-inlet": "Guided close-up of the Blackbird’s inlet on desktop and mobile",
   photo: "Apollo 11 in Photo mode with the thirds grid and subject label enabled",
   cinematic: "Apollo 11 during ascent with a caption, telemetry, map, gimbal and UTC clock beside a timeline with a mission time jump",

@@ -124,6 +124,27 @@ try {
     assert.match(log, /GPU - \(passes\)/);
   }
 
+  if (filtered) {
+    await page.locator("#systemButton").evaluate(el => el.click());
+    await page.locator("#quickPlayback").evaluate(el => el.click());
+    // Wait for a settled interval after pausing, including any pending
+    // texture uploads. No new cloud draw should be needed without a change.
+    await page.waitForFunction(() =>
+      window.solSimProfile.stages.some(s => s.name === "Earth & clouds") &&
+      !window.solSimProfile.stages.some(s => s.name === "Clouds & shadows"));
+    const firstCell = await page.locator("#frameRows td").first().elementHandle();
+    await record.click();
+    await page.waitForFunction(() => parseInt(document.querySelector("#frameCount").textContent) >= 5);
+    await page.locator("#cloudShadows").evaluate(el => el.click());
+    await page.waitForFunction(() =>
+      window.solSimProfile.stages.some(s => s.name === "Clouds & shadows"));
+    await record.click();
+    const paused = await readLog();
+    const draws = paused.match(/^Clouds & shadows\s+[\d.]+\s+[-\d.]+\s+1\s+2\s+0\s+0$/gm);
+    assert.equal(draws?.length, 1, "refresh the cached cloud pass once for a settings change");
+    assert.ok(await firstCell.evaluate(cell => cell.isConnected), "reuse live profiler cells");
+  }
+
   await page.addInitScript(() => {
     const proto = WebGL2RenderingContext.prototype;
     const getExtension = proto.getExtension;

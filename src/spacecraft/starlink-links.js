@@ -30,17 +30,19 @@ function candidate(item) {
     year: omm ? Number(item.launch.slice(0, 4)) : 2000 + Number(a.slice(9, 11)),
   };
 }
+const peerLimit = 32;
 let catalogue, candidates, shortlist, lastTime, lastId, lastRocket;
 export function nearbyStarlinks(item, date, geo, items, orbit, train, rocket = false) {
   const source = earthPoint(geo);
   if (items !== catalogue) {
     catalogue = items;
-    candidates = Array.from(items.values()).filter(isStarlink).map(candidate);
-    shortlist = null;
+    candidates = shortlist = null;
   }
   let peers = train;
   if (!peers) {
     if (!shortlist || lastId !== item.id || lastRocket !== rocket || Math.abs(+date - lastTime) >= 10000) {
+      // During deployment the train already supplies every peer.
+      candidates ??= Array.from(items.values()).filter(isStarlink).map(candidate);
       lastTime = +date;
       lastId = item.id;
       lastRocket = rocket;
@@ -49,18 +51,25 @@ export function nearbyStarlinks(item, date, geo, items, orbit, train, rocket = f
       const ranked = [];
       for (const c of candidates) {
         if (c.item.id === item.id || year < c.year || (rocket && c.item.group === item.group)) continue;
-        const days = (+date - c.epoch) / 86400000;
+        const days = (lastTime - c.epoch) / 86400000;
         const node = c.node + days * c.drift - theta;
         const u = c.phase + days * c.motion;
-        const x = Math.cos(u), y = Math.sin(u) * c.cos;
-        const dx = source.x - c.radius * (x * Math.cos(node) - y * Math.sin(node));
-        const dy = source.y - c.radius * Math.sin(u) * c.sin;
-        const dz = source.z + c.radius * (x * Math.sin(node) + y * Math.cos(node));
+        const sinU = Math.sin(u), sinNode = Math.sin(node), cosNode = Math.cos(node);
+        const x = Math.cos(u), y = sinU * c.cos;
+        const dx = source.x - c.radius * (x * cosNode - y * sinNode);
+        const dy = source.y - c.radius * sinU * c.sin;
+        const dz = source.z + c.radius * (x * sinNode + y * cosNode);
         const distance = dx * dx + dy * dy + dz * dz;
-        if (Number.isFinite(distance)) ranked.push({ item: c.item, distance });
+        // Only the nearest 32 get propagated. Insert after ties to preserve
+        // catalogue order without allocating and sorting thousands of rows.
+        if (!Number.isFinite(distance) ||
+            (ranked.length === peerLimit && distance >= ranked[peerLimit - 1].distance)) continue;
+        let index = ranked.length;
+        while (index && ranked[index - 1].distance > distance) index--;
+        ranked.splice(index, 0, { item: c.item, distance });
+        if (ranked.length > peerLimit) ranked.pop();
       }
-      ranked.sort((a, b) => a.distance - b.distance);
-      shortlist = ranked.slice(0, 32).map(row => row.item);
+      shortlist = ranked.map(row => row.item);
     }
     peers = [];
     for (const other of shortlist) {

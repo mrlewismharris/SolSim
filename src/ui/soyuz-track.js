@@ -1,3 +1,4 @@
+import { setText as label } from "./readout.js";
 import { soyuz5, soyuz5Planned, events, plannedEvents } from "../spacecraft/soyuz-events.mjs";
 import { soyuzGeo } from "../spacecraft/soyuz-orbit.js";
 import "../styles/soyuz.css";
@@ -7,7 +8,6 @@ const panel = $("soyuzTrack");
 const [title, metric, left, right] = panel.querySelectorAll("strong, span");
 const canvas = panel.querySelector("canvas"), ctx = canvas.getContext("2d");
 const cyan = "#65e6ff", amber = "#ffc486";
-const label = (node, value) => { if (node.textContent !== value) node.textContent = value; };
 
 // Plot both returns on one true time scale from the start of each burn.
 // The tracks use the actual simulated heights, independently of the

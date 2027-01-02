@@ -1,3 +1,4 @@
+import { setText as set } from "./readout.js";
 import { northbound, southbound, crossing } from "../spacecraft/sputnik-tracking.mjs";
 import { sputnik1 } from "../spacecraft/sputnik-events.mjs";
 import { optical } from "../spacecraft/sputnik-optical.mjs";
@@ -10,7 +11,6 @@ const [turn, elements, inertial, low, high] = panel.querySelectorAll("strong, sp
 const open = document.getElementById("sputnikLogOpen");
 const canvas = panel.querySelector("canvas");
 const ctx = canvas.getContext("2d");
-const set = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 let lastSamples, lastHeight;
 
 // Match the two projections above the profile. Use a fixed 1,000 km scale

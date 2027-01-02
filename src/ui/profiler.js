@@ -1,5 +1,6 @@
 import { FrameProfile } from "./frame-timing.mjs";
 import { cost, frameLog, summarize } from "./frame-log.mjs";
+import { setText } from "./readout.js";
 
 const $ = id => document.getElementById(id);
 const canvas = $("space");
@@ -14,10 +15,10 @@ const count = $("frameCount");
 const limit = 3600;
 
 function cells(row, stage) {
-  row.replaceChildren();
-  row.insertCell().textContent = stage.name;
+  setText(row.cells[0] ?? row.insertCell(), stage.name);
+  let i = 1;
   for (const ms of [stage.cpuMs, stage.cpuPeakMs, stage.gpuMs, stage.gpuPeakMs])
-    row.insertCell().textContent = ms == null ? "—" : ms.toFixed(2);
+    setText(row.cells[i++] ?? row.insertCell(), ms == null ? "—" : ms.toFixed(2));
 }
 
 function publish(frames) {
@@ -25,20 +26,19 @@ function publish(frames) {
   const stats = summarize(frames);
   stats.gpuAvailable = !!profile.timer;
   window.solSimProfile = stats;
-  summary.textContent = stats.frameMs.toFixed(1) + " ms/frame · " +
-    stats.framePeakMs.toFixed(1) + " ms peak";
+  setText(summary, stats.frameMs.toFixed(1) + " ms/frame · " +
+    stats.framePeakMs.toFixed(1) + " ms peak");
   cells($("frameTotal"), stats);
-  rows.replaceChildren(
-    ...stats.stages.slice(0, 8).map(stage => {
-      const row = document.createElement("tr");
-      row.style.setProperty("--share", 100 * cost(stage) / (cost(stats.stages[0]) || 1) + "%");
-      cells(row, stage);
-      return row;
-    }),
-  );
-  note.textContent = profile.timer
+  const top = stats.stages.slice(0, 8);
+  while (rows.rows.length > top.length) rows.deleteRow(-1);
+  top.forEach((stage, i) => {
+    const row = rows.rows[i] ?? rows.insertRow();
+    row.style.setProperty("--share", 100 * cost(stage) / (cost(top[0]) || 1) + "%");
+    cells(row, stage);
+  });
+  setText(note, profile.timer
     ? `GPU samples · ${stats.gpuSamples} totals · ${stats.gpuPassSamples} breakdowns`
-    : "GPU timing unavailable";
+    : "GPU timing unavailable");
 }
 
 const toggles = ["lowQuality", "fxaa", "lowCloud", "midCloud", "highCloud",
@@ -120,7 +120,7 @@ export function beginFrame(now) {
   else intervals++;
   if (now - start >= 750) {
     const interval = (now - start) / intervals;
-    if (!fps.hidden) fps.textContent = (1000 / interval).toFixed(1) + " FPS";
+    if (!fps.hidden) setText(fps, (1000 / interval).toFixed(1) + " FPS");
     if (profile) publish(profile.takeReady());
     start = now;
     intervals = 0;
@@ -133,7 +133,7 @@ export function beginFrame(now) {
     if (frame.number === limit) stop("frame limit reached");
     else if (frame.number === 1 || now - capture.updated >= 250) {
       capture.updated = now;
-      count.textContent = frame.number + (frame.number === 1 ? " frame" : " frames");
+      setText(count, frame.number + (frame.number === 1 ? " frame" : " frames"));
     }
   }
   profile.phase("Frame setup");

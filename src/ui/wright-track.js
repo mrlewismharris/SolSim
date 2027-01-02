@@ -1,3 +1,4 @@
+import { setText } from "./readout.js";
 import { trials, wrightFlyer } from "../spacecraft/wright-events.mjs";
 import { wrightFlight } from "../spacecraft/wright-flight.js";
 import "../styles/wright.css";
@@ -54,7 +55,7 @@ export function updateWrightTrack(f) {
     "Propellers ≈ " + Math.round(rpm * 8/23) + " rpm",
   ];
   fields.forEach((node, i) => {
-    if (node.textContent !== labels[i]) node.textContent = labels[i];
+    setText(node, labels[i]);
   });
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = "#bbd9e52e";

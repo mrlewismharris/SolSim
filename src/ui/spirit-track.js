@@ -1,3 +1,4 @@
+import { setText } from "./readout.js";
 import { geoAzimuthalEquidistant, geoGraticule10, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 import land from "world-atlas/land-110m.json";
@@ -51,10 +52,6 @@ function prepareChart() {
     g.fill();
   }
   return { background, track };
-}
-
-function setText(el, value) {
-  if (el.textContent !== value) el.textContent = value;
 }
 
 export function updateSpiritTrack(f) {

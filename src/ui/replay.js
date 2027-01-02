@@ -1,3 +1,4 @@
+import { setText } from "./readout.js";
 import { clock, times } from "../spacecraft/missions.js";
 import { distance, speedPerHour, surfaceSpeedParts, useSurfaceSpeed } from "./units.mjs";
 import { createMissionCamera } from "./mission-camera.mjs";
@@ -19,12 +20,10 @@ import { wrightAvailable, wrightCamera, wrightCameras } from "../camera/wright-b
 import { soyuzAvailable, soyuzCamera, soyuzCameras } from "../camera/soyuz-broadcast.mjs";
 import { isSoyuz, soyuzScenarios } from "../spacecraft/soyuz-scenarios.mjs";
 import { vostokAvailable, vostokCamera, vostokCameras } from "../camera/vostok-broadcast.mjs";
+import { sts31Available, sts31Camera, sts31Cameras } from "../camera/sts31-broadcast.mjs";
 import { sputnikAvailable, sputnikCamera, sputnikCameras } from "../camera/sputnik-broadcast.mjs";
 import "../styles/replay.css";
 const $ = (id) => document.getElementById(id);
-function setText(element, value) {
-  if (element.textContent !== value) element.textContent = value;
-}
 // Starlink shots also depend on which stage the replay is following.
 const broadcasts = {
   ...Object.fromEntries(soyuzScenarios.map(({ id }) => [id,
@@ -33,6 +32,7 @@ const broadcasts = {
   sr71: { camera: sr71Camera, available: sr71Available, options: sr71Cameras },
   wrightFlyer: { camera: wrightCamera, available: wrightAvailable, options: wrightCameras },
   vostok1: { camera: vostokCamera, available: vostokAvailable, options: vostokCameras },
+  sts31: { camera: sts31Camera, available: sts31Available, options: sts31Cameras },
   sputnik1: { camera: sputnikCamera, available: sputnikAvailable, options: sputnikCameras },
   "56287": { camera: falconCamera, available: falconAvailable, options: falconCameras },
   starlink313: { camera: flight16Camera, available: flight16Available, options: flight16Cameras },
@@ -50,6 +50,7 @@ function cameraOptions(mission) {
   if (options) {
     label.parentElement.title = mission.id === "sputnik1" ? "Follow virtual views from Baikonur through satellite release and orbital decay" :
       mission.id === "artemis1" || mission.id === "artemis2" ? "Follow SLS and Orion from Kennedy to the Moon and back" :
+      mission.id === "sts31" ? "Follow Discovery from Kennedy through Hubble deployment to Edwards" :
       mission.id === "spirit" ? "Follow the Ryan NYP from Roosevelt Field to Le Bourget" :
       mission.id === "sr71" ? "Follow the Blackbird from Beale through both passes and back" :
       mission.id === "wrightFlyer" ? "Follow all four trials from the launch rail to the sand" :
@@ -162,6 +163,7 @@ export function replayControls(m, exit, current, setTime, rate, inspectIssue) {
   $("followBooster").parentElement.hidden = finite;
   $("starlinkPayload").hidden = finite;
   $("flightNote").textContent = blackbird ? "Estimated times and flight path · Modern terrain"
+    : m.sts31 ? "Reconstructed trajectory · Modern terrain · NASA event times where recorded"
     : spirit ? "Reconstructed route, weather and fuel · Times between takeoff and landing estimated"
     : wright ? "Reconstructed flight · Estimated intervals and control movements" : sputnik || vostok || soyuz
     ? m.motion + " path · Virtual cameras · Modern imagery"
@@ -275,7 +277,7 @@ export function replayControls(m, exit, current, setTime, rate, inspectIssue) {
   const updateScrubber = setupScrubber($("missionScrub"), hint, e, elapsed, seek);
   setupSeek($("replaySeek"), e.pad, e.catalogue ?? e.end, elapsed, seek);
   $("flightHeight").title = aircraft ? "Altitude above mean sea level" : wright ? "Height above the resting skid position" : "";
-  $("flightSpeed").title = wright || aircraft ? "Ground speed" : sputnik || vostok || soyuz ? "Speed relative to the rotating Earth" : "";
+  $("flightSpeed").title = wright || aircraft ? "Ground speed" : m.sts31 || sputnik || vostok || soyuz ? "Speed relative to the rotating Earth" : "";
   $("missionTitle").textContent = blackbird ? m.title + " · 61-7958" : m.vehicle + " · " + m.title;
   $("cameraCue").dataset.mission = m.title;
   $("missionSite").textContent = m.site + " · " + m.name;
@@ -302,39 +304,40 @@ export function replayControls(m, exit, current, setTime, rate, inspectIssue) {
     updateScrubber(t, time);
     const timer = $("missionTime");
     if (timer.textContent !== time) {
-      timer.textContent = time;
+      setText(timer, time);
       timer.classList.toggle("fractional", time.includes("."));
       timer.setAttribute("aria-label", "Go to mission time · " + time);
     }
     if (!finite && t > e.end && orbit && !state) {
       const ended = orbit.pos.absent;
-      $("flightStage").textContent = ended ? "Replay ended" : "In orbit";
-      $("flightHeight").textContent = ended ? "" : distance(orbit.geo.height, 2);
+      setText($("flightStage"), ended ? "Replay ended" : "In orbit");
+      setText($("flightHeight"), ended ? "" : distance(orbit.geo.height, 2));
       const { x, y, z } = orbit.pos.velocity;
-      $("flightSpeed").textContent = ended ? "" : speedPerHour(Math.hypot(x, y, z) * 3600);
-      $("flightNote").textContent = ended ? "Replay-only path ends at 24 h" :
-        t < e.catalogue ? "Estimated paths · gold dots show other payloads" : starship ? "24 catalogue orbits · extrapolated" : "18 catalogue orbits · extrapolated";
+      setText($("flightSpeed"), ended ? "" : speedPerHour(Math.hypot(x, y, z) * 3600));
+      setText($("flightNote"), ended ? "Replay-only path ends at 24 h" :
+        t < e.catalogue ? "Estimated paths · gold dots show other payloads" : starship ? "24 catalogue orbits · extrapolated" : "18 catalogue orbits · extrapolated");
       return;
     }
-    if (!finite) $("flightNote").textContent = starship && t >= e.deploy && t <= e.end
+    if (!finite) setText($("flightNote"), starship && t >= e.deploy && t <= e.end
       ? (orbit.train?.length ?? 0) + (state?.deployed || !state ? 1 : 0) + " / 24 released · order and timing estimated"
-      : defaultNote;
+      : defaultNote);
     if (starship && !state && t >= e.deploy) {
-      $("flightStage").textContent = "In orbit";
-      $("flightHeight").textContent = distance(orbit.geo.height, 2);
-      $("flightSpeed").textContent = speedPerHour(orbit.pos.velocity.length() * 3600);
+      setText($("flightStage"), "In orbit");
+      setText($("flightHeight"), distance(orbit.geo.height, 2));
+      setText($("flightSpeed"), speedPerHour(orbit.pos.velocity.length() * 3600));
       return;
     }
     if (!state || t < e.pad || (finite && t > e.end)) {
-      $("flightStage").textContent =
+      setText($("flightStage"),
         t < e.pad
-          ? aircraft ? "Before the flight" : wright ? "Before the trials" : artemis || sputnik || vostok || soyuz ? "Before launch preparations" : "Before rollout"
+          ? aircraft ? "Before the flight" : wright ? "Before the trials" : m.sts31 || artemis || sputnik || vostok || soyuz ? "Before launch preparations" : "Before rollout"
           : griffin
             ? "Scenario complete"
-            : artemis ? "Afloat" : apollo || vostok || soyuz
+            : artemis ? "Afloat" : m.sts31 || apollo || vostok || soyuz
               ? "Recovered"
-              : aircraft ? "Flight ended" : wright ? "Trials ended" : sputnik ? "Re-entered" : "In orbit";
-      $("flightHeight").textContent = $("flightSpeed").textContent = "";
+              : aircraft ? "Flight ended" : wright ? "Trials ended" : sputnik ? "Re-entered" : "In orbit");
+      setText($("flightHeight"), "");
+      setText($("flightSpeed"), "");
       return;
     }
     if (sputnik && t === e.end) {
@@ -369,9 +372,9 @@ export function replayControls(m, exit, current, setTime, rate, inspectIssue) {
           : state.stage === "CubeRover"
             ? state.surface.cube
             : null;
-      $("flightHeight").textContent = rover
+      setText($("flightHeight"), rover
         ? Math.hypot(rover.x, rover.z).toFixed(2) + " m from lander"
-        : (state.altitude * 1000).toFixed(1) + " m";
+        : (state.altitude * 1000).toFixed(1) + " m");
     } else setText($("flightHeight"), distance(state.altitude, 2));
     if (artemis) $("flightSpeed").title = artemisSpeedLabel(state);
     setText($("flightSpeed"), useSurfaceSpeed(state)

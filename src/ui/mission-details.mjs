@@ -1,5 +1,6 @@
 import { artemis2Chapters } from "../spacecraft/artemis2-guide.mjs";
 import { artemisChapters } from "../spacecraft/artemis-guide.mjs";
+import { sts31Chapters } from "../spacecraft/sts31-guide.mjs";
 import { spiritChapters } from "../spacecraft/spirit-guide.mjs";
 import { sr71Chapters } from "../spacecraft/sr71-guide.mjs";
 import { wrightChapters } from "../spacecraft/wright-guide.mjs";
@@ -11,6 +12,16 @@ import { chapters } from "../spacecraft/apollo-guide.mjs";
 // added is the order in which replays became playable in SolSim. Use the
 // next number for new additions, sharing it for missions released together.
 export const missionDetails = {
+  sts31: {
+    added: 11,
+    program: "Space Shuttle",
+    type: "Earth orbit",
+    aliases: "NASA Hubble Space Telescope HST STS 31 STS31R Discovery OV-103 Shriver Bolden Hawley McCandless Sullivan Canadarm RMS Kennedy 39B Edwards",
+    guide: `${sts31Chapters.length} chapters with NASA footage, the countdown hold and Hubble’s stalled solar array`,
+    image: "/sts31/s31-10-035.jpg",
+    alt: "Hubble held by Discovery’s arm above Earth as the starboard solar array starts to deploy",
+    description: "Launch aboard Discovery and watch the crew lift Hubble out of the payload bay. See why two astronauts nearly made a spacewalk, then glide back to Edwards Air Force Base.",
+  },
   spirit: {
     added: 8,
     program: "Transatlantic flights",

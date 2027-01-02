@@ -1,13 +1,13 @@
 import * as T from "three";
+import { mapTexture } from "../rendering/map-texture.js";
 
 // Both National Map exports are centred on 28.627161 N, 80.620850 W.
 // Equal angular pixel spacing means unequal distances on the ground.
 // +X runs south and +Z west in the launcher's metre frame.
 export function artemisTerrain(root, daylight = false) {
   if (!globalThis.document?.createElementNS) return;
-  const loader = new T.TextureLoader();
-  const photo = loader.load("/cape/39b.webp");
-  const elevation = loader.load("/cape/39b-height.png");
+  const photo = mapTexture("/cape/39b.webp");
+  const elevation = mapTexture("/cape/39b-height.png");
   photo.colorSpace = T.SRGBColorSpace;
   photo.anisotropy = 8;
   const land = new T.PlaneGeometry(1108.4, 977.87, 144, 128).rotateX(-Math.PI / 2);

@@ -40,6 +40,7 @@ const labels = {
 function viewing(flight, camera, fallback) {
   if (!flight) return fallback;
   if (camera === "eva") return "Lunar EVA";
+  if (flight.mission?.sts31 && ["hubble", "array"].includes(camera)) return "Hubble · Discovery telemetry";
   if (camera === "reflector") return "Block A";
   if (flight.stage) return flight.stage;
   if (flight.booster) return "Booster";

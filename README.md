@@ -79,6 +79,7 @@ In Guided, use **1×** and **Auto-Switch Cameras** to follow [mission recordings
 | [Soyuz 5](docs/missions.md#soyuz-5) · [Compare the returns](docs/media/soyuz-returns.mp4) | Follow the [spacewalks, capsule exit and parachute rescue](docs/media/soyuz-spacewalk-recovery.mp4). Compare the emergency return with a simulated soft landing. |
 | [Apollo 11](docs/missions.md#apollo-11) | Follow Eagle to the lunar surface, then rejoin Columbia for the flight home. |
 | [SR-71 Blackbird](docs/missions.md#sr-71-blackbird) · [Preview](docs/media/sr71.mp4) | Cross the 25 km speed course both ways with Eldon Joersz and George Morgan. Watch an inlet unstart interrupt the second pass. |
+| [STS-31](docs/missions.md#sts-31) | Deploy Hubble from Discovery, troubleshoot the stalled solar array and land at Edwards. Watch NASA TV alongside the replay. |
 | [Artemis I](docs/missions.md#artemis-i) | Launch at night from Kennedy, watch the Moon cross Earth from Orion and return through a skip entry. |
 | [Starlink 6-2](docs/missions.md#starlink-6-2) | Switch between the Falcon 9 booster landing and the deployment of 21 satellites. |
 | [Artemis II](docs/missions.md#artemis-ii) | Fly with the crew of Integrity, watch Earth set behind the Moon and follow NASA’s cameras to splashdown. |

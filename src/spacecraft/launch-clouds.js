@@ -39,7 +39,9 @@ export function launchClouds(count, turbulence, smokeShader, trenchDepth, extra 
     new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      uniforms: { turbulence, sunlight, engine, ...extra },
+      // Pad steam and the booster trail use different clearance planes.
+      // Share their program so liftoff doesn't compile another shader.
+      uniforms: { turbulence, sunlight, engine, trenchDepth: { value: trenchDepth }, ...extra },
       vertexShader: `
     attribute vec4 centre, parameters;
     varying vec2 st;
@@ -47,12 +49,13 @@ export function launchClouds(count, turbulence, smokeShader, trenchDepth, extra 
     varying float clearance;
     varying vec3 fromJet;
     uniform vec4 engine;
+    uniform float trenchDepth;
     void main() {
       vec4 eye = modelViewMatrix*vec4(centre.xyz,1.);
       vec2 offset = position.xy*centre.w;
       eye.xy += offset;
       fromJet = eye.xyz - engine.xyz + 12. * modelViewMatrix[1].xyz;
-      clearance = (centre.y + ${trenchDepth.toFixed(3)} + dot(modelViewMatrix[1].xy,offset))/centre.w;
+      clearance = (centre.y + trenchDepth + dot(modelViewMatrix[1].xy,offset))/centre.w;
       st = position.xy;
       puff = parameters;
       gl_Position = projectionMatrix*eye;

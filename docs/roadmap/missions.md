@@ -11,6 +11,7 @@ A check in **Guide Includes Broadcast** means the guide offers [recorded TV or w
 | Vostok | [Vostok 1](../../docs/missions.md#vostok-1) · first human spaceflight · [cabin TV](../baikonur-tv.md) · [audit open](../../docs/vostok-audit.md) · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 1961-04-12 | ✓ | | | ✓ | ✓ |
 | Soyuz | [Soyuz 5](../../docs/missions.md#soyuz-5) · docking, two spacewalks with braced exits, a pivoting handrail and separate entries into Soyuz 4, seven guided equipment close-ups, emergency and planned returns, capsule exit, passenger aircraft sighting and parachute rescue · [transfer TV](../baikonur-tv.md) · [ascent and recovery evidence open](../../docs/soyuz-audit.md#remaining-evidence) · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 1969-01-15 | ✓ | | ✓ | ✓ | ✓ |
 | Apollo | [Apollo 11](../missions.md#apollo-11) · [launch film, spacecraft, lunar and recovery TV](../apollo-tv.md) · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 1969-07-16 | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Space Shuttle | [STS-31](../missions.md#sts-31) · Discovery deploys Hubble and lands at Edwards · 40 guided chapters and 19 camera views · [12 NASA TV excerpts](../sts31-tv.md) · [comparison open](../sts31-audit.md) | 1990-04-24 | ✓ | | | ✓ | ✓ |
 | Artemis | [Artemis I](../../docs/missions.md#artemis-i) · SLS Block 1, Orion’s two lunar flybys, distant retrograde orbit, skip entry and splashdown · [NASA TV in Guided](../artemis-tv.md) · [replay audit](../../docs/artemis.md) · [surface retest](../mission-depth.md) | 2022-11-16 | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Starlink | [Starlink 6-2](../missions.md#starlink-6-2) · [SpaceX webcast](../starlink-tv.md) · [surface retest](../mission-depth.md#checks-across-the-catalogue) | 2023-04-19 | ✓ | ✓ | | ✓ | ✓ |
 | Artemis | [Artemis II](../missions.md#artemis-ii) · Integrity crewed flyby, proximity operations, solar eclipse, entry and Pacific splashdown · [NASA coverage](../artemis2-tv.md) · [surface retest](../mission-depth.md) · [historical comparison open](../artemis2.md) | 2026-04-01 | ✓ | | ✓ | ✓ | ✓ |
@@ -25,7 +26,6 @@ A check in **Guide Includes Broadcast** means the guide offers [recorded TV or w
 | Voskhod | **[Voskhod 2](https://www.nasa.gov/humans-in-space/space-station-20th-spacewalking-history/)** · first spacewalk, by Alexei Leonov | 1965-03-18 | | | | | |
 | Saturn exploration | **[Cassini–Huygens](https://science.nasa.gov/mission/cassini-huygens/)** · Saturn orbit and Huygens’ descent to Titan | 1997-10-15 | | | | | |
 | Vostok | **[Vostok 6](https://starchild.gsfc.nasa.gov/docs/StarChild/whos_who_level2/tereshkova.html)** · Valentina Tereshkova, first woman in space | 1963-06-16 | | | | | |
-| Space Shuttle | **[STS-31](https://www.nasa.gov/mission/sts-31/)** · Hubble deployment from Discovery | 1990-04-24 | | | | | |
 | Comet exploration | **[Rosetta](https://www.esa.int/missions/about-us/directorates/science/rosetta/rosetta)** · Philae’s landing on comet 67P | 2004-03-02 | | | | | |
 | Crew Dragon | **[Demo-2](https://www.nasa.gov/news-release/nasa-astronauts-launch-from-america-in-historic-test-flight-of-spacex-crew-dragon/)** · first crewed Dragon flight to the ISS | 2020-05-30 | | | | | |
 | Viking | **[Viking 1](https://science.nasa.gov/mission/viking-1/)** · landing and surface experiments on Mars | 1975-08-20 | | | | | |
@@ -36,6 +36,7 @@ A check in **Guide Includes Broadcast** means the guide offers [recorded TV or w
 | Sputnik | **[Sputnik 2](https://www.nasa.gov/history/60-years-ago-the-first-animal-in-orbit/)** · Laika, the first animal to orbit Earth | 1957-11-03 | | | | | |
 | Mercury | **[Freedom 7](https://www.nasa.gov/mission/mercury-redstone-3-freedom-7/)** · Alan Shepard, first American in space | 1961-05-05 | | | | | |
 | Explorer | **[Explorer 1](https://science.nasa.gov/mission/explorer-1/)** · first US satellite | 1958-02-01 | | | | | |
+| Space Shuttle | **[STS-61](https://www.nasa.gov/mission/sts-61/)** · Hubble servicing | 1993-12-02 | | | | | |
 | Vanguard | Vanguard 1 | 1958-03-17 | | | | | |
 | Sputnik | Sputnik 3 | 1958-05-15 | | | | | |
 | Luna | Luna 1 | 1959-01-02 | | | | | |
@@ -120,7 +121,6 @@ A check in **Guide Includes Broadcast** means the guide offers [recorded TV or w
 | Venus exploration | Magellan | 1989-05-04 | | | | | |
 | Jupiter exploration | Galileo | 1989-10-18 | | | | | |
 | Mars exploration | Mars Observer | 1992-09-25 | | | | | |
-| Space Shuttle | STS-61 · Hubble servicing | 1993-12-02 | | | | | |
 | Space Shuttle | STS-71 · Mir docking | 1995-06-27 | | | | | |
 | Mars exploration | Mars Global Surveyor | 1996-11-07 | | | | | |
 | Mars exploration | Mars Pathfinder · Sojourner | 1996-12-04 | | | | | |

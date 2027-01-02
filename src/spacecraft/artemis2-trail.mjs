@@ -6,11 +6,10 @@ const { smoothstep: ramp, lerp } = MathUtils;
 
 // Reconstruct the Earth-fixed centreline once, sampling at roughly equal
 // distances. No dependence on the previous frame, even on a reverse seek.
-function centreline() {
+function centreline(sample, end) {
   const track = [];
-  const sample = time => artemis2Orbit(new Date(artemis2.start + time * 1000)).pos.flight.point;
   let from = sample(0), distance = 0, next = 0;
-  for (let t = .25; t <= e.boosters; t += .25) {
+  for (let t = .25; t <= end; t += .25) {
     const to = sample(t);
     const step = from.distanceTo(to) * 1000;
     for (; next < distance + step; next += 14) {
@@ -26,8 +25,11 @@ function centreline() {
 // The two expanding exhaust columns merge behind the bright jets.
 // Model only the most recent 1.6 km of the visible trail. Width,
 // illumination and mixing with outside air are estimates from the film.
-export function createBoosterTrail() {
-  const samples = centreline();
+export function createBoosterTrail(
+  sample = time => artemis2Orbit(new Date(artemis2.start + time * 1000)).pos.flight.point,
+  cutoff = e.boosterCut, endTime = e.boosters,
+) {
+  const samples = centreline(sample, endTime);
   const delta = new Vector3();
   return ({ point, mount, t, altitude }, puff) => {
     let lo = 0, hi = samples.length;
@@ -43,7 +45,7 @@ export function createBoosterTrail() {
       const d = delta.length();
       if (d >= 1600) break;
       const start = ramp(d, 22, 99) * ramp(emission.t, 0, 4);
-      const end = (1 - ramp(d, 1100, 1600)) * (1 - ramp(emission.t, e.boosterCut - 5, e.boosters));
+      const end = (1 - ramp(d, 1100, 1600)) * (1 - ramp(emission.t, cutoff - 5, endTime));
       const opacity = start * end;
       if (opacity < .002) continue;
       delta.add(mount.origin);

@@ -1,3 +1,4 @@
+import { setText as label } from "./readout.js";
 import { events as e } from "../spacecraft/vostok-events.mjs";
 import { vostokGeo } from "../spacecraft/vostok-orbit.js";
 
@@ -6,7 +7,6 @@ const [title, metric, left, right] = panel.querySelectorAll("strong, span");
 const canvas = panel.querySelector("canvas"), ctx = canvas.getContext("2d");
 const w = canvas.width, h = canvas.height;
 const cyan = "#65e6ff", amber = "#ffbe76";
-const label = (node, text) => { if (node.textContent !== text) node.textContent = text; };
 
 // Keep a fixed time scale through each phase. Zoom into the last 7 km
 // at ejection so the two descents and their separate stops remain legible.

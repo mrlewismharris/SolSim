@@ -14,6 +14,7 @@ export default [
       "[soyuz] — switch between the Historical and Planned returns.",
       "[apollo] — land Eagle, then bring Columbia home.",
       "[blackbird] — time two passes over Edwards and inspect the inlet unstart.",
+      "[discovery] — deploy Hubble from Discovery and glide to Runway 22.",
       "[artemis] — fly Orion past the Moon twice and follow its skip entry.",
       "[falcon] — follow Falcon 9 to a drone ship or track 21 satellites.",
       "[artemis-ii] — approach the upper stage and watch Earth set behind the Moon.",
@@ -59,6 +60,7 @@ export default [
     "[sputnik|Sputnik 1] includes a radio recording and an aerial photograph of the launch site.",
     "[vostok] and Historical [soyuz] have short TV excerpts. Use *Jump to recording*, then *Watch TV excerpt* and *Play*.",
     "[archive|Apollo 11] adds spacecraft TV, the moonwalk broadcast and [audio|radio calls].",
+    "[discovery] includes twelve NASA TV excerpts and stops at four equipment problems.",
     "[artemis] and [artemis-ii] stream selected NASA footage at 1× with matching automatic camera views.",
     "[falcon] and [webcast|Starlink Group 31-3] have optional webcasts. Griffin-1 has written highlights."
   ]}],

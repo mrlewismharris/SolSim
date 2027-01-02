@@ -1,3 +1,4 @@
+import { setText as text } from "./readout.js";
 import { events as e, gateDistance, recordKmh } from "../spacecraft/sr71-events.mjs";
 import { sr71Flight } from "../spacecraft/sr71-flight.js";
 import "../styles/sr71.css";
@@ -70,9 +71,6 @@ function draw(f) {
   ctx.restore();
 }
 
-function text(node, content) {
-  if (node.textContent !== content) node.textContent = content;
-}
 export function updateSR71Track(f) {
   draw(f);
   text(mach, "Mach " + f.mach.toFixed(2) + " · est.");

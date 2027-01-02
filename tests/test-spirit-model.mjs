@@ -36,7 +36,7 @@ for (const wheel of ["Port wheel","Starboard wheel"]) {
 
 // Sum the upward projection of each triangle on the top wing skin.
 // The residual mainly comes from polygonising four rounded corners.
-const skin = wing.geometry.getAttribute("position");
+const skin = wing.geometry.toNonIndexed().getAttribute("position");
 let area = 0;
 for (let i=0; i<skin.count; i+=3) {
   const x = j => skin.getX(i+j)-skin.getX(i), z = j => skin.getZ(i+j)-skin.getZ(i);

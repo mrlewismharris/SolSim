@@ -167,6 +167,15 @@ export default [
     "Choose *Aboard USS Hornet* to finish recovery."
   ]],
 
+  ["discovery", "missions", "STS-31", "Deploy the Hubble Space Telescope from Discovery on 25 April 1990.", "sts31", [
+    "Search [browser] for *Hubble*. Choose *STS-31 → Launch Guided Mission*.",
+    "Leave [auto] on. Play at *1×* to watch NASA TV. Use *Jump to recording* to find the next excerpt.",
+    "Choose *The second wing stops* in [chapters]. The guide pauses and zooms in on the stalled roller. Select *Continue* to see the retries.",
+    "In *Release over Earth*, watch the end of the arm pull away. Choose *Hubble* to follow the telescope. The instruments stay with Discovery."
+  ], {"Back to California": [
+    "Choose *Checking the latches* to see why the crew finish securing the payload bay by hand.",
+    "Use *Main wheels first* to compare the landing with NASA TV. Watch the nose come down twelve seconds after the main wheels touch."
+  ]}],
   ["artemis", "missions", "Artemis I", "Fly Orion around the Moon and back to the Pacific from 16 November to 11 December 2022.", "artemis", [
     "Search for *SLS* in [browser]. Select *Artemis I → Launch Guided Mission*.",
     "Keep [highlights] on at *1×* for a 36-chapter tour. Turn it off for continuous flight.",

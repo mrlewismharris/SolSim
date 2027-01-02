@@ -1,3 +1,4 @@
+import { setText as updateText } from "./ui/readout.js";
 import { distance } from "./ui/units.mjs";
 import { telemetryValues } from "./ui/telemetry-values.mjs";
 import { setupKeybindings, shortcutTitle } from "./ui/keybindings.js";
@@ -67,6 +68,10 @@ import { vostokGeo, vostokOrbit } from "./spacecraft/vostok-orbit.js";
 import { vostokPower } from "./spacecraft/vostok-power.mjs";
 import { followVostok, vostokPose } from "./camera/vostok-broadcast.mjs";
 import { updateVostokTrack } from "./ui/vostok-track.js";
+import { sts31 } from "./spacecraft/sts31-events.mjs";
+import { sts31Geo, sts31Orbit } from "./spacecraft/sts31-orbit.js";
+import { sts31Power } from "./spacecraft/sts31-power.mjs";
+import { sts31Pose } from "./spacecraft/sts31-pose.mjs";
 import { sputnik1, events as sputnikEvents } from "./spacecraft/sputnik-events.mjs";
 import { sputnikGeo, sputnikOrbit } from "./spacecraft/sputnik-orbit.js";
 import { sputnikPower } from "./spacecraft/sputnik-power.mjs";
@@ -1551,7 +1556,9 @@ function trackSamples(date, currentGeo, period, capsule) {
           ? vostokGeo((time - vostok1.start) / 1000, capsule)
           : isSoyuz(view.subject?.mission)
             ? soyuzGeo((time - view.subject.mission.start) / 1000, view.subject.mission)
-            : orbit(new Date(time), viewerElements, view.subject, true).geo);
+            : view.subject?.mission === sts31
+              ? sts31Geo((time - sts31.start) / 1000)
+              : orbit(new Date(time), viewerElements, view.subject, true).geo);
       points.set(time, point);
       samples.push(point);
     }
@@ -1582,6 +1589,7 @@ function orbit(date, elements = viewerElements, item = view.subject, exactMoon =
   if (item?.id === wrightFlyer.id) return wrightOrbit(date);
   if (isSoyuz(item?.mission)) return soyuzOrbit(date, item.mission);
   if (item?.id === vostok1.id) return followVostok(vostokOrbit(date), updateBroadcast.vostokSubject());
+  if (item?.id === sts31.id) return sts31Orbit(date);
   if (item?.id === sputnik1.id) return sputnikOrbit(date);
   if (item?.id === artemis1.id || item?.id === artemis2.id) {
     const state = item.id === artemis2.id ? artemis2Orbit(date) : artemisOrbit(date);
@@ -1784,9 +1792,6 @@ const lunarFields = ["Lunar Altitude", "Lat", "Lon"].map((text) => {
   return field;
 });
 stats[0].el.append(lunarStats);
-function updateText(element, text) {
-  if (element.textContent !== text) element.textContent = text;
-}
 const formatDate = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
   month: "short",
@@ -1816,6 +1821,9 @@ function sceneState(date, payloadFlight, profile) {
   if ((state.pos.vostok || state.pos.soyuz) && !state.pos.absent) {
     vehicle.pose = state.pos.soyuz ? soyuzPose(vehicle) : vostokPose(vehicle);
     vehicle.top = vehicle.pose.top;
+  } else if (state.pos.sts31 && !state.pos.absent) {
+    vehicle.pose = sts31Pose(vehicle);
+    vehicle.top = vehicle.pose.axis;
   } else if (state.pos.sputnik && !state.pos.absent) {
     sputnikRelease ??= sputnikOrbit(new Date(sputnik1.start + sputnikEvents.deploy * 1000)).pos.flight;
     vehicle.pose = sputnikPose(vehicle, sputnikRelease);
@@ -1837,6 +1845,7 @@ function sceneState(date, payloadFlight, profile) {
   if (vehicle && !state.pos.absent && !state.pos.wright) {
     vehicle.engines = state.pos.sr71 ? { j58: [vehicle.throttle, vehicle.throttle * (1 - vehicle.unstart)] }
       : state.pos.spirit ? { j5: [vehicle.throttle] }
+      : state.pos.sts31 ? sts31Power(vehicle.t)
       : state.pos.soyuz ? soyuzPower(vehicle.t, vehicle.e)
       : state.pos.vostok ? vostokPower(vehicle.t) : state.pos.sputnik ? sputnikPower(vehicle.t) : vehicle.starship ? raptorState(vehicle.t, vehicle.e)
       : vehicle.artemis2 ? artemis2Power(vehicle.t) : state.pos.artemis ? artemisPower(vehicle.t)
@@ -2212,7 +2221,7 @@ function frame(now) {
       updateText(stats[0].el.firstChild, state.pos.wright ? "Height" : "Altitude");
       updateText(stats[1].el.firstChild, state.pos.wright || state.pos.sr71 || state.pos.spirit ? "Ground speed"
         : state.pos.artemis ? artemisSpeedLabel(vehicle)
-        : state.pos.sputnik || state.pos.vostok || state.pos.soyuz ? "Earth-fixed speed" : "Velocity");
+        : state.pos.sts31 || state.pos.sputnik || state.pos.vostok || state.pos.soyuz ? "Earth-fixed speed" : "Velocity");
     }
     const values = telemetryValues(state, lunar);
     stats.forEach(({ value, unit, metric }, i) => {

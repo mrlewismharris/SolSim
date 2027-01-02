@@ -26,6 +26,17 @@ function updateBounds(mesh) {
   mesh.boundingSphere.radius = Math.max(nozzle.value * 3, Math.hypot(extent.value, rim));
 }
 
+// The solid motors use a different program from the liquid engines.
+// Set it up with the rest of the pad hardware before ignition. Three
+// links the program in compile(), but looks up uniforms on first use.
+const solidPlume = "Solid booster exhaust";
+export function prepareBoosterPlume(renderer, camera, scene) {
+  const mesh = scene.getObjectByName(solidPlume);
+  if (!mesh) return;
+  renderer.compile(mesh, camera, scene);
+  renderer.properties.get(mesh.material).currentProgram?.getUniforms?.();
+}
+
 export function createJets(turbulence, launchExposure = 1) {
   // Noise advection repeats at 32 s in vacuum, 128 s for the booster.
   const clock = { value: 0 };
@@ -107,6 +118,7 @@ export function createJets(turbulence, launchExposure = 1) {
         fragmentShader: exhaustShader,
       }),
     );
+    if (!profile) mesh.name = solidPlume;
     mesh.position.set(x, y, z);
     if (direction) mesh.quaternion.setFromUnitVectors(down, direction);
     const shine = { value: 0 };

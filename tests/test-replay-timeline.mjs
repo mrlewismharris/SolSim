@@ -78,8 +78,12 @@ try {
         await press("Enter");
       }
       await page.focus("#missionScrub");
+      const clockText = await page.locator("#missionTime").evaluateHandle(el => el.firstChild);
       await press("PageDown");
       assert.equal(await seconds(), e[target] - 60);
+      assert.ok(await clockText.evaluate(node => node === document.querySelector("#missionTime").firstChild),
+        "update the clock without replacing its text node");
+      await clockText.dispose();
       await press("PageUp");
       assert.equal(await seconds(), e[target]);
       await press("ArrowLeft");

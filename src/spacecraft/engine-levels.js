@@ -1,5 +1,6 @@
 import { artemis2Power } from "./artemis2-power.mjs";
 import { artemisPower } from "./artemis-power.mjs";
+import { sts31Power } from "./sts31-power.mjs";
 import { soyuzPower } from "./soyuz-power.mjs";
 import { vostokPower } from "./vostok-power.mjs";
 import { sputnikPower } from "./sputnik-power.mjs";
@@ -74,10 +75,10 @@ export function fuelBudget({ engines, e, planned, fuel }) {
   // These aircraft carry their own reconstructed fuel budgets, including
   // the Blackbird’s mid-flight refuelling.
   if (engines.j58 || engines.j5) return () => fuel;
-  const vehicle = engines.cmRcs ? "sls2" : engines.rs25 ? "sls" : engines.rd0110 ? (planned ? "soyuz-planned" : "soyuz") : engines.rd0109 ? "vostok" : engines.rd107 ? "sputnik" : engines.booster ? "starship" : engines.lander ? "heavy" : engines.core ? "falcon" : "apollo";
+  const vehicle = engines.ssme ? "discovery" : engines.cmRcs ? "sls2" : engines.rs25 ? "sls" : engines.rd0110 ? (planned ? "soyuz-planned" : "soyuz") : engines.rd0109 ? "vostok" : engines.rd107 ? "sputnik" : engines.booster ? "starship" : engines.lander ? "heavy" : engines.core ? "falcon" : "apollo";
   if (!budgets.has(vehicle)) {
     const powerAt = t =>
-      engines.cmRcs ? artemis2Power(t) : engines.rs25 ? artemisPower(t) : engines.rd0110 ? soyuzPower(t, e) : engines.rd0109 ? vostokPower(t) : engines.rd107 ? sputnikPower(t) : engines.booster ? raptorState(t, e) : engines.core ? falconPower({ t, e }) : apolloPower(t);
+      engines.ssme ? sts31Power(t) : engines.cmRcs ? artemis2Power(t) : engines.rs25 ? artemisPower(t) : engines.rd0110 ? soyuzPower(t, e) : engines.rd0109 ? vostokPower(t) : engines.rd107 ? sputnikPower(t) : engines.booster ? raptorState(t, e) : engines.core ? falconPower({ t, e }) : apolloPower(t);
     budgets.set(vehicle, integrate(e, powerAt));
   }
   return budgets.get(vehicle);

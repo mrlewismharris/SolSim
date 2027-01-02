@@ -17,6 +17,8 @@ import { drawSoyuz } from "../spacecraft/soyuz-models.js";
 import { isSoyuz } from "../spacecraft/soyuz-scenarios.mjs";
 import { vostokFrame } from "../camera/vostok-broadcast.mjs";
 import { drawVostok } from "../spacecraft/vostok-models.js";
+import { sts31Frame } from "../camera/sts31-broadcast.mjs";
+import { drawSTS31 } from "../spacecraft/sts31-models.js";
 import { sputnikFrame } from "../camera/sputnik-broadcast.mjs";
 import { drawSputnik } from "../spacecraft/sputnik-models.js";
 import { steppeVisibility } from "../spacecraft/sputnik-ground.js";
@@ -63,6 +65,7 @@ import { approachBody } from "../camera/view-flight.js";
 import { gstime } from "satellite.js";
 import { detail, updateTiles } from "../earth/tiles.js";
 import { renderFlare } from "./flare.js";
+import { mapTexture } from "./map-texture.js";
 import { updateModelShadow } from "./model-shadows.js";
 import { sizeDisplay, presentFrame } from "./resolution.js";
 import { renderEffects } from "./bloom.js";
@@ -99,11 +102,10 @@ const scene = new T.Scene(),
   bg = new T.Scene(),
   loader = new T.TextureLoader();
 function texture(name, extension) {
-  const tex = loader.load(
-    "/" +
-      name +
-      (extension ?? (name.startsWith("8k_earth") ? ".avif" : ".jpg")),
-  );
+  const url = "/" + name + (extension ?? (name.startsWith("8k_earth") ? ".avif" : ".jpg"));
+  // Let Three resize oversized HTML images before applying the WebGL flip.
+  const large = name.startsWith("8k_earth") || name === "water";
+  const tex = large && renderer.capabilities.maxTextureSize >= 8192 ? mapTexture(url) : loader.load(url);
   tex.wrapS = T.RepeatWrapping;
   tex.anisotropy = 4;
   return { value: tex };
@@ -204,7 +206,24 @@ const filteredSky = new T.ShaderMaterial({
   },
 });
 const filterClouds = renderer.extensions.has("EXT_color_buffer_float");
-function drawBackground(profile, depthTest = false) {
+// A paused camera can still pan, change its lens or receive new imagery.
+// Reuse the cloud target only for identical rays, lighting and weather.
+// UTC and the wind grid determine the flash positions at a fixed eye.
+let pausedClouds;
+renderer.domElement.addEventListener("webglcontextrestored", () => { pausedClouds = null; });
+function cloudInputs(date, width, height) {
+  const u = uniforms;
+  return [
+    +date, width, height, ...u.inv.value.elements, ...u.cam.value.elements,
+    ...u.eye.value, ...u.sun.value, u.earthHeight.value, u.coastalLaunch.value,
+    ...u.layerOpacity.value, u.cloudShadows.value, ...u.windSeeds.value, ...u.windPhase.value,
+    u.windMap.value.version, u.clouds.value.version, u.nightMap.value.version,
+    u.weather.value?.id, u.weatherMix.value, u.flashCount.value,
+    u.currentMap.value?.id, u.currentMap.value?.version,
+    ...u.currentOrigin.value, u.currentColumns.value, u.currentLayer.value,
+  ];
+}
+function prepareClouds(profile, date, rate) {
   const { width, height } = renderer.domElement;
   // Panoramas blend two different rays and close lightning needs per-pixel
   // occlusion. Keep small or distant Earth views on the single-pass path.
@@ -214,17 +233,22 @@ function drawBackground(profile, depthTest = false) {
     !uniforms.clearSky.value && !uniforms.pressForeground.value &&
     uniforms.strike.value.w <= 0 && altitude < 18000 &&
     uniforms.layerOpacity.value.lengthSq() > 0;
-  if (filtered) {
-    profile?.phase("Clouds & shadows", true);
-    // Cloud structure becomes much finer once we see entire weather systems.
-    const scale = altitude < 60 ? 0.5 : 0.75;
-    cloudBuffer.setSize(Math.ceil(width * scale), Math.ceil(height * scale));
-    renderer.setRenderTarget(cloudBuffer);
-    renderer.render(cloudPass, camera);
-    renderer.setRenderTarget(null);
-  }
-  profile?.phase("Earth & clouds", true);
   background.material = filtered ? filteredSky : fullSky;
+  if (!filtered) return;
+  // While the atlas fades, cloud glow samples both the old and new maps.
+  const inputs = !rate && uniforms.tileMix.value === 1 ? cloudInputs(date, width, height) : null;
+  if (inputs && pausedClouds && inputs.every((value, i) => value === pausedClouds[i])) return;
+  pausedClouds = inputs;
+  profile?.phase("Clouds & shadows", true);
+  // Cloud structure becomes much finer once we see entire weather systems.
+  const scale = altitude < 60 ? 0.5 : 0.75;
+  cloudBuffer.setSize(Math.ceil(width * scale), Math.ceil(height * scale));
+  renderer.setRenderTarget(cloudBuffer);
+  renderer.render(cloudPass, camera);
+  renderer.setRenderTarget(null);
+}
+function drawBackground(profile, depthTest = false) {
+  profile?.phase("Earth & clouds", true);
   background.material.depthTest = depthTest;
   renderer.render(bg, camera);
 }
@@ -516,7 +540,7 @@ export function reset() {
   view.turn = 0;
   view.pitch = { third: 26, free: -20, ground: 9 }[view.mode] || 0;
   view.yaw = view.mode === "third" ? 32 : 0;
-  if (view.mode === "third" && (isSoyuz(view.subject?.mission) || ["sputnik1", "vostok1"].includes(view.subject?.mission?.id))) {
+  if (view.mode === "third" && (isSoyuz(view.subject?.mission) || ["sputnik1", "vostok1", "sts31"].includes(view.subject?.mission?.id))) {
     view.yaw = 68;
     view.pitch = 7;
   }
@@ -624,7 +648,9 @@ export function render(date, pos, geo, rate, remote, profile) {
   const point = up.clone().multiplyScalar(6371 + geo.height);
   const lunarMission = pos.lunarMission && !view.body && (mode !== "ground" || !!capture?.director);
   const baikonur = (pos.sputnik || pos.vostok || pos.soyuz) && !pos.absent && !view.body;
-  if (baikonur) {
+  const shuttle = pos.sts31 && !pos.absent && !view.body;
+  const localVehicle = baikonur || shuttle;
+  if (localVehicle) {
     const state = pos.flight;
     point.copy(state.pose.centre);
     forward.copy(state.forward);
@@ -749,7 +775,8 @@ export function render(date, pos, geo, rate, remote, profile) {
     return;
   }
   let shot = mode === "third" && flight?.cameraId && !isTracking()
-    ? pos.soyuz ? soyuzFrame(flight.cameraId, flight, camera.aspect, view.zoom)
+    ? shuttle ? sts31Frame(flight.cameraId, flight, camera.aspect)
+      : pos.soyuz ? soyuzFrame(flight.cameraId, flight, camera.aspect, view.zoom)
       : pos.vostok ? vostokFrame(flight.cameraId, flight, camera.aspect)
       : baikonur ? sputnikFrame(flight.cameraId, flight, camera.aspect)
       : flight.starship ? starshipFrame(flight.cameraId, flight, camera.aspect, point, group.quaternion)
@@ -766,18 +793,18 @@ export function render(date, pos, geo, rate, remote, profile) {
   // readout and gimbal. Give wide shots more room above the instruments.
   const compactLift = (dock === "left" || dock === "right") &&
     missionPanel.parentElement.hasAttribute("data-compact-mission") && shot?.compactLift;
-  let baikonurFit = 1;
-  if (baikonur && mode === "third" && dock) {
+  let vehicleFit = 1;
+  if (localVehicle && mode === "third" && dock) {
     if (dock === "bottom") {
       const height = T.MathUtils.clamp(1 - panelHeight / innerHeight, .35, .77);
-      baikonurFit = Math.min(.92, height / Math.min(1, camera.aspect));
+      vehicleFit = Math.min(.92, height / Math.min(1, camera.aspect));
     } else {
       // Allow space for the zoom rail and telemetry along the sides.
       const width = (innerWidth - panelWidth - 155) / innerHeight;
       const fit = Math.min(1, camera.aspect / 1.12);
       const height = T.MathUtils.clamp(1 - 80 / innerHeight, .7, separateGuide ? .86 : .94);
-      baikonurFit = Math.min(height, Math.max(.5, width) / fit);
-      if (compactLift) baikonurFit *= .87;
+      vehicleFit = Math.min(height, Math.max(.5, width) / fit);
+      if (compactLift) vehicleFit *= .87;
     }
   }
   // Use the station's solar direction before ground mode changes the
@@ -903,8 +930,8 @@ export function render(date, pos, geo, rate, remote, profile) {
         look.projectOnPlane(up).normalize().addScaledVector(up,0.015).normalize();
       if (look.dot(up) < minHeight)
         look.addScaledVector(up, minHeight - look.dot(up)).normalize();
-    } else if (baikonur) {
-      range = flight.pose.range / baikonurFit;
+    } else if (localVehicle) {
+      range = flight.pose.range / vehicleFit;
     } else if (launch && flight.starship) {
       const { t, e, age, deployed, booster, altitude } = flight;
       const settled = T.MathUtils.smoothstep(t,e.split,e.split+13);
@@ -948,14 +975,16 @@ export function render(date, pos, geo, rate, remote, profile) {
       camera.position.multiplyScalar(
         Math.pow(launch ? 3 : 80, approach.remaining),
       );
-    if (baikonur || (lunarMission && (flight.padOffset || uniforms.pacific.value))) {
+    if (localVehicle || (lunarMission && (flight.padOffset || uniforms.pacific.value))) {
       // A steep orbit angle or a tall viewport can put the eye beneath
       // the launch site or ocean even when the nominal range is safe.
-      const clearance = (point.length() - 6371) * 1000 + camera.position.dot(up);
+      const floor = shuttle && flight.t < 12 ? flight.pose.pad.dot(up) + .32
+        : (shuttle ? flight.pose.floor : null) ?? (6371 - point.length()) * 1000;
+      const clearance = camera.position.dot(up) - floor;
       if (clearance < 2) camera.position.addScaledVector(up, 2 - clearance);
     }
     camera.lookAt(0, 0, 0);
-    if (!baikonur) camera.rotateZ(0.095);
+    if (!localVehicle) camera.rotateZ(0.095);
     if (view.pair?.apollo) frameApollo(camera, view, flight, group.quaternion);
     if (launch || approach)
       uniforms.eye.value.addScaledVector(camera.position, 0.001);
@@ -1009,14 +1038,14 @@ export function render(date, pos, geo, rate, remote, profile) {
   if (!pose && !(ground && lock)) camera.rotateY(view.turn * rad);
   // Mission time is frozen. Only the inspection camera runs on wall time,
   // starting at the current broadcast or manual third-person framing.
-  const focus = launch && (pos.soyuz || pos.artemis) && mode === "third" && !trackingRemote && flight.guideFocus;
-  const part = focus && (pos.artemis ? artemisFrame : soyuzIssueFrame)(focus.key, flight, camera.aspect);
+  const focus = launch && (shuttle || pos.soyuz || pos.artemis) && mode === "third" && !trackingRemote && flight.guideFocus;
+  const part = focus && (shuttle ? sts31Frame : pos.artemis ? artemisFrame : soyuzIssueFrame)(focus.key, flight, camera.aspect);
   let framing = 1;
   if (part) {
     const now = cameraTime(view);
     focus.start ??= now;
     const progress = reduceMotion.matches ? 1 : T.MathUtils.smootherstep(now - focus.start, 120, 1720);
-    shot = approachPart(camera, shot, part, progress, point, halfFovTangent * baikonurFit, view.zoom);
+    shot = approachPart(camera, shot, part, progress, point, halfFovTangent * vehicleFit, view.zoom);
     uniforms.eye.value.copy(shot.eye);
     framing = 1 - progress;
   }
@@ -1035,7 +1064,7 @@ export function render(date, pos, geo, rate, remote, profile) {
     framing = 0;
   }
   if (capture && !solar) {
-    const tangent = (shot ? shot.tangent / baikonurFit : halfFovTangent) / (earth ? 1 : view.zoom);
+    const tangent = (shot ? shot.tangent / vehicleFit : halfFovTangent) / (earth ? 1 : view.zoom);
     sample = terrestrialFrame(camera, view, date, sidereal, equatorialRotation, uniforms,
       point, vehicle, group.quaternion, 2 * Math.atan(tangent) / rad);
     subjectTarget = sample.targets.get("subject");
@@ -1096,11 +1125,12 @@ export function render(date, pos, geo, rate, remote, profile) {
       uniforms.eye.value.length() - 6371,
     );
     if (pos.flight.starship && !texasMap) {
-      texasMap = loader.load("/boca-chica.jpg");
+      texasMap = mapTexture("/boca-chica.jpg");
       texasMap.anisotropy = 8;
     }
     if (!capeMap && !pos.flight.starship && !baikonur) {
-      capeMap = loader.load("/cape-canaveral.webp");
+      capeMap = renderer.capabilities.maxTextureSize >= 4096
+        ? mapTexture("/cape-canaveral.webp") : loader.load("/cape-canaveral.webp");
       capeMap.anisotropy = 8;
     }
   }
@@ -1272,7 +1302,7 @@ export function render(date, pos, geo, rate, remote, profile) {
     : (earth || (view.body === "Earth" && view.pair?.orbit) ? 1 : view.zoom)
       * (guidedShot && !videoViewport ? lunarFrame.scale : 1);
   if (!earth && !pose) alignOrbit(view, camera, solarOrbiter ?? group);
-  camera.fov = (2 * Math.atan((shot ? shot.tangent / baikonurFit : halfFovTangent) / zoom)) / rad;
+  camera.fov = (2 * Math.atan((shot ? shot.tangent / vehicleFit : halfFovTangent) / zoom)) / rad;
   // The editor can request the current shot without taking over. Include
   // tracking and any orbital reframing applied after the initial sample.
   if (sample && !pose) {
@@ -1301,7 +1331,7 @@ export function render(date, pos, geo, rate, remote, profile) {
       ? uniforms.lunarEye.value.length() - 1737.4
       : eye.length() - 6371;
     camera.near = missionNear(distance, shot, flight.cameraId, height * 1000);
-    camera.far = distance + 16000;
+    camera.far = distance + (shuttle && flight.pose.field ? 47000 : 16000);
     if (flight.columbia) camera.far += (flight.eagle ?? flight.columbia).offset.length();
   }
   if (pose && !view.body) {
@@ -1341,7 +1371,7 @@ export function render(date, pos, geo, rate, remote, profile) {
       missionPanel.parentElement.hasAttribute("data-compact-mission")) {
     // The engines and track occupy the left edge of the remaining view.
     if (compactLift) replayLift = compactLift;
-    else replayShift += Math.min(baikonur ? 14 : 65, (innerWidth - panelWidth) * 0.08) / innerHeight;
+    else replayShift += Math.min(localVehicle ? 14 : 65, (innerWidth - panelWidth) * 0.08) / innerHeight;
   }
   if (launch && mode === "third" && dock === "bottom") {
     replayLift = 0.1;
@@ -1427,7 +1457,7 @@ export function render(date, pos, geo, rate, remote, profile) {
       !ground &&
       !uniforms.clearSky.value &&
       (missionView || Math.abs(rate) <= 10),
-    missionView && !lunarMission && !baikonur && !pos.flight.starship
+    missionView && !lunarMission && !localVehicle && !pos.flight.starship
       ? {
           mission: pos.mission,
           state: pos.flight,
@@ -1469,6 +1499,9 @@ export function render(date, pos, geo, rate, remote, profile) {
   uniforms.pressForeground.value = !!shot && (flight.cameraId === "press" || !!shot.shoreRight) &&
     group.visible && lunarMission && !uniforms.clearSky.value;
   profile?.beginDraws(renderer.info);
+  // Finish the offscreen cloud pass before starting the multisampled
+  // canvas. Switching targets mid-scene can force a store and reload.
+  if (!solar || earthOrbit) prepareClouds(profile, date, rate);
   profile?.phase("Clear", true);
   renderer.clear();
   const skyOccluded = !solar && !ground && !lunarMission && !uniforms.clearSky.value &&
@@ -1548,8 +1581,8 @@ export function render(date, pos, geo, rate, remote, profile) {
   // A mission replaces the fleet for this frame. Only the scene we drew
   // can eclipse the Sun, including detached stages and fairing halves.
   let foreground = group.visible || train.visible ? scene : null;
-  if ((group.visible || overPad) && baikonur && !trackingRemote) {
-    const draw = pos.soyuz ? drawSoyuz : pos.vostok ? drawVostok : drawSputnik;
+  if ((group.visible || overPad) && localVehicle && !trackingRemote) {
+    const draw = shuttle ? drawSTS31 : pos.soyuz ? drawSoyuz : pos.vostok ? drawVostok : drawSputnik;
     const model = draw(renderer, camera, flight, uniforms, profile, overPad);
     foreground = model.scene;
     orbitModel = overPad ? null : model.vehicle;

@@ -98,7 +98,7 @@ function telemetry(ctx, { state, subject }) {
     ? [lunar.altitude] : distanceParts(pos.flight.altitude, 2);
   card(ctx, instrumentSizes.telemetry, Activity, "TELEMETRY", lunar ? "Moon" : subject?.parent ?? "Earth");
   const speedLabel = pos.wright || pos.sr71 || pos.spirit ? "Ground speed"
-    : pos.sputnik || pos.soyuz || pos.vostok ? "Earth-fixed speed" : "Velocity";
+    : pos.sts31 || pos.sputnik || pos.soyuz || pos.vostok ? "Earth-fixed speed" : "Velocity";
   const rows = [
     [pos.wright ? "Height" : "Altitude", altitude.slice(0, 2).join(" "), altitude[2]],
     [speedLabel, speed[0] + " " + speed[1], speed[2]],

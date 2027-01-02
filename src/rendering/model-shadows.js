@@ -21,11 +21,11 @@ export function updateModelShadow(renderer, light, root, span, time = 0) {
   light.castShadow = renderer.shadowMap.enabled;
   if (!light.castShadow) return;
   const shadow = light.shadow;
-  const previous = owners.get(renderer);
-  if (previous?.shadow !== shadow) {
-    if (previous?.shadow.map) {
-      shadow.map = previous.shadow.map;
-      previous.shadow.map = null;
+  let owner = owners.get(renderer);
+  if (owner?.shadow !== shadow) {
+    if (owner?.shadow.map) {
+      shadow.map = owner.shadow.map;
+      owner.shadow.map = null;
     }
     const constrained =
       navigator.deviceMemory <= 4 || matchMedia("(pointer: coarse)").matches;
@@ -35,10 +35,16 @@ export function updateModelShadow(renderer, light, root, span, time = 0) {
     );
     shadow.mapSize.set(resolution, resolution);
     shadow.autoUpdate = false;
-    shadow.needsUpdate = true;
-    owners.set(renderer, { shadow, time });
-  } else if (previous.time !== time) {
-    previous.time = time;
+    owner = { shadow };
+    owners.set(renderer, owner);
+  }
+  // In total eclipse the Sun contributes no direct light. Keep a valid
+  // sampler and invalidate the fit even if playback pauses before sunrise.
+  if (light.intensity === 0) {
+    owner.time = undefined;
+    shadow.needsUpdate = !shadow.map;
+  } else if (owner.time !== time) {
+    owner.time = time;
     shadow.needsUpdate = true;
   }
   if (!shadow.needsUpdate && shadow.map) return;

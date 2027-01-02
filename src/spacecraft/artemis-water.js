@@ -7,7 +7,7 @@ const rand = (i) => mod(Math.sin(i * 32.867 + 11.79) * 41426.87, 1);
 
 // Cool illumination from the tower and hydrogen exhaust, then strong
 // amber light from the two solid motors. Folded edges scatter more light.
-const steam = `
+export const steam = `
   uniform highp sampler3D turbulence;
   uniform vec4 engine;
   uniform float solids, daylight;
@@ -60,7 +60,7 @@ export function artemisBoosterSmoke(scene, turbulence) {
 
 // Render the moving spark and water streaks as two batches. Each particle
 // follows a ballistic path evaluated from its emission time on every seek.
-function streaks(pad, count, sparks) {
+export function streaks(pad, count, sparks) {
   const geometry = new T.BufferGeometry();
   const position = new T.Float32BufferAttribute(new Float32Array(count * 6), 3);
   geometry.setAttribute("position", position);

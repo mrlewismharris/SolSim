@@ -4,7 +4,25 @@
 
 Entries follow commit order, newest first. Major changes cover features and substantial project changes. Minor changes cover smaller fixes, tests, documentation and assets. Changes appear in **Added**, **Modified**, **Removed** order, with empty categories omitted.
 
-## 2027-01-01 · Griffin-1 lunar descent and rover drives
+## 2027-01-02 · STS-31, catalogue filters and replay performance
+
+### Major changes
+
+- **Added** [STS-31](docs/missions.md#sts-31) from the countdown hold at Kennedy through Discovery’s deployment of Hubble and landing at Edwards.
+- **Added** 40 guided chapters, four equipment inspections, 19 camera views and [12 NASA TV excerpts](docs/sts31-tv.md) with automatic cuts.
+- **Added** category filters and replay counts to the flight catalogue, plus a link from Hubble to STS-31.
+- **Modified** Earth rendering to reuse unchanged cloud lighting, decode large maps asynchronously and allocate terrain textures as tiles arrive.
+- **Modified** launch replays to prepare booster flames before ignition, share the steam and smoke shader and reduce instrument update costs.
+
+### Minor changes
+
+- **Added** [STS-31 flight and hardware checks](docs/sts31-audit.md), a [comparison with Apollo 11](docs/media/sts31-comparison.mp4) and a User Guide page.
+- **Added** a [CPU and GPU audit](docs/frame-performance.md), a six-view benchmark and checks for paused clouds, hardware meshes, shadows and replay readouts.
+- **Modified** the Kennedy pad and exhaust helpers to support the Shuttle’s launcher and booster timing.
+- **Modified** profiler rows, spacecraft meshes, eclipse shadows and Starlink peer selection to reduce repeated work.
+- **Modified** the Mission ideas label to Concept Missions in the catalogue and guide.
+
+## 2027-01-01 · Griffin-1 lunar descent and rover drives · [`1f90871`](https://github.com/mrlewismharris/SolSim/commit/1f908712b93c73cadfbbd97e9fb4aa44f7de7a38)
 
 ### Major changes
 

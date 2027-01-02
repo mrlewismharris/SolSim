@@ -22,8 +22,8 @@ function surface() {
 }
 function slot() {
   return {
-    image: surface(),
-    water: surface(),
+    image: null,
+    water: null,
     origin: new Vector2(),
     eyeTile: new Vector2(),
     inset: new Vector2(),
@@ -37,8 +37,10 @@ let front = slot(),
 export const detail = { tileMix: { value: 1 } };
 function bind(prefix, slot) {
   const values = {
-    Map: slot.image.texture,
-    Water: slot.water.texture,
+    // Three uploads bound samplers even when the shader bypasses them.
+    // Leave the 2048² surfaces unallocated until real tiles are ready.
+    Map: slot.columns ? slot.image.texture : null,
+    Water: slot.columns && slot.hasMask ? slot.water.texture : null,
     Origin: slot.origin,
     EyeTile: slot.eyeTile,
     Inset: slot.inset,
@@ -328,6 +330,7 @@ function commit() {
   if (stamp === displayed) return;
   displayed = stamp;
   if (plan) {
+    back.image ??= surface();
     draw(back.image.ctx, plan.tiles);
     back.image.texture.needsUpdate = true;
     back.origin.set(plan.x, plan.y);
@@ -337,6 +340,7 @@ function commit() {
     back.source = plan.source;
     back.hasMask = masks;
     if (masks) {
+      back.water ??= surface();
       draw(back.water.ctx, plan.masks);
       back.water.texture.needsUpdate = true;
     }

@@ -4,7 +4,22 @@ import "../styles/whats-new.css";
 // Keep one entry per UTC day, newest first. Bump published for same-day additions too.
 const updates = [
   {
-    published: "2027-01-01T22:40:47Z",
+    published: "2027-01-02T01:06:17Z",
+    Features: [
+      "Filter playable missions in the Catalogue by Main missions, Test flights & events or Concept Missions.",
+      "Open Hubble’s entry in the satellite catalogue and follow its launch replay link to STS-31.",
+    ],
+    Missions: [
+      "Fly Discovery on STS-31. Watch Hubble’s solar array stall, see Canadarm release the telescope and glide back to Edwards. Guided includes NASA TV footage.",
+    ],
+    Fixes: [
+      "Mission clocks and instruments update more smoothly during liftoff.",
+      "Artemis and STS-31 replays prepare booster flames during countdown to reduce the pause at ignition.",
+      "Pausing over Earth reduces graphics load while the view stays still.",
+    ],
+  },
+  {
+    published: "2027-01-01T23:24:48Z",
     Features: [
       "In Advanced cinematic mode, animate where the camera moves and what it looks at on separate tracks. Keep looking at Earth as you travel to Eagle or turn towards the lander.",
       "Add keyframes for orbit, zoom, pan, tilt and tracking. Drag the timing curves and adjust the camera path in Overview.",
@@ -45,7 +60,7 @@ const updates = [
       "Under Lens settings, keep a moving object in focus while you aim elsewhere.",
       "The loading screen now shows SolSim’s tagline, “Exploration for Everyone”.",
       "The User Guide now shows how to save photos, render videos and follow the Wright Flyer, Spirit of St. Louis, Vostok 1, Soyuz 5 and SR-71 replays.",
-      "Open Mission ideas in the User Guide’s Catalogue to explore shelved Europa missions, lunar launch rails and more. Filter by destination or status and select a name to read its source.",
+      "Open Concept Missions in the User Guide’s Catalogue to explore shelved Europa missions, lunar launch rails and more. Filter by destination or status and select a name to read its source.",
     ],
     Missions: [
       "Watch NASA’s Artemis I broadcasts in the guided mission. Auto-Switch Cameras follows the launch broadcast from the pad to the tracking cameras.",

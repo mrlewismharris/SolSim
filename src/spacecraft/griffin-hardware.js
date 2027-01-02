@@ -13,6 +13,35 @@ export const v = (...a) => new T.Vector3(...a);
 const pi = Math.PI;
 const yAxis = v(0, 1, 0);
 
+// Merge the attributes once and offset the original triangle indices.
+// Mixed batches also contain unwelded parts, e.g. rounded boxes. Give
+// those a sequential range without merging normals or UVs at seams.
+function mergeParts(parts) {
+  let vertices = 0, count = 0;
+  for (const { attributes, index } of parts) {
+    vertices += attributes.position.count;
+    count += index?.count ?? attributes.position.count;
+  }
+  if (vertices >= count)
+    return mergeGeometries(parts.map(g => g.index ? g.toNonIndexed() : g));
+
+  // WebGL reserves index 65535 for primitive restart.
+  const indices = vertices > 65535 ? new Uint32Array(count) : new Uint16Array(count);
+  let offset = 0, cursor = 0;
+  for (const part of parts) {
+    const n = part.attributes.position.count;
+    if (part.index) {
+      const source = part.index.array;
+      for (let i = 0; i < source.length; i++) indices[cursor++] = offset + source[i];
+      part.setIndex(null);
+    } else {
+      for (let i = 0; i < n; i++) indices[cursor++] = offset + i;
+    }
+    offset += n;
+  }
+  return mergeGeometries(parts).setIndex(new T.BufferAttribute(indices, 1));
+}
+
 // Bake each rigid assembly once. Moving hubs, booms and the two rovers
 // retain independent pivots. Small fittings share one draw per finish.
 export function bake(root) {
@@ -25,7 +54,7 @@ export function bake(root) {
       if (!batches.has(node.material)) batches.set(node.material, []);
       // Mesh.clone() shares geometry. Bake each copy in its own frame so
       // moving one face cannot move every other copy onto the same plane.
-      const copy = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+      const copy = new T.BufferGeometry().copy(geometry);
       batches.get(node.material).push(copy.applyMatrix4(matrix));
     }
     for (const child of node.children) collect(child, matrix);
@@ -33,7 +62,7 @@ export function bake(root) {
   for (const child of root.children) collect(child, new T.Matrix4());
   root.clear();
   for (const [material, parts] of batches) {
-    const mesh = new T.Mesh(mergeGeometries(parts), material);
+    const mesh = new T.Mesh(mergeParts(parts), material);
     mesh.receiveShadow = !material.isMeshBasicMaterial;
     mesh.castShadow = mesh.receiveShadow && !material.userData.paintedDecal;
     root.add(mesh);

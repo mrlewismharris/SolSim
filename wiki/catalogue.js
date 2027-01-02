@@ -32,8 +32,8 @@ const views = {
     columns: ["Mission", "Destination", "Status", "Mission profile"],
     sort: 1,
     filters: [[1, "All destinations"], [2, "All statuses"]],
-    search: "Search mission ideas",
-    scope: "These ideas for future replays include failed flights, shelved designs and proposals. Status describes the real project. Select a mission name to read its source.",
+    search: "Search concept missions",
+    scope: "These concepts for future replays include failed flights, shelved designs and proposals. Status describes the real project. Select a mission name to read its source.",
   },
 };
 
@@ -50,7 +50,10 @@ const pageSize = 50;
 const count = n => n.toLocaleString("en-US");
 const normalize = text => text.normalize("NFD").toLowerCase().replace(/\p{M}/gu, "")
   .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-let key, view, isRoadmap, filters, rows, matches, sort, descending, page;
+const categories = [...document.querySelectorAll(".playable a")].map(link => ({
+  link, value: new URLSearchParams(link.hash.split("?")[1]).get("category"),
+}));
+let category, key, view, isRoadmap, filters, rows, matches, sort, descending, page;
 
 function element(tag, text) {
   const el = document.createElement(tag);
@@ -83,9 +86,11 @@ function showList() {
   const params = new URLSearchParams(query);
   key = Object.hasOwn(views, name) ? name : "missions";
   view = views[key];
-  isRoadmap = Boolean($(`.sections a[href="#${key}"]`));
-  $(".sections").hidden = !isRoadmap;
-  for (const link of document.querySelectorAll(".lists a, .sections a")) {
+  isRoadmap = Boolean($(`.roadmap a[href="#${key}"]`));
+  $(".roadmap").hidden = !isRoadmap;
+  $(".playable").hidden = key !== "missions";
+  category = key === "missions" ? categories.find(c => c.value === params.get("category"))?.value : null;
+  for (const link of document.querySelectorAll(".lists a, .roadmap a")) {
     const active = isRoadmap && link.closest(".lists") ? "roadmap" : key;
     if (link.hash === "#" + active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -144,6 +149,16 @@ function update() {
   for (const { select } of filters) if (select.value) params.set(select.name, select.value);
   if (sort !== view.sort) params.set("sort", view.columns[sort]);
   if (descending) params.set("desc", "1");
+  if (key === "missions") {
+    for (const { link, value } of categories) {
+      const target = new URLSearchParams(params);
+      if (value) target.set("category", value);
+      link.hash = "missions" + (target.size ? "?" + target : "");
+      if (value === (category ?? null)) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    if (category) params.set("category", category);
+  }
   reset.hidden = !params.size;
   history.replaceState(null, "", "#" + key + (params.size ? "?" + params : ""));
   for (const th of header.cells) {
@@ -154,7 +169,8 @@ function update() {
   const terms = normalize(input.value).split(" ");
   const criteria = filters.map(({ select, column }) => [column, select.value]).filter(([, value]) => value);
   matches = rows.filter(({ row, search }) =>
-    criteria.every(([column, value]) => filterValues(row, column).includes(value))
+    (!category || row.at(-1).category === category)
+    && criteria.every(([column, value]) => filterValues(row, column).includes(value))
     && terms.every(term => terms.length > 1 && /^\d+$/.test(term)
       ? search.split(" ").includes(term) : search.includes(term)));
   matches.sort(({ row: a }, { row: b }) => {
@@ -218,7 +234,11 @@ function render(index) {
   if (!total) {
     const message = body.insertRow().insertCell();
     message.colSpan = view.columns.length;
-    message.textContent = "No matches. Try another search or reset the filters.";
+    if (category === "ideas" && !rows.some(({ row }) => row.at(-1).category === category)) {
+      const link = element("a", "Browse Concept Missions on the roadmap");
+      link.href = "#ideas";
+      message.append("No concept missions are playable yet. ", link);
+    } else message.textContent = "No matches. Try another search or reset the filters.";
   }
   const range = pages > 1 ? count(start + 1) + "–" + count(start + visible.length) + " of " : "";
   $('[role="status"]').textContent = range + count(total) + (total === 1 ? " result" : " results");
@@ -233,6 +253,7 @@ function render(index) {
 
 input.oninput = update;
 reset.onclick = () => {
+  category = null;
   input.value = "";
   for (const { select } of filters) select.value = "";
   sort = view.sort;

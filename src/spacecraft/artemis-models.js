@@ -5,6 +5,7 @@ import { padRotation } from "../camera/artemis-broadcast.mjs";
 import { createArtemisVehicle } from "./artemis-vehicle.js";
 import { createArtemisPad } from "./artemis-pad.js";
 import { artemisBoosterSmoke } from "./artemis-water.js";
+import { prepareBoosterPlume } from "./engine-jets.js";
 import { launchNoise } from "./launch-clouds.js";
 import { recoveryOcean } from "./ocean.js";
 import { reflectionProbe } from "./griffin-hardware.js";
@@ -31,6 +32,7 @@ function create(renderer, camera, crewed) {
   scene.environment = reflectionProbe();
   light.castShadow = true;
   renderer.compile(vehicle.getObjectByProperty("isMesh", true), camera, scene);
+  let prepared = false;
   return (renderer, camera, flight, orientation, sun, profile) => {
     const { t, e, mount, altitude, up } = flight;
     vehicle.position.copy(mount.origin);
@@ -92,6 +94,10 @@ function create(renderer, camera, crewed) {
     profile?.phase("Shadow setup");
     updateModelShadow(renderer, light, vehicle, Math.min(110, flight.range), t);
     profile?.phase(crewed ? "Artemis II" : "Artemis I", true);
+    if (!prepared && t <= 0) {
+      prepareBoosterPlume(renderer, camera, scene);
+      prepared = true;
+    }
     renderer.render(scene, camera);
     return { scene, vehicle };
   };

@@ -67,6 +67,7 @@ table[aria-label=ideas] td:first-child:not([colspan]){width:23%}
 table[aria-label=ideas] td:nth-child(2){width:13%}
 table[aria-label=ideas] td:nth-child(3){white-space:nowrap}
 table[aria-label=ideas] td:nth-child(4){min-width:28ch}
+.sheet td[colspan] a{display:inline}
 td[colspan]{text-align:center;padding:36px}
 .results,.scope{color:var(--soft);font-size:13px}
 .results{margin:14px 0;justify-content:space-between;flex-wrap:wrap}

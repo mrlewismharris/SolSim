@@ -9,6 +9,8 @@ import { apolloVideo, nextApolloVideo } from "../src/spacecraft/apollo-archive.m
 import { baikonurVideo, nextBaikonurVideo } from "../src/spacecraft/baikonur-archive.mjs";
 import { vostok1 } from "../src/spacecraft/vostok-events.mjs";
 import { soyuz5, soyuz5Planned } from "../src/spacecraft/soyuz-events.mjs";
+import { events as shuttle } from "../src/spacecraft/sts31-events.mjs";
+import { sts31Video, nextSts31Video } from "../src/spacecraft/sts31-archive.mjs";
 
 const server = await preview({ preview: { host: "127.0.0.1", port: 0, open: false } });
 let browser;
@@ -142,6 +144,53 @@ try {
     await click("#guideClose");
   }
   assert.ok(!nextBaikonurVideo(soyuz5Planned, 0));
+
+  // STS-31 uses local NASA excerpts, so exercise real decoding offline.
+  await launch("sts31");
+  const checkShuttle = async (t, camera) => {
+    await wait(({ src, seconds, camera }) => {
+      const video = document.querySelector("#artemisFilm");
+      return !video.hidden && !video.seeking && video.paused && video.readyState >= 2 &&
+        new URL(video.src).pathname === src && Math.abs(video.currentTime - seconds) < .05 &&
+        document.querySelector("#broadcastCamera").value === camera;
+    }, { ...sts31Video(t), camera });
+  };
+  await time(shuttle.pad);
+  await click("#guideNextTV");
+  await checkShuttle(nextSts31Video(shuttle.pad), "hood");
+  for (const [t, camera] of [
+    [shuttle.hold, "pad"], [-4, "deck"], [shuttle.touch, "runway"], [shuttle.nose, "final"],
+    [shuttle.deploy + 42, "hubble"], [shuttle.resume, "array"], [shuttle.snag, "array"],
+    [shuttle.arrays, "array"], [shuttle.antenna, "hubble"], [shuttle.masts, "hubble"],
+    [shuttle.unberth, "bay"], [0, "pad"],
+  ]) {
+    await time(t);
+    await checkShuttle(t, camera);
+  }
+  await capture("sts31");
+  await click("#playReplay");
+  await wait(() => !document.querySelector("#artemisFilm").paused &&
+    document.querySelector("#artemisFilm").currentTime > 34.2);
+  await click("#playReplay");
+  await time(100);
+  await $("#artemisBroadcast").waitFor({ state: "hidden" });
+  const failSplit = route => route.abort();
+  await page.route("**/sts31/split.webm", failSplit);
+  await click("#guideNextTV");
+  await wait(() => document.querySelector("#artemisToggle").textContent === "Retry video");
+  assert.equal(await $("#artemisSource").getAttribute("href"), "https://svs.gsfc.nasa.gov/13081/");
+  await page.unroute("**/sts31/split.webm", failSplit);
+  await click("#artemisToggle");
+  await checkShuttle(nextSts31Video(100), "track");
+  await time(shuttle.split);
+  await checkShuttle(shuttle.split, "split");
+  await time(shuttle.retry);
+  await wait(() => {
+    const image = document.querySelector("#guidePhoto");
+    return !image.hidden && image.naturalWidth > 0 && image.src.endsWith("/sts31/s31-03-027.jpg");
+  });
+  await click("#guideClose");
+  assert.equal(await $("#artemisFilm").getAttribute("src"), null);
 
   await launch("starlink313");
   await click("#flight16Watch");

@@ -16,6 +16,9 @@ import { vostok1 } from "../spacecraft/vostok-events.mjs";
 import { vostokChapters } from "../spacecraft/vostok-guide.mjs";
 import { sputnik1, events as sputnikEvents } from "../spacecraft/sputnik-events.mjs";
 import { sputnikChapters, beaconCue } from "../spacecraft/sputnik-guide.mjs";
+import { sts31 } from "../spacecraft/sts31-events.mjs";
+import { sts31Chapters, sts31Issues } from "../spacecraft/sts31-guide.mjs";
+import { sts31Video, nextSts31Video } from "../spacecraft/sts31-archive.mjs";
 import { beaconDisplay } from "./sputnik-beacon.js";
 import { apollo11 } from "../spacecraft/apollo-events.mjs";
 import {
@@ -39,14 +42,17 @@ import "../styles/mission-guide.css";
 
 const $ = (id) => document.getElementById(id);
 const guides = new Map([
+  [sts31, sts31Chapters],
   [spirit, spiritChapters], [sr71, sr71Chapters], [soyuz5, soyuzChapters], [soyuz5Planned, plannedChapters],
   [artemis1, artemisChapters], [artemis2, artemis2Chapters], [apollo11, chapters], [sputnik1, sputnikChapters], [vostok1, vostokChapters], [wrightFlyer, wrightChapters]]);
-const criticalIssues = new Map([[artemis1, artemisIssues], [artemis2, artemis2Issues], [soyuz5, soyuzIssues], [sr71, sr71Issues], [spirit, spiritIssues]]);
+const criticalIssues = new Map([[artemis1, artemisIssues], [artemis2, artemis2Issues], [soyuz5, soyuzIssues],
+  [sts31, sts31Issues], [sr71, sr71Issues], [spirit, spiritIssues]]);
 const elapsed = (ms) => (ms - apollo11.start) / 1000;
 
 // A recording can span several chapters, or be entirely between them.
 // Keep these lookups independent of playback, network state and manual cameras.
 function recordingAt(mission, t) {
+  if (mission === sts31) return sts31Video(t);
   if (mission === apollo11) return apolloVideo(t);
   if (mission === artemis1) return artemisVideo(t);
   if (mission === artemis2) return artemis2Video(t);
@@ -58,6 +64,7 @@ function recordingAt(mission, t) {
 }
 
 function nextRecording(mission, t) {
+  if (mission === sts31) return nextSts31Video(t);
   if (mission === apollo11) return nextApolloVideo(t);
   if (mission === artemis1 || mission === artemis2) {
     const coverage = mission === artemis1 ? artemisCoverage : artemis2Coverage;
@@ -470,6 +477,7 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
           : "Flight log");
     if (still) {
       photo.src = activeMission === wrightFlyer ? "/missions/" + media
+        : activeMission === sts31 ? "/sts31/" + media
         : activeMission === sputnik1 ? "/sputnik/" + media : archive + media + ".jpg";
       photo.alt = chapter.alt ?? title;
       photo.hidden = false;
@@ -550,7 +558,7 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
     }
     if (interview.hidden) navigation(t, i, active);
     const chapter = active ? steps[i] : null;
-    const next = interview.hidden && (!recording || mission === apollo11)
+    const next = interview.hidden && (!recording || mission === apollo11 || mission === sts31)
       ? nextRecording(mission, t) : undefined;
     if (next !== nextStart) {
       nextStart = next;
@@ -568,7 +576,7 @@ export function missionGuide(current, setTime, rate, clockAnchor) {
     const archiveVisible = nasa.sync(recording?.src && !local ? recording : null, speed, mission);
     const webcastVisible = webcast.sync(recording?.src ? null : recording, t, speed, jump);
     const showingTV = !!(archiveVisible || webcastVisible);
-    if (mission === apollo11) $("guideStory").classList.toggle("showingTV", showingTV);
+    if (mission === apollo11 || mission === sts31) $("guideStory").classList.toggle("showingTV", showingTV);
     if (guides.has(mission) && mission !== apollo11 && mission !== sputnik1) return story(active ? steps[i] : null);
     if (mission === sputnik1) return sputnikStory(t, active ? steps[i] : null, speed);
     if (mission !== apollo11) return;

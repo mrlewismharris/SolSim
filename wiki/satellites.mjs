@@ -49,6 +49,10 @@ export function satellites() {
     }
   }
 
+  // Hubble is deployed in the Shuttle replay without a selectable payload list.
+  const hubble = earth.get("20580");
+  if (hubble) hubble.replay = missions.find(m => m.sts31).title;
+
   const rows = [];
   for (const [id, { name, year, group, replay = "" }] of earth) {
     const identifier = id.length > 6 ? "SupGP " + id : id;

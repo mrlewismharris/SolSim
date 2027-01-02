@@ -59,7 +59,7 @@ try {
   await open();
   assert.ok(await p.isHidden("#globalResults"));
   assert.ok(await p.isHidden("#mainMenu"));
-  assert.equal(await p.locator("#missionList button").count(), 12);
+  assert.equal(await p.locator("#missionList button").count(), 13);
   await p.waitForFunction(() => document.querySelector("#missionPicture").naturalWidth);
   await snap("desktop");
   const view = mode => p.getByRole("combobox", { name: "View", exact: true }).selectOption(mode);
@@ -70,15 +70,17 @@ try {
   assert.deepEqual((await ids()).slice(0, 6), picks);
   assert.equal(await p.innerText("#selectedMission"), "Griffin-1");
   assert.ok(await p.isHidden("#missionPages"));
-  const recent = ["artemis2", "artemis1", "spirit", "sr71", "soyuz5", "vostok1", "wrightFlyer",
+  const recent = ["sts31", "artemis2", "artemis1", "spirit", "sr71", "soyuz5", "vostok1", "wrightFlyer",
     "sputnik1", "starlink313", "griffin1", "apollo11", "56287"];
   await p.selectOption("#missionOrder", { label: "Recently Added" });
   assert.deepEqual(await ids(), recent);
-  assert.equal(await p.innerText("#selectedMission"), "Artemis II");
+  assert.equal(await p.innerText("#selectedMission"), "STS-31");
   await view("gallery");
   assert.deepEqual(await ids(), recent.slice(0, 6));
   await p.click("#nextMissionPage");
-  assert.deepEqual(await ids(), recent.slice(6));
+  assert.deepEqual(await ids(), recent.slice(6, 12));
+  await p.click("#nextMissionPage");
+  assert.deepEqual(await ids(), recent.slice(12));
   await view("timeline");
   assert.deepEqual(await ids(), recent);
   await p.fill("#missionQuery", "Moon");
@@ -100,8 +102,8 @@ try {
   await open();
   assert.equal(await p.inputValue("#missionView"), "gallery");
   assert.equal(await p.inputValue("#missionOrder"), "newest");
-  assert.equal(await p.inputValue("#missionPage"), "0");
-  assert.deepEqual((await ids()).slice(0, 3), ["griffin1", "starlink313", "artemis2"]);
+  assert.equal(await p.inputValue("#missionPage"), "1");
+  assert.deepEqual((await ids()).slice(0, 3), ["sr71", "apollo11", "soyuz5"]);
   assert.equal(await p.locator("#missionList [aria-pressed=true]").getAttribute("value"), "sr71");
   await view("split");
   assert.equal(await p.innerText("#selectedMission"), "SR-71 Blackbird");
@@ -112,7 +114,7 @@ try {
   assert.deepEqual(catalogue, [
     ["wrightFlyer", "Aviation"], ["spirit", "Aviation"], ["sputnik1", "Satellite"],
     ["vostok1", "Earth orbit"], ["soyuz5", "Earth orbit"], ["apollo11", "Lunar landing"],
-    ["sr71", "Aviation"], ["artemis1", "Lunar orbit"], ["56287", "Satellite"],
+    ["sr71", "Aviation"], ["sts31", "Earth orbit"], ["artemis1", "Lunar orbit"], ["56287", "Satellite"],
     ["artemis2", "Lunar flyby"], ["starlink313", "Satellite"], ["griffin1", "Lunar landing"],
   ]);
   const size = () => p.locator("#missionBrowser").evaluate(el => [el.clientHeight, el.scrollHeight]);
@@ -159,12 +161,14 @@ try {
   assert.match(await p.innerText("#missionMeta"), /Predicted/);
   await p.click("#backToGallery");
   await p.click("#nextMissionPage");
-  assert.deepEqual(await badges(), catalogue.slice(6));
+  assert.deepEqual(await badges(), catalogue.slice(6, 12));
+  await p.click("#nextMissionPage");
+  assert.deepEqual(await badges(), catalogue.slice(12));
   assert.ok(await p.isDisabled("#nextMissionPage"));
   await choose("griffin1");
   assert.equal(await p.innerText("#missionBadge"), "Lunar landing");
   await p.click("#backToGallery");
-  assert.equal(await p.inputValue("#missionPage"), "1");
+  assert.equal(await p.inputValue("#missionPage"), "2");
   assert.equal(await p.evaluate(() => document.activeElement.value), "griffin1");
   await p.keyboard.press("Home");
   await p.keyboard.press("ArrowDown");
@@ -186,7 +190,7 @@ try {
   assert.deepEqual(await badges(), [...catalogue].reverse());
   await p.selectOption("#missionOrder", "oldest");
   await toggle("Type", "Lunar landing");
-  assert.deepEqual(await badges(), [catalogue[5], catalogue[11]]);
+  assert.deepEqual(await badges(), [catalogue[5], catalogue[12]]);
   await p.click("#missionType summary");
   await p.locator("#missionType").getByRole("button", { name: "Clear selection" }).click();
   assert.deepEqual(await badges(), catalogue);
@@ -210,7 +214,8 @@ try {
     ["8K71PS", ["sputnik1"]], ["Спутник", ["sputnik1"]], ["Moon", ["apollo11", "artemis1", "artemis2", "griffin1"]], ["lunar landing", ["apollo11", "griffin1"]],
     ["Artemis 1", ["artemis1"]], ["Artemis 2", ["artemis2"]], ["Integrity", ["artemis2"]],
     ["SLS", ["artemis1", "artemis2"]], ["Orion", ["artemis1", "artemis2"]],
-    ["NASA", ["apollo11", "artemis1", "artemis2"]], ["Armstrong", ["apollo11"]], ["apOLLo11", ["apollo11"]],
+    ["1990s", ["sts31"]], ["Hubble", ["sts31"]], ["STS-31", ["sts31"]], ["Discovery", ["sts31"]],
+    ["NASA", ["apollo11", "sts31", "artemis1", "artemis2"]], ["Armstrong", ["apollo11"]], ["apOLLo11", ["apollo11"]],
     ["Griffin1", ["griffin1"]], ["Starlink62", ["56287"]],
     ["SpaceX", ["56287", "starlink313", "griffin1"]], ["SpaceX 2023", ["56287"]],
     ["Tranquility", ["apollo11"]], ["Starlink 31-3", ["starlink313"]],
@@ -239,8 +244,8 @@ try {
   assert.ok(await p.isHidden("#missionDetail"));
   await p.getByRole("button", { name: "Show all missions" }).click();
   assert.equal(await p.inputValue("#missionQuery"), "");
-  assert.equal(await p.locator("#missionList button").count(), 12);
-  for (const [id, preview] of [["spirit", /wing icing/], ["sr71", /inlet unstart/], ["soyuz5", /wire recorder/], ["wrightFlyer", /all four flights/], ["vostok1", /two separate landings/], ["sputnik1", /radio signal/], ["apollo11", /footage, radio and captions/],
+  assert.equal(await p.locator("#missionList button").count(), 13);
+  for (const [id, preview] of [["sts31", /solar array/], ["spirit", /wing icing/], ["sr71", /inlet unstart/], ["soyuz5", /wire recorder/], ["wrightFlyer", /all four flights/], ["vostok1", /two separate landings/], ["sputnik1", /radio signal/], ["apollo11", /footage, radio and captions/],
     ["artemis1", /both lunar flybys/], ["artemis2", /NASA video/], ["griffin1", /Written highlights.*rover/], ["56287", /Written highlights.*deployment/],
     ["starlink313", /optional Flight 16 webcast/]]) {
     await choose(id);

@@ -1,3 +1,4 @@
+import { setText } from "./readout.js";
 import { Vector3, Matrix3, Matrix4, Box3 } from "three";
 import { distance } from "./units.mjs";
 import { sites } from "../rendering/surface.js";
@@ -167,7 +168,7 @@ export function drawLabels(camera, eye, view, station, body) {
     }
     if (el.hidden) el.hidden = false;
     el.place = place;
-    if (el.textContent !== text) el.textContent = text;
+    setText(el, text);
     el.classList.toggle("country", Boolean(country));
     el.style.transform =
       "translate(" +

@@ -1,3 +1,4 @@
+import { setText as set } from "./readout.js";
 import { MathUtils } from "three";
 import { distanceParts } from "./units.mjs";
 import { events as e } from "../spacecraft/apollo-events.mjs";
@@ -161,9 +162,6 @@ export function createApolloGlobe(panel, earth) {
     if (active) circle(p, 9, "#42deff38");
     circle(p, active ? 5 : 4, color);
     circle(p, 2, active ? "white" : "#112133");
-  }
-  function set(el, text) {
-    if (el.textContent !== text) el.textContent = text;
   }
   return (flight, now) => {
     const { t } = flight;

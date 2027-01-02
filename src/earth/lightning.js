@@ -35,19 +35,20 @@ function placeBolt(event, eye, power) {
 }
 
 // Downsample the existing imagery only when a new weather map arrives.
-// Live ImageBitmaps are already flipped for WebGL, unlike the local images.
-function samples(image, flipped = false) {
+// ImageBitmaps are already flipped for WebGL, unlike HTML images.
+function samples(image) {
   const canvas = document.createElement("canvas");
   canvas.width = 720;
   canvas.height = 360;
   const ctx = canvas.getContext("2d");
-  if (flipped) ctx.setTransform(1, 0, 0, -1, 0, 360);
+  if (typeof ImageBitmap !== "undefined" && image instanceof ImageBitmap)
+    ctx.setTransform(1, 0, 0, -1, 0, 360);
   ctx.drawImage(image, 0, 0, 720, 360);
   return ctx.getImageData(0, 0, 720, 360).data;
 }
 
 const position = new Vector3();
-let layers, map, waterMask, cells, tick, events;
+let layers, map, waterMask, cells, tick, events, storms;
 export function updateLightning(date, uniforms) {
   const count = lightningUniforms.flashCount;
   count.value = 0;
@@ -58,9 +59,18 @@ export function updateLightning(date, uniforms) {
   if (!enabled.checked || !windLayers || !image || !water ||
       uniforms.clearSky.value || !uniforms.layerOpacity.value.lengthSq()) return;
   if (windLayers !== layers || map !== image) {
-    waterMask ??= samples(water);
-    cells = stormCells(windLayers, samples(image, !!live), waterMask);
-    layers = windLayers;
+    // Seeking between live time and a replay switches maps. Reuse each
+    // storm population until its wind grid or cloud image is replaced.
+    if (windLayers !== layers) {
+      layers = windLayers;
+      storms = new WeakMap();
+    }
+    cells = storms.get(image);
+    if (!cells) {
+      waterMask ??= samples(water);
+      cells = stormCells(layers, samples(image), waterMask);
+      storms.set(image, cells);
+    }
     map = image;
     tick = undefined;
   }

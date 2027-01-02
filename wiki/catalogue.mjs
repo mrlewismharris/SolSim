@@ -18,7 +18,7 @@ function table(lines, file, prefix, width) {
   return rows;
 }
 
-function roadmap(file, broadcasts, tests = false) {
+function roadmap(file, playable, tests = false) {
   const path = new URL("../docs/roadmap/" + file, import.meta.url);
   const lines = readFileSync(path, "utf8").split(/\r?\n/);
   const flights = table(lines, file, "| Program | Mission |", tests ? 10 : 8).map(fields => {
@@ -37,7 +37,7 @@ function roadmap(file, broadcasts, tests = false) {
       throw Error("Invalid guide broadcast status for " + title);
     const coverage = guided ? (broadcast ? "Yes" : "No") : "";
     // Some roadmap titles include an event subtitle, e.g. the SR-71 speed record.
-    if (implemented) broadcasts.set(date + " " + title.split(" · ")[0], coverage);
+    if (implemented) playable.set(date + " " + title.split(" · ")[0], { coverage, category: tests ? "tests" : "main" });
     return [title, program, date, replay, ...(tests ? [type, coverage, outcome] : [coverage]),
       { source, note, features: features.join(" · ") }];
   });
@@ -50,9 +50,9 @@ function roadmap(file, broadcasts, tests = false) {
 }
 
 export function buildCatalogue({ layout, icon, image, copy, write }) {
-  const broadcasts = new Map();
-  const main = roadmap("missions.md", broadcasts);
-  const tests = roadmap("test-flights.md", broadcasts, true);
+  const playable = new Map();
+  const main = roadmap("missions.md", playable);
+  const tests = roadmap("test-flights.md", playable, true);
   const flights = [];
   for (const mission of missions) {
     const { id, title, start, vehicle, site, motion } = mission;
@@ -60,11 +60,11 @@ export function buildCatalogue({ layout, icon, image, copy, write }) {
     const photo = "images/flight-" + id + ".jpg";
     copy("../public" + details.image, photo);
     const date = new Date(start).toISOString().slice(0, 10);
-    const coverage = broadcasts.get(date + " " + title);
-    if (coverage === undefined) throw Error("Missing playable roadmap entry for " + title);
+    const entry = playable.get(date + " " + title);
+    if (!entry) throw Error("Missing playable roadmap entry for " + title);
     flights.push([title, details.program, date,
-      id === "wrightFlyer" ? "1903 Flyer" : vehicle, motion, coverage,
-      { site, photo, alt: details.alt, aliases: details.aliases }]);
+      id === "wrightFlyer" ? "1903 Flyer" : vehicle, motion, entry.coverage,
+      { category: entry.category, site, photo, alt: details.alt, aliases: details.aliases }]);
   }
 
   const data = { missions: flights, satellites: satellites(), roadmap: main.flights,
@@ -74,6 +74,7 @@ export function buildCatalogue({ layout, icon, image, copy, write }) {
   copy("catalogue.js");
   const tab = (key, label, symbol, total = data[key].length) => `<a href="#${key}">${symbol ? icon(symbol, 20) : ""}${label}
     <span>${total.toLocaleString("en-US")}</span></a>`;
+  const categories = [["main", "Main missions"], ["tests", "Test flights &amp; events"], ["ideas", "Concept Missions"]];
   const summary = "Browse playable missions and satellites, or explore the mission roadmap.";
   write("catalogue.html", layout("catalogue", "Flight catalogue", summary, `
     <section class="hero"><img src="${image("clean")}" alt="">
@@ -84,10 +85,13 @@ export function buildCatalogue({ layout, icon, image, copy, write }) {
       ${tab("satellites", "Satellites", "Satellite")}
       ${tab("roadmap", "Mission roadmap", "Map", data.roadmap.length + data.tests.length + data.ideas.length)}
     </nav>
-    <nav class="sections" aria-label="Mission roadmap" hidden>
-      ${tab("roadmap", "Main missions")}
-      ${tab("tests", "Test flights &amp; events")}
-      ${tab("ideas", "Mission ideas")}
+    <nav class="sections playable" aria-label="Playable mission categories" hidden>
+      ${tab("missions", "All")}
+      ${categories.map(([key, label]) => tab("missions?category=" + key, label, null,
+        flights.filter(row => row.at(-1).category === key).length)).join("")}
+    </nav>
+    <nav class="sections roadmap" aria-label="Mission roadmap" hidden>
+      ${categories.map(([key, label]) => tab(key === "main" ? "roadmap" : key, label)).join("")}
     </nav>
     <p class="roadmap-note"></p>
     <noscript>Enable JavaScript to search and sort the catalogue.</noscript>

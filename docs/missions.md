@@ -1,6 +1,6 @@
 # Mission guide
 
-[Back to SolSim](../README.md) · [Wright Flyer](#wright-flyer) · [Spirit of St. Louis](#spirit-of-st-louis) · [Sputnik 1](#sputnik-1) · [Vostok 1](#vostok-1) · [Soyuz 5](#soyuz-5) · [Apollo 11](#apollo-11) · [SR-71 Blackbird](#sr-71-blackbird) · [Artemis I](#artemis-i) · [Starlink 6-2](#starlink-6-2) · [Artemis II](#artemis-ii) · [Starlink Group 31-3](#starlink-group-31-3) · [Griffin-1](#griffin-1)
+[Back to SolSim](../README.md) · [Wright Flyer](#wright-flyer) · [Spirit of St. Louis](#spirit-of-st-louis) · [Sputnik 1](#sputnik-1) · [Vostok 1](#vostok-1) · [Soyuz 5](#soyuz-5) · [Apollo 11](#apollo-11) · [SR-71 Blackbird](#sr-71-blackbird) · [STS-31](#sts-31) · [Artemis I](#artemis-i) · [Starlink 6-2](#starlink-6-2) · [Artemis II](#artemis-ii) · [Starlink Group 31-3](#starlink-group-31-3) · [Griffin-1](#griffin-1)
 
 Open **Main menu → Explore Missions**. Use **View** to choose **Split view** for a scrolling list beside a preview, **Gallery** for six photos per page or **Timeline** for a horizontal strip of flights. Select a gallery photo to preview the mission, then use **Back to gallery** to return. Split view shows up to 50 flights per page. SolSim remembers your view, sort order and last selected mission in this browser.
 
@@ -18,11 +18,11 @@ When a guided replay reaches a critical equipment issue, the clock pauses and th
 
 On smaller screens, **Timeline** and **Guide** share a drawer. Switching panes preserves the replay. A short landscape window uses a side panel, while a narrow portrait window uses the bottom drawer. The controls shrink to fit when needed. Your preferred size and position return when there’s room. **Less** collapses the guide details and leaves the chapter controls and any enabled captions visible.
 
-Select the mission clock to enter an elapsed time or seconds. With the slider focused, the arrow keys step by one second on Wright Flyer, Spirit of St. Louis, Sputnik 1, Vostok 1, Soyuz 5, SR-71 Blackbird and the lunar missions and 0.1 seconds on Starlink. Hold Shift to step by ten seconds. Page Up and Page Down move one minute at a time. Home and End reach the replay limits. Pause to read the exact time, including fractions of a second. Changing the speed while paused sets the rate for the next press of Play.
+Select the mission clock to enter an elapsed time or seconds. With the slider focused, the arrow keys step by one second on Wright Flyer, Spirit of St. Louis, Sputnik 1, Vostok 1, Soyuz 5, SR-71 Blackbird, STS-31 and the lunar missions and 0.1 seconds on Starlink. Hold Shift to step by ten seconds. Page Up and Page Down move one minute at a time. Home and End reach the replay limits. Pause to read the exact time, including fractions of a second. Changing the speed while paused sets the rate for the next press of Play.
 
 Tab into the event list at the current event. Use the arrow keys to browse and Enter to jump. If you set the camera manually, use the **Show** action beside the camera status to switch to the event’s subject. After dragging out of an automatic view, **Resume auto** restores the camera cuts.
 
-If the UTC clock falls outside Wright Flyer, Spirit of St. Louis, Sputnik 1, Vostok 1, Soyuz 5, Apollo 11, SR-71 Blackbird, Artemis I, Artemis II or Griffin-1, the third-person view shows the replay dates. Choose **Start replay** for the standard countdown or **Start guided replay** for the first chapter. Starlink satellites with catalogue orbits can still be followed beyond the replay.
+If the UTC clock falls outside Wright Flyer, Spirit of St. Louis, Sputnik 1, Vostok 1, Soyuz 5, Apollo 11, SR-71 Blackbird, STS-31, Artemis I, Artemis II or Griffin-1, the third-person view shows the replay dates. Choose **Start replay** for the standard countdown or **Start guided replay** for the first chapter. Starlink satellites with catalogue orbits can still be followed beyond the replay.
 
 Click or tap a model part to read its description beside the selected point. The card opens on the other side when space is tight. Drag the title to move it or press **Esc** to dismiss it.
 
@@ -35,6 +35,7 @@ Start **Launch Guided Mission**, leave **Auto-Switch Cameras** on and play at **
 | [Vostok 1](baikonur-tv.md) | Restored cabin TV during the Kamchatka pass. The automatic camera holds on the crew hatch outside the capsule. |
 | [Soyuz 5](baikonur-tv.md) | Two excerpts of Yeliseyev’s transfer in Historical. Auto follows the TV image on the right. The left panel is an animation. |
 | [Apollo 11](apollo-tv.md) | Kennedy launch film, TV from the spacecraft, the restored moonwalk broadcast and a CBS recovery excerpt. The guide keeps the radio and captions on their own clock. |
+| [STS-31](sts31-tv.md) | Twelve offline excerpts from NASA’s edited highlights, including launch, Hubble deployment and the landing at Edwards. The payload footage has approximate timing. |
 | [Artemis I](artemis-tv.md) and [Artemis II](artemis2-tv.md) | NASA launch, flight and recovery coverage. |
 | [Starlink 6-2 and Group 31-3](starlink-tv.md) | The Falcon 9 webcast and two Flight 16 replays covering launch and return. |
 
@@ -66,7 +67,7 @@ Hover over an engine group’s name to see its full name above the panel. Hover 
 The badge beside the title describes the flight path. Each timeline badge describes the **event time** independently of the animated motion.
 
 - **Recorded** — A time documented in a historical mission record, such as Apollo 11 touchdown.
-- **Reconstructed** — A historical path or estimated event time assembled from published information. This covers the Wright Flyer, Spirit of St. Louis, Sputnik 1, Vostok 1, Soyuz 5, Apollo 11, SR-71 Blackbird, Artemis I, Starlink 6-2, Artemis II and Starlink Group 31-3 trajectories.
+- **Reconstructed** — A historical path or estimated event time assembled from published information. This covers the Wright Flyer, Spirit of St. Louis, Sputnik 1, Vostok 1, Soyuz 5, Apollo 11, SR-71 Blackbird, STS-31, Artemis I, Starlink 6-2, Artemis II and Starlink Group 31-3 trajectories.
 - **Predicted** — A simulated flight plan or alternative outcome. This covers Griffin-1 and the Planned scenario for Soyuz 5, including its shared events.
 
 ## Wright Flyer
@@ -241,6 +242,24 @@ Chapter material is bundled locally. A failed film or photo offers a retry butto
 | Drag chute opens | Follow the canopy as it fills, slows the jet and falls away on the runway. |
 
 The date, crew, aircraft and record are documented. The UTC clock, flight path, gate locations, split speeds and control movements are reconstructed. Modern images cover the route. See the [flight evidence](sr71-flight.md), [aircraft](sr71-aircraft.md), [airfield and terrain](sr71-terrain.md) and [comparison with Apollo 11](sr71-audit.md).
+
+## STS-31
+
+[24–29 April 1990](https://www.nasa.gov/mission/sts-31/). Search for **Hubble**, **Discovery** or **STS-31** in **Explore Missions**. Choose **Launch Guided Mission** for 40 chapters starting twelve minutes before liftoff. **Standard Launch** starts at T−5 seconds. For NASA TV, leave **Auto-Switch Cameras** on and play at **1×**. Choose **Jump to recording** to find the next excerpt.
+
+| Moment | What to try |
+| --- | --- |
+| T−00:03:23 | The launch count stops at 31 seconds while the team checks an oxygen valve. The elapsed clock includes the entire 172-second hold. Select **Continue** after inspecting the connection. |
+| T−00:00:06.57 | Choose **Engine deck** to see the three main engines start. Switch to **Tank · looking down** to see the launch platform fall away. |
+| T+00:02:05.75 | Watch the empty boosters separate. The three main engines keep burning until just over eight minutes into the flight. The blue gauge reaches full scale at 104% of rated power. |
+| T+00:10:09.01 | One of the left pod’s reaction control jets fails. The engine display tracks seven selected jets and estimates their remaining share of the planned firings. |
+| T+24:11:09.01 | Choose **Payload bay** for the lift, then **Discovery and Hubble** to see how the Canadarm holds the telescope above the open doors. |
+| T+29:16:52.01 | The second solar array stalls. Compare the roller with NASA’s images. Follow the retries to see how controllers avoided a spacewalk. |
+| T+31:04:00.01 | Watch the arm withdraw. Choose **Hubble** to stay with the telescope as Discovery moves clear. The track, gimbal and instruments continue to follow Discovery. |
+| Return | Inspect the aft latch when automatic door closure stops. Follow the deorbit burn, the glowing heat shield and the glide to Runway 22. |
+| T+121:16:05.26 | In **Touchdown · side view**, watch the main wheels meet the concrete. The nose comes down twelve seconds later. The orbiter rolls to a stop under carbon braking. |
+
+The four equipment inspections pause Guided playback only. Turn off **Highlights** to follow the entire five-day clock. The replay uses recorded times where available, reconstructed movement and modern terrain. Solar array travel, the arm path and entry heating are estimates. See the [flight records](sts31-flight.md), [Discovery and Hubble models](sts31-hardware.md), [TV timeline](sts31-tv.md) and [camera checks](sts31-audit.md).
 
 ## Artemis I
 

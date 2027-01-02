@@ -72,7 +72,7 @@ function surfaceBands(slab, centres, width, finish, margin = 0) {
 
 // Six mounts carry the launcher above the two service buildings. The
 // intervening space stays open down to the refractory trench floor.
-function civilWorks(p) {
+export function civilWorks(p, shuttle = false) {
   const trench = 58 * ft,
     span = 450 * ft,
     top = 351 * ft;
@@ -92,7 +92,8 @@ function civilWorks(p) {
     for (let i = 0; i < points.count; i++)
       if (points.getY(i) > 0) points.setZ(i, points.getZ(i) * 0.04 - s * 13.92);
     bank.geometry.computeVertexNormals();
-    for (const x of [-30, -10, 10]) {
+    // Each base is centred at its own station along the trench.
+    for (const x of (shuttle ? [-21, -1, 19] : [-30, -10, 10])) {
       const z = 16.6 * s;
       plate(p, x, stand + 0.4, z, 4.9, 0.8, 4.5, steel);
       rod(p, v(x, stand + 0.8, z), v(x, base - 0.8, z), 1.88, silver, 1.13, 12);
@@ -110,6 +111,16 @@ function civilWorks(p) {
       plate(p, x, stand + 1.25, (row - 2.05) * s, 1.3, 2.5, 0.1, steel);
     }
   }
+  if (!shuttle) slsDeflector(p, span, trench);
+  // Crawlerway ramp. The laser survey resumes underneath the lower end.
+  const ramp = Math.atan2(13.85, 292);
+  for (const s of sides) {
+    const z = s * 45 * ft;
+    plate(p, span / 2 + 146, stand - 7.35, z, Math.hypot(292, 13.85), 0.85, 40 * ft, concrete).rotation.z = -ramp;
+  }
+}
+
+function slsDeflector(p, span, trench) {
   // Extrude the ramp and its backplate together. Two intersecting
   // slabs previously drew both side faces twice at the crest.
   const height = 43 * ft,
@@ -128,12 +139,6 @@ function civilWorks(p) {
   profile.closePath();
   part(p, new T.ExtrudeGeometry(profile, { depth: 57 * ft, bevelEnabled: false }), steel, 0, bed, -57 * ft / 2);
   plate(p, (span + run) / 4, stand - 0.14, 0, (span - run) / 2, 0.28, trench, concrete);
-  // Crawlerway ramp. The laser survey resumes underneath the lower end.
-  const ramp = Math.atan2(13.85, 292);
-  for (const s of sides) {
-    const z = s * 45 * ft;
-    plate(p, span / 2 + 146, stand - 7.35, z, Math.hypot(292, 13.85), 0.85, 40 * ft, concrete).rotation.z = -ramp;
-  }
 }
 
 function launcher(p, bulbs) {

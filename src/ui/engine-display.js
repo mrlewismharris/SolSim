@@ -1,3 +1,4 @@
+import { setText } from "./readout.js";
 import { boosterBells, shipBells } from "../spacecraft/raptors.js";
 import { bells } from "../spacecraft/apollo-launch.mjs";
 import { griffinMounts, merlinMounts } from "../spacecraft/falcon-flight.js";
@@ -30,9 +31,15 @@ const jets = Array.from({ length: 8 }, (_, i) => ({ u: ((i % 4) - 1.5) * 16, v: 
 const chambers = [[-1,-1], [-1,1], [1,-1], [1,1]];
 const strapOns = [[-19,-19], [19,-19], [19,19], [-19,19]].flatMap(([u, v]) =>
   chambers.map(([x, z]) => ({ u: u + x * 6, v: v + z * 6, r: 5 })));
+const twins = [{ u: -19, v: 0, r: 15 }, { u: 19, v: 0, r: 15 }];
 const layouts = {
+  rcs: ["RCS", "Discovery · Selected reaction control jets, including failed L3A",
+    [...jets.slice(0, 6).map((p, i) => ({ ...p, u: (i % 3 - 1) * 18, v: i < 3 ? -16 : 0 })), {u: 0, v: 18, r: 6.5}]],
+  ssme: ["SSME", "Discovery · Space Shuttle main engines", face([[-1, 0], [.8, -1], [.8, 1]], 18, 14)],
+  shuttleSrb: ["Boosters", "Discovery · Solid rocket boosters", twins],
+  shuttleOms: ["OMS", "Discovery · Orbital manoeuvring system", twins],
   rs25: ["RS-25", "Space Launch System · Core stage", face(chambers, 15, 12)],
-  srb: ["Boosters", "Space Launch System · Solid rocket boosters", [{ u: -19, v: 0, r: 15 }, { u: 19, v: 0, r: 15 }]],
+  srb: ["Boosters", "Space Launch System · Solid rocket boosters", twins],
   icps: ["RL10", "Interim Cryogenic Propulsion Stage · RL10B-2", single],
   oms: ["OMS-E", "European Service Module · Main engine", single],
   aux: ["Aux", "European Service Module · Auxiliary engines", jets],
@@ -77,6 +84,11 @@ const layouts = {
 };
 
 function stages({ engines, t, e }) {
+  if (engines.ssme) {
+    if (t < e.split + 2) return "shuttleSrb ssme";
+    if (t < e.tank) return "ssme shuttleOms";
+    return t < e.entry ? "shuttleOms rcs" : "";
+  }
   if (engines.rs25) {
     if (t < e.boosters) return "srb rs25";
     if (t < e.split) return "rs25 icps";
@@ -220,7 +232,7 @@ function gaugeReading(gauge, label) {
   let value, level;
   function showValue() {
     const text = precise(value);
-    if (number.textContent !== text) number.textContent = text;
+    setText(number, text);
   }
   return (next) => {
     if (next === value) return level;
@@ -239,7 +251,8 @@ function dial(layout, index) {
   const [stage, fullName, bells] = layouts[layout];
   const unit = layout === "rd107" || layout === "rd108" || layout === "rd0110" ? "chambers" : "engines";
   // Both Falcon vehicles report their central Merlin bank as "core".
-  const key = layout === "heavyCore" ? "core" : layout;
+  const key = layout === "heavyCore" ? "core"
+    : layout === "shuttleSrb" ? "srb" : layout === "shuttleOms" ? "oms" : layout;
   const card = document.createElement("div");
   card.dataset.stage = key;
   card.setAttribute("role", "button");
@@ -267,10 +280,10 @@ function dial(layout, index) {
   let rawThrottle, rawFuel;
   function refresh() {
     const firing = count.textContent + " of " + bells.length + " firing";
-    if (detail.children[1].textContent !== firing) detail.children[1].textContent = firing;
+    setText(detail.children[1], firing);
     const power = precise(rawThrottle), fuel = precise(rawFuel);
-    if (throttleText.textContent !== power) throttleText.textContent = power;
-    if (fuelText.textContent !== fuel) fuelText.textContent = fuel;
+    setText(throttleText, power);
+    setText(fuelText, fuel);
   }
   let lastLit = -1, lastThrottle, lastFuel;
   function update({ engines, t }, remaining) {
